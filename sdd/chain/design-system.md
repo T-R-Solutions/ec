@@ -13,8 +13,11 @@ Aplicação aos artefatos: [contrato comum das pontes](README.md).
 
 | Artefato | Contribuição |
 | --- | --- |
-| Spec | Establish component states, interaction and accessibility outcomes. |
-| Plan / ADR | Resolve tokens, shared component contracts and reuse alternatives. |
-| Tasks | Implement the affected components and verify visual/interaction/accessibility behavior. |
+| Spec | Definir tarefa, hierarquia e critérios de composição ou estados/interações de componentes, conforme o escopo. |
+| Plan / ADR | Relacionar direção visual e contrato existente; decidir reutilização, variantes e tokens quando afetados. |
+| Tasks | Implementar composição ou componentes afetados e verificar apresentação, interação e acessibilidade. |
 
 Questão auxiliar, se permanecer em aberto: `design-review` — Can users recover focus and input after this component fails?
+
+Para selecionar métodos visuais e localizar seu núcleo comum, use o
+[guia de seleção](../../docs/development/frontend-design-skills.md).

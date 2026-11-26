@@ -1,7 +1,6 @@
 # Catálogo de skills e recuperação
 
-As 67 skills estão instaladas em `.codex/skills/` (599 arquivos na revisão de
-11/11/2026). O perfil `config/governance/profile.json` registra os hashes vigentes;
+As skills selecionadas estão instaladas em `.codex/skills/`. O perfil `config/governance/profile.json` registra os hashes vigentes;
 as pontes SDD apontam para a instalação real. Não existe mais baseline duplicada
 em `.local/skill-installation/skills/`, nem ZIP de versões anteriores.
 
@@ -32,3 +31,9 @@ removida. `source_files` conserva a origem, `files` descreve o conteúdo atual e
 `adaptations` aponta a análise. Consulte o
 [guia de métodos](frontend-design-skills.md) e a
 [política de retenção](local-state.md).
+
+Em 15/11/2026, a adaptação seletiva das quatro fontes online atualiza os mesmos
+quatro destinos. [Análise e proveniência](../validation/layout-skills-20261115/report.md)
+e [núcleo de seleção](frontend-design-skills.md) identificam o conteúdo vigente.
+O bundle layout-skills-20261115.zip preserva fontes originais e licenças; não
+instala runtimes externos nem altera as 67 identidades do catálogo.

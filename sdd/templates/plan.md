@@ -22,5 +22,6 @@ Superfícies afetadas, compatibilidade, migração e recuperação proporcionais
 
 ## Superfícies e estabilização
 
-Justifique superfícies do runner pelos arquivos e consumidores. Colete observações,
-estabilize os seis artefatos, encerre escritores, execute runner e gate com recibo real.
+Justifique superfícies do runner pelos arquivos e consumidores. Identifique responsáveis
+e dependências de encerramento conforme a sequência canônica em
+`docs/development/task-verification.md`.

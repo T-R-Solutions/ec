@@ -130,7 +130,11 @@ As descrições originais em inglês preservam o escopo técnico exato; decisão
 | `workspace-integrity-engineering` | ox / adopt | ADOTAR — integridade de checkout e workspace de jobs, concorrência e limpeza; adaptar sem supor editor multiagente. | Aplicar a checkout em revisão fixa, workspace por tentativa, contenção de caminhos/symlinks, concorrência e limpeza. Não pressupor editor multiagente nem reconstruir Git. |
 | `readme-lifecycle-engineering` | readme / adopt | Create, audit, restructure, and keep repository or package READMEs accurate as software evolves. Use for README entry points, runnable onboarding, documentation splitting, navigation, and drift checks; skip API reference writing or general technical-documentation tasks without a README lifecycle issue. | Procedimento preservado; ponte configurada para o Ec. |
 
-## Conflitos, lacunas e limites de conclusão
+## Conflitos, lacunas e limites observados na adoção de 03/11/2026
+
+A lista abaixo é histórica, inclusive as menções a preparação e ausência de
+manifests. O estado atual pertence a [project.md](../../sdd/project.md) e a
+retenção à [política local](local-state.md); estas observações não instruem retomada.
 
 1. **Filesystem:** as tentativas anteriores retornaram EROFS; a execução autorizada fora do sandbox concluiu a instalação em 2026-11-03. Perfil e pontes agora apontam para `.codex/skills/`. Preparação preservada; descoberta pela interface continua sem observação.
 2. **Estado produto:** inexistem manifests/runtime do Ec. Pesquisa e modelo de leases não são produto; nenhum teste Server/Agent/frontend foi alegado.
@@ -141,3 +145,10 @@ As descrições originais em inglês preservam o escopo técnico exato; decisão
 7. **Exemplo visual:** aplicada a separação AGENTS/docs/sdd/config/tools/skills; não foram criados `application/`, `dist/`, LICENSE ou diretórios de produto vazios só para imitar a captura.
 
 Consulte [instalação](skill-installation.md), [feature de governança](../../sdd/features/governance-adoption/spec.md) e [resultados](../validation/skills-adoption/report.md).
+
+## Fontes online de layout — 15/11/2026
+
+A [análise individual das quatro fontes](../validation/layout-skills-20261115/report.md)
+fundamenta a atualização de design-system, css-layout-engineering, design-review
+e frontend-testing. O catálogo conserva 67 identidades e passa a compartilhar
+um núcleo com precedência ui-ux-pro-max → frontend-design → impeccable → outras.

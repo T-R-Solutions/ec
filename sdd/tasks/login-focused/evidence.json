@@ -1,0 +1,307 @@
+{
+  "schema_version": 2,
+  "environment": "Linux local; Vue/TypeScript; testes focados npm sem download.",
+  "requirements": [
+    {
+      "id": "AC-01",
+      "criterion": "Composição e reflow",
+      "status": "APPROVED",
+      "evidence_ids": [
+        "E-REVIEW",
+        "E-TEST",
+        "E-VISUAL"
+      ]
+    },
+    {
+      "id": "AC-02",
+      "criterion": "Identidade e auth",
+      "status": "APPROVED",
+      "evidence_ids": [
+        "E-REVIEW",
+        "E-TEST",
+        "E-VISUAL"
+      ]
+    },
+    {
+      "id": "AC-03",
+      "criterion": "Teclado e feedback",
+      "status": "APPROVED",
+      "evidence_ids": [
+        "E-REVIEW",
+        "E-TEST",
+        "E-VISUAL"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E-REVIEW",
+      "kind": "inspection",
+      "artifact": "sdd/tasks/login-focused/report.md",
+      "sha256": "20a690cf20980d6fd8817c250ef25f92014c31fb9a1f97fabc57eb34632fd721",
+      "inputs": [
+        {
+          "path": "sdd/tasks/login-focused/spec.md",
+          "sha256": "0cfd027a21e504b91bfe249f16976a7484f98789493ba9b9348e65149b14a5ad",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-focused/plan.md",
+          "sha256": "35fa51d5cd711dbebd685a0622f765b1388a6d25080b12faafe10f77940d3197",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-focused/tasks.md",
+          "sha256": "1b9b4ff49293c2cc0a37cde0b8663a1ff5b5d08936cebcd02aa8f4de291765ac",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-focused/traceability.json",
+          "sha256": "131ba1b46751331e1d9dd2eac2dd39efab00b9620c5c32c2fcf17a9ccd3a451e",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-focused/workflow.json",
+          "sha256": "b53dff44a9552ad31903247f38fd54211cbfb5f58c6a75b6d5239080db7183fc",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/App.vue",
+          "sha256": "a425580344f971bd58e376c59bfdc8c376c1cf7253fdf7c0b5c64d30fa45661f",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/style.css",
+          "sha256": "a930eb263515ff5d441006e9ad68b9b01c2cafafdf66ddf771a029d617375248",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/src/SignIn.vue",
+          "sha256": "dd70f6a2d614d18dc7f1a3017bb32868d268763219f0d9bd7ae4133f788dd9d0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/ui/tokens.css",
+          "sha256": "c105e6cd60399a079db699d2bafa925c89a854a3245f76d3e7c823d9348687d4",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/App.test.ts",
+          "sha256": "6d8c8c47d24d8ad24ceca7c0b0292d6363956b631f5c8054da7e3ff64e2ded87",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/tests/playwright/session.spec.mjs",
+          "sha256": "01918285b2246ba1b033a7b1f96346a3685a90e4f6b193c1cb618f9adff18b9e",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/package.json",
+          "sha256": "fa4e5f8b1e4206a97ef6f7ec240de9351b660d21daf8e1f7f68a94f6648baccb",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/package-lock.json",
+          "sha256": "5ae33646980786210879179df4428d872a44d1c419a93f8c9e21a5e9f0fa6364",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/DESIGN.md",
+          "sha256": "895060f5ef7007b6b4e8164d7eddca996c0a37f51dff9131dc3e758d7a15899e",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/features/first-functional-journey/spec.md",
+          "sha256": "826a03923a3002b1f9c4a9622a5dda9ea68cdeaf8ed786042e7592cb35403914",
+          "role": "implementation"
+        },
+        {
+          "path": "application/integration/tests/e2e/frontend_browser.py",
+          "sha256": "cd13e52d79822bb3ad114d5dc84224efe6bbe84edc479beda2ca079119502acc",
+          "role": "oracle"
+        }
+      ],
+      "command_or_method": "Inspeção implementador e parecer independente /root/login_refactor/review transmitido pelo coordenador",
+      "observed_result": "Revisor independente aprovou código, escopo e quatro capturas atuais sem achados materiais; browser interativo final permanece no runner."
+    },
+    {
+      "id": "E-TEST",
+      "kind": "test",
+      "artifact": ".local/logs/2026-11-16/login-focused-unit.log",
+      "sha256": "db2651bf4d2a694282bdfc974f537d3c5066160b7101ef9b00d81b600985408c",
+      "inputs": [
+        {
+          "path": "sdd/tasks/login-focused/spec.md",
+          "sha256": "0cfd027a21e504b91bfe249f16976a7484f98789493ba9b9348e65149b14a5ad",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-focused/plan.md",
+          "sha256": "35fa51d5cd711dbebd685a0622f765b1388a6d25080b12faafe10f77940d3197",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-focused/tasks.md",
+          "sha256": "1b9b4ff49293c2cc0a37cde0b8663a1ff5b5d08936cebcd02aa8f4de291765ac",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-focused/traceability.json",
+          "sha256": "131ba1b46751331e1d9dd2eac2dd39efab00b9620c5c32c2fcf17a9ccd3a451e",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-focused/workflow.json",
+          "sha256": "b53dff44a9552ad31903247f38fd54211cbfb5f58c6a75b6d5239080db7183fc",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/App.vue",
+          "sha256": "a425580344f971bd58e376c59bfdc8c376c1cf7253fdf7c0b5c64d30fa45661f",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/style.css",
+          "sha256": "a930eb263515ff5d441006e9ad68b9b01c2cafafdf66ddf771a029d617375248",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/src/SignIn.vue",
+          "sha256": "dd70f6a2d614d18dc7f1a3017bb32868d268763219f0d9bd7ae4133f788dd9d0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/ui/tokens.css",
+          "sha256": "c105e6cd60399a079db699d2bafa925c89a854a3245f76d3e7c823d9348687d4",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/App.test.ts",
+          "sha256": "6d8c8c47d24d8ad24ceca7c0b0292d6363956b631f5c8054da7e3ff64e2ded87",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/tests/playwright/session.spec.mjs",
+          "sha256": "01918285b2246ba1b033a7b1f96346a3685a90e4f6b193c1cb618f9adff18b9e",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/package.json",
+          "sha256": "fa4e5f8b1e4206a97ef6f7ec240de9351b660d21daf8e1f7f68a94f6648baccb",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/package-lock.json",
+          "sha256": "5ae33646980786210879179df4428d872a44d1c419a93f8c9e21a5e9f0fa6364",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/DESIGN.md",
+          "sha256": "895060f5ef7007b6b4e8164d7eddca996c0a37f51dff9131dc3e758d7a15899e",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/features/first-functional-journey/spec.md",
+          "sha256": "826a03923a3002b1f9c4a9622a5dda9ea68cdeaf8ed786042e7592cb35403914",
+          "role": "implementation"
+        }
+      ],
+      "command_or_method": "npm test --prefix application/server/frontend",
+      "observed_result": "30 testes em 7 arquivos PASS, exit0; typecheck/build também exit0 em logs próprios."
+    },
+    {
+      "id": "E-VISUAL",
+      "kind": "test",
+      "artifact": ".local/logs/2026-11-16/login-focused-visual.log",
+      "sha256": "57de219f05288c79cc3757546657512fbad89d0b1d5294fe73ddb0e775db17be",
+      "inputs": [
+        {
+          "path": "sdd/tasks/login-focused/spec.md",
+          "sha256": "0cfd027a21e504b91bfe249f16976a7484f98789493ba9b9348e65149b14a5ad",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-focused/plan.md",
+          "sha256": "35fa51d5cd711dbebd685a0622f765b1388a6d25080b12faafe10f77940d3197",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-focused/tasks.md",
+          "sha256": "1b9b4ff49293c2cc0a37cde0b8663a1ff5b5d08936cebcd02aa8f4de291765ac",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-focused/traceability.json",
+          "sha256": "131ba1b46751331e1d9dd2eac2dd39efab00b9620c5c32c2fcf17a9ccd3a451e",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-focused/workflow.json",
+          "sha256": "b53dff44a9552ad31903247f38fd54211cbfb5f58c6a75b6d5239080db7183fc",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/App.vue",
+          "sha256": "a425580344f971bd58e376c59bfdc8c376c1cf7253fdf7c0b5c64d30fa45661f",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/style.css",
+          "sha256": "a930eb263515ff5d441006e9ad68b9b01c2cafafdf66ddf771a029d617375248",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/src/SignIn.vue",
+          "sha256": "dd70f6a2d614d18dc7f1a3017bb32868d268763219f0d9bd7ae4133f788dd9d0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/ui/tokens.css",
+          "sha256": "c105e6cd60399a079db699d2bafa925c89a854a3245f76d3e7c823d9348687d4",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/App.test.ts",
+          "sha256": "6d8c8c47d24d8ad24ceca7c0b0292d6363956b631f5c8054da7e3ff64e2ded87",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/tests/playwright/session.spec.mjs",
+          "sha256": "01918285b2246ba1b033a7b1f96346a3685a90e4f6b193c1cb618f9adff18b9e",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/package.json",
+          "sha256": "fa4e5f8b1e4206a97ef6f7ec240de9351b660d21daf8e1f7f68a94f6648baccb",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/package-lock.json",
+          "sha256": "5ae33646980786210879179df4428d872a44d1c419a93f8c9e21a5e9f0fa6364",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/DESIGN.md",
+          "sha256": "895060f5ef7007b6b4e8164d7eddca996c0a37f51dff9131dc3e758d7a15899e",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/features/first-functional-journey/spec.md",
+          "sha256": "826a03923a3002b1f9c4a9622a5dda9ea68cdeaf8ed786042e7592cb35403914",
+          "role": "implementation"
+        },
+        {
+          "path": "application/integration/tests/e2e/frontend_browser.py",
+          "sha256": "cd13e52d79822bb3ad114d5dc84224efe6bbe84edc479beda2ca079119502acc",
+          "role": "oracle"
+        }
+      ],
+      "command_or_method": "Browser harness via /tmp/ec-login-focused-static.py; inspeção das quatro PNGs por view_image",
+      "observed_result": "Chromium158, 1440x1000/390x844/320x480 DPR1; sem overflow horizontal, CTA alcançável via rolagem. exit0."
+    }
+  ],
+  "limitations": [
+    "Sem certificação WCAG integral ou leitor de tela.",
+    "Captura independente com login vazio tema claro; jornada auth atual depende runner e gate final."
+  ]
+}

@@ -22,6 +22,7 @@ A pesquisa TeamCity permanece histórica: JSON e UI tardia nela descritos foram 
 | [AGENTS.md](../AGENTS.md) | Entrada, convenções do repositório e encaminhamento às políticas |
 | [Estado do projeto](../sdd/project.md) | Implementação observada e pendências; sem histórico acumulado de estados contraditórios |
 | [Workflow SDD](../sdd/workflow.md) | Rotas, execução e retomada |
+| [Procedimento de agentes](development/codex-agents.md) | Perfis, delegação, responsabilidades e independência dos contextos |
 | [Contrato das pontes](../sdd/chain/README.md) | Seleção e contribuição das skills aos artefatos |
 | [Evidência](../sdd/evidence.md) | Estados, rastreabilidade e vínculos por conteúdo |
 | [Verificação](development/task-verification.md) | Acionamento de scripts e autorização da tarefa de verificação |

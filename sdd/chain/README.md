@@ -41,6 +41,22 @@ Auxiliares recebem a questão não resolvida, IDs pertinentes, fatos, hipóteses
 restrições e evidência necessária, dentro da autorização existente. Esta consulta
 não cria uma cadeia obrigatória nem determina criação de subagentes.
 
+## Resolver sobreposição
+
+Uma mesma tarefa pode tocar várias especialidades. Escolha a primária pela
+responsabilidade que muda e formule a questão restante antes de carregar uma
+auxiliar. Exemplo: sintoma de overflow pede CSS; composição nova pede design-system;
+comprovar teclado pede evidência de acessibilidade. Compartilhar critérios não
+obriga repetir procedimentos nem selecionar todas as skills envolvidas.
+
+Antes de consolidar texto, identifique sua função: metadados exigidos pelos
+consumidores e encaminhamentos portáteis podem repetir identidade; regras de
+produto, execução e aceite pertencem às autoridades indicadas na constituição.
+Uma ponte transporta contribuição ao SDD, não redefine método nem precedência.
+Se duas instruções vigentes conflitarem, resolva a autoridade e o escopo antes
+de editar os consumidores. Relatos datados conservam a observação original;
+a retomada usa os contratos atuais, sem renovar hashes históricos.
+
 ## Manutenção
 
 Cada ponte conserva apenas metadados de localização e contribuições específicas.

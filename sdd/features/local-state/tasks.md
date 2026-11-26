@@ -1,5 +1,11 @@
 # Tarefas — 11/11/2026
 
+> Retomada: as seções datadas preservam decisões e observações da época.
+> Execução, autorização e aceite atuais seguem a
+> [política de verificação](../../../docs/development/task-verification.md).
+> Instruções antigas de aguardar commit/pergunta ou usar comandos substituídos
+> não regem novas execuções. Este aviso não renova evidências nem aprova critérios.
+
 - T001 / REQ-01: inventário, classificação e limpeza realizados; originais
   conservados em destinos canônicos, sem nova cópia de segurança.
 - T002 / REQ-02, depende T001: runner, temporários, binários dos harnesses e

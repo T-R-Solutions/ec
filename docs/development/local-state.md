@@ -53,6 +53,7 @@ proveniência; o ZIP original visual foi movido para
 `docs/design/sources/ec-signal-visual.zip`. São entradas canônicas, sem extração
 duplicada. A instalação vigente está somente em `.codex/skills/`.
 
-[Registro da mudança](../validation/local-state-20261111/report.md).
-Suíte, testes e validadores não foram executados; seguir
-[task-verification.md](task-verification.md).
+O [registro de 11/11/2026](../validation/local-state-20261111/report.md) conserva
+as observações e verificações ausentes naquela mudança. Execuções e aceites
+posteriores seguem [task-verification.md](task-verification.md); esta política
+não mantém um estado global de aprovação de testes.

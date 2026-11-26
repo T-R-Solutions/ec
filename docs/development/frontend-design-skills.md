@@ -1,5 +1,23 @@
 # Skills para design e frontend
 
+## Núcleo de layout vigente
+
+Para composição e decisões visuais, carregue o
+núcleo compartilhado em
+`.codex/skills/design-system/references/layout-core.md` (caminho desde a raiz Ec)
+pela skill pertinente. A precedência entre métodos é **ui-ux-pro-max →
+frontend-design → impeccable → taste e outras regras**. Instruções vigentes,
+permissões, normas Ec e requisitos de acessibilidade continuam governando o produto.
+Aplique somente a parte necessária ao problema; uma correção CSS não exige novo
+sistema visual nem execução de outras skills.
+
+A [análise das quatro fontes online](../validation/layout-skills-20261115/report.md)
+registra revisões, licenças, contribuições, conflitos e limitações. Os métodos
+foram integrados nas quatro skills existentes; os CLIs e hooks externos não foram
+instalados.
+
+## Integração anterior
+
 A manutenção de 11/11/2026 incorpora métodos úteis do pacote
 SKILLS-DESIGN-v4.0.0 em quatro skills existentes. O catálogo continua com 67
 skills. Nenhuma das 11 entradas Ox foi instalada como skill adicional.
@@ -9,6 +27,7 @@ skills. Nenhuma das 11 entradas Ox foi instalada como skill adicional.
 
 | Problema concreto | Skill / referência a carregar |
 | --- | --- |
+| Direção visual de uma tela ou composição | `design-system` → `references/layout-core.md`, respeitando o contrato existente |
 | Tokens, aliases, overrides, categorias ou estados de componentes | `design-system` → `references/visual-token-migration.md` |
 | Fontes, pesos, fallback, ícones ou acabamento | `design-system` → `references/typography-and-finish.md` |
 | Tarefa confusa, hierarquia ou decisão de design | `design-review` → `references/review-method.md` |
@@ -27,8 +46,7 @@ As duas normas Ec em `docs/` e o
 [DESIGN.md do frontend](../../application/server/frontend/DESIGN.md) contêm a
 identidade, paleta, fontes, composição e decisões do produto. As skills contêm
 método reutilizável: não fixam IBM Plex, frameworks, cores, medidas ou nove áreas
-como requisito universal. O DESIGN.md recebido continua preservado na extração
-identificada pelo contrato frontend.
+como requisito universal. A proveniência do material recebido e sua adaptação pertencem ao contrato frontend.
 
 Exemplos de uso, não ensaios executados:
 
@@ -51,9 +69,6 @@ observada são afirmações diferentes.
 O ZIP recebido foi preservado e copiado sem modificação para
 `config/governance/sources/SKILLS-DESIGN-v4.0.0.zip`, a partir da raiz. O perfil
 registra a fonte suplementar e as adaptações dos quatro destinos; `origin` e
-`source_files` continuam descrevendo suas fontes originais. A instalação vigente permanece em `.codex/skills/`; baseline duplicada e
-`previous.zip` foram removidos pela política posterior. Consulte o [procedimento de manutenção](skill-installation.md).
-
-Desde a política de 11/11/2026, a baseline duplicada e arquivos de backup foram
-removidos. Manutenções futuras alteram o pacote instalado e o perfil; recuperação
-usa histórico Git/GitHub. Os bundles conservam apenas as fontes originais.
+`source_files` continuam descrevendo suas fontes originais. A instalação, atualização e recuperação seguem o
+[procedimento de manutenção](skill-installation.md); retenção segue a
+[política de estado local](local-state.md).

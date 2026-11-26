@@ -125,12 +125,11 @@ executam cenários com oráculos; validadores confrontam critérios e evidência
 O orquestrador integra documentos/observações comuns e resolve transferências de
 dono explicitamente. Relato de implementador é pista, não substituto de prova.
 
-Após encerrar escritores, estabilize artefatos e evidências, coordene um executor
-do runner final nas superfícies justificadas e envie o recibo real ao validador.
-O validador executa a entrada da política canônica, escolhendo `--task` para
-registro delimitado ou `--feature` para aceite agregado. Se entradas mudaram,
-corrija e repita as verificações afetadas; nenhum resultado antigo é renovado
-apenas recalculando hashes. Aprovação exige gate atual.
+O coordenador acompanha a
+[sequência canônica de estabilização e aceite](task-verification.md#estabilização-e-responsabilidades-no-aceite):
+atribui executor do runner, entrega o recibo ao validador independente e encaminha
+rejeições à etapa responsável. O validador confronta critérios e evidências no
+escopo atribuído; não altera implementação ou registros para aprovar a própria revisão.
 
 Devolva resultado, arquivos, verificações realmente executadas, recibo/exit do gate
 e limitações. Bloqueio indica causa, impacto e condição exata de retomada. Pedido

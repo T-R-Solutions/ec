@@ -87,9 +87,8 @@ bash scripts/accept-task.sh --feature sdd/features/NOME --run .local/logs/AAAA-M
 ```
 
 Substitua placeholders por caminhos reais. O recibo fica fora do workflow para
-não criar ciclo de hashes. Primeiro observe testes/revisão, estabilize documentos
-e evidence, encerre escritores e execute o runner final. O validador recebe o
-recibo real e executa o gate sem alterar entradas.
+não criar ciclo de hashes. A ordem de coleta, estabilização, execução e aceite
+pertence à [sequência canônica](../docs/development/task-verification.md#estabilização-e-responsabilidades-no-aceite).
 
 ## Inventário de aceite
 

@@ -74,15 +74,9 @@ Concluir depende dos critérios aplicáveis e de lacunas explícitas, não da ex
 de documentos, do fim do contexto ou de uma ferramenta retornar sem erro.
 
 
-## Encerramento obrigatório — 14/11/2026
+## Encerramento
 
-Análise, planejamento, implementação, revisão, teste e validação são obrigatórios
-para alterações. Registre as cinco etapas do gate (`validation` inclui teste e
-comparação com critérios), execute a entrada de aceite da política canônica e
-só declare conclusão com aprovação atual. Revisão examina contratos, consumidores
-e critérios; teste executa cenários; validação decide com base nos resultados.
-Finalize documentos e observações, encerre escritores e execute o runner das
-superfícies justificadas. Passe o recibo real ao validador para o gate. Qualquer
-entrada alterada exige nova observação/verificação afetada e novo recibo.
-Falhas voltam à análise/correção pertinente, sem reiniciar trabalho válido.
-Pedido de status não cancela a tarefa. Bloqueio não equivale a conclusão.
+Aplique a [sequência canônica de estabilização e aceite](../docs/development/task-verification.md#estabilização-e-responsabilidades-no-aceite).
+O workflow organiza o trabalho; o contrato de evidência define os registros;
+a política de verificação decide execução e conclusão. Para papéis e contextos
+independentes, use o [procedimento de agentes](../docs/development/codex-agents.md).

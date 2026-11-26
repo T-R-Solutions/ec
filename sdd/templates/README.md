@@ -11,11 +11,9 @@ critério UNVERIFIED, sem evidências inventadas, feature ilustrativa sem aprova
 Para tarefa, adapte workflow para `kind: task` com relações existentes, cobertura,
 justificativa e revisão. Veja [contrato completo](../evidence.md).
 
-1. Defina critérios, cenários/oráculos, decisões/riscos, dependências e dono por arquivo.
-2. Colete testes/revisão com inputs realmente observados; preencha evidence e etapas.
-3. Estabilize todos os documentos/evidências e encerre escritores.
-4. Execute runner nas superfícies justificadas; entregue recibo real ao validador.
-5. Execute gate --task ou --feature; alteração posterior exige nova verificação.
+Para preencher os artefatos, siga o [workflow](../workflow.md); para estabilizar
+entradas e obter aceite, siga a
+[sequência canônica](../../docs/development/task-verification.md#estabilização-e-responsabilidades-no-aceite).
 
 Modelos não são evidência. Não executar placeholders nem atribuir APPROVED só
 porque o JSON é válido. Prosa nova segue [AGENTS.md](../../AGENTS.md).

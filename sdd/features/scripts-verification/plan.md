@@ -1,5 +1,11 @@
 # Plano — rota completa
 
+> Retomada: as seções datadas preservam decisões e observações da época.
+> Execução, autorização e aceite atuais seguem a
+> [política de verificação](../../../docs/development/task-verification.md).
+> Instruções antigas de aguardar commit/pergunta ou usar comandos substituídos
+> não regem novas execuções. Este aviso não renova evidências nem aprova critérios.
+
 ## Reparação do run-SNe1BAXu — 12/11/2026
 
 Pedido vigente autoriza análise, implementação, testes e validação sem commit.

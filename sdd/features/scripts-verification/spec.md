@@ -1,5 +1,11 @@
 # Especificação — scripts e encerramento Ec
 
+> Retomada: as seções datadas preservam decisões e observações da época.
+> Execução, autorização e aceite atuais seguem a
+> [política de verificação](../../../docs/development/task-verification.md).
+> Instruções antigas de aguardar commit/pergunta ou usar comandos substituídos
+> não regem novas execuções. Este aviso não renova evidências nem aprova critérios.
+
 - REQ-01: remover componentes importados sem consumidor, preservando origem, licenças e observações históricas.
 - AC-01 → REQ-01: inventário por conteúdo cobre todos os arquivos originais de scripts, decisões/grupos justificam remoções e não há referências operacionais quebradas.
 - REQ-02: entrada proporcional executa comandos reais, sem instalações implícitas, com seleção/cwd/saídas e logs honestos.

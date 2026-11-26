@@ -18,3 +18,6 @@ Aplicação aos artefatos: [contrato comum das pontes](README.md).
 | Tasks | Inspect actual interfaces and report reproducible findings with limitations. |
 
 Questão auxiliar, se permanecer em aberto: `design-system` — Which shared component contract causes the observed keyboard failure?
+
+Para selecionar métodos visuais e localizar seu núcleo comum, use o
+[guia de seleção](../../docs/development/frontend-design-skills.md).

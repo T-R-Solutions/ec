@@ -1,0 +1,119 @@
+{
+  "schema_version": 2,
+  "environment": "Linux; inspeção independente atual do CSS e contratos",
+  "requirements": [
+    {
+      "id": "AC-01",
+      "criterion": "REQ-01",
+      "status": "APPROVED",
+      "evidence_ids": [
+        "E-REVIEW"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E-REVIEW",
+      "kind": "inspection",
+      "command_or_method": "Revisão independente e comparação por hash restaurando declaração removida",
+      "observed_result": "Somente borda superior removida; escopo e critério aprovados.",
+      "artifact": "sdd/tasks/login-no-top-border/report.md",
+      "sha256": "f96d2ea3c8319fd504f7a9909a38cf565ce9c1e0e44a4a783e433f3c9144ec51",
+      "inputs": [
+        {
+          "path": "application/server/frontend/src/app/style.css",
+          "sha256": "2593f33ec5ad671dd8736d627d6c62f332a67c90ef6aa007d0871c60032e54a7",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/DESIGN.md",
+          "sha256": "b0daec8fa28847734b44e0862403e4caf10453b01c27b22a130a30e51e065731",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-no-top-border/spec.md",
+          "sha256": "9b012d875c735f905232dec02b2568e3652d8587f03e30550c093d8c5ab34b6e",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-no-top-border/plan.md",
+          "sha256": "18e7455de6857c0c24466b8c29b36498b8b07d13292c7cf92c1930b2143773f2",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-no-top-border/tasks.md",
+          "sha256": "defda7496dbbfe95cad4fac0e7015e39a761320b891902d828616a4b2ec1d9fc",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-no-top-border/traceability.json",
+          "sha256": "b8990f74b9796bd333a61f50d772ed17a43e158d82fb9753f7456448ef5c8f7c",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-no-top-border/workflow.json",
+          "sha256": "43badb29e052d668ec8ac0ec7fdd8f3ad99f6315476a6b4445552a93d62cad4f",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/features/first-functional-journey/spec.md",
+          "role": "implementation",
+          "sha256": "826a03923a3002b1f9c4a9622a5dda9ea68cdeaf8ed786042e7592cb35403914"
+        }
+      ]
+    },
+    {
+      "id": "E-TEST",
+      "kind": "test",
+      "command_or_method": "npm test",
+      "observed_result": "30 testes aprovados",
+      "artifact": ".local/logs/2026-11-16/login-no-top-border-unit.log",
+      "sha256": "7e8f52aa661892d606dcfd1aff83e8129cbbb5af1141f7f3e27ae94244548cb2",
+      "inputs": [
+        {
+          "path": "application/server/frontend/src/app/style.css",
+          "sha256": "2593f33ec5ad671dd8736d627d6c62f332a67c90ef6aa007d0871c60032e54a7",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/DESIGN.md",
+          "sha256": "b0daec8fa28847734b44e0862403e4caf10453b01c27b22a130a30e51e065731",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-no-top-border/spec.md",
+          "sha256": "9b012d875c735f905232dec02b2568e3652d8587f03e30550c093d8c5ab34b6e",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-no-top-border/plan.md",
+          "sha256": "18e7455de6857c0c24466b8c29b36498b8b07d13292c7cf92c1930b2143773f2",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-no-top-border/tasks.md",
+          "sha256": "defda7496dbbfe95cad4fac0e7015e39a761320b891902d828616a4b2ec1d9fc",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-no-top-border/traceability.json",
+          "sha256": "b8990f74b9796bd333a61f50d772ed17a43e158d82fb9753f7456448ef5c8f7c",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/login-no-top-border/workflow.json",
+          "sha256": "43badb29e052d668ec8ac0ec7fdd8f3ad99f6315476a6b4445552a93d62cad4f",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/features/first-functional-journey/spec.md",
+          "role": "implementation",
+          "sha256": "826a03923a3002b1f9c4a9622a5dda9ea68cdeaf8ed786042e7592cb35403914"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Aceite final depende do runner atual e gate independente."
+  ]
+}

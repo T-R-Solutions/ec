@@ -1,0 +1,2235 @@
+{
+  "schema_version": 2,
+  "environment": "Linux local; Chromium158 Docker; Server Rust/PostgreSQL real; npm unit\u00e1rios. Sem downloads.",
+  "requirements": [
+    {
+      "id": "AC-01",
+      "criterion": "REQ-01",
+      "status": "APPROVED",
+      "evidence_ids": [
+        "E-REVIEW",
+        "E-TEST",
+        "E-BACKEND",
+        "E-BROWSER",
+        "E-VISUAL"
+      ]
+    },
+    {
+      "id": "AC-02",
+      "criterion": "REQ-02",
+      "status": "APPROVED",
+      "evidence_ids": [
+        "E-REVIEW",
+        "E-TEST",
+        "E-BACKEND",
+        "E-BROWSER",
+        "E-VISUAL"
+      ]
+    },
+    {
+      "id": "AC-03",
+      "criterion": "REQ-03",
+      "status": "APPROVED",
+      "evidence_ids": [
+        "E-REVIEW",
+        "E-TEST",
+        "E-BACKEND",
+        "E-BROWSER",
+        "E-VISUAL"
+      ]
+    },
+    {
+      "id": "AC-04",
+      "criterion": "REQ-04",
+      "status": "APPROVED",
+      "evidence_ids": [
+        "E-REVIEW",
+        "E-TEST",
+        "E-BACKEND",
+        "E-BROWSER",
+        "E-VISUAL"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E-REVIEW",
+      "kind": "inspection",
+      "artifact": "sdd/tasks/post-login-home/report.md",
+      "sha256": "8b4fdb61fc6606af2d74cd16c0ee0997cfabc3239eaa0e6ecfe894a77f8a341d",
+      "inputs": [
+        {
+          "path": "application/integration/tests/e2e/frontend_browser.py",
+          "sha256": "2dae128bd5b7e8e0b5d600fcca136e070f1bad5c98d7bc760af3d8171d2f1475",
+          "role": "implementation"
+        },
+        {
+          "path": "application/integration/tests/integration/agent_http.py",
+          "sha256": "1f73692778fc6d8e023ac2436db8814112737fec2c57cea956f7ca6dae3b365b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/integration/tests/integration/orchestration_http.py",
+          "sha256": "fe6772caeb64d349fda97b1a6cf3c1e2966383b8add7b969ec255e61e36dd39a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/Cargo.lock",
+          "sha256": "45f57aba037084a532e6814c16b48aefe37020ec42ac0bf79d813e59671f0803",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/Cargo.toml",
+          "sha256": "c680d36a1fc010063b11783ee1ef5e4582b51709f03f703f8262abbac4235b58",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/main.rs",
+          "sha256": "026a011d5bdcf9e50934a57d8864c163130ea77fbaaf32cc4c1eeb4372b18827",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/admin.rs",
+          "sha256": "3d5e25cf0ba9f6d67c84e09918e3840aa4f1286fde0d93916f1877b5f1d45a6a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/agents.rs",
+          "sha256": "be1070a7f5ca2952fce20a1df0a39b5da929a7b7e6acdf181ac05464831190a6",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/http.rs",
+          "sha256": "7987081f337b3921598f75b9b3c4263c82e9fe8d9b979536e538c2f61e6df2f6",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/login.rs",
+          "sha256": "55c0b9fe2a4edb5ed2519c91e380f054cab2a20b4a21d3c1d41036fd233b399b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/projects.rs",
+          "sha256": "0d3fcca559a9ed90ee74d5c6afc2c650b6c7ab27bd32b51c784cc6ebe691950c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/protocol.rs",
+          "sha256": "06bf32c38471cecf534a309571e9374d301acc0de2b850de5beb92f4682ac987",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service.rs",
+          "sha256": "f3291305e09bdfdb728df25c9b9c7555ee75ef1e6d13b843437877a2dec4168a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service_tests.rs",
+          "sha256": "cfb57577d51a7a73bd46e44c86fd942ee2664c7ec22b37a90c47dbe350360ae0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/migrations/005_project_activity.sql",
+          "sha256": "1733bdbca99ae28425896366ad2bc71d1cc231c3f48c165dcb24e258b6505256",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/tests/password_login_http.py",
+          "sha256": "2914bcabef6183512f2565fcfda22e1afdedda61431d034fedb4cb450a0ba00a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/DESIGN.md",
+          "sha256": "c78136b28f7103aaf62a10ae44aff57b4a75114738744a53e27e23efa2fa5193",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/package-lock.json",
+          "sha256": "5ae33646980786210879179df4428d872a44d1c419a93f8c9e21a5e9f0fa6364",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/package.json",
+          "sha256": "fa4e5f8b1e4206a97ef6f7ec240de9351b660d21daf8e1f7f68a94f6648baccb",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/App.test.ts",
+          "sha256": "0b98467c3a440cebb67dc8f0b846345fd29490faf1e723404f4ea7fcd22a0a7c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/App.vue",
+          "sha256": "2e05128e198d33d1fcfecb1f42aaa0e8b04e043b13b891c187fa782be933032e",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/README.md",
+          "sha256": "93d459a8ee92b64d84ae0adb48fa670d010b692b142a554454fe3870de0a9d6b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/contrast.test.ts",
+          "sha256": "b8ecc05d174911570adcef7086302b14c8079d2832ac2655413ac1cbd8789608",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/main.ts",
+          "sha256": "0a333f20c86caf275eb09cd70949f88a71911dcb67c7db0d878169152389d7a9",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/style.css",
+          "sha256": "a2fc622476b27211d5069fde6eb3c943e93e84c5eecb9883a2decb2dcb6fbb8c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/README.md",
+          "sha256": "04d3fe64644d6f2c15556630ba1592d431113efd31feb6f4e04c67ed966b40f7",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/src/SignIn.vue",
+          "sha256": "56a534a1cc1600dec334d54743ab4d39b6631e9c222f259e692f58f64df1d29b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/src/index.ts",
+          "sha256": "868afd3555b4f818e838dacdf473d95bfa7fe191503cbe3269fe5602da60d6a0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/src/session.test.ts",
+          "sha256": "87d6e2436ce5f6e9209a59186df346c576d483c6097f85f82cad70a018980510",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/README.md",
+          "sha256": "217cdaabd98f421cb026bc2955ac760a38a22607867a1666b1145bf807061ab7",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/README.md",
+          "sha256": "62c261058ad4fa076599251f8cbfb3a630a41c3d508061c2fd7c1605463466e0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/drafts.test.ts",
+          "sha256": "0ba879744b269765d917b5ab1f44d68ebcb4de1fdcb2dc787c355e68fe5d49d0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/drafts.ts",
+          "sha256": "61a682e0818cf994503b16008d31bfd0a1b4700bce4793a470435156360aacf5",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/index.ts",
+          "sha256": "b40c7a402fe9b5cc6c22cf1123f65237d4f8931567451c7d7d7baba7c96d1c8a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/model.test.ts",
+          "sha256": "8c4bbc8142fd0914c3bac677326db32d3de53af4b1cdbd89f238199c7ae8a163",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/model.ts",
+          "sha256": "8c6a825a72645071e4a73bd19d09a0eb7714ae3ecc2372c8ffa34e440d44e06a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/README.md",
+          "sha256": "48f9be0ace178beb26d9fc387ee272471e7de44e7c617fed7c6069fce6459241",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/README.md",
+          "sha256": "b354ca821a543065130f75ab74ed245e6156406a92bd8d31389672493bf2037c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/infrastructure/README.md",
+          "sha256": "ee137bf6ae6da623b0983f1cb7e6f4d4cbc3d37ff0daac3a7a3bfae7c26f9d96",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/infrastructure/src/index.ts",
+          "sha256": "b516fa981589437bb8879b9eabd593a37059f5790cdf1af9ca61bfdce862ef8a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/infrastructure/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/README.md",
+          "sha256": "929b20029a76d0653862f530dd6bf67a1ce38e6fc68c3e505b4a4346698e36b5",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/README.md",
+          "sha256": "6cf16e7fcee3975396e582fa50ae26001533ca1718d45951a545b844d80aaa7a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/src/Home.test.ts",
+          "sha256": "ad4e31b72bc19785ec750639129f8dd0762a9fa2218772578b216d7a5e3975e2",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/src/Home.vue",
+          "sha256": "053c7a0506e1a214f12b2150efe6bae6e31bdd7de4b7344e4c6bb6883cb8d8eb",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/src/index.ts",
+          "sha256": "31cdb284582e7912889c929eeb888d27305d36714b369390e16bdb2ac923795e",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/README.md",
+          "sha256": "cf9f5f16d12dfa9ea148e8e235a37a6f04f0363a01dc5aadc54e9458b33146a7",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/src/bytes.test.ts",
+          "sha256": "5d74f664ca9049631e2ee6080db0121e054814e967d5520fda0b06b111e05528",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/src/bytes.ts",
+          "sha256": "853b1952d2a2bed93beb78e716f7fa4bd08488e9c4add767a7a7a7c2f938f268",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/src/index.ts",
+          "sha256": "a9078b37102270bdc1667ff272b330ccc0c701ae0deed24c1b79011bcbc53954",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/README.md",
+          "sha256": "2f3d320ee45a9da7521b02e38ed0ca5ebb5afaf68f52c3baca4657c24fd7c056",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/api.test.ts",
+          "sha256": "bcb3c5babe693192c23b6e98615ac3476eee4b9e2cde8c460d92d264dacd26d0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/api.ts",
+          "sha256": "d1e6153897cd912b5a396c96c1b2ba60752f0b398a4d7562f879e5dd82890f10",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/ui/Icon.vue",
+          "sha256": "ae91595b8f0fc4e77a950ccf04f456f6f314b7e1a521807c990f397bab9a5589",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/ui/tokens.css",
+          "sha256": "c105e6cd60399a079db699d2bafa925c89a854a3245f76d3e7c823d9348687d4",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/tests/playwright/session.spec.mjs",
+          "sha256": "f348dee3440bd3d8767f66cd95f7e275862fb4ee73781533a78c8f4299ccd758",
+          "role": "implementation"
+        },
+        {
+          "path": "docs/development/publication.md",
+          "sha256": "f463fc1dee2d0aa7bc928f776194c8dea2e23938644e2f0537fb03bdf62254ee",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/features/first-functional-journey/spec.md",
+          "sha256": "826a03923a3002b1f9c4a9622a5dda9ea68cdeaf8ed786042e7592cb35403914",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/plan.md",
+          "sha256": "80ec7415d53eaee8e49f84883c02e6163ea85d78424c5687e1657ebe2b96c79b",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/report.md",
+          "sha256": "8b4fdb61fc6606af2d74cd16c0ee0997cfabc3239eaa0e6ecfe894a77f8a341d",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/spec.md",
+          "sha256": "59d1299aefd6305ce48d23a187822aa0c39f086e8f962a1e2d4d00bc7e08ccc1",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/tasks.md",
+          "sha256": "55efe4bfecef190628373d72b68eda3219c819effd7ad90885f8ada9ed10700f",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/traceability.json",
+          "sha256": "52381d69c870d52910c7d8ccfaef7ba535ffde552e8b924406c2700de50cad6d",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/workflow.json",
+          "sha256": "9f78bcd2a35216da4292a14843ea3e1ccabc8b81b527447866357d7d28219ea9",
+          "role": "implementation"
+        },
+        {
+          "path": "scripts/config/automation.json",
+          "sha256": "bd6f25019594899052167bf7d67e94a3e02857948f6ec8a0e5cb95591453f94e",
+          "role": "configuration"
+        }
+      ],
+      "command_or_method": "Revis\u00e3o independente de c\u00f3digo/escopo e capturas por review_home",
+      "observed_result": "Sem achados materiais ap\u00f3s corre\u00e7\u00f5es; superf\u00edcies e recorte aprovados. Reobserva\u00e7\u00e3o ap\u00f3s corre\u00e7\u00e3o dos or\u00e1culos: 16/11/2026; nova execu\u00e7\u00e3o focal e revis\u00e3o dos inputs afetados."
+    },
+    {
+      "id": "E-TEST",
+      "kind": "test",
+      "artifact": ".local/logs/2026-11-16/home-unit-reobserved.log",
+      "sha256": "77cfaaff9f45456f556399640d4423e7f72bbd6bea671c7b93fae38f374f238b",
+      "inputs": [
+        {
+          "path": "application/integration/tests/e2e/frontend_browser.py",
+          "sha256": "2dae128bd5b7e8e0b5d600fcca136e070f1bad5c98d7bc760af3d8171d2f1475",
+          "role": "implementation"
+        },
+        {
+          "path": "application/integration/tests/integration/agent_http.py",
+          "sha256": "1f73692778fc6d8e023ac2436db8814112737fec2c57cea956f7ca6dae3b365b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/integration/tests/integration/orchestration_http.py",
+          "sha256": "fe6772caeb64d349fda97b1a6cf3c1e2966383b8add7b969ec255e61e36dd39a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/Cargo.lock",
+          "sha256": "45f57aba037084a532e6814c16b48aefe37020ec42ac0bf79d813e59671f0803",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/Cargo.toml",
+          "sha256": "c680d36a1fc010063b11783ee1ef5e4582b51709f03f703f8262abbac4235b58",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/main.rs",
+          "sha256": "026a011d5bdcf9e50934a57d8864c163130ea77fbaaf32cc4c1eeb4372b18827",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/admin.rs",
+          "sha256": "3d5e25cf0ba9f6d67c84e09918e3840aa4f1286fde0d93916f1877b5f1d45a6a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/agents.rs",
+          "sha256": "be1070a7f5ca2952fce20a1df0a39b5da929a7b7e6acdf181ac05464831190a6",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/http.rs",
+          "sha256": "7987081f337b3921598f75b9b3c4263c82e9fe8d9b979536e538c2f61e6df2f6",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/login.rs",
+          "sha256": "55c0b9fe2a4edb5ed2519c91e380f054cab2a20b4a21d3c1d41036fd233b399b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/projects.rs",
+          "sha256": "0d3fcca559a9ed90ee74d5c6afc2c650b6c7ab27bd32b51c784cc6ebe691950c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/protocol.rs",
+          "sha256": "06bf32c38471cecf534a309571e9374d301acc0de2b850de5beb92f4682ac987",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service.rs",
+          "sha256": "f3291305e09bdfdb728df25c9b9c7555ee75ef1e6d13b843437877a2dec4168a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service_tests.rs",
+          "sha256": "cfb57577d51a7a73bd46e44c86fd942ee2664c7ec22b37a90c47dbe350360ae0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/migrations/005_project_activity.sql",
+          "sha256": "1733bdbca99ae28425896366ad2bc71d1cc231c3f48c165dcb24e258b6505256",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/tests/password_login_http.py",
+          "sha256": "2914bcabef6183512f2565fcfda22e1afdedda61431d034fedb4cb450a0ba00a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/DESIGN.md",
+          "sha256": "c78136b28f7103aaf62a10ae44aff57b4a75114738744a53e27e23efa2fa5193",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/package-lock.json",
+          "sha256": "5ae33646980786210879179df4428d872a44d1c419a93f8c9e21a5e9f0fa6364",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/package.json",
+          "sha256": "fa4e5f8b1e4206a97ef6f7ec240de9351b660d21daf8e1f7f68a94f6648baccb",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/App.test.ts",
+          "sha256": "0b98467c3a440cebb67dc8f0b846345fd29490faf1e723404f4ea7fcd22a0a7c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/App.vue",
+          "sha256": "2e05128e198d33d1fcfecb1f42aaa0e8b04e043b13b891c187fa782be933032e",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/README.md",
+          "sha256": "93d459a8ee92b64d84ae0adb48fa670d010b692b142a554454fe3870de0a9d6b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/contrast.test.ts",
+          "sha256": "b8ecc05d174911570adcef7086302b14c8079d2832ac2655413ac1cbd8789608",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/main.ts",
+          "sha256": "0a333f20c86caf275eb09cd70949f88a71911dcb67c7db0d878169152389d7a9",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/style.css",
+          "sha256": "a2fc622476b27211d5069fde6eb3c943e93e84c5eecb9883a2decb2dcb6fbb8c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/README.md",
+          "sha256": "04d3fe64644d6f2c15556630ba1592d431113efd31feb6f4e04c67ed966b40f7",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/src/SignIn.vue",
+          "sha256": "56a534a1cc1600dec334d54743ab4d39b6631e9c222f259e692f58f64df1d29b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/src/index.ts",
+          "sha256": "868afd3555b4f818e838dacdf473d95bfa7fe191503cbe3269fe5602da60d6a0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/src/session.test.ts",
+          "sha256": "87d6e2436ce5f6e9209a59186df346c576d483c6097f85f82cad70a018980510",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/README.md",
+          "sha256": "217cdaabd98f421cb026bc2955ac760a38a22607867a1666b1145bf807061ab7",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/README.md",
+          "sha256": "62c261058ad4fa076599251f8cbfb3a630a41c3d508061c2fd7c1605463466e0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/drafts.test.ts",
+          "sha256": "0ba879744b269765d917b5ab1f44d68ebcb4de1fdcb2dc787c355e68fe5d49d0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/drafts.ts",
+          "sha256": "61a682e0818cf994503b16008d31bfd0a1b4700bce4793a470435156360aacf5",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/index.ts",
+          "sha256": "b40c7a402fe9b5cc6c22cf1123f65237d4f8931567451c7d7d7baba7c96d1c8a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/model.test.ts",
+          "sha256": "8c4bbc8142fd0914c3bac677326db32d3de53af4b1cdbd89f238199c7ae8a163",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/model.ts",
+          "sha256": "8c6a825a72645071e4a73bd19d09a0eb7714ae3ecc2372c8ffa34e440d44e06a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/README.md",
+          "sha256": "48f9be0ace178beb26d9fc387ee272471e7de44e7c617fed7c6069fce6459241",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/README.md",
+          "sha256": "b354ca821a543065130f75ab74ed245e6156406a92bd8d31389672493bf2037c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/infrastructure/README.md",
+          "sha256": "ee137bf6ae6da623b0983f1cb7e6f4d4cbc3d37ff0daac3a7a3bfae7c26f9d96",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/infrastructure/src/index.ts",
+          "sha256": "b516fa981589437bb8879b9eabd593a37059f5790cdf1af9ca61bfdce862ef8a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/infrastructure/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/README.md",
+          "sha256": "929b20029a76d0653862f530dd6bf67a1ce38e6fc68c3e505b4a4346698e36b5",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/README.md",
+          "sha256": "6cf16e7fcee3975396e582fa50ae26001533ca1718d45951a545b844d80aaa7a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/src/Home.test.ts",
+          "sha256": "ad4e31b72bc19785ec750639129f8dd0762a9fa2218772578b216d7a5e3975e2",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/src/Home.vue",
+          "sha256": "053c7a0506e1a214f12b2150efe6bae6e31bdd7de4b7344e4c6bb6883cb8d8eb",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/src/index.ts",
+          "sha256": "31cdb284582e7912889c929eeb888d27305d36714b369390e16bdb2ac923795e",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/README.md",
+          "sha256": "cf9f5f16d12dfa9ea148e8e235a37a6f04f0363a01dc5aadc54e9458b33146a7",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/src/bytes.test.ts",
+          "sha256": "5d74f664ca9049631e2ee6080db0121e054814e967d5520fda0b06b111e05528",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/src/bytes.ts",
+          "sha256": "853b1952d2a2bed93beb78e716f7fa4bd08488e9c4add767a7a7a7c2f938f268",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/src/index.ts",
+          "sha256": "a9078b37102270bdc1667ff272b330ccc0c701ae0deed24c1b79011bcbc53954",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/README.md",
+          "sha256": "2f3d320ee45a9da7521b02e38ed0ca5ebb5afaf68f52c3baca4657c24fd7c056",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/api.test.ts",
+          "sha256": "bcb3c5babe693192c23b6e98615ac3476eee4b9e2cde8c460d92d264dacd26d0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/api.ts",
+          "sha256": "d1e6153897cd912b5a396c96c1b2ba60752f0b398a4d7562f879e5dd82890f10",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/ui/Icon.vue",
+          "sha256": "ae91595b8f0fc4e77a950ccf04f456f6f314b7e1a521807c990f397bab9a5589",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/ui/tokens.css",
+          "sha256": "c105e6cd60399a079db699d2bafa925c89a854a3245f76d3e7c823d9348687d4",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/tests/playwright/session.spec.mjs",
+          "sha256": "f348dee3440bd3d8767f66cd95f7e275862fb4ee73781533a78c8f4299ccd758",
+          "role": "implementation"
+        },
+        {
+          "path": "docs/development/publication.md",
+          "sha256": "f463fc1dee2d0aa7bc928f776194c8dea2e23938644e2f0537fb03bdf62254ee",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/features/first-functional-journey/spec.md",
+          "sha256": "826a03923a3002b1f9c4a9622a5dda9ea68cdeaf8ed786042e7592cb35403914",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/plan.md",
+          "sha256": "80ec7415d53eaee8e49f84883c02e6163ea85d78424c5687e1657ebe2b96c79b",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/report.md",
+          "sha256": "8b4fdb61fc6606af2d74cd16c0ee0997cfabc3239eaa0e6ecfe894a77f8a341d",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/spec.md",
+          "sha256": "59d1299aefd6305ce48d23a187822aa0c39f086e8f962a1e2d4d00bc7e08ccc1",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/tasks.md",
+          "sha256": "55efe4bfecef190628373d72b68eda3219c819effd7ad90885f8ada9ed10700f",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/traceability.json",
+          "sha256": "52381d69c870d52910c7d8ccfaef7ba535ffde552e8b924406c2700de50cad6d",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/workflow.json",
+          "sha256": "9f78bcd2a35216da4292a14843ea3e1ccabc8b81b527447866357d7d28219ea9",
+          "role": "implementation"
+        },
+        {
+          "path": "scripts/config/automation.json",
+          "sha256": "bd6f25019594899052167bf7d67e94a3e02857948f6ec8a0e5cb95591453f94e",
+          "role": "configuration"
+        }
+      ],
+      "command_or_method": "npm --prefix application/server/frontend test",
+      "observed_result": "37 testes PASS exit0. Reobserva\u00e7\u00e3o ap\u00f3s corre\u00e7\u00e3o dos or\u00e1culos: 16/11/2026; nova execu\u00e7\u00e3o focal e revis\u00e3o dos inputs afetados."
+    },
+    {
+      "id": "E-BACKEND",
+      "kind": "test",
+      "artifact": ".local/logs/2026-11-16/home-backend-reobserved.log",
+      "sha256": "0b3bdeb69e02d90b2434f3c4d2134030a944ea35b4fc3f4982945ed8e8cb07e1",
+      "inputs": [
+        {
+          "path": "application/integration/tests/e2e/frontend_browser.py",
+          "sha256": "2dae128bd5b7e8e0b5d600fcca136e070f1bad5c98d7bc760af3d8171d2f1475",
+          "role": "implementation"
+        },
+        {
+          "path": "application/integration/tests/integration/agent_http.py",
+          "sha256": "1f73692778fc6d8e023ac2436db8814112737fec2c57cea956f7ca6dae3b365b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/integration/tests/integration/orchestration_http.py",
+          "sha256": "fe6772caeb64d349fda97b1a6cf3c1e2966383b8add7b969ec255e61e36dd39a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/Cargo.lock",
+          "sha256": "45f57aba037084a532e6814c16b48aefe37020ec42ac0bf79d813e59671f0803",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/Cargo.toml",
+          "sha256": "c680d36a1fc010063b11783ee1ef5e4582b51709f03f703f8262abbac4235b58",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/main.rs",
+          "sha256": "026a011d5bdcf9e50934a57d8864c163130ea77fbaaf32cc4c1eeb4372b18827",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/admin.rs",
+          "sha256": "3d5e25cf0ba9f6d67c84e09918e3840aa4f1286fde0d93916f1877b5f1d45a6a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/agents.rs",
+          "sha256": "be1070a7f5ca2952fce20a1df0a39b5da929a7b7e6acdf181ac05464831190a6",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/http.rs",
+          "sha256": "7987081f337b3921598f75b9b3c4263c82e9fe8d9b979536e538c2f61e6df2f6",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/login.rs",
+          "sha256": "55c0b9fe2a4edb5ed2519c91e380f054cab2a20b4a21d3c1d41036fd233b399b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/projects.rs",
+          "sha256": "0d3fcca559a9ed90ee74d5c6afc2c650b6c7ab27bd32b51c784cc6ebe691950c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/protocol.rs",
+          "sha256": "06bf32c38471cecf534a309571e9374d301acc0de2b850de5beb92f4682ac987",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service.rs",
+          "sha256": "f3291305e09bdfdb728df25c9b9c7555ee75ef1e6d13b843437877a2dec4168a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service_tests.rs",
+          "sha256": "cfb57577d51a7a73bd46e44c86fd942ee2664c7ec22b37a90c47dbe350360ae0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/migrations/005_project_activity.sql",
+          "sha256": "1733bdbca99ae28425896366ad2bc71d1cc231c3f48c165dcb24e258b6505256",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/tests/password_login_http.py",
+          "sha256": "2914bcabef6183512f2565fcfda22e1afdedda61431d034fedb4cb450a0ba00a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/DESIGN.md",
+          "sha256": "c78136b28f7103aaf62a10ae44aff57b4a75114738744a53e27e23efa2fa5193",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/package-lock.json",
+          "sha256": "5ae33646980786210879179df4428d872a44d1c419a93f8c9e21a5e9f0fa6364",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/package.json",
+          "sha256": "fa4e5f8b1e4206a97ef6f7ec240de9351b660d21daf8e1f7f68a94f6648baccb",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/App.test.ts",
+          "sha256": "0b98467c3a440cebb67dc8f0b846345fd29490faf1e723404f4ea7fcd22a0a7c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/App.vue",
+          "sha256": "2e05128e198d33d1fcfecb1f42aaa0e8b04e043b13b891c187fa782be933032e",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/README.md",
+          "sha256": "93d459a8ee92b64d84ae0adb48fa670d010b692b142a554454fe3870de0a9d6b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/contrast.test.ts",
+          "sha256": "b8ecc05d174911570adcef7086302b14c8079d2832ac2655413ac1cbd8789608",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/main.ts",
+          "sha256": "0a333f20c86caf275eb09cd70949f88a71911dcb67c7db0d878169152389d7a9",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/style.css",
+          "sha256": "a2fc622476b27211d5069fde6eb3c943e93e84c5eecb9883a2decb2dcb6fbb8c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/README.md",
+          "sha256": "04d3fe64644d6f2c15556630ba1592d431113efd31feb6f4e04c67ed966b40f7",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/src/SignIn.vue",
+          "sha256": "56a534a1cc1600dec334d54743ab4d39b6631e9c222f259e692f58f64df1d29b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/src/index.ts",
+          "sha256": "868afd3555b4f818e838dacdf473d95bfa7fe191503cbe3269fe5602da60d6a0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/src/session.test.ts",
+          "sha256": "87d6e2436ce5f6e9209a59186df346c576d483c6097f85f82cad70a018980510",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/README.md",
+          "sha256": "217cdaabd98f421cb026bc2955ac760a38a22607867a1666b1145bf807061ab7",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/README.md",
+          "sha256": "62c261058ad4fa076599251f8cbfb3a630a41c3d508061c2fd7c1605463466e0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/drafts.test.ts",
+          "sha256": "0ba879744b269765d917b5ab1f44d68ebcb4de1fdcb2dc787c355e68fe5d49d0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/drafts.ts",
+          "sha256": "61a682e0818cf994503b16008d31bfd0a1b4700bce4793a470435156360aacf5",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/index.ts",
+          "sha256": "b40c7a402fe9b5cc6c22cf1123f65237d4f8931567451c7d7d7baba7c96d1c8a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/model.test.ts",
+          "sha256": "8c4bbc8142fd0914c3bac677326db32d3de53af4b1cdbd89f238199c7ae8a163",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/model.ts",
+          "sha256": "8c6a825a72645071e4a73bd19d09a0eb7714ae3ecc2372c8ffa34e440d44e06a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/README.md",
+          "sha256": "48f9be0ace178beb26d9fc387ee272471e7de44e7c617fed7c6069fce6459241",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/README.md",
+          "sha256": "b354ca821a543065130f75ab74ed245e6156406a92bd8d31389672493bf2037c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/infrastructure/README.md",
+          "sha256": "ee137bf6ae6da623b0983f1cb7e6f4d4cbc3d37ff0daac3a7a3bfae7c26f9d96",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/infrastructure/src/index.ts",
+          "sha256": "b516fa981589437bb8879b9eabd593a37059f5790cdf1af9ca61bfdce862ef8a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/infrastructure/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/README.md",
+          "sha256": "929b20029a76d0653862f530dd6bf67a1ce38e6fc68c3e505b4a4346698e36b5",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/README.md",
+          "sha256": "6cf16e7fcee3975396e582fa50ae26001533ca1718d45951a545b844d80aaa7a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/src/Home.test.ts",
+          "sha256": "ad4e31b72bc19785ec750639129f8dd0762a9fa2218772578b216d7a5e3975e2",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/src/Home.vue",
+          "sha256": "053c7a0506e1a214f12b2150efe6bae6e31bdd7de4b7344e4c6bb6883cb8d8eb",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/src/index.ts",
+          "sha256": "31cdb284582e7912889c929eeb888d27305d36714b369390e16bdb2ac923795e",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/README.md",
+          "sha256": "cf9f5f16d12dfa9ea148e8e235a37a6f04f0363a01dc5aadc54e9458b33146a7",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/src/bytes.test.ts",
+          "sha256": "5d74f664ca9049631e2ee6080db0121e054814e967d5520fda0b06b111e05528",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/src/bytes.ts",
+          "sha256": "853b1952d2a2bed93beb78e716f7fa4bd08488e9c4add767a7a7a7c2f938f268",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/src/index.ts",
+          "sha256": "a9078b37102270bdc1667ff272b330ccc0c701ae0deed24c1b79011bcbc53954",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/README.md",
+          "sha256": "2f3d320ee45a9da7521b02e38ed0ca5ebb5afaf68f52c3baca4657c24fd7c056",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/api.test.ts",
+          "sha256": "bcb3c5babe693192c23b6e98615ac3476eee4b9e2cde8c460d92d264dacd26d0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/api.ts",
+          "sha256": "d1e6153897cd912b5a396c96c1b2ba60752f0b398a4d7562f879e5dd82890f10",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/ui/Icon.vue",
+          "sha256": "ae91595b8f0fc4e77a950ccf04f456f6f314b7e1a521807c990f397bab9a5589",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/ui/tokens.css",
+          "sha256": "c105e6cd60399a079db699d2bafa925c89a854a3245f76d3e7c823d9348687d4",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/tests/playwright/session.spec.mjs",
+          "sha256": "f348dee3440bd3d8767f66cd95f7e275862fb4ee73781533a78c8f4299ccd758",
+          "role": "implementation"
+        },
+        {
+          "path": "docs/development/publication.md",
+          "sha256": "f463fc1dee2d0aa7bc928f776194c8dea2e23938644e2f0537fb03bdf62254ee",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/features/first-functional-journey/spec.md",
+          "sha256": "826a03923a3002b1f9c4a9622a5dda9ea68cdeaf8ed786042e7592cb35403914",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/plan.md",
+          "sha256": "80ec7415d53eaee8e49f84883c02e6163ea85d78424c5687e1657ebe2b96c79b",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/report.md",
+          "sha256": "8b4fdb61fc6606af2d74cd16c0ee0997cfabc3239eaa0e6ecfe894a77f8a341d",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/spec.md",
+          "sha256": "59d1299aefd6305ce48d23a187822aa0c39f086e8f962a1e2d4d00bc7e08ccc1",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/tasks.md",
+          "sha256": "55efe4bfecef190628373d72b68eda3219c819effd7ad90885f8ada9ed10700f",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/traceability.json",
+          "sha256": "52381d69c870d52910c7d8ccfaef7ba535ffde552e8b924406c2700de50cad6d",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/workflow.json",
+          "sha256": "9f78bcd2a35216da4292a14843ea3e1ccabc8b81b527447866357d7d28219ea9",
+          "role": "implementation"
+        },
+        {
+          "path": "scripts/config/automation.json",
+          "sha256": "bd6f25019594899052167bf7d67e94a3e02857948f6ec8a0e5cb95591453f94e",
+          "role": "configuration"
+        }
+      ],
+      "command_or_method": "Harness password_login_http.py real e cargo fmt",
+      "observed_result": "Migra\u00e7\u00e3o/persist\u00eancia/autoriza\u00e7\u00e3o/rejei\u00e7\u00f5es PASS; cleanup0. Reobserva\u00e7\u00e3o ap\u00f3s corre\u00e7\u00e3o dos or\u00e1culos: 16/11/2026; nova execu\u00e7\u00e3o focal e revis\u00e3o dos inputs afetados."
+    },
+    {
+      "id": "E-BROWSER",
+      "kind": "test",
+      "artifact": ".local/logs/2026-11-16/ec-home-observe-lfi92lvk.log",
+      "sha256": "81e8ca5a796c41bf60a4bac8233a0e9bc11ad377415d6e542b0914c5d5ff9627",
+      "inputs": [
+        {
+          "path": "application/integration/tests/e2e/frontend_browser.py",
+          "sha256": "2dae128bd5b7e8e0b5d600fcca136e070f1bad5c98d7bc760af3d8171d2f1475",
+          "role": "implementation"
+        },
+        {
+          "path": "application/integration/tests/integration/agent_http.py",
+          "sha256": "1f73692778fc6d8e023ac2436db8814112737fec2c57cea956f7ca6dae3b365b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/integration/tests/integration/orchestration_http.py",
+          "sha256": "fe6772caeb64d349fda97b1a6cf3c1e2966383b8add7b969ec255e61e36dd39a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/Cargo.lock",
+          "sha256": "45f57aba037084a532e6814c16b48aefe37020ec42ac0bf79d813e59671f0803",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/Cargo.toml",
+          "sha256": "c680d36a1fc010063b11783ee1ef5e4582b51709f03f703f8262abbac4235b58",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/main.rs",
+          "sha256": "026a011d5bdcf9e50934a57d8864c163130ea77fbaaf32cc4c1eeb4372b18827",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/admin.rs",
+          "sha256": "3d5e25cf0ba9f6d67c84e09918e3840aa4f1286fde0d93916f1877b5f1d45a6a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/agents.rs",
+          "sha256": "be1070a7f5ca2952fce20a1df0a39b5da929a7b7e6acdf181ac05464831190a6",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/http.rs",
+          "sha256": "7987081f337b3921598f75b9b3c4263c82e9fe8d9b979536e538c2f61e6df2f6",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/login.rs",
+          "sha256": "55c0b9fe2a4edb5ed2519c91e380f054cab2a20b4a21d3c1d41036fd233b399b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/projects.rs",
+          "sha256": "0d3fcca559a9ed90ee74d5c6afc2c650b6c7ab27bd32b51c784cc6ebe691950c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/protocol.rs",
+          "sha256": "06bf32c38471cecf534a309571e9374d301acc0de2b850de5beb92f4682ac987",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service.rs",
+          "sha256": "f3291305e09bdfdb728df25c9b9c7555ee75ef1e6d13b843437877a2dec4168a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service_tests.rs",
+          "sha256": "cfb57577d51a7a73bd46e44c86fd942ee2664c7ec22b37a90c47dbe350360ae0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/migrations/005_project_activity.sql",
+          "sha256": "1733bdbca99ae28425896366ad2bc71d1cc231c3f48c165dcb24e258b6505256",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/tests/password_login_http.py",
+          "sha256": "2914bcabef6183512f2565fcfda22e1afdedda61431d034fedb4cb450a0ba00a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/DESIGN.md",
+          "sha256": "c78136b28f7103aaf62a10ae44aff57b4a75114738744a53e27e23efa2fa5193",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/package-lock.json",
+          "sha256": "5ae33646980786210879179df4428d872a44d1c419a93f8c9e21a5e9f0fa6364",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/package.json",
+          "sha256": "fa4e5f8b1e4206a97ef6f7ec240de9351b660d21daf8e1f7f68a94f6648baccb",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/App.test.ts",
+          "sha256": "0b98467c3a440cebb67dc8f0b846345fd29490faf1e723404f4ea7fcd22a0a7c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/App.vue",
+          "sha256": "2e05128e198d33d1fcfecb1f42aaa0e8b04e043b13b891c187fa782be933032e",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/README.md",
+          "sha256": "93d459a8ee92b64d84ae0adb48fa670d010b692b142a554454fe3870de0a9d6b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/contrast.test.ts",
+          "sha256": "b8ecc05d174911570adcef7086302b14c8079d2832ac2655413ac1cbd8789608",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/main.ts",
+          "sha256": "0a333f20c86caf275eb09cd70949f88a71911dcb67c7db0d878169152389d7a9",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/style.css",
+          "sha256": "a2fc622476b27211d5069fde6eb3c943e93e84c5eecb9883a2decb2dcb6fbb8c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/README.md",
+          "sha256": "04d3fe64644d6f2c15556630ba1592d431113efd31feb6f4e04c67ed966b40f7",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/src/SignIn.vue",
+          "sha256": "56a534a1cc1600dec334d54743ab4d39b6631e9c222f259e692f58f64df1d29b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/src/index.ts",
+          "sha256": "868afd3555b4f818e838dacdf473d95bfa7fe191503cbe3269fe5602da60d6a0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/src/session.test.ts",
+          "sha256": "87d6e2436ce5f6e9209a59186df346c576d483c6097f85f82cad70a018980510",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/README.md",
+          "sha256": "217cdaabd98f421cb026bc2955ac760a38a22607867a1666b1145bf807061ab7",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/README.md",
+          "sha256": "62c261058ad4fa076599251f8cbfb3a630a41c3d508061c2fd7c1605463466e0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/drafts.test.ts",
+          "sha256": "0ba879744b269765d917b5ab1f44d68ebcb4de1fdcb2dc787c355e68fe5d49d0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/drafts.ts",
+          "sha256": "61a682e0818cf994503b16008d31bfd0a1b4700bce4793a470435156360aacf5",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/index.ts",
+          "sha256": "b40c7a402fe9b5cc6c22cf1123f65237d4f8931567451c7d7d7baba7c96d1c8a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/model.test.ts",
+          "sha256": "8c4bbc8142fd0914c3bac677326db32d3de53af4b1cdbd89f238199c7ae8a163",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/model.ts",
+          "sha256": "8c6a825a72645071e4a73bd19d09a0eb7714ae3ecc2372c8ffa34e440d44e06a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/README.md",
+          "sha256": "48f9be0ace178beb26d9fc387ee272471e7de44e7c617fed7c6069fce6459241",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/README.md",
+          "sha256": "b354ca821a543065130f75ab74ed245e6156406a92bd8d31389672493bf2037c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/infrastructure/README.md",
+          "sha256": "ee137bf6ae6da623b0983f1cb7e6f4d4cbc3d37ff0daac3a7a3bfae7c26f9d96",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/infrastructure/src/index.ts",
+          "sha256": "b516fa981589437bb8879b9eabd593a37059f5790cdf1af9ca61bfdce862ef8a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/infrastructure/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/README.md",
+          "sha256": "929b20029a76d0653862f530dd6bf67a1ce38e6fc68c3e505b4a4346698e36b5",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/README.md",
+          "sha256": "6cf16e7fcee3975396e582fa50ae26001533ca1718d45951a545b844d80aaa7a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/src/Home.test.ts",
+          "sha256": "ad4e31b72bc19785ec750639129f8dd0762a9fa2218772578b216d7a5e3975e2",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/src/Home.vue",
+          "sha256": "053c7a0506e1a214f12b2150efe6bae6e31bdd7de4b7344e4c6bb6883cb8d8eb",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/src/index.ts",
+          "sha256": "31cdb284582e7912889c929eeb888d27305d36714b369390e16bdb2ac923795e",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/README.md",
+          "sha256": "cf9f5f16d12dfa9ea148e8e235a37a6f04f0363a01dc5aadc54e9458b33146a7",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/src/bytes.test.ts",
+          "sha256": "5d74f664ca9049631e2ee6080db0121e054814e967d5520fda0b06b111e05528",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/src/bytes.ts",
+          "sha256": "853b1952d2a2bed93beb78e716f7fa4bd08488e9c4add767a7a7a7c2f938f268",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/src/index.ts",
+          "sha256": "a9078b37102270bdc1667ff272b330ccc0c701ae0deed24c1b79011bcbc53954",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/README.md",
+          "sha256": "2f3d320ee45a9da7521b02e38ed0ca5ebb5afaf68f52c3baca4657c24fd7c056",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/api.test.ts",
+          "sha256": "bcb3c5babe693192c23b6e98615ac3476eee4b9e2cde8c460d92d264dacd26d0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/api.ts",
+          "sha256": "d1e6153897cd912b5a396c96c1b2ba60752f0b398a4d7562f879e5dd82890f10",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/ui/Icon.vue",
+          "sha256": "ae91595b8f0fc4e77a950ccf04f456f6f314b7e1a521807c990f397bab9a5589",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/ui/tokens.css",
+          "sha256": "c105e6cd60399a079db699d2bafa925c89a854a3245f76d3e7c823d9348687d4",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/tests/playwright/session.spec.mjs",
+          "sha256": "f348dee3440bd3d8767f66cd95f7e275862fb4ee73781533a78c8f4299ccd758",
+          "role": "implementation"
+        },
+        {
+          "path": "docs/development/publication.md",
+          "sha256": "f463fc1dee2d0aa7bc928f776194c8dea2e23938644e2f0537fb03bdf62254ee",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/features/first-functional-journey/spec.md",
+          "sha256": "826a03923a3002b1f9c4a9622a5dda9ea68cdeaf8ed786042e7592cb35403914",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/plan.md",
+          "sha256": "80ec7415d53eaee8e49f84883c02e6163ea85d78424c5687e1657ebe2b96c79b",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/report.md",
+          "sha256": "8b4fdb61fc6606af2d74cd16c0ee0997cfabc3239eaa0e6ecfe894a77f8a341d",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/spec.md",
+          "sha256": "59d1299aefd6305ce48d23a187822aa0c39f086e8f962a1e2d4d00bc7e08ccc1",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/tasks.md",
+          "sha256": "55efe4bfecef190628373d72b68eda3219c819effd7ad90885f8ada9ed10700f",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/traceability.json",
+          "sha256": "52381d69c870d52910c7d8ccfaef7ba535ffde552e8b924406c2700de50cad6d",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/workflow.json",
+          "sha256": "9f78bcd2a35216da4292a14843ea3e1ccabc8b81b527447866357d7d28219ea9",
+          "role": "implementation"
+        },
+        {
+          "path": "scripts/config/automation.json",
+          "sha256": "bd6f25019594899052167bf7d67e94a3e02857948f6ec8a0e5cb95591453f94e",
+          "role": "configuration"
+        }
+      ],
+      "command_or_method": "frontend_browser.py chromium com Server/PostgreSQL reais",
+      "observed_result": "Jornada completa PASS exit0/cleanup0. Reobserva\u00e7\u00e3o ap\u00f3s corre\u00e7\u00e3o dos or\u00e1culos: 16/11/2026; nova execu\u00e7\u00e3o focal e revis\u00e3o dos inputs afetados."
+    },
+    {
+      "id": "E-VISUAL",
+      "kind": "inspection",
+      "artifact": ".local/logs/2026-11-16/home-visual-reobserved.log",
+      "sha256": "7e6be67c157ccc013c30599c374661467304aafab2a4a4adf42c090228cf7eb0",
+      "inputs": [
+        {
+          "path": "application/integration/tests/e2e/frontend_browser.py",
+          "sha256": "2dae128bd5b7e8e0b5d600fcca136e070f1bad5c98d7bc760af3d8171d2f1475",
+          "role": "implementation"
+        },
+        {
+          "path": "application/integration/tests/integration/agent_http.py",
+          "sha256": "1f73692778fc6d8e023ac2436db8814112737fec2c57cea956f7ca6dae3b365b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/integration/tests/integration/orchestration_http.py",
+          "sha256": "fe6772caeb64d349fda97b1a6cf3c1e2966383b8add7b969ec255e61e36dd39a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/Cargo.lock",
+          "sha256": "45f57aba037084a532e6814c16b48aefe37020ec42ac0bf79d813e59671f0803",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/Cargo.toml",
+          "sha256": "c680d36a1fc010063b11783ee1ef5e4582b51709f03f703f8262abbac4235b58",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/main.rs",
+          "sha256": "026a011d5bdcf9e50934a57d8864c163130ea77fbaaf32cc4c1eeb4372b18827",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/admin.rs",
+          "sha256": "3d5e25cf0ba9f6d67c84e09918e3840aa4f1286fde0d93916f1877b5f1d45a6a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/agents.rs",
+          "sha256": "be1070a7f5ca2952fce20a1df0a39b5da929a7b7e6acdf181ac05464831190a6",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/http.rs",
+          "sha256": "7987081f337b3921598f75b9b3c4263c82e9fe8d9b979536e538c2f61e6df2f6",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/login.rs",
+          "sha256": "55c0b9fe2a4edb5ed2519c91e380f054cab2a20b4a21d3c1d41036fd233b399b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/projects.rs",
+          "sha256": "0d3fcca559a9ed90ee74d5c6afc2c650b6c7ab27bd32b51c784cc6ebe691950c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service/protocol.rs",
+          "sha256": "06bf32c38471cecf534a309571e9374d301acc0de2b850de5beb92f4682ac987",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service.rs",
+          "sha256": "f3291305e09bdfdb728df25c9b9c7555ee75ef1e6d13b843437877a2dec4168a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/crates/ec-server-app/src/service_tests.rs",
+          "sha256": "cfb57577d51a7a73bd46e44c86fd942ee2664c7ec22b37a90c47dbe350360ae0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/migrations/005_project_activity.sql",
+          "sha256": "1733bdbca99ae28425896366ad2bc71d1cc231c3f48c165dcb24e258b6505256",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/backend/tests/password_login_http.py",
+          "sha256": "2914bcabef6183512f2565fcfda22e1afdedda61431d034fedb4cb450a0ba00a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/DESIGN.md",
+          "sha256": "c78136b28f7103aaf62a10ae44aff57b4a75114738744a53e27e23efa2fa5193",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/package-lock.json",
+          "sha256": "5ae33646980786210879179df4428d872a44d1c419a93f8c9e21a5e9f0fa6364",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/package.json",
+          "sha256": "fa4e5f8b1e4206a97ef6f7ec240de9351b660d21daf8e1f7f68a94f6648baccb",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/App.test.ts",
+          "sha256": "0b98467c3a440cebb67dc8f0b846345fd29490faf1e723404f4ea7fcd22a0a7c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/App.vue",
+          "sha256": "2e05128e198d33d1fcfecb1f42aaa0e8b04e043b13b891c187fa782be933032e",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/README.md",
+          "sha256": "93d459a8ee92b64d84ae0adb48fa670d010b692b142a554454fe3870de0a9d6b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/contrast.test.ts",
+          "sha256": "b8ecc05d174911570adcef7086302b14c8079d2832ac2655413ac1cbd8789608",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/main.ts",
+          "sha256": "0a333f20c86caf275eb09cd70949f88a71911dcb67c7db0d878169152389d7a9",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/app/style.css",
+          "sha256": "a2fc622476b27211d5069fde6eb3c943e93e84c5eecb9883a2decb2dcb6fbb8c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/README.md",
+          "sha256": "04d3fe64644d6f2c15556630ba1592d431113efd31feb6f4e04c67ed966b40f7",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/src/SignIn.vue",
+          "sha256": "56a534a1cc1600dec334d54743ab4d39b6631e9c222f259e692f58f64df1d29b",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/src/index.ts",
+          "sha256": "868afd3555b4f818e838dacdf473d95bfa7fe191503cbe3269fe5602da60d6a0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/src/session.test.ts",
+          "sha256": "87d6e2436ce5f6e9209a59186df346c576d483c6097f85f82cad70a018980510",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/access/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/README.md",
+          "sha256": "217cdaabd98f421cb026bc2955ac760a38a22607867a1666b1145bf807061ab7",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/administration/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/README.md",
+          "sha256": "62c261058ad4fa076599251f8cbfb3a630a41c3d508061c2fd7c1605463466e0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/drafts.test.ts",
+          "sha256": "0ba879744b269765d917b5ab1f44d68ebcb4de1fdcb2dc787c355e68fe5d49d0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/drafts.ts",
+          "sha256": "61a682e0818cf994503b16008d31bfd0a1b4700bce4793a470435156360aacf5",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/index.ts",
+          "sha256": "b40c7a402fe9b5cc6c22cf1123f65237d4f8931567451c7d7d7baba7c96d1c8a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/model.test.ts",
+          "sha256": "8c4bbc8142fd0914c3bac677326db32d3de53af4b1cdbd89f238199c7ae8a163",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/src/model.ts",
+          "sha256": "8c6a825a72645071e4a73bd19d09a0eb7714ae3ecc2372c8ffa34e440d44e06a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/configuration/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/README.md",
+          "sha256": "48f9be0ace178beb26d9fc387ee272471e7de44e7c617fed7c6069fce6459241",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/delivery/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/README.md",
+          "sha256": "b354ca821a543065130f75ab74ed245e6156406a92bd8d31389672493bf2037c",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/extensions/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/infrastructure/README.md",
+          "sha256": "ee137bf6ae6da623b0983f1cb7e6f4d4cbc3d37ff0daac3a7a3bfae7c26f9d96",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/infrastructure/src/index.ts",
+          "sha256": "b516fa981589437bb8879b9eabd593a37059f5790cdf1af9ca61bfdce862ef8a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/infrastructure/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/README.md",
+          "sha256": "929b20029a76d0653862f530dd6bf67a1ce38e6fc68c3e505b4a4346698e36b5",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/src/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/src/index.ts",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/pipelines/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/README.md",
+          "sha256": "6cf16e7fcee3975396e582fa50ae26001533ca1718d45951a545b844d80aaa7a",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/src/Home.test.ts",
+          "sha256": "ad4e31b72bc19785ec750639129f8dd0762a9fa2218772578b216d7a5e3975e2",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/src/Home.vue",
+          "sha256": "053c7a0506e1a214f12b2150efe6bae6e31bdd7de4b7344e4c6bb6883cb8d8eb",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/src/index.ts",
+          "sha256": "31cdb284582e7912889c929eeb888d27305d36714b369390e16bdb2ac923795e",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/projects/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/README.md",
+          "sha256": "cf9f5f16d12dfa9ea148e8e235a37a6f04f0363a01dc5aadc54e9458b33146a7",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/src/bytes.test.ts",
+          "sha256": "5d74f664ca9049631e2ee6080db0121e054814e967d5520fda0b06b111e05528",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/src/bytes.ts",
+          "sha256": "853b1952d2a2bed93beb78e716f7fa4bd08488e9c4add767a7a7a7c2f938f268",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/src/index.ts",
+          "sha256": "a9078b37102270bdc1667ff272b330ccc0c701ae0deed24c1b79011bcbc53954",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/domains/runs/tests/.gitkeep",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/README.md",
+          "sha256": "2f3d320ee45a9da7521b02e38ed0ca5ebb5afaf68f52c3baca4657c24fd7c056",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/api.test.ts",
+          "sha256": "bcb3c5babe693192c23b6e98615ac3476eee4b9e2cde8c460d92d264dacd26d0",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/api.ts",
+          "sha256": "d1e6153897cd912b5a396c96c1b2ba60752f0b398a4d7562f879e5dd82890f10",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/ui/Icon.vue",
+          "sha256": "ae91595b8f0fc4e77a950ccf04f456f6f314b7e1a521807c990f397bab9a5589",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/src/shared/ui/tokens.css",
+          "sha256": "c105e6cd60399a079db699d2bafa925c89a854a3245f76d3e7c823d9348687d4",
+          "role": "implementation"
+        },
+        {
+          "path": "application/server/frontend/tests/playwright/session.spec.mjs",
+          "sha256": "f348dee3440bd3d8767f66cd95f7e275862fb4ee73781533a78c8f4299ccd758",
+          "role": "implementation"
+        },
+        {
+          "path": "docs/development/publication.md",
+          "sha256": "f463fc1dee2d0aa7bc928f776194c8dea2e23938644e2f0537fb03bdf62254ee",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/features/first-functional-journey/spec.md",
+          "sha256": "826a03923a3002b1f9c4a9622a5dda9ea68cdeaf8ed786042e7592cb35403914",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/plan.md",
+          "sha256": "80ec7415d53eaee8e49f84883c02e6163ea85d78424c5687e1657ebe2b96c79b",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/report.md",
+          "sha256": "8b4fdb61fc6606af2d74cd16c0ee0997cfabc3239eaa0e6ecfe894a77f8a341d",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/spec.md",
+          "sha256": "59d1299aefd6305ce48d23a187822aa0c39f086e8f962a1e2d4d00bc7e08ccc1",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/tasks.md",
+          "sha256": "55efe4bfecef190628373d72b68eda3219c819effd7ad90885f8ada9ed10700f",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/traceability.json",
+          "sha256": "52381d69c870d52910c7d8ccfaef7ba535ffde552e8b924406c2700de50cad6d",
+          "role": "implementation"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/workflow.json",
+          "sha256": "9f78bcd2a35216da4292a14843ea3e1ccabc8b81b527447866357d7d28219ea9",
+          "role": "implementation"
+        },
+        {
+          "path": "scripts/config/automation.json",
+          "sha256": "bd6f25019594899052167bf7d67e94a3e02857948f6ec8a0e5cb95591453f94e",
+          "role": "configuration"
+        }
+      ],
+      "command_or_method": "Capturas Chromium158 inspecionadas em quatro viewports/temas",
+      "observed_result": "Sem clipping horizontal ou perda vis\u00edvel de controles. Reobserva\u00e7\u00e3o ap\u00f3s corre\u00e7\u00e3o dos or\u00e1culos: 16/11/2026; nova execu\u00e7\u00e3o focal e revis\u00e3o dos inputs afetados."
+    },
+    {
+      "id": "E-AUTOMATION-REVIEW",
+      "kind": "inspection",
+      "artifact": "sdd/tasks/post-login-home/automation-review.md",
+      "sha256": "71e6d568847571a967cb0f066f2dd47d42d16ac0a35b647fc1f62ed246bf4854",
+      "inputs": [
+        {
+          "path": "sdd/tasks/post-login-home/spec.md",
+          "sha256": "59d1299aefd6305ce48d23a187822aa0c39f086e8f962a1e2d4d00bc7e08ccc1",
+          "role": "configuration"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/plan.md",
+          "sha256": "80ec7415d53eaee8e49f84883c02e6163ea85d78424c5687e1657ebe2b96c79b",
+          "role": "configuration"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/tasks.md",
+          "sha256": "55efe4bfecef190628373d72b68eda3219c819effd7ad90885f8ada9ed10700f",
+          "role": "configuration"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/traceability.json",
+          "sha256": "52381d69c870d52910c7d8ccfaef7ba535ffde552e8b924406c2700de50cad6d",
+          "role": "configuration"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/workflow.json",
+          "sha256": "9f78bcd2a35216da4292a14843ea3e1ccabc8b81b527447866357d7d28219ea9",
+          "role": "configuration"
+        },
+        {
+          "path": "scripts/tests/test_native.py",
+          "sha256": "41bdf3afbce5918bba0a62482637cf108469ccd80cb8e3409b56e0defc5eb4b2",
+          "role": "oracle"
+        },
+        {
+          "path": "scripts/config/automation.json",
+          "sha256": "bd6f25019594899052167bf7d67e94a3e02857948f6ec8a0e5cb95591453f94e",
+          "role": "configuration"
+        },
+        {
+          "path": "tools/quality/native_gates.py",
+          "sha256": "3de2f36ba6bd891e1f49c765fd019d76da3cfbe5af485e48676e0803c736cf62",
+          "role": "configuration"
+        }
+      ],
+      "command_or_method": "Revis\u00e3o independente review_home do diff e busca de consumidores",
+      "observed_result": "Aprovado; contagem4 com rejei\u00e7\u00f5es preservadas. Runner final obrigat\u00f3rio."
+    },
+    {
+      "id": "E-AUTOMATION-TEST",
+      "kind": "test",
+      "artifact": ".local/logs/2026-11-16/home-playwright-fixtures.log",
+      "sha256": "fbb419a4f134e3b2bf233341cc0db88ba272465ae6e90addf6e7e57d6e15001a",
+      "inputs": [
+        {
+          "path": "sdd/tasks/post-login-home/spec.md",
+          "sha256": "59d1299aefd6305ce48d23a187822aa0c39f086e8f962a1e2d4d00bc7e08ccc1",
+          "role": "configuration"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/plan.md",
+          "sha256": "80ec7415d53eaee8e49f84883c02e6163ea85d78424c5687e1657ebe2b96c79b",
+          "role": "configuration"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/tasks.md",
+          "sha256": "55efe4bfecef190628373d72b68eda3219c819effd7ad90885f8ada9ed10700f",
+          "role": "configuration"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/traceability.json",
+          "sha256": "52381d69c870d52910c7d8ccfaef7ba535ffde552e8b924406c2700de50cad6d",
+          "role": "configuration"
+        },
+        {
+          "path": "sdd/tasks/post-login-home/workflow.json",
+          "sha256": "9f78bcd2a35216da4292a14843ea3e1ccabc8b81b527447866357d7d28219ea9",
+          "role": "configuration"
+        },
+        {
+          "path": "scripts/tests/test_native.py",
+          "sha256": "41bdf3afbce5918bba0a62482637cf108469ccd80cb8e3409b56e0defc5eb4b2",
+          "role": "oracle"
+        },
+        {
+          "path": "scripts/config/automation.json",
+          "sha256": "bd6f25019594899052167bf7d67e94a3e02857948f6ec8a0e5cb95591453f94e",
+          "role": "configuration"
+        },
+        {
+          "path": "tools/quality/native_gates.py",
+          "sha256": "3de2f36ba6bd891e1f49c765fd019d76da3cfbe5af485e48676e0803c736cf62",
+          "role": "configuration"
+        }
+      ],
+      "command_or_method": "unittest dos tr\u00eas casos Playwright afetados",
+      "observed_result": "Aprovado; contagem4 com rejei\u00e7\u00f5es preservadas. Runner final obrigat\u00f3rio."
+    }
+  ],
+  "limitations": [
+    "Sem leitor de tela/zoom nativo400% ou certifica\u00e7\u00e3o WCAG integral.",
+    "N\u00e3o aprova jornada agregada; aceite depende runner/gate atual."
+  ]
+}

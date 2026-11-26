@@ -53,6 +53,23 @@ Se ela rejeitar, continuar as correções autorizadas ou entregar estado bloquea
 sem declarar conclusão. Perguntas sem alteração exigem fontes e resposta revisada,
 mas não criar feature, rodar suíte ou fabricar evidência de implementação.
 
+## Estabilização e responsabilidades no aceite
+
+Esta é a sequência operacional canônica de encerramento. O
+[contrato de evidência](../../sdd/evidence.md) define os formatos e vínculos;
+o [procedimento de agentes](codex-agents.md) define perfis e independência.
+
+1. Conclua análise, planejamento, implementação, revisão independente e testes;
+   registre observações, critérios e lacunas nos artefatos do escopo.
+2. Estabilize documentos e evidências e encerre todos os escritores. O
+   coordenador identifica um executor do runner e as superfícies justificadas.
+3. Execute o runner final e confira o recibo real, incluindo exit e limpeza.
+4. Entregue o recibo ao validador independente, que confronta critérios e
+   evidências e executa a entrada de aceite acima, sem alterar os inputs.
+5. Se inputs mudarem ou o gate rejeitar, corrija a etapa responsável, reobserve
+   as evidências afetadas e obtenha novo recibo. Só declare conclusão com gate
+   atual aprovado; bloqueio registra causa, impacto e condição de retomada.
+
 ## Fronteira de proteção
 
 A entrada bloqueia o aceite emitido pela automação local. Não intercepta respostas
