@@ -3,10 +3,6 @@ name: frontend-form-engineering
 description: Implement or review web form state, validation, submission and recovery. Use for interactive field and commit semantics; skip resource-schema ownership and unrelated component styling.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Frontend Form Engineering — Evidence-Based State, Validation and Submission
 
 ## Scope and inputs

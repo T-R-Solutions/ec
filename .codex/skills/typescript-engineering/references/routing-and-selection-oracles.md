@@ -20,7 +20,7 @@ These are **specified routing prompts and expected selections**, not measured ag
 | S10 | Project references unexpectedly emit declarations to wrong paths | **YES** | Build configuration and declarations |
 | S11 | Make Vue `watch` stop after component unmount | NO | `vue3-engineering` |
 | S12 | Design a permission matrix in Ec | NO | Product design / `ec-effective-permissions` |
-| S13 | Implement a scheduler leasing transaction in PostgreSQL | NO | `cicd-scheduler`, `postgresql` |
+| S13 | Implement a scheduler leasing transaction in PostgreSQL | NO | `cicd-scheduler`, `database-engineering` |
 | S14 | Define Ec resource YAML schema types and migrations | NO | `ec-declarative-resource-schemas` |
 | S15 | Decide retry HTTP semantics and idempotency keys for public API | NO | `http-api-contracts` |
 | S16 | Audit frontend tab order and WCAG focus handling | NO | `web-accessibility` |

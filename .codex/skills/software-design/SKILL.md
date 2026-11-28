@@ -3,10 +3,6 @@ name: software-design
 description: Implement, refactor, or review code by examining responsibilities, cohesion, coupling, interfaces, information hiding, and maintenance costs. Use for concrete code-level design decisions and behavior-preserving changes. Do not use for cosmetic edits alone or to choose system architecture without architectural requirements.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Software Design
 
 Improve the code's ability to express required behavior and accommodate plausible changes. Start with the current task and existing conventions. A smaller diff, fewer classes, or a named pattern is not by itself a better design.

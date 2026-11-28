@@ -1,0 +1,124 @@
+$ /usr/bin/python3 -B sdd/tasks/SKILLS-CATALOGO-20261127/test_oraculos.py
+test_duplicate_skill_rejected (__main__.CatalogTests.test_duplicate_skill_rejected) ... ok
+test_exception_of_unknown_skill_rejected (__main__.CatalogTests.test_exception_of_unknown_skill_rejected) ... ok
+test_grouped_stage_exceptions_and_exact_triggers (__main__.CatalogTests.test_grouped_stage_exceptions_and_exact_triggers) ... ok
+test_missing_trigger_rejected (__main__.CatalogTests.test_missing_trigger_rejected) ... ok
+test_original_format (__main__.CatalogTests.test_original_format) ... ok
+test_real_comparison_rejects_stage_and_trigger_mutations (__main__.CatalogTests.test_real_comparison_rejects_stage_and_trigger_mutations) ... ok
+test_allowlist_exact_component_boundaries (__main__.ScopeTests.test_allowlist_exact_component_boundaries) ... ok
+test_creation_outside_scope_with_space_is_detected (__main__.ScopeTests.test_creation_outside_scope_with_space_is_detected) ... ok
+test_file_to_directory_type_change_is_detected (__main__.ScopeTests.test_file_to_directory_type_change_is_detected) ... ok
+test_manifest_json_path_preserves_spaces_and_newline (__main__.ScopeTests.test_manifest_json_path_preserves_spaces_and_newline) ... ok
+test_mode_change_detected_without_content_change (__main__.ScopeTests.test_mode_change_detected_without_content_change) ... ok
+test_read_manifest_rejects_duplicate_or_escaping_name (__main__.ScopeTests.test_read_manifest_rejects_duplicate_or_escaping_name) ... ok
+test_removal_remains_in_union (__main__.ScopeTests.test_removal_remains_in_union) ... ok
+test_scope_observes_each_path_once (__main__.ScopeTests.test_scope_observes_each_path_once) ... ok
+test_symlink_hashes_nominal_target_and_detects_retarget (__main__.ScopeTests.test_symlink_hashes_nominal_target_and_detects_retarget) ... ok
+test_tracked_absence_and_ignored_files (__main__.ScopeTests.test_tracked_absence_and_ignored_files) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.050s
+
+OK
+
+EXIT: 0
+
+$ /usr/bin/python3 -B -m unittest discover -s tools/governance/tests -p test_check_ox.py
+......................
+----------------------------------------------------------------------
+Ran 22 tests in 0.458s
+
+OK
+
+EXIT: 0
+
+$ /usr/bin/python3 -B sdd/tasks/SKILLS-CATALOGO-20261127/oraculos.py catalogo
+{
+  "skills": 67,
+  "linhas": 36,
+  "contratos_alterados": []
+}
+
+EXIT: 0
+
+$ /usr/bin/python3 -B sdd/tasks/SKILLS-CATALOGO-20261127/oraculos.py referencias
+{
+  "ids_ausentes": [],
+  "referencias": {
+    "GOV-04": [
+      "tools/governance/scripts/check-ox.py:7",
+      "tools/governance/scripts/check-ox.py:81"
+    ],
+    "GOV-01": [
+      "tools/governance/scripts/check-ox.py:10",
+      "tools/governance/scripts/governance_support.py:6",
+      "tools/governance/tests/test_check_ox.py:2",
+      "tools/governance/tests/test_check_ox.py:155"
+    ],
+    "POL-01": [
+      "tools/governance/tests/test_check_ox.py:155",
+      "tools/governance/tests/test_check_ox.py:157",
+      "tools/governance/tests/test_check_ox.py:158"
+    ],
+    "RQ-01": [
+      "tools/governance/tests/test_check_ox.py:155"
+    ],
+    "GOV-02": [
+      "tools/governance/tests/test_check_ox.py:157"
+    ]
+  },
+  "inspecao": {
+    "R3_rota_sem_GOV03": true,
+    "R4_GOV03_entrada_permissoes_comando": true,
+    "R5_link_unico_RQ01": true,
+    "R6_numeracao": true,
+    "R7_ADR": true
+  },
+  "limites": "IDs inventariados em todos os arquivos versionáveis de tools/governance; assertivas textuais não substituem revisão semântica do ADR"
+}
+
+EXIT: 0
+
+$ /usr/bin/python3 -B sdd/tasks/SKILLS-CATALOGO-20261127/oraculos.py protegidas
+{
+  "secoes_preservadas": [
+    "etapa_9",
+    "evidencia",
+    "fora_de_skills_prefixo",
+    "fora_de_skills_sufixo",
+    "revisor_visual"
+  ]
+}
+
+EXIT: 0
+
+$ /usr/bin/python3 -B sdd/tasks/SKILLS-CATALOGO-20261127/oraculos.py contraprova
+{
+  "comando": [
+    "/usr/bin/python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_check_ox.ExcludedSkillTests.test_agent_usage_accounting_excluded",
+    "test_check_ox.ExcludedSkillTests.test_code_context_engineering_excluded",
+    "test_check_ox.ExcludedSkillTests.test_code_knowledge_graph_engineering_excluded",
+    "test_check_ox.ExcludedSkillTests.test_iced_engineering_excluded"
+  ],
+  "exit_testes": 1,
+  "falhas": [
+    "test_code_knowledge_graph_engineering_excluded",
+    "test_iced_engineering_excluded"
+  ],
+  "stdout": "",
+  "stderr": "test_agent_usage_accounting_excluded (test_check_ox.ExcludedSkillTests.test_agent_usage_accounting_excluded) ... ok\ntest_code_context_engineering_excluded (test_check_ox.ExcludedSkillTests.test_code_context_engineering_excluded) ... ok\ntest_code_knowledge_graph_engineering_excluded (test_check_ox.ExcludedSkillTests.test_code_knowledge_graph_engineering_excluded) ... FAIL\ntest_iced_engineering_excluded (test_check_ox.ExcludedSkillTests.test_iced_engineering_excluded) ... FAIL\n\n======================================================================\nFAIL: test_code_knowledge_graph_engineering_excluded (test_check_ox.ExcludedSkillTests.test_code_knowledge_graph_engineering_excluded)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/rodrigo/Projetos/ec/tools/governance/tests/test_check_ox.py\", line 139, in test_code_knowledge_graph_engineering_excluded\n    self.assert_excluded(\"code-knowledge-graph-engineering\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rodrigo/Projetos/ec/tools/governance/tests/test_check_ox.py\", line 129, in assert_excluded\n    self.assertEqual(OX.skill_errors(self.root), [\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        f\"Skill not mapped in sdd/workflow.md#skills: {name}\", f\"Excluded skill installed: {name}\"])\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['Ski[69 chars]ring'] != ['Ski[69 chars]ring', 'Excluded skill installed: code-knowled[17 chars]ing']\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\n'Excluded skill installed: code-knowledge-graph-engineering'\n\n- ['Skill not mapped in sdd/workflow.md#skills: code-knowledge-graph-engineering']\n?                                                                                ^\n\n+ ['Skill not mapped in sdd/workflow.md#skills: code-knowledge-graph-engineering',\n?                                                                                ^\n\n+  'Excluded skill installed: code-knowledge-graph-engineering']\n\n======================================================================\nFAIL: test_iced_engineering_excluded (test_check_ox.ExcludedSkillTests.test_iced_engineering_excluded)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/rodrigo/Projetos/ec/tools/governance/tests/test_check_ox.py\", line 142, in test_iced_engineering_excluded\n    self.assert_excluded(\"iced-engineering\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/home/rodrigo/Projetos/ec/tools/governance/tests/test_check_ox.py\", line 129, in assert_excluded\n    self.assertEqual(OX.skill_errors(self.root), [\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        f\"Skill not mapped in sdd/workflow.md#skills: {name}\", f\"Excluded skill installed: {name}\"])\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['Ski[42 chars]ced-engineering'] != ['Ski[42 chars]ced-engineering', 'Excluded skill installed: iced-engineering']\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\n'Excluded skill installed: iced-engineering'\n\n- ['Skill not mapped in sdd/workflow.md#skills: iced-engineering']\n?                                                                ^\n\n+ ['Skill not mapped in sdd/workflow.md#skills: iced-engineering',\n?                                                                ^\n\n+  'Excluded skill installed: iced-engineering']\n\n----------------------------------------------------------------------\nRan 4 tests in 0.010s\n\nFAILED (failures=2)\n",
+  "sha256_parser_antes": "a7dfbe0d7571dbde89626a6fe867ddff905ee4dad71f313d86563e9f27bd6604"
+}
+
+EXIT: 0
+
+$ /usr/bin/python3 -B tools/governance/scripts/check-ox.py --root .
+PASS: SDD, normative IDs, skill map, local links and external-content inspection. No product acceptance.
+
+EXIT: 0
+

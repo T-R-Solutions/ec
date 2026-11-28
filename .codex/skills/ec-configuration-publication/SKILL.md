@@ -3,10 +3,6 @@ name: ec-configuration-publication
 description: Implement or review Ec configuration publication, immutable revisions, approval binding, conflicts and reconciliation. Skip schema definitions, editor projections and application deployment.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Ec Configuration Publication
 
 ## Scope and inputs

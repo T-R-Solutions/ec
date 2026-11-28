@@ -3,10 +3,6 @@ name: ec-effective-permissions
 description: Implement or review Ec effective authorization, inherited grants, provenance, freshness and delegation controls. Skip authentication federation and access-administration UI alone.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Ec Effective Permissions
 
 ## Scope and inputs

@@ -3,10 +3,6 @@ name: information-architecture
 description: Design or evaluate navigation, taxonomy, labels and search for findability. Use for task-to-destination ambiguity; skip visual styling, router implementation and unsupported aesthetic judgments.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Information Architecture — Task-Based Findability
 
 ## Scope and inputs

@@ -2,9 +2,9 @@
 
 Data: 2026-11-03. Status: adotada para a estrutura documental inicial. Não aprova contratos executáveis ou funcionamento de produto.
 
-Correção em 2026-11-04 por instrução do usuário: Agent e Server ficam dentro de `application/`. A estrutura original e sua validação permanecem como registros históricos; a [reobservação](../validation/application-layout-20261104/report.md) registra a mudança.
+Correção em 2026-11-04 por instrução do usuário: Agent e Server ficam dentro de `application/`. A estrutura original e sua validação permanecem como registros históricos; a reobservação registra a mudança.
 
-Correção adicional em 2026-11-04: os testes entre componentes ficam em `application/integration/tests/`, com subpastas `integration/` e `e2e/`, conforme pedido do usuário. A [validação desta mudança](../validation/application-integration-tests-20261104/report.md) preserva a observação anterior.
+Correção adicional em 2026-11-04: os testes entre componentes ficam em `application/integration/tests/`, com subpastas `integration/` e `e2e/`, conforme pedido do usuário. A validação desta mudança preserva a observação anterior.
 
 ## Leitura visual
 
@@ -18,7 +18,7 @@ Mapa de diretórios existentes: Agent, Server e testes entre componentes ficam e
 
 O pedido vigente exige `application/agents/crates/`, `application/server/backend/crates/` e frontend por domínios, cada domínio com `src/` e `tests/`. Unitários devem ficar em `src/`; integração e ponta a ponta, em `tests/` fora do src do módulo. Solicita documentação e arquivos preparados para versionamento, sem implementação funcional.
 
-As [autoridades](../constitution.md) definem dois monólitos modulares Rust, Vue 3/TypeScript, YAML canônico, PostgreSQL operacional e HTTP versionado. Pinia é uma tecnologia explicitada pelo pedido atual. As duas normas de produto/interface fundamentam as responsabilidades, não nomes de crates.
+As [autoridades](../../sdd/constitution.md) definem dois monólitos modulares Rust, Vue 3/TypeScript, YAML canônico, PostgreSQL operacional e HTTP versionado. Pinia é uma tecnologia explicitada pelo pedido atual. As duas normas de produto/interface fundamentam as responsabilidades, não nomes de crates.
 
 ## Alternativas e decisão
 
@@ -46,7 +46,7 @@ Escolhas desta etapa: nomes e agrupamentos concretos, composição em ec-agent-a
 
 Rota local documental conforme [workflow](../../sdd/workflow.md): não há alteração de contrato de runtime, dados persistidos, autorização ou execução concorrente. As decisões físicas reversíveis estão nesta ADR; schemas, API, transações, segurança e recuperação permanecem pendentes para a rota completa. A extensão da documentação, por si só, não exige nova feature SDD.
 
-Skill primária: readme-lifecycle-engineering, para entradas e navegação; auxiliar: software-architecture, para agrupamentos, dependências e alternativas. Caminhos e hashes observados são registrados no [relatório desta mudança](../validation/application-layout-20261103/report.md). Não houve delegação nem instalação de skills.
+Skill primária: readme-lifecycle-engineering, para entradas e navegação; auxiliar: software-architecture, para agrupamentos, dependências e alternativas. Caminhos e hashes observados são registrados no relatório desta mudança. Não houve delegação nem instalação de skills.
 
 Validar árvore real, arquivos que preservam diretórios, links, política de testes, dependências documentadas e verificadores de governança. A alteração de entradas vinculadas à feature governance-adoption exige nova observação e preservação de sua evidência anterior.
 

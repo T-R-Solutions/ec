@@ -141,6 +141,19 @@ def main():
             env=runtime_env,
             check=True,
         )
+    if args.component == "server":
+        subprocess.run(  # Mesmo supervisor e binário instrumentado das jornadas acima.
+            [
+                "bash",
+                str(root / "scripts/stacks/ec/integration.sh"),
+                "integration",
+                sys.executable,
+                str(root / "application/server/backend/tests/password_login_http.py"),
+            ],
+            cwd=root,
+            env=runtime_env,
+            check=True,
+        )
 
 
 if __name__ == "__main__":

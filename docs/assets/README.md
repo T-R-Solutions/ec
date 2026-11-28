@@ -52,7 +52,7 @@ requer permissão para iniciar processos de navegador e escrever os derivados.
 O comando regenera SVGs, monta a prévia em
 `.local/build/documentation-enterprise/site/README.md.html` e executa a matriz
 visual. As saídas de observação ficam em `.local/build/documentation-enterprise/observations/`.
-Para uma coleta datada, use `--evidence docs/validation/<nova-revisão>` e preserve
+Para evidência de uma task, use `--evidence sdd/tasks/<ID>/<pasta>` e preserve
 registros anteriores. Não reutilize um destino histórico para uma nova observação.
 
 ## Verificação e manutenção
@@ -60,7 +60,7 @@ registros anteriores. Não reutilize um destino histórico para uma nova observa
 Confira fontes, alternativas textuais, nós, relações, cortes, sobreposições,
 contraste e tamanho final. Abra a página e a figura ampliada; sintaxe aceita não
 garante qualidade visual. A matriz automática e a inspeção humana têm escopos
-distintos, registrados no [relatório](../validation/documentation-enterprise-20261104/report.md).
+distintos, registrados no relatório.
 
 Ao mudar um contrato, domínio, rótulo, ícone, tema ou renderizador, atualize os
 consumidores, regenere as imagens e observe os checks afetados. Não altere fontes

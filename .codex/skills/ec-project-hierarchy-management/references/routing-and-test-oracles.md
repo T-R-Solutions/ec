@@ -17,7 +17,7 @@ These entries are **proposed acceptance/evaluation scenarios**, except for the i
 | SEL-07 | A user edits an unrelated YAML pipeline job step | DO NOT SELECT | ec-declarative-resource-schemas / pipeline authoring |
 | SEL-08 | Compute an actual end-user effective RBAC permission | DO NOT SELECT | ec-effective-permissions |
 | SEL-09 | Review the same project move for access-scope impact | SELECT | permission engine is a separate dependency |
-| SEL-10 | Plan a database-only schema migration unrelated to project containment | DO NOT SELECT | postgresql |
+| SEL-10 | Plan a database-only schema migration unrelated to project containment | DO NOT SELECT | database-engineering |
 | SEL-11 | Implement a pipeline execution dependency DAG | DO NOT SELECT | cicd-pipeline-graph |
 | SEL-12 | Implement compare-and-swap Git YAML publication for any resource | DO NOT SELECT | ec-configuration-publication |
 | SEL-13 | Diagnose a parent-change race or topology cycle | SELECT | yes |

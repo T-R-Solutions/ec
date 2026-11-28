@@ -4,4 +4,11 @@ A write intent contains root identity, relative path, base hash, proposed bytes/
 
 Use a same-filesystem temporary file when replacement semantics are required. [Rust rename](https://doc.rust-lang.org/std/fs/fn.rename.html) documents cross-filesystem failure and platform differences. Rename alone does not provide a portable multi-file transaction or proof of durability.
 
-For crash recovery, journal intended/base/new identities and commit progress. On restart compare actual bytes with both base and staged hashes. If neither matches, preserve all candidates and report conflict. Do not infer completion merely because the temporary file disappeared. Tests should inject failure between staging, flushing, replacement and completion recording.
+Para recuperação após falha, registre identidades pretendida/base/nova e progresso
+quando journal ou registro equivalente forem permitidos pela política de retenção.
+Na retomada, compare bytes atuais com hashes observados e estágios ainda disponíveis.
+Se nenhum corresponder, reporte conflito e preserve o trabalho existente no lugar;
+cópias adicionais de candidatos dependem de autorização e retenção aplicáveis.
+Sem recuperação autorizada, explicite a limitação antes de uma substituição que
+possa destruir trabalho. O desaparecimento de um temporário não comprova conclusão.
+Testes devem injetar falhas entre preparação, flush, substituição e registro final.

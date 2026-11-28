@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Contraprova de AC-14: os testes de tests/test_npm.py do kit rodam numa cópia do kit com o
+# preparar-npm.sh atual e com o da r1 (preparar-npm-r1.sh.txt, sha256 459d09cb…, o mesmo da
+# listagem do kit na r1). Com o atual, todos passam; com o da r1, os dois testes de troca de
+# fonte falham (o defeito C2). Uso, da raiz do Ec:
+#   bash sdd/tasks/ADOCAO-SDD-20261126/npm-contraprova.sh.txt KIT DIRETORIO_NOVO
+set -uo pipefail
+[[ $# -eq 2 ]] || { echo "uso: $0 KIT DIRETORIO_NOVO" >&2; exit 2; }
+KIT="$1" DEST="$2"
+[[ ! -e "$DEST" ]] || { echo "destino já existe: $DEST" >&2; exit 2; }
+R1="$(pwd)/sdd/tasks/ADOCAO-SDD-20261126/preparar-npm-r1.sh.txt"
+FONTE_TESTES=(test_cache_pedido_depois_do_checkout_nao_reaproveita_o_checkout
+              test_checkout_pedido_depois_do_cache_nao_reaproveita_o_cache)
+falhou=0
+rodar() {  # nome script
+  mkdir -p "$DEST/$1"
+  tar -C "$KIT" --exclude=__pycache__ -cf - bin tests | tar -C "$DEST/$1" -xf -
+  cp "$2" "$DEST/$1/bin/preparar-npm.sh"
+  echo "$1: preparar-npm.sh $(sha256sum "$DEST/$1/bin/preparar-npm.sh" | cut -c1-12)…"
+  ( cd "$DEST/$1" && python3 -I -B -m unittest discover -s tests -p test_npm.py -v ) > "$DEST/$1.txt" 2>&1
+  local cod=$?
+  grep -E '^Ran |^OK|^FAILED' "$DEST/$1.txt" | sed 's/^/  /'
+  echo "  exit $cod"
+  return "$cod"
+}
+rodar atual "$KIT/bin/preparar-npm.sh" || falhou=1
+rodar r1 "$R1" && { echo "r1: os testes passaram (NÃO detectou)"; falhou=1; }
+for t in "${FONTE_TESTES[@]}"; do
+  if grep -qE "^$t .*\.\.\. FAIL$" "$DEST/r1.txt"; then echo "r1: $t falhou (detectou)"; else echo "r1: $t não falhou (NÃO detectou)"; falhou=1; fi
+done
+chmod -R u+w "$DEST" 2>/dev/null; rm -rf "$DEST"
+exit "$falhou"

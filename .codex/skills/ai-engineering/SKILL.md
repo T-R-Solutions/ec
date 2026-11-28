@@ -3,10 +3,6 @@ name: ai-engineering
 description: Build, evaluate, and diagnose applications using foundation models, including retrieval, tool-using agents, model adaptation, and inference trade-offs. Use for implementation or evaluation of an AI application; skip prompt-only writing, ordinary deterministic software, and training a foundation model from scratch.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # AI Engineering
 
 Make the application succeed at its actual task under explicit quality, authority,

@@ -3,10 +3,6 @@ name: cicd-artifacts-and-retention
 description: Implement or review CI/CD artifact ingestion, integrity, provenance, retrieval and retention. Skip build caches and process execution.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # CI/CD Artifacts and Retention
 
 ## Scope and inputs

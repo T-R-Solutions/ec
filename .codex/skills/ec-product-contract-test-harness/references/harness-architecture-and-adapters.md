@@ -76,8 +76,14 @@ Do not ship these as invented HTTP endpoints. If no actual Ec integration adapte
 
 `case_id`, `REQ-ID`, `AC-ID`, project specification hash, authorizing actor, kind/schema revision, project/scope, fixture and independence reviewer, expected observation, rejected path, actual adapter/command, checked application commit, environment, seed, backend receipt, effective outcome, timestamp, log reference, redaction statement, skipped/failed/error classification and limitations.
 
-The five project workflow statuses are `APROVADO`, `REPROVADO`, `NÃO VERIFICADO`, `INCONCLUSIVO` and `NÃO APLICÁVEL`; do not automatically map one green local test to `APROVADO` for a product AC. A stale hash changes an approval back into an unresolved criterion until re-verification. The packaged `validation/oracles.py` enforces a conservative subset of these evidence gates; it is **not** a replacement for the original project workflow evidence validator.
+Use o vocabulário e os vínculos de evidência do consumidor; no Ec, consulte
+`sdd/workflow.md` (etapa 8), desde a raiz. Uma aprovação de fixture não aceita um critério
+de produto. O oráculo sintético descrito na origem não acompanha esta instalação
+e não substitui o validador do consumidor.
 
-## Adapter/bootstrap example and limitation
 
-`validation/run_contract_fixture.py --mode reference` runs exactly the 22 registered synthetic cases. `--mode ec` currently **exits 2**, proving the harness does not silently certify the product without a real implementation. `validation/integration_adapter_template.py` intentionally raises `NotImplementedError`. A real harness addition should wire the selected project workflow feature's actual API and run scope-specific tests under an authorized disposable project, then keep `reference` and `ec` result channels separate.
+## Adapter/bootstrap descrito na origem e limites
+
+Os scripts validation/ abaixo pertencem ao relato de origem, estão ausentes
+nesta instalação e não comprovam execução atual. O relato descreve que
+`validation/run_contract_fixture.py --mode reference` executava the 22 registered synthetic cases. `--mode ec` currently **exits 2**, proving the harness does not silently certify the product without a real implementation. `validation/integration_adapter_template.py` intentionally raises `NotImplementedError`. A real harness addition should wire the selected project workflow feature's actual API and run scope-specific tests under an authorized disposable project, then keep `reference` and `ec` result channels separate.

@@ -29,11 +29,10 @@ The identifiers in this appendix are **planned test cases and synthetic examples
 
 ## B. Synthetic executable reference-model checks
 
-Run the exact model as follows:
-
-```sh
-PYTHONPATH=validation python3 -m unittest discover -s validation -p 'test_reference_model.py' -v
-```
+O modelo executável e seus scripts foram descritos no pacote de origem; não
+acompanham esta instalação. A lista abaixo conserva os casos e alegações de
+origem como material de avaliação, sem comprovar execução atual. Para verificar
+um consumidor, derive fixtures da política real e use seus comandos existentes.
 
 These cases exercise deliberately invented `reader`, `builder`, `operator`, `reviewer` roles, `root/build/deploy` project scopes, and synthetic `allow` / `deny` rules; **they are not Ec policy decisions**. The class has 100 individually named methods. The list is generated from the tested code, not made up as evidence.
 

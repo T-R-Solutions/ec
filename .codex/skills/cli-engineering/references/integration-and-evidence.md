@@ -2,15 +2,23 @@
 
 > Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill. Ec-specific rules below apply only to an Ec consumer whose current contract establishes them. Commands, fixture paths and historical execution claims from the source package are illustrative or imported evidence unless the corresponding files are present and independently checked; they are not current test results or bundled executable tools.
 
-## Layer 1 — portable contract fixture (provided)
+## Layer 1 — modelo sintético descrito na origem
 
-Run `python validation/run_model_tests.py` against a synthetic `democtl` and SQLite store. It exercises argument grammar, status/exit contracts, dry-run and confirmation, redaction, TTY flags, revision and idempotency with concurrency. The `server_finish` helper is never exposed as a command. Test names and observed output are stored under `validation/outputs/`; these are examples, not Ec contracts.
+O pacote de origem descreve um modelo sintético `democtl` com SQLite, ausente
+nesta instalação. Ele ilustra gramática, status/exit, dry-run, confirmação,
+redação de dados sensíveis, flags TTY, revisão e idempotência concorrente.
+Os nomes de helpers e outputs descritos ali não são contratos do Ec.
 
-Run `python validation/run_mutations.py` to check that deliberate logic defects fail targeted oracles. This is not a security audit and only the altered cases are covered.
+Para uma avaliação autorizada, descubra os testes reais do consumidor e confirme
+que defeitos deliberados falham em oráculos específicos. Isso não constitui
+uma auditoria de segurança e cobre somente os casos observados.
+
 
 ## Layer 2 — package/project workflow integrity
 
-`run_checks.py`, `run_structural_negative_tests.py`, `run_fail_closed_tests.py`, `run_project workflow_fixture.py --source-zip /path/to/skills_zip.zip`, `build_package.py` and `check_zip.py` validate packaging and bridge routing without touching product data. SHA-256 detects unmodified package inconsistencies; it cannot authenticate a publisher without a signed trust root.
+Validação estrutural, controles negativos e conferência de empacotamento/ponte
+são camadas distintas. Os nomes de scripts da origem não são ferramentas deste
+pacote; use os comandos existentes do consumidor e registre o que foi executado. SHA-256 detects unmodified package inconsistencies; it cannot authenticate a publisher without a signed trust root.
 
 ## Layer 3 — real product integration (NOT EXECUTED)
 

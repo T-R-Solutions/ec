@@ -103,7 +103,7 @@ class CoverageEnvironmentTests(unittest.TestCase):
             harnesses = [(argv, options) for argv, options in calls if argv[0] == "bash"]
             self.assertEqual(
                 [Path(argv[-1]).stem for argv, _ in harnesses],
-                ["publication_http", "orchestration_http", "agent_http"],
+                ["publication_http", "orchestration_http", "agent_http", "password_login_http"],
             )
             for argv, options in harnesses:
                 self.assertEqual(Path(argv[1]).name, "integration.sh")

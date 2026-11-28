@@ -3,10 +3,6 @@ name: cicd-agent-runtime
 description: Implement or review CI/CD agent lifecycle, capability reporting, local capacity and recovery. Skip scheduler allocation, product wire protocols and step process isolation.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # CI/CD Agent Runtime
 
 ## Aplicação no Ec

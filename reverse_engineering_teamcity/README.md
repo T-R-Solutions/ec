@@ -17,6 +17,6 @@ Pesquisa fornece referências para análise. Requisitos e decisões do Ec contin
 
 Os READMEs internos e os relatórios mantêm o contexto original. Caminhos `rea/`, dependências de `/opt/jvm/TeamCity` e instruções antigas precisam de avaliação antes de executar; não são onboarding nem testes da governança atual.
 
-As [autoridades do Ec](../docs/constitution.md) prevalecem para o produto: YAML canônico, design desde o início, HTTP versionado e PostgreSQL como autoridade operacional planejada. JSON como configuração Ec ou UI tardia em registros históricos não alteram essas decisões. gRPC/Protobuf e SQLite local continuam propostas.
+As [autoridades do Ec](../sdd/constitution.md) prevalecem para o produto: YAML canônico, design desde o início, HTTP versionado e PostgreSQL como autoridade operacional planejada. JSON como configuração Ec ou UI tardia em registros históricos não alteram essas decisões. gRPC/Protobuf e SQLite local continuam propostas.
 
 [Documentação vigente](../docs/README.md) · [Estado do projeto](../sdd/project.md)

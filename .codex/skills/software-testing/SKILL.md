@@ -3,10 +3,6 @@ name: software-testing
 description: Plan, implement, or review risk-based software tests; diagnose weak or flaky suites and preserve behavior during changes. Use for test strategy, case design, test doubles, or meaningful regression coverage, rather than unrelated edits or a requirement to add tests to every change.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Software Testing
 
 Select tests that can expose consequential incorrect behavior at an appropriate cost. Work from existing requirements and acceptance criteria; distinguish specified behavior, observed legacy behavior, and an unresolved product decision.
@@ -53,5 +49,5 @@ The shared research record (historical library source: `system/research/testing-
 
 ## Adjacent responsibilities
 
-For engine-specific concurrency/migrations, postgresql can supply the mechanism while tests here retain an independent oracle. A simulated schedule does not become a real database integration.
+For engine-specific concurrency/migrations, database-engineering can supply the mechanism while tests here retain an independent oracle. A simulated schedule does not become a real database integration.
 These are optional available capabilities, not dependencies of this folder.

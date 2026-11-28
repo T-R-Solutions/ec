@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Oráculo da task ADOCAO-SDD-20261126 (somente leitura). Uso, da raiz do Ec:
+
+    python3 -I sdd/tasks/ADOCAO-SDD-20261126/conferir.py.txt <subcomando> [KIT]
+
+Subcomandos: autoridade, skills, agentes, legado, artefatos, links, specs, runner, kit.
+`kit` relê o kit externo (KIT, padrão ~/Projetos/ec-auditoria) e compara arquivos, bytes e modos
+com as listagens versionadas kit-arquivos.log e kit-modos.log; o gate de evidência só confere o
+hash dos logs.
+Cada um imprime as conferências e termina com `RESULTADO: ok` (exit 0) ou
+`RESULTADO: falha (<n>)` (exit 1). Extensão .txt: é roteiro de evidência, não código do Ec.
+"""
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import re
+import subprocess  # nosec B404 - argv fixo, sem shell
+import sys
+import tomllib
+from pathlib import Path
+
+ROOT = Path.cwd()
+TASK = "sdd/tasks/ADOCAO-SDD-20261126.md"
+LEGADO_COMMIT = "0dd3fc6"
+LEGADO = [
+    "docs/validation", "sdd/features", "sdd/chain", "sdd/README.md", "sdd/evidence.md",
+    "sdd/templates/plan.md", "sdd/templates/tasks.md", "sdd/templates/converge.md",
+    "sdd/templates/workflow.json", "sdd/templates/evidence.json", "sdd/templates/traceability.json",
+    "config/governance", "tools/governance/validate.py", "tools/governance/install_skills.py",
+    "tools/governance/task_gate.py", "scripts/accept-task.sh", "docs/constitution.md",
+    "docs/development/task-verification.md", "docs/development/local-state.md",
+    "docs/development/codex-agents.md", "docs/development/codex-agents-replication.md",
+    "docs/development/skill-installation.md", "docs/development/skills-analysis.md",
+    "docs/development/frontend-design-skills.md", "docs/decisions/ADR-001-skills-sdd-adoption.md",
+    "ANALISE-SUBAGENTES.md", "technical-documentation", "sdd/tasks/login-enterprise",
+    "sdd/tasks/post-login-home", "sdd/tasks/README.md",
+]
+AGENTES = {"ec_orquestrador_normal", "ec_orquestrador_alta", "ec_planejador", "ec_implementador",
+           "ec_implementador_extra_alto", "ec_verificador"}
+IDS = {"POL-01", "POL-02", "POL-03", "POL-04", "POL-05", "POL-06", "POL-07", "POL-08", "POL-10",
+       "GOV-02", "GOV-03", "GOV-04", "GOV-05", "GOV-06", "GOV-07", "GOV-09", "GOV-10",
+       "RQ-01", "RQ-02", "RQ-03"}
+POLITICA_EM_SKILL = ("docs/development/task-verification.md", "docs/development/local-state.md",
+                     "sdd/chain/", "config/governance/profile.json")
+falhas: list[str] = []
+
+
+def carregar(caminho: str, nome: str):
+    spec = importlib.util.spec_from_file_location(nome, ROOT / caminho)
+    modulo = importlib.util.module_from_spec(spec)
+    sys.modules[nome] = modulo
+    spec.loader.exec_module(modulo)
+    return modulo
+
+
+def conferir(cond: bool, texto: str) -> None:
+    print(("ok    " if cond else "FALHA ") + texto)
+    if not cond:
+        falhas.append(texto)
+
+
+def git(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "--no-optional-locks", "-C", str(ROOT), *args],  # nosec B603 B607
+                          capture_output=True, text=True, check=False)
+
+
+def autoridade() -> None:
+    check = carregar("tools/governance/scripts/check-ox.py", "check_ox")
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    ancoras = check.anchors(ROOT / "AGENTS.md", {})
+    for a in ("para-todo-pedido", "permissões-que-exigem-pedido-explícito", "verificação-completa"):
+        conferir(a in ancoras, f"AGENTS.md tem a âncora #{a}")
+    conferir(len(agents.splitlines()) <= 60, f"AGENTS.md curto: {len(agents.splitlines())} linhas (≤ 60)")
+    conferir("sdd/workflow.md" in agents and "sdd/constitution.md" in agents, "AGENTS.md aponta para workflow e constituição")
+    ids = re.findall(r"^- ((?:POL|GOV|RQ)-\d+):", (ROOT / "sdd/constitution.md").read_text(encoding="utf-8"), re.M)
+    conferir(set(ids) == IDS, f"IDs da constituição: {len(set(ids))} esperados {len(IDS)}; faltam {sorted(IDS - set(ids))}, sobram {sorted(set(ids) - IDS)}")
+    conferir(len(ids) == len(set(ids)), "IDs da constituição sem repetição")
+    conferir(not (ROOT / "sdd/constitution.md").is_symlink(), "constituição é arquivo próprio em sdd/")
+
+
+def skills() -> None:
+    check = carregar("tools/governance/scripts/check-ox.py", "check_ox")
+    erros = check.skill_errors(ROOT)
+    conferir(not erros, f"tabela de skills igual a .codex/skills/ ({len(erros)} erro(s))")
+    instaladas = sorted(p.parent.name for p in (ROOT / ".codex/skills").glob("*/SKILL.md"))
+    conferir(len(instaladas) == 67, f"{len(instaladas)} skills instaladas (esperado 67)")
+    com_politica = [p.relative_to(ROOT).as_posix() for p in (ROOT / ".codex/skills").glob("*/SKILL.md")
+                    if any(t in p.read_text(encoding="utf-8") for t in POLITICA_EM_SKILL)]
+    conferir(not com_politica, f"nenhum SKILL.md cita política ou ponte antiga: {com_politica}")
+    ox = ROOT.parent / "ox/.codex/skills/prompt"
+    ec_prompt = ROOT / ".codex/skills/prompt"
+    lista = lambda raiz: sorted(p.relative_to(raiz) for p in raiz.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+    iguais = ox.is_dir() and lista(ox) == lista(ec_prompt) and all(
+        (ox / r).read_bytes() == (ec_prompt / r).read_bytes() for r in lista(ox))
+    conferir(iguais, "skill prompt com os bytes da versão do Ox")
+    cg = (ROOT / ".codex/skills/commit-governance/SKILL.md").read_text(encoding="utf-8")
+    conferir("Ox" not in cg and "Ec commits" in cg, "commit-governance adaptada (sem citar o Ox)")
+
+
+def agentes() -> None:
+    check = carregar("tools/governance/scripts/check-ox.py", "check_ox")
+    ancoras = check.anchors(ROOT / "sdd/workflow.md", {})
+    nomes = {p.stem for p in (ROOT / ".codex/agents").glob("*.toml")}
+    conferir(nomes == AGENTES, f"perfis em .codex/agents: {sorted(nomes)}")
+    for p in sorted((ROOT / ".codex/agents").glob("*.toml")):
+        dados = tomllib.loads(p.read_text(encoding="utf-8"))
+        alvo = re.findall(r"sdd/workflow\.md#([\w-]+)", dados.get("developer_instructions", ""))
+        conferir(dados.get("name") == p.stem and bool(alvo) and all(a in ancoras for a in alvo),
+                 f"{p.name}: name e âncora {alvo} existentes no workflow")
+    raiz = tomllib.loads((ROOT / ".codex/config.toml").read_text(encoding="utf-8"))
+    conferir(raiz["agents"]["max_concurrent_threads_per_session"] == 3, "config.toml raiz com 3 vagas")
+
+
+def legado() -> None:
+    for caminho in LEGADO:
+        conferir(not (ROOT / caminho).exists(), f"ausente do checkout: {caminho}")
+        conferir(git("cat-file", "-e", f"{LEGADO_COMMIT}:{caminho}").returncode == 0,
+                 f"recuperável em {LEGADO_COMMIT}: {caminho}")
+    nomes = git("show", "--name-only", "--format=", LEGADO_COMMIT).stdout.split()
+    conferir(bool(nomes) and not [n for n in nomes if n.startswith("application/")],
+             f"commit {LEGADO_COMMIT} com {len(nomes)} arquivos e nenhum de application/")
+
+
+def artefatos() -> None:
+    for caminho, ignorado in ((".local/tasks/X/saida.log", True), (".local/logs/2026-11-26/a.log", True),
+                              (".cache/ec/x", True), (".inputs/marca.svg", True),
+                              ("sdd/tasks/X/oraculo.log", False), ("sdd/tasks/X.md", False)):
+        r = git("check-ignore", "-q", "--no-index", caminho)
+        conferir((r.returncode == 0) == ignorado, f"{caminho}: {'ignorado' if ignorado else 'versionável'}")
+    conferir(not (ROOT / "docs/validation").exists(), "sem docs/validation no checkout")
+    doc = (ROOT / "docs/development/local-artifacts.md").read_text(encoding="utf-8")
+    for termo in ("sdd/tasks/<ID>/", ".local/tasks/<ID>/", ".local/logs/AAAA-MM-DD/", "1 MiB", "duas datas",
+                  ".inputs/assets/definitivo/"):
+        conferir(termo in doc, f"local-artifacts.md cita {termo}")
+    wf = (ROOT / "sdd/workflow.md").read_text(encoding="utf-8")
+    conferir("`.local/tasks/<ID>/` (ignorado pelo Git)" in wf, "workflow com a regra de evidência do Ox")
+    conferir(not (ROOT / ".local/assets").exists(), "sem .local/assets/ (marcas originais em .inputs/)")
+    brand = ROOT / "application/server/frontend/public/brand"
+    fontes = json.loads((brand / "provenance.json").read_text(encoding="utf-8"))["sources"]
+    conferir(len(fontes) == 5, f"proveniência com {len(fontes)} origens (esperado 5)")
+    for f in fontes:
+        origem = ROOT / f["source"]
+        conferir(f["source"].startswith(".inputs/") and origem.is_file()
+                 and hashlib.sha256(origem.read_bytes()).hexdigest() == f["sha256"]
+                 == hashlib.sha256((brand / f["file"]).read_bytes()).hexdigest(),
+                 f"proveniência {f['file']}: origem {f['source']} em .inputs/ com o sha256 registrado")
+    marcas = ROOT / ".inputs/assets/definitivo"
+    antes = dict(reversed(l.split(None, 1)) for l in
+                 (ROOT / "sdd/tasks/ADOCAO-SDD-20261126/marcas-sha256.log").read_text(encoding="utf-8").splitlines()[1:] if l.strip())
+    agora = {"./" + p.relative_to(marcas).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+             for p in sorted(marcas.rglob("*")) if p.is_file()} if marcas.is_dir() else {}
+    conferir(bool(antes) and agora == antes,
+             f".inputs/assets/definitivo/: {len(agora)} arquivos iguais aos {len(antes)} de marcas-sha256.log (antes do mv)")
+
+
+def links() -> None:
+    check = carregar("tools/governance/scripts/check-ox.py", "check_ox")
+    arquivos = [f for f in check.governance_files(ROOT) if f != TASK]
+    erros = check.link_errors(ROOT, arquivos) + check.external_errors(ROOT, arquivos)
+    for e in erros[:20]:
+        print("      " + e)
+    conferir(not erros, f"{sum(f.endswith('.md') for f in arquivos)} .md sem link quebrado nem conteúdo externo proibido (exceto o próprio registro)")
+
+
+def specs() -> None:
+    validador = carregar("sdd/tools/validate.py", "ec_validate")
+    for p in sorted((ROOT / "sdd/specs").glob("*.md")):
+        if p.name == "README.md":
+            continue
+        erros = validador.spec_errors(p)
+        conferir(not erros, f"{p.relative_to(ROOT)}: {erros or 'sem erro'}")
+        texto = p.read_text(encoding="utf-8")
+        acs = re.findall(r"^- AC-\d+ → REQ-\d+: .*$", texto, re.M)
+        conferir(bool(acs) and all(a.endswith("(herdado)") for a in acs), f"{p.name}: {len(acs)} ACs, todos (herdado)")
+
+
+def runner() -> None:
+    dados = json.loads((ROOT / "scripts/config/automation.json").read_text(encoding="utf-8"))
+    docs = [t for t in dados["tasks"] if t["project"] == "docs"]
+    conferir([t["name"] for t in docs] == ["sdd", "governance", "governance-tests"], f"tarefas docs: {[t['name'] for t in docs]}")
+    for t in docs:
+        conferir((ROOT / t["argv"][1]).is_file(), f"docs:{t['name']} chama arquivo existente {t['argv'][1]}")
+    triagem = dados["tools"]["bandit"]["triage"]
+    conferir(all((ROOT / k).is_file() for k in triagem), "triagem Bandit só de arquivos existentes")
+    conferir("config" not in dados["inputs"]["roots"], "raiz de inputs sem config/ removido")
+
+
+KIT_ARQUIVOS = "sdd/tasks/ADOCAO-SDD-20261126/kit-arquivos.log"
+KIT_MODOS = "sdd/tasks/ADOCAO-SDD-20261126/kit-modos.log"
+KIT_RAIZES = ("bin", "auditor", "imagem", "tests", "regras-inclusao.json", "README.md", ".gitignore")
+
+
+def kit() -> None:
+    raiz = Path(sys.argv[2]).expanduser() if len(sys.argv) == 3 else Path.home() / "Projetos/ec-auditoria"
+    linhas = (ROOT / KIT_ARQUIVOS).read_text(encoding="utf-8").splitlines()
+    conferir(bool(linhas) and linhas[0].startswith("$ find "), "kit-arquivos.log começa pelo comando que o gerou")
+    listados = dict(reversed(linha.split(None, 1)) for linha in linhas[1:] if linha.strip())
+    atuais: dict[str, str] = {}
+    modos: dict[str, str] = {}
+    for nome in KIT_RAIZES:
+        alvo = raiz / nome
+        candidatos = [alvo] if alvo.is_file() else sorted(alvo.rglob("*")) if alvo.is_dir() else []
+        for f in candidatos:
+            if f.is_file() and "__pycache__" not in f.parts:
+                atuais[f.relative_to(raiz).as_posix()] = hashlib.sha256(f.read_bytes()).hexdigest()
+                modos[f.relative_to(raiz).as_posix()] = format(f.stat().st_mode & 0o7777, "o")
+    conferir(bool(listados), f"{len(listados)} arquivos listados em kit-arquivos.log")
+    conferir(set(atuais) == set(listados),
+             f"arquivos do kit iguais à listagem: faltam {sorted(set(listados) - set(atuais))}, sobram {sorted(set(atuais) - set(listados))}")
+    diferentes = sorted(c for c in set(atuais) & set(listados) if atuais[c] != listados[c])
+    conferir(not diferentes, f"bytes do kit iguais aos da listagem: diferentes {diferentes}")
+    # Modos: a listagem de bytes não vê permissão (o bit de execução perdido em preparar-npm.sh).
+    linhas_m = (ROOT / KIT_MODOS).read_text(encoding="utf-8").splitlines()
+    conferir(bool(linhas_m) and linhas_m[0].startswith("$ find "), "kit-modos.log começa pelo comando que o gerou")
+    modos_listados = {c: m for m, c in (linha.split(None, 1) for linha in linhas_m[1:] if linha.strip())}
+    conferir(set(modos_listados) == set(listados), "kit-modos.log lista os mesmos arquivos que kit-arquivos.log")
+    modo_diferente = sorted(c for c in set(modos) & set(modos_listados) if modos[c] != modos_listados[c])
+    conferir(not modo_diferente, f"modos do kit iguais aos da listagem: diferentes {modo_diferente}")
+
+
+if __name__ == "__main__":
+    comandos = {f.__name__: f for f in (autoridade, skills, agentes, legado, artefatos, links, specs, runner, kit)}
+    extra_ok = len(sys.argv) == 3 and sys.argv[1] == "kit"
+    if not (len(sys.argv) == 2 or extra_ok) or sys.argv[1] not in comandos:
+        print(__doc__, file=sys.stderr)
+        sys.exit(2)
+    comandos[sys.argv[1]]()
+    print(f"RESULTADO: {'ok' if not falhas else f'falha ({len(falhas)})'}")
+    sys.exit(1 if falhas else 0)

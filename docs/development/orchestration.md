@@ -3,7 +3,7 @@
 O Server implementa submissão de revisão publicada, fila PostgreSQL, reserva,
 leases, fencing, cancelamento e recibos. O [estado do projeto](../../sdd/project.md)
 é a entrada de implementação; [Agent](agent.md) e [frontend](frontend.md) descrevem
-os consumidores reais. [Contrato](../../sdd/features/first-functional-journey/spec.md).
+os consumidores reais. [Contrato](../../sdd/specs/first-functional-journey.md).
 
 Use a preparação e o provisionamento de [publicação](publication.md). Versões e
 toolchain pertencem aos manifests/locks; limites ao [descritor v1](../../application/contracts/pipeline-v1.json).

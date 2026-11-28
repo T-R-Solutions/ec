@@ -17,6 +17,9 @@ Maintain an acceptance matrix with test ID, product AC, locale, script, input cl
 | Security | `<img>` shown literally as text | inserted HTML or script | rendering vs user content |
 | Linguistic | reviewed translation/terminology | pseudo-text mistaken for real language | native reviewer vs automated suite |
 
-**Executable local gates:** `python validation/run_node_tests.py`, `python validation/run_browser_tests.py`, `python validation/run_mutations.py`. These test a demonstrative model in local Node and Chromium. Follow with real Vue and backend E2E fixture documented under `validation/integration/`.
+**Recursos descritos na origem:** testes de modelo Node, browser Chromium e
+mutações, além de uma proposta de integração Vue/backend. Os scripts e fixtures
+validation/ não acompanham esta instalação; descubra os comandos reais do
+consumidor e registre separadamente modelo, browser e integração observados.
 
 **Pass rule:** every suite must return exit 0; mutation tests require baseline passing and mutated counterpart failing **for the target assertion**. Do not classify timeouts or missing tools as successful mutation detections. Record all versions and actual commands. Test browser behavior across Firefox/WebKit when the deployment support matrix requires them; Chromium-only does not prove other engines.

@@ -47,7 +47,8 @@ class ConfigurationTests(unittest.TestCase):
             lambda v: v["inputs"].update(images=["toolbox:active"]),
             lambda v: v["tasks"][0].update(unknown=True),
             lambda v: v["tasks"][0]["depends"].append("unknown:task"),
-            lambda v: v["tasks"][0]["depends"].append("docs:governance"),
+            # Autodependência: ciclo na primeira tarefa, qualquer que seja ela.
+            lambda v: v["tasks"][0]["depends"].append(f'{v["tasks"][0]["project"]}:{v["tasks"][0]["name"]}'),
             lambda v: v["coverage"]["minimum"].update(lines=79),
             lambda v: v["components"]["server"].update(root="../outside"),
             lambda v: v["tools"]["geiger"].update(executor="docker"),
@@ -141,7 +142,8 @@ class ConfigurationTests(unittest.TestCase):
     def test_unknown_surface_diagnostic_identifies_task_and_value(self):
         value = copy.deepcopy(self.value)
         value["tasks"][0]["surfaces"] = ["unknown"]
-        with self.assertRaisesRegex(ValueError, "docs:governance: unknown"):
+        nome = f'{value["tasks"][0]["project"]}:{value["tasks"][0]["name"]}'
+        with self.assertRaisesRegex(ValueError, f"{nome}: unknown"):
             self.load(value)
 
     def test_cargo_and_browser_backends_do_not_fall_back(self):
@@ -222,7 +224,7 @@ class ConfigurationTests(unittest.TestCase):
             config.ACCEPTANCE_INVENTORY_VERSION,
         )
         self.assertIn(
-            "--catalog-only",
+            "--structure-only",
             next(t for t in self.value["tasks"] if t["project"] == "docs" and t["name"] == "sdd")[
                 "argv"
             ],

@@ -2,4 +2,6 @@
 # incompatíveis entre si. Não forçar uma atualização de API para deduplicá-las.
 # Novos nomes continuam reprovando multiple_crate_versions; Deny mantém o
 # inventário completo e Audit/OSV verificam as vulnerabilidades de cada versão.
-allowed-duplicate-crates = ["block-buffer", "cpufeatures", "crypto-common", "digest", "sha2", "wasi"]
+# Argon2/password-hash 0.5 usa rand_core 0.6; PostgreSQL usa rand_core 0.10.
+# Nenhum tipo rand_core atravessa APIs Ec; as duas versões seguem inventariadas.
+allowed-duplicate-crates = ["block-buffer", "cpufeatures", "crypto-common", "digest", "rand_core", "sha2", "wasi"]

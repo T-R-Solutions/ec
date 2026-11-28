@@ -78,8 +78,8 @@ venv/
 *.db-wal
 *.db-shm
 
-# Importante: NAO ignorar .codex/, sdd/, docs/, config/governance/,
-# tools/, application/Cargo.lock ou evidencias SDD versionadas.
+# Importante: NAO ignorar .codex/, sdd/, docs/, tools/, os Cargo.lock
+# ou evidencias SDD versionadas (sdd/tasks/<ID>/).
 # Arquivos SQLite de fixture e evidencias devem ser preservados.
 
 # Vue 3 / Vite / TypeScript: dependencias e caches locais
@@ -116,13 +116,8 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# Locks/journal operacionais do instalador nao pertencem ao catalogo versionado
-/config/governance/install.lock
-/config/governance/install-journal.json
-/config/governance/.ec-metadata-*
-
-# Evidencias oficiais sao versionadas, inclusive logs historicos
-!/docs/validation/**/*.log
+# Logs citados na secao 8 de uma task sao versionados (sdd/workflow.md, Evidencia).
+!/sdd/tasks/**/*.log
 !/reverse_engineering_teamcity/**/25-evidencias/**/*.log
 
 # Permanecem versionados: Cargo.lock, package-lock.json, pnpm-lock.yaml,
@@ -132,8 +127,13 @@ lerna-debug.log*
 /reverse_engineering_teamcity/teamcity-reverse-engineering/symbols.sqlite
 /reverse_engineering_teamcity/teamcity-reverse-engineering/25-evidencias/symbols.jsonl.gz
 
-# Estado local: somente logs efêmeros de duas datas; sem fontes ou backups.
+# Scratch, logs de duas datas e saida de task nao citada (docs/development/local-artifacts.md).
+# Evidencia que precisa ser versionada vai para sdd/tasks/<ID>/ (sdd/workflow.md).
 /.local/
+
+# Caches operacionais e insumos originais fora do Git.
+/.cache/
+/.inputs/
 
 /playwright-report/
 /test-results/

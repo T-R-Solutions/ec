@@ -25,7 +25,7 @@ The examples below are **prepared** and **NOT EXECUTED** against Ec. They are no
 | S15 | Prevent displaying stale idle as ready after disconnect | Yes | Freshness and unknown state |
 | S16 | Add status filters for quarantined, disabled and offline | Yes | Agent inventory |
 | S17 | Implement the fair scheduling algorithm | No | `cicd-scheduler` |
-| S18 | Implement job claim and PostgreSQL `SKIP LOCKED` | No | `cicd-scheduler` and `postgresql` |
+| S18 | Implement job claim and PostgreSQL `SKIP LOCKED` | No | `cicd-scheduler` and `database-engineering` |
 | S19 | Implement signed agent registration HTTP payload | No | `ec-agent-control-protocol` |
 | S20 | Implement worker shell step timeout and kill | No | `cicd-execution-runtime` |
 | S21 | Build the generic YAML parser and duplicate-key rejection | No | `ec-declarative-resource-schemas` |

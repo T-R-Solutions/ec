@@ -3,10 +3,6 @@ name: ec-environments-and-approvals
 description: Implement or review Ec environment resources, promotion requests, approval gates and operational feedback. Skip generic rollout algorithms and configuration publication.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Ec Environments and Approvals
 
 ## Scope and inputs

@@ -713,41 +713,6 @@
             }
           ]
         },
-        "sdd/tools/validate.py": {
-          "sha256": "f0ba6f4292f4939a44c709628ddb72b1940db8659eb83d11e232a76af3fe5c18",
-          "rules": [
-            {
-              "id": "B110",
-              "lines": [
-                197
-              ],
-              "reason": "ValueError ao coletar bindings redundantes não aprova path inválido: audit chama trace_errors antes de input_errors e trace_errors valida os mesmos campos implementation/oracle com local_file, registrando o erro. Outros tipos de exceção não são capturados aqui."
-            }
-          ]
-        },
-        "tools/governance/tests/test_governance.py": {
-          "sha256": "126a31bba5b5f118570ba1722ad192c277f4dc69dc19a9730d0d31c59de2b307",
-          "rules": [
-            {
-              "id": "B404",
-              "lines": [
-                341,
-                361,
-                417
-              ],
-              "reason": "Imports locais dos três testes de lock e morte/interrupção do instalador; chamadas concretas revisadas por B603."
-            },
-            {
-              "id": "B603",
-              "lines": [
-                349,
-                376,
-                431
-              ],
-              "reason": "sys.executable com programa -c literal e caminhos em argv separado exercita lock e mortes controladas do instalador sobre a raiz temporária criada em setUp. Código versionado, sem entrada HTTP e sem programa externo interpolado; não é instalação no checkout real."
-            }
-          ]
-        },
         "tools/quality/automation_config.py": {
           "sha256": "ccba8dfda5da44621be9c8cc50fe87101d96d8394dc806d108189656982e353b",
           "rules": [
@@ -902,25 +867,6 @@
                 128
               ],
               "reason": "Executável literal do PATH confiável do operador (Bash, Git, Docker ou jq), com argv separado. Fixtures de PATH são explícitas e descartáveis; não é execução de comando fornecido por usuário HTTP."
-            }
-          ]
-        },
-        "tools/governance/tests/test_sdd_catalog.py": {
-          "sha256": "d9867d006343cad41ea00fa6dc95d2bedd1ab6a3a527d5df60b4f0f31c016303",
-          "rules": [
-            {
-              "id": "B404",
-              "lines": [
-                5
-              ],
-              "reason": "Import usado somente pelo helper cli que executa o validador SDD versionado, revisado em B603."
-            },
-            {
-              "id": "B603",
-              "lines": [
-                41
-              ],
-              "reason": "sys.executable e caminho fixo CODE/sdd/tools/validate.py com --root apontando fixture temporária; args são flags literais dos casos de teste. Sem shell, rede ou serviços; timeout de 10 segundos. Não permite consumidor remoto fornecer programa."
             }
           ]
         }
@@ -1167,7 +1113,6 @@
       "scripts",
       "tools",
       "sdd",
-      "config",
       "docs/development"
     ],
     "files": [
@@ -1232,9 +1177,6 @@
       "lerna-debug.log*"
     ],
     "exclude_paths": [
-      "config/governance/sources",
-      "config/governance/install.lock",
-      "config/governance/install-journal.json",
       "tools/quality/vendor/cargo-geiger",
       "application/.ec",
       "application/server/frontend/dist-ssr",
@@ -1285,62 +1227,6 @@
   "tasks": [
     {
       "project": "docs",
-      "name": "governance",
-      "cwd": ".",
-      "executor": "host",
-      "argv": [
-        "python3",
-        "tools/governance/validate.py"
-      ],
-      "depends": [],
-      "surfaces": [
-        "docs"
-      ],
-      "modes": [
-        "default",
-        "complete"
-      ]
-    },
-    {
-      "project": "docs",
-      "name": "installed",
-      "cwd": ".",
-      "executor": "host",
-      "argv": [
-        "python3",
-        "tools/governance/validate.py",
-        "--require-installed"
-      ],
-      "depends": [],
-      "surfaces": [
-        "docs"
-      ],
-      "modes": [
-        "default",
-        "complete"
-      ]
-    },
-    {
-      "project": "docs",
-      "name": "skills",
-      "cwd": ".",
-      "executor": "host",
-      "argv": [
-        "python3",
-        "tools/governance/install_skills.py",
-        "--check"
-      ],
-      "depends": [],
-      "surfaces": [
-        "docs"
-      ],
-      "modes": [
-        "default",
-        "complete"
-      ]
-    },
-    {
-      "project": "docs",
       "name": "sdd",
       "cwd": ".",
       "executor": "host",
@@ -1349,7 +1235,25 @@
         "sdd/tools/validate.py",
         "--root",
         ".",
-        "--catalog-only"
+        "--structure-only"
+      ],
+      "depends": [],
+      "surfaces": [
+        "docs"
+      ],
+      "modes": [
+        "default",
+        "complete"
+      ]
+    },
+    {
+      "project": "docs",
+      "name": "governance",
+      "cwd": ".",
+      "executor": "host",
+      "argv": [
+        "python3",
+        "tools/governance/scripts/check-ox.py"
       ],
       "depends": [],
       "surfaces": [
@@ -1367,12 +1271,9 @@
       "executor": "host",
       "argv": [
         "python3",
-        "-m",
-        "unittest",
-        "discover",
-        "-s",
-        "tools/governance/tests",
-        "-v"
+        "tools/governance/scripts/run-tests.py",
+        "--group",
+        "fast"
       ],
       "depends": [],
       "surfaces": [
@@ -2547,7 +2448,7 @@
     "playwright": {
       "browser": "chromium",
       "port": 4173,
-      "expected_tests": 3,
+      "expected_tests": 4,
       "test_timeout_ms": 30000,
       "expect_timeout_ms": 5000,
       "server_timeout_ms": 10000,

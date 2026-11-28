@@ -45,8 +45,9 @@ do not establish deployed capabilities or override its current contract.
    target, scope, role/permission set, self-grant risk, separation-of-duty constraints, approval and
    current versions; re-evaluate at commit. Implement role-subset constraints, explicit
    `bind`/`escalate`-like capabilities or independent approvals **only according to approved Ec
-   policy**. Prevent cross-tenant granting, forged approvals, stale privilege checks and silent loss
-   of all authorized recovery administrators. Submit desired binding changes to
+   policy**. Prevent cross-tenant granting, forged approvals and stale privilege checks.
+   Preserve recovery-administrator invariants only when the applicable policy defines them;
+   do not invent a universal last-administrator rule. Submit desired binding changes to
    `ec-people-and-access-administration` and `ec-configuration-publication`; this skill **does not**
    persist them.
 7. **Generate explainable and safe results.** Provide direct versus inherited versus

@@ -41,7 +41,7 @@ The executable suite may contain additional generated instances; final counts mu
 
 1. Approved resource schema and full serialization, including extension/unknown fields.
 2. Source-aware YAML editing with comments/anchors and syntax errors; test parser/editor actual capabilities.
-3. Render from YAML, edit through canvas and form, serialize and compare meaning to approved project contract contract.
+3. Render from YAML, edit through canvas and form, serialize and compare meaning to approved project contract.
 4. Pointer, keyboard, **single-pointer-without-drag** parity for creation/connection/deletion/reordering.
 5. WCAG 2.2 AA: accessible names, focus order/visibility, 24x24 target exception accounting, screen reader, reduced motion.
 6. Graph library controlled event mode, undo/redo after drag and inspector edit, escape/cancel, and distinct operation monitoring view.

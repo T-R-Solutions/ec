@@ -3,10 +3,6 @@ name: ec-product-contract-test-harness
 description: Build or review an Ec cross-layer test harness for configuration, authorization, revision and execution contracts. Skip generic test strategy and product-policy invention.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Ec Product Contract Test Harness
 
 ## Aplicação no Ec

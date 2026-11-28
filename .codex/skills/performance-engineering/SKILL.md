@@ -3,10 +3,6 @@ name: performance-engineering
 description: Investigate software latency, throughput, resource consumption, capacity, and performance regressions using representative workloads, measurements, profiling, and controlled comparisons. Use for explicit performance objectives or evidence of a bottleneck; avoid speculative optimization during ordinary feature work.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Performance Engineering
 
 Make a measurable performance decision while preserving required behavior. Start from the task's requirements, contracts, and acceptance criteria; keep the problem, technical decision, implementation, and validation distinct.
@@ -58,5 +54,5 @@ specific question; they impose no collector, package or universal significance l
 
 ## Adjacent responsibilities
 
-Postgresql can resolve a concrete PostgreSQL plan/statistics mechanism; observability-and-diagnostics a missing telemetry path. Keep quantitative workload comparison here and do not infer improvement from instrumentation alone.
+database-engineering can resolve a concrete PostgreSQL plan/statistics mechanism; observability-and-diagnostics a missing telemetry path. Keep quantitative workload comparison here and do not infer improvement from instrumentation alone.
 These are optional available capabilities, not dependencies of this folder.

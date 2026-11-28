@@ -3,8 +3,13 @@
 A [configuração responsável](../../scripts/config/automation.json) é consumida pelo
 [carregador](../../tools/quality/automation_config.py). O
 [guia do runner](../../scripts/README.md) explica comandos/estados; a
-[política de verificação](task-verification.md) define autorização. Esta atualização
+[política de verificação](../../sdd/workflow.md) define autorização. Esta atualização
 é implementação e inspeção, sem nova execução de testes ou aceite antecipado.
+
+Nota de 26/11/2026: caminhos `docs/validation/`, `sdd/features/`, pontes, `task-verification.md`
+e `accept-task.sh` citados abaixo foram retirados no [modelo do SDD](../decisions/ADR-004-sdd-model.md)
+e estão no histórico do Git (`0dd3fc6`). As tarefas de governança do runner passaram a ser
+`docs:sdd`, `docs:governance` e `docs:governance-tests`.
 
 | Arquivo ou área | Responsabilidade |
 | --- | --- |
@@ -39,7 +44,7 @@ Playwright. Não houve download de navegador nessa mudança. A seleção públic
 `exec --browser` da Toolbox usa variantes já registradas da versão ativa.
 
 Resultados correntes e lacunas ficam na
-[convergência da feature](../../sdd/features/scripts-verification/converge.md).
+convergência da feature.
 Os registros abaixo são históricos, inclusive seus caminhos e contagens.
 
 ## Inventários e decisões anteriores — preservados integralmente
@@ -63,9 +68,9 @@ não existem. Para operar, use o mapa acima e o [guia nativo](../../scripts/READ
 # Inventário de scripts e decisões Ec — 2026-11-05
 
 O conteúdo foi inspecionado antes de executar importados. O inventário exato por
-arquivo/hash/decisão está em [inventory.json](../validation/scripts-ec-20261105/inventory.json).
+arquivo/hash/decisão está em inventory.json.
 A cópia integral anterior, então registrada como `previous.zip`, foi removida
-pela [política de estado local de 11/11/2026](local-state.md). Ela não é um
+pela [política de estado local de 11/11/2026](local-artifacts.md). Ela não é um
 pré-requisito atual da verificação. Na inspeção de 05/11 não foi removido material
 histórico fora de scripts/. As decisões abaixo cobrem todos
 os arquivos originais por grupos coerentes; não conservam infraestrutura por hipótese futura.
@@ -119,8 +124,8 @@ adaptação; estas decisões substituem as linhas de comandos/regras corresponde
 Os consumidores são automate.py (security e padrão conservador) e wrappers reais;
 security.py normaliza apenas os relatórios dos scanners mantidos. Pré-requisitos,
 licenças e preparo no [guia corrente](../../scripts/README.md).
-[Inventário atual por caminho](../validation/scripts-security-20261105/inventory.json)
-e [nova execução](../validation/scripts-security-20261105/report.md). Os backups e
+Inventário atual por caminho
+e nova execução. Os backups e
 relatórios anteriores permanecem intactos. Os demais scanners continuam fora deste
 incremento; não há substituição de cobertura de licenças, artefatos ou malware.
 
@@ -154,8 +159,8 @@ reintegração acima; indisponibilidade de ferramentas/bases dá blocked. As dep
 
 ## Verificação e recuperação
 
-Reproduzir conforme [política canônica](task-verification.md). O relatório de
-[execução](../validation/scripts-ec-20261105/report.md) distingue baseline, resultados,
+Reproduzir conforme [política canônica](../../sdd/workflow.md). O relatório de
+execução distingue baseline, resultados,
 bloqueios e evidências. Recuperar pela revisão correspondente no Git/GitHub
 exige comparar o conteúdo atual para preservar edições posteriores; não criar backups locais.
 Não usar erase.md como dependência operacional ou link essencial.
@@ -175,13 +180,13 @@ implementações shell. Trivy e CodeQL têm entradas explícitas com pré-requis
 nenhuma base, licença, budget ou política de dependência é implicitamente aprovada.
 Os scanners obrigatórios Gitleaks/Opengrep/OSV continuam no padrão.
 O catálogo vigente também inclui Trivy nativo/CodeQL e os demais gates descritos
-na [política de verificação](task-verification.md). O
+na [política de verificação](../../sdd/workflow.md). O
 [contrato Toolbox/Ec](../../scripts/README.md) registra novos
-checks adicionais e o [plano de conclusão](../../sdd/features/scripts-verification/toolbox-completion-plan.md)
+checks adicionais e o plano de conclusão
 prevê sua inclusão no padrão e estado local. Essa evolução ainda não foi implementada;
 as decisões de remoção acima preservam seu contexto histórico.
 
 `scripts_erase` foi removida integralmente após backup por conteúdo. Componentes
 Tauri/Svelte/Bun/Graphify e baselines de outro produto não foram reintegrados.
-[Relatório e recuperação](../validation/scripts-shell-20261106/report.md) registram
+Relatório e recuperação registram
 escopo, testes e lacunas sem reescrever as observações anteriores desta página.

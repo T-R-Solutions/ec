@@ -3,10 +3,6 @@ name: engineering-productivity
 description: Evaluate engineering tools, workflows, and process changes through actionable questions, appropriate evidence, and explicit decision criteria. Use for developer experience and team workflow decisions; skip runtime profiling, product analytics, individual rankings, and routine code edits.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Engineering Productivity
 
 Help a project decide whether to change a tool or way of working. Start with the

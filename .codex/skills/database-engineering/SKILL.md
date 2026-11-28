@@ -3,10 +3,6 @@ name: database-engineering
 description: Design and change application persistence, relational schemas, transactional invariants, query access paths, and data migrations. Use for substantive database decisions across engines; skip analytical platforms, routine field mapping, and edits without persistence consequences.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Database Engineering
 
 Own application persistence decisions independently of a specific database product.
@@ -16,7 +12,7 @@ Distinguish confirmed policy from assumptions. Do not prescribe a new database.
 
 ## Aplicação no Ec
 
-PostgreSQL é a autoridade vigente da fila e do estado operacional, conforme `docs/constitution.md` e `docs/architecture/context.md`; o alcance implementado é parcial e está em `sdd/project.md`. SQLite privado por Agent, WAL e synchronous=FULL continuam propostas de durabilidade a decidir e ensaiar. Avaliar inbox/outbox, UNIQUE e transações no escopo real; não afirmar atomicidade entre Git e PostgreSQL.
+PostgreSQL é a autoridade vigente da fila e do estado operacional, conforme `sdd/constitution.md` e `docs/architecture/context.md`; o alcance implementado é parcial e está em `sdd/project.md`. SQLite privado por Agent, WAL e synchronous=FULL continuam propostas de durabilidade a decidir e ensaiar. Avaliar inbox/outbox, UNIQUE e transações no escopo real; não afirmar atomicidade entre Git e PostgreSQL.
 
 ## Procedure
 

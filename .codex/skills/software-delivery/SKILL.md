@@ -3,10 +3,6 @@ name: software-delivery
 description: Build, verify, package, promote, and release software through controlled inputs, dependency trust, pipelines, and recovery-aware rollouts. Use for build or release changes and diagnosis; skip ordinary code edits, team-productivity studies, and runtime incidents without a delivery question.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Software Delivery
 
 Own the path from source and build inputs to identified artifacts and a controlled

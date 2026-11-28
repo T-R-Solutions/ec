@@ -4,7 +4,7 @@ Ec é uma plataforma CI/CD em implementação. O [estado do projeto](../../sdd/p
 concentra capacidades implementadas, pendências e guias operacionais; esta página
 organiza a visão de produto sem repetir cronologias de aceite. Requisitos vêm das
 [normas de produto](../EC-REGRAS-DE-DESIGN-E-PRODUTO.md) e das
-[autoridades](../constitution.md). Pesquisa TeamCity é referência histórica.
+[autoridades](../../sdd/constitution.md). Pesquisa TeamCity é referência histórica.
 
 ## Públicos e tarefas
 
@@ -24,7 +24,7 @@ ao backend, por recurso e escopo.
 | Área | Responsabilidade do produto | Referência do incremento e limites |
 | --- | --- | --- |
 | Configuração | YAML canônico, projeções, revisões e publicação | [Publicação](../development/publication.md) |
-| Projetos e pipelines | Hierarquia, parâmetros, templates e DAG | [Primeira jornada](../../sdd/features/first-functional-journey/spec.md) |
+| Projetos e pipelines | Hierarquia, parâmetros, templates e DAG | [Primeira jornada](../../sdd/specs/first-functional-journey.md) |
 | Execuções e infraestrutura | Fila, elegibilidade, reservas e Agents | [Orquestração](../development/orchestration.md) |
 | Execução local | Checkout, processo, heartbeat e recuperação | [Agent](../development/agent.md) |
 | Resultados | Logs, testes, artefatos e retenção | [Agent/saída](../development/agent.md) |
@@ -53,7 +53,7 @@ HTTP versionado/PostgreSQL são vigentes; gRPC/Protobuf e SQLite continuam propo
 ## Evolução e aceite
 
 As fases A–E das normas orientam fundamentos, núcleo, gestão, expansão e escala.
-Não são etapas concluídas. O [aceite da primeira jornada](../../sdd/features/first-functional-journey/evidence.json)
+Não são etapas concluídas. O aceite da primeira jornada
 precisa de evidência por critério; testes de automação aprovados não promovem
 segredos, isolamento, capacidade ou funcionalidades demonstrativas a disponíveis.
-Registros datados em docs/validation preservam observações nos seus inputs.
+Registros de evidência anteriores a 26/11/2026 estão no histórico do Git e não sustentam aprovação nova.

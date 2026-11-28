@@ -3,10 +3,6 @@ name: cicd-logs-and-test-results
 description: Implement or review CI/CD log chunks, replay, redaction and test-report ingestion. Skip platform telemetry design, process output capture and UI layout.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # CI/CD Logs and Test Results
 
 ## Aplicação no Ec

@@ -3,10 +3,6 @@ name: software-evolution
 description: Change existing systems through characterized behavior, compatibility, mixed-version transitions, and incremental modernization. Use for consequential replacement, data/contract migration, or coexistence; skip cosmetic changes and local behavior-preserving refactors without a transition problem.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Software Evolution
 
 Own the transition between functioning versions, including temporary states and

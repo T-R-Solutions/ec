@@ -2,7 +2,9 @@
 
 ## Procedure
 
-Treat the approved specification as the only source of expected behavior. For each `REQ-...`/`AC-...`, record: route/component, precondition, user, action, observable positive result, observable forbidden result, known time window, layer, fixture scope, and test identifier. If an AC is ambiguous, report a spec gap before writing a passing assertion. Never use a rendered screenshot as a behavioral contract by itself.
+Derive expected behavior from the current specification and applicable authoritative
+contracts, respecting user instructions and product-policy precedence. If these
+sources disagree, resolve the contract conflict before declaring an oracle approved. For each `REQ-...`/`AC-...`, record: route/component, precondition, user, action, observable positive result, observable forbidden result, known time window, layer, fixture scope, and test identifier. If an AC is ambiguous, report a spec gap before writing a passing assertion. Never use a rendered screenshot as a behavioral contract by itself.
 
 | Oracle dimension | Positive | Deliberate negative | Boundary |
 |---|---|---|---|

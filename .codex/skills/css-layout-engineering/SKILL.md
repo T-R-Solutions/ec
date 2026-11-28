@@ -3,10 +3,6 @@ name: css-layout-engineering
 description: Implement or diagnose CSS sizing, Grid/Flexbox, responsive layout, overflow and reflow. Use for concrete layout behavior; skip branding, navigation taxonomy and framework state.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # CSS Layout Engineering
 
 ## Scope and inputs
@@ -32,6 +28,10 @@ requirements for this task.
 
 ## Load detail when needed
 
+- Ao decidir ou revisar composição, densidade e hierarquia, leia o
+  núcleo de layout em `.codex/skills/design-system/references/layout-core.md`
+  (caminho desde a raiz Ec; em outro consumidor, localize a skill design-system). Aplique-o ao
+  reparo localizado, mantendo os diagnósticos CSS desta skill.
 - [Grid and intrinsic sizing — measurable engineering
   method](references/grid-and-intrinsic-sizing.md): consult for grid and intrinsic sizing.
 - [Application shells, density and intentional

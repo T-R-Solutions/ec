@@ -3,10 +3,6 @@ name: web-accessibility
 description: Implement or evaluate semantic, keyboard, focus, perception and assistive-technology behavior on the web. Use for concrete accessibility requirements; skip visual taste and conformance claims from screenshots.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Web Accessibility Engineering
 
 ## Scope and inputs

@@ -3,10 +3,6 @@ name: property-based-testing
 description: Design or repair generated-input, metamorphic and state-machine tests with meaningful oracles, shrinking and replay. Skip generic suite strategy and claims of correctness from random sampling.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Property-Based Testing — Generators, Oracles, Shrinking, Replay
 
 ## Scope and inputs

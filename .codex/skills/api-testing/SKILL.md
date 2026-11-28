@@ -3,10 +3,6 @@ name: api-testing
 description: Design, implement, or diagnose tests of API contracts, authorization, consumer/provider compatibility, and boundary effects. Use when those boundary guarantees need verification; ordinary calculations behind an API and unrelated API implementation do not alone require this skill.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # API Testing
 
 Validate the behavior promised to API consumers with reproducible evidence. Start from existing requirements and contracts; distinguish intended behavior, observed behavior, and an unresolved expectation. This skill covers boundary validation, not a mandatory HTTP architecture or testing framework.

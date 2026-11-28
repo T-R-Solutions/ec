@@ -56,7 +56,7 @@ Os runners atuais e o bootstrap descartável estão documentados nos guias dos c
 
 ## Verificações disponíveis agora
 
-Siga a [política canônica de encerramento](task-verification.md): entrada comum,
+Siga a [política canônica de encerramento](../../sdd/workflow.md): entrada comum,
 seleção por superfície, comandos efetivos, pré-requisitos, critérios SDD, logs e limites.
 O runner encadeia harnesses em sequência e reexecuta builds com failpoints antes deles.
 Não executar suítes avulsas concorrentes nas portas/targets compartilhados.
@@ -69,15 +69,15 @@ A migração removeu backends e ferramentas baixadas locais, preservando os crit
 A integração nativa implementa comandos, seleção, parsers e testes de contrato;
 os antigos requisitos STIC de staging/export/layout foram substituídos. A execução
 depende de ferramentas centrais ativas, bases válidas e runtimes/serviços preparados.
-Syft permanece medição. O [registro nativo](../validation/toolbox-native-20261108/report.md)
+Syft permanece medição. O registro nativo
 conserva resultados e bloqueios históricos; esta inspeção não renova seu aceite.
-Na [limpeza de 09/11](../validation/cleanup-20261109/report.md), fontes de testes,
+Na limpeza de 09/11, fontes de testes,
 fixtures e descoberta foram preservadas; somente caches derivados foram retirados.
 Nenhum teste ou script de verificação foi executado.
 
 ## Manutenção
 
-Ao introduzir uma suíte, documente local, intenção, comandos realmente executados, pré-requisitos, observações e limites. Mudanças em localização, runner ou contratos exigem rever descoberta e links. Mantenha distinção entre planejado, implementado e verificado conforme [evidence.md](../../sdd/evidence.md).
+Ao introduzir uma suíte, documente local, intenção, comandos realmente executados, pré-requisitos, observações e limites. Mudanças em localização, runner ou contratos exigem rever descoberta e links. Mantenha distinção entre planejado, implementado e verificado conforme [evidence.md](../../sdd/workflow.md#8-validar).
 
 [Organização da aplicação](../architecture/application-layout.md) · [Testes da plataforma](../../application/integration/tests/README.md) · [README](../../README.md).
 

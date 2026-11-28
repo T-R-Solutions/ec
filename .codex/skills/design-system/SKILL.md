@@ -1,11 +1,7 @@
 ---
 name: design-system
-description: Create or evolve shared UI tokens, components, variants, states, and usage contracts. Use when implementing reusable interfaces, resolving component inconsistency, or maintaining a design system. Do not use for unrelated backend work or a purely aesthetic opinion; use design-review for evidence-based journey evaluation.
+description: Create or refine visual direction and layout for screens, or evolve shared UI tokens, components, variants, states, and usage contracts. Use for a new composition, visual consistency, or a design system. Skip backend work; use design-review for evidence-based journey evaluation.
 ---
-
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
 
 # Design System
 
@@ -15,9 +11,13 @@ Make shared interface behavior understandable, accessible and maintainable withi
 
 Inspect the existing component library, tokens, design references, consuming screens, target platforms, user tasks and acceptance criteria. Separate product requirements from technical decisions, implementation and validation. Identify missing evidence without inventing brand rules or user research.
 
-This skill owns reusable interface contracts and their evolution. A one-off screen may need only existing components. Cross-screen usability investigation belongs to design-review; specialized threats belong to application-security; measured runtime bottlenecks belong to performance-engineering. Load another skill only for a concrete unresolved responsibility, never the whole library.
+Esta skill orienta composição de telas e contratos reutilizáveis de interface. Para
+composição, leia o núcleo de layout indicado abaixo e trabalhe com a tarefa, o
+conteúdo e o sistema existente. Para componentes compartilhados, aplique o
+workflow de evolução a seguir; uma tela isolada não exige criar abstrações.
+ Cross-screen usability investigation belongs to design-review; specialized threats belong to application-security; measured runtime bottlenecks belong to performance-engineering. Load another skill only for a concrete unresolved responsibility, never the whole library.
 
-## Workflow
+## Evolução de componentes compartilhados
 
 1. **Locate the contract.** Find the actual component entry points, token definitions and consumers. Record purpose, content constraints, semantics, inputs/events, state transitions and compatibility obligations. Start from the requested change rather than rebuilding the system.
 2. **Compare reuse choices.** Reuse an existing pattern when purpose and behavior agree. Add a bounded variant when shared meaning remains stable. Separate components when divergent responsibilities produce interacting flags or incompatible semantics. Similar pixels alone are insufficient evidence for consolidation. Read [pattern decisions](references/pattern-decisions.md) for this choice.
@@ -28,6 +28,10 @@ This skill owns reusable interface contracts and their evolution. A one-off scre
 
 ## Referências sob demanda
 
+- Para criar ou alterar uma composição visual, leia o
+  [núcleo de layout](references/layout-core.md): precedência ui-ux-pro-max →
+  frontend-design → impeccable → demais métodos. Uma tela nova pode aplicar
+  esse núcleo sem criar componente compartilhado.
 - Ao migrar tokens/overrides ou estados incertos, consulte
   [migração visual e rastreabilidade](references/visual-token-migration.md).
 - Para fontes, ícones, clipping e acabamento de componentes, consulte

@@ -3,10 +3,6 @@ name: ec-semantic-configuration-projections
 description: Implement or review loss-preserving Ec YAML/Form/Visual projections and draft synchronization. Skip schema definition, publication and styling without semantic edits.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Ec Semantic Configuration Projections
 
 ## Scope and inputs

@@ -3,10 +3,6 @@ name: internationalization
 description: Implement or review locale negotiation, message resources, formatting, pluralization and bidirectional UI. Skip translation-only writing and product language policy decisions.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Internationalization — Locale-Explicit, Lossless, Testable Interfaces
 
 ## Scope and inputs

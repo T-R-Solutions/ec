@@ -3,10 +3,6 @@ name: observability-and-diagnostics
 description: Design telemetry or investigate operational symptoms using correlated signals and discriminating observations. Use for missing diagnostic context, instrumentation correctness, or an evidence-led runtime investigation; skip routine logging edits, straightforward local defects, and tuning or recovery policy with no diagnostic question.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Observability and Diagnostics
 
 Own the measurement path and evidence-led investigation. Discover the affected

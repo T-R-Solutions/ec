@@ -3,10 +3,6 @@ name: ec-plugin-manifests-and-compatibility
 description: Design or review Ec plugin manifests, extension contracts and dependency compatibility. Skip runtime isolation, artifact trust verification and generic package upgrades.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Ec Plugin Manifests and Compatibility
 
 ## Scope and inputs

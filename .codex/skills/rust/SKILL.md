@@ -3,10 +3,6 @@ name: rust
 description: Implement, refactor, debug, or review Rust code with idiomatic ownership, explicit invariants, appropriate error handling, and validation compatible with the project's edition, MSRV, and tooling. Use for Rust crates, libraries, applications, and Rust API design.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Rust
 
 Produce the simplest correct Rust solution that fits the existing project. Prefer stable language and library features supported by its minimum supported Rust version (MSRV). Preserve intended behavior, compatibility, and established conventions.

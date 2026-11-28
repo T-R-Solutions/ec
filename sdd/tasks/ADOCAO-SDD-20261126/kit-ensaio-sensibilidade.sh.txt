@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Sensibilidade do ensaio do kit (kit-ensaio.sh.txt), com cargo e npm falsos que anotam cada
+# chamada em DIRETORIO_NOVO/chamadas:
+#   controle         cargo e npm saem com 0, sem rede                          → 0
+#   cargo-19         cargo sai com 19                                          → 1
+#   npm-23           npm sai com 23                                            → 1
+#   config-ausente   kit sem imagem/cargo-config.toml (cargo e npm saem com 0) → 1, sem testes
+#   com-rede         ENSAIO_SEM_REDE=1 de fora pula o unshare (rede do host)   → 1, para antes de empacotar
+#   interface-extra  namespace sem rede com uma interface dummy além de lo     → 1, para antes de empacotar
+#   ip-falha         como interface-extra, com um `ip` falso que lista só lo e
+#                    sai com 42                                                → 1, para antes de empacotar
+# "Sem testes" e "antes de empacotar" são conferidos pelo arquivo de chamadas vazio e pela
+# ausência das linhas `passo preparo-trabalho`/`passo empacotar` e do pacote. Empacotamento,
+# vendor e node_modules são os reais. Uso, da raiz do Ec:
+#   bash sdd/tasks/ADOCAO-SDD-20261126/kit-ensaio-sensibilidade.sh.txt KIT DIRETORIO_NOVO [ENSAIO]
+# ENSAIO troca o roteiro avaliado (padrão: kit-ensaio.sh.txt); as contraprovas passam o da r2 e o da r3.
+set -uo pipefail
+[[ $# -eq 2 || $# -eq 3 ]] || { echo "uso: $0 KIT DIRETORIO_NOVO [ENSAIO]" >&2; exit 2; }
+KIT="$(realpath -m -- "$1")" DEST="$(realpath -m -- "$2")"
+[[ ! -e "$DEST" ]] || { echo "destino já existe: $DEST" >&2; exit 2; }
+ENSAIO="$(realpath -- "${3:-sdd/tasks/ADOCAO-SDD-20261126/kit-ensaio.sh.txt}")" || exit 2
+echo "roteiro: ${ENSAIO#"$(pwd)/"} $(sha256sum "$ENSAIO" | cut -c1-12)…"
+mkdir -p "$DEST"
+falso() {  # diretório nome exit
+  mkdir -p "$DEST/$1"
+  printf '#!/bin/sh\necho "%s $*" >> "%s/chamadas"\necho "%s falso: exit %s"\nexit %s\n' \
+    "$2" "$DEST" "$2" "$3" "$3" > "$DEST/$1/$2"
+  chmod +x "$DEST/$1/$2"
+}
+falso cargo-ok cargo 0; falso cargo-19 cargo 19; falso npm-ok npm 0; falso npm-23 npm 23
+# Cópia do kit sem a configuração do Cargo usada na preparação.
+mkdir -p "$DEST/kit-sem-config"
+tar -C "$KIT" --exclude=__pycache__ --exclude=.git -cf - . | tar -C "$DEST/kit-sem-config" -xf -
+rm "$DEST/kit-sem-config/imagem/cargo-config.toml"
+# `ip` falso: listagem parcial (só lo) e exit 42.
+mkdir -p "$DEST/ip-falso"
+printf '#!/bin/sh\necho "1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000"\nexit 42\n' > "$DEST/ip-falso/ip"
+chmod +x "$DEST/ip-falso/ip"
+falhou=0
+nao() { echo "    NÃO: $*"; falhou=1; }
+caso() {  # nome esperado kit dir-cargo dir-npm modo(normal|com-rede|interface-extra|ip-falha) confere(testes|sem-testes|sem-empacotar)
+  local nome=$1 esperado=$2 kit=$3 cargo=$4 npm=$5 modo=$6 confere=$7 cod=0 saida="$DEST/run-$1.txt" run="$DEST/run-$1"
+  : > "$DEST/chamadas"
+  local cmd=(env -u ENSAIO_SEM_REDE ENSAIO_RUST_BIN="$DEST/$cargo" ENSAIO_NODE_BIN="$DEST/$npm")
+  case "$modo" in
+    normal) "${cmd[@]}" bash "$ENSAIO" "$kit" "$run" > "$saida" 2>&1 || cod=$? ;;
+    com-rede) "${cmd[@]}" ENSAIO_SEM_REDE=1 bash "$ENSAIO" "$kit" "$run" > "$saida" 2>&1 || cod=$? ;;
+    interface-extra)
+      unshare -rn bash -c 'ip link set lo up && ip link add extra0 type dummy && exec "$@"' _ \
+        "${cmd[@]}" ENSAIO_SEM_REDE=1 bash "$ENSAIO" "$kit" "$run" > "$saida" 2>&1 || cod=$? ;;
+    ip-falha)
+      unshare -rn bash -c 'ip link set lo up && ip link add extra0 type dummy && exec "$@"' _ \
+        "${cmd[@]}" ENSAIO_SEM_REDE=1 PATH="$DEST/ip-falso:$PATH" bash "$ENSAIO" "$kit" "$run" > "$saida" 2>&1 || cod=$? ;;
+  esac
+  grep -E '^passo |^RESULTADO|interrompido|não rodam' "$saida" | sed 's/^/    /'
+  local chamadas; chamadas=$(wc -l < "$DEST/chamadas")
+  echo "    chamadas a cargo/npm: $chamadas"
+  case "$confere" in
+    testes) (( chamadas == 4 )) || nao "esperadas 4 chamadas a cargo/npm" ;;
+    sem-testes)
+      (( chamadas == 0 )) || nao "cargo/npm chamados depois da falha de preparação"
+      grep -q '^passo preparo-trabalho: exit [1-9]' "$saida" || nao "preparo-trabalho não reprovado"
+      grep -qE '^passo (cargo-test|npm-typecheck|npm-test)' "$saida" && nao "etapas de teste rodaram" ;;
+    sem-empacotar)
+      (( chamadas == 0 )) || nao "cargo/npm chamados com rede"
+      grep -q '^passo rede-desligada: exit 1' "$saida" || nao "rede-desligada não reprovada"
+      (( $(grep -c '^passo ' "$saida") == 1 )) || nao "outra etapa rodou depois de rede-desligada"
+      [[ ! -e "$run" ]] || nao "o ensaio criou o destino $run" ;;
+  esac
+  if [[ "$cod" == "$esperado" ]]; then echo "$nome: ensaio saiu com $cod (esperado $esperado)"
+  else echo "$nome: ensaio saiu com $cod, esperado $esperado (NÃO detectou)"; falhou=1; fi
+  chmod -R u+w "$run" 2>/dev/null; rm -rf "$run"
+}
+caso controle        0 "$KIT"                  cargo-ok npm-ok normal          testes
+caso cargo-19        1 "$KIT"                  cargo-19 npm-ok normal          testes
+caso npm-23          1 "$KIT"                  cargo-ok npm-23 normal          testes
+caso config-ausente  1 "$DEST/kit-sem-config"  cargo-ok npm-ok normal          sem-testes
+caso com-rede        1 "$KIT"                  cargo-ok npm-ok com-rede        sem-empacotar
+caso interface-extra 1 "$KIT"                  cargo-ok npm-ok interface-extra sem-empacotar
+caso ip-falha        1 "$KIT"                  cargo-ok npm-ok ip-falha        sem-empacotar
+chmod -R u+w "$DEST" 2>/dev/null; rm -rf "$DEST"
+exit "$falhou"

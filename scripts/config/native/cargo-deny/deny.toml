@@ -26,6 +26,13 @@ unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
 allow-git = []
 
+# Implementação constant-time transitiva de Argon2/password-hash; licença e
+# aviso de distribuição conferidos no pacote 2.6.1 preparado pelo Cargo.
+[[licenses.exceptions]]
+name = "subtle"
+version = "=2.6.1"
+allow = ["BSD-3-Clause"]
+
 # Licença dos crates próprios Ec confirmada pelo usuário; dependências mantêm a política existente.
 
 [[licenses.exceptions]]

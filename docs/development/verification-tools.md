@@ -3,7 +3,7 @@
 [`scripts/config/automation.json`](../../scripts/config/automation.json) é a
 entrada responsável por tarefas, executores e recursos. O
 [guia do runner](../../scripts/README.md) descreve operação e resultados;
-[task-verification.md](task-verification.md) define autorização. Este guia
+[task-verification.md](../../sdd/workflow.md) define autorização. Este guia
 explica como satisfazer recursos declarados, sem criar configurações paralelas.
 
 ## Instalações e ambiente
@@ -244,7 +244,7 @@ e bytecode são descartados ao encerrar o run.
 A ampliação pode produzir achados de qualidade ou segurança antes ausentes.
 Nenhum deles é dispensado automaticamente para recuperar o verde anterior.
 Os testes e a qualificação foram autorizados; os resultados e as pendências
-estão no [relatório da ampliação](../validation/security-coverage-20261112/report.md).
+estão no relatório da ampliação.
 Aprovação histórica não se transfere para bytes alterados nem achados novos.
 
 No CodeQL Rust permanece o build-mode none suportado oficialmente; a extração

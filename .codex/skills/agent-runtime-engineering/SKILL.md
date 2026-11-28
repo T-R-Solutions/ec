@@ -3,10 +3,6 @@ name: agent-runtime-engineering
 description: Support CI/CD process supervision, event ordering, cancellation and recovery when the Ec runtime skills need a distinct supervisor question. Use ACP or LLM session adapters only for explicitly scoped AI integrations.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # agent-runtime-engineering
 
 ## Aplicação no Ec

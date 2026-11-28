@@ -3,10 +3,6 @@ name: reliability-engineering
 description: Design or verify failure containment, bounded retries and resources, degradation, service objectives, and recovery. Use when behavior under dependency failure, overload, restart, or rollout needs a reliability decision; ordinary errors, background code, telemetry plumbing, or measured tuning alone do not trigger this workflow.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Reliability engineering
 
 Make essential behavior survive specified faults and recover predictably. Attach every mechanism to an observed or credible failure mode and a verifiable user outcome.

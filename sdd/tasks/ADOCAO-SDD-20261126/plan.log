@@ -1,0 +1,6 @@
+$ bash scripts/automate.sh plan  (resumo das tarefas docs; JSON completo não versionado)
+exit=0
+tarefas: 48
+docs:sdd python3 sdd/tools/validate.py --root . --structure-only
+docs:governance python3 tools/governance/scripts/check-ox.py
+docs:governance-tests python3 tools/governance/scripts/run-tests.py --group fast

@@ -3,10 +3,6 @@ name: distributed-systems
 description: Analyze and implement guarantees across independently failing processes, stores, replicas, or regions. Use for consistency, concurrent updates, replication, partitioning, ordering, messaging, distributed transactions, and recovery; skip local changes with no distributed guarantee question and do not introduce distribution by default.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Distributed Systems
 
 Make assumptions, failure windows, and externally visible guarantees explicit before choosing a mechanism.

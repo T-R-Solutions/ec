@@ -3,10 +3,6 @@ name: frontend-state-and-cache
 description: Design or repair frontend state ownership, remote-query caches, invalidation and optimistic updates. Use for cross-view consistency or stale-state defects; skip local bindings and server persistence design.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Frontend State and Cache Engineering — Scoped Consistency and Observable Evidence
 
 ## Scope and inputs

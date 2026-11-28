@@ -3,10 +3,6 @@ name: design-review
 description: Review user journeys, interface behavior, hierarchy and usability; explain design trade-offs and respond to stakeholder feedback using evidence. Use for UX critiques, design decision presentations and review follow-up. Do not use for backend code design, generic meeting advice, unsupported aesthetic judgments or routine implementation of an already agreed component contract.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Design Review
 
 Evaluate whether people can understand and complete the intended task, including recovery. Explain choices so others can assess them. Separate observed defects, evidence-based risks, aesthetic preferences and hypotheses needing user research. Stakeholder support and demonstrated usability are different outcomes.
@@ -29,6 +25,12 @@ This skill owns interface evaluation, design rationale and review follow-up. It 
 Para crítica visual ou comparação antes/depois, a seção “Crítica visual com
 condições controladas” de [método de revisão](references/review-method.md)
 orienta o brief proporcional, as duas leituras e o registro de achados.
+
+Ao avaliar composição ou direção visual, leia o
+núcleo de layout em `.codex/skills/design-system/references/layout-core.md`
+(caminho desde a raiz Ec; em outro consumidor, localize a skill design-system) para precedência,
+modo da superfície e critérios de hierarquia. Confronte sugestões estéticas
+com o brief e a tarefa antes de recomendá-las.
 
 ## Constraints
 

@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Prepara o node_modules somente leitura do frontend do Ec para a sala de testes, sem rede e sem
+# gravar no checkout. Reaproveita cache/npm/<sha256 de package.json e package-lock.json>/.
+#   preparar-npm.sh PACOTE [CHECKOUT]   → imprime o diretório que vira /deps/npm (com node_modules/)
+#
+# Fonte, nesta ordem (OX_AUDITORIA_NPM_FONTE=checkout|cache força uma delas):
+# 1. checkout: CHECKOUT/application/server/frontend/node_modules, o mesmo que o runner do Ec usa
+#    (preparado pelo mantenedor com `npm ci --ignore-scripts`). É só copiado: o host não executa
+#    nada. A cópia é aceita se o lockfile oculto node_modules/.package-lock.json tiver exatamente os
+#    pacotes do package-lock.json da entrega (versão e integridade iguais; ausentes só os
+#    opcionais de outra plataforma).
+# 2. cache: `npm ci` do node fixado pelo kit (OX_AUDITORIA_NODE), num diretório neutro só com
+#    package.json e package-lock.json da entrega, configuração de usuário e global vazias,
+#    --offline, --ignore-scripts e sem dependências de diretório, arquivo, git ou URL; lê uma cópia
+#    do cache npm do host (OX_AUDITORIA_NPM_CACHE, padrão ~/.npm/_cacache).
+# Nas duas, symlink que aponte para fora do node_modules é recusado. Falta de pacote não autoriza
+# download: o preparo falha e a auditoria pode seguir com bin/auditar.sh --sem-frontend.
+set -euo pipefail
+KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CACHE="${OX_AUDITORIA_CACHE:-$KIT/cache}"
+NODE_SRC="${OX_AUDITORIA_NODE:-$HOME/.config/nvm/versions/node/v26.13.0}"
+FONTE_CACHE="${OX_AUDITORIA_NPM_CACHE:-$HOME/.npm/_cacache}"
+FONTE="${OX_AUDITORIA_NPM_FONTE:-}"
+FRONT=application/server/frontend
+PACOTE="$1" CHECKOUT="${2:-}"
+ORIGEM="$PACOTE/material/entrega/$FRONT"
+for f in package.json package-lock.json; do
+  [[ -f "$ORIGEM/$f" && ! -L "$ORIGEM/$f" ]] || { echo "pacote sem $FRONT/$f regular" >&2; exit 2; }
+done
+SHA="$(cd "$ORIGEM" && sha256sum package.json package-lock.json | sha256sum | cut -d' ' -f1)"
+DEST="$CACHE/npm/$SHA"
+if [[ -d "$DEST" ]]; then echo "$DEST"; exit 0; fi
+if [[ -z "$FONTE" ]]; then
+  if [[ -n "$CHECKOUT" && -f "$CHECKOUT/$FRONT/node_modules/.package-lock.json" ]]; then FONTE=checkout; else FONTE=cache; fi
+fi
+[[ "$FONTE" =~ ^(checkout|cache)$ ]] || { echo "OX_AUDITORIA_NPM_FONTE inválida: $FONTE" >&2; exit 2; }
+
+mkdir -p "$CACHE/npm"
+TMP="$(mktemp -d "$CACHE/.npm-trabalho-XXXXXX")"
+DEST_TMP="$CACHE/npm/.tmp-$SHA"
+trap 'chmod -R u+w "$TMP" "$DEST_TMP" 2>/dev/null || true; rm -rf "$TMP" "$DEST_TMP"' EXIT
+mkdir -p "$TMP/app"
+
+if [[ "$FONTE" == checkout ]]; then
+  MODULOS="$CHECKOUT/$FRONT/node_modules"
+  [[ -d "$MODULOS" && ! -L "$MODULOS" ]] || { echo "checkout sem $FRONT/node_modules regular" >&2; exit 2; }
+  # Cópia real, sem seguir symlinks (cp -a): nada do checkout é executado.
+  cp -a --reflink=auto "$MODULOS" "$TMP/app/node_modules"
+  python3 -I - "$ORIGEM/package-lock.json" "$TMP/app/node_modules/.package-lock.json" <<'PY' || exit 2
+import json
+import sys
+
+def pacotes(caminho):
+    with open(caminho, encoding="utf-8") as fh:
+        dados = json.load(fh)
+    return {k: v for k, v in dados.get("packages", {}).items() if k}
+
+lock, oculto = pacotes(sys.argv[1]), pacotes(sys.argv[2])
+erros = [f"instalado fora do lockfile da entrega: {k}" for k in sorted(set(oculto) - set(lock))]
+for k in sorted(set(lock) & set(oculto)):
+    if (lock[k].get("version"), lock[k].get("integrity")) != (oculto[k].get("version"), oculto[k].get("integrity")):
+        erros.append(f"versão ou integridade diferente do lockfile da entrega: {k}")
+erros += [f"ausente e não opcional: {k}" for k in sorted(set(lock) - set(oculto)) if not lock[k].get("optional")]
+for e in erros[:20]:
+    print(f"node_modules do checkout recusado: {e}", file=sys.stderr)
+sys.exit(1 if erros else 0)
+PY
+else
+  NPM="$NODE_SRC/bin/npm"
+  [[ -x "$NODE_SRC/bin/node" && -e "$NPM" ]] || { echo "node/npm ausente: $NODE_SRC" >&2; exit 2; }
+  [[ -d "$FONTE_CACHE" && ! -L "$FONTE_CACHE" ]] || { echo "cache npm ausente: $FONTE_CACHE" >&2; exit 2; }
+  NPM_LOCAL="$CACHE/npm-cache"
+  if [[ ! -d "$NPM_LOCAL/_cacache" ]]; then
+    rm -rf "$NPM_LOCAL"
+    mkdir -p "$NPM_LOCAL"
+    # Cópia real (sem hardlink): o npm não pode reescrever o cache do host.
+    cp -a --reflink=auto "$FONTE_CACHE" "$NPM_LOCAL/_cacache"
+    find "$NPM_LOCAL" -type l -delete
+  fi
+  mkdir -p "$TMP/home"
+  cp "$ORIGEM/package.json" "$ORIGEM/package-lock.json" "$TMP/app/"
+  : > "$TMP/usuario.npmrc"
+  : > "$TMP/global.npmrc"
+  ( cd "$TMP/app" && env -i HOME="$TMP/home" PATH="$NODE_SRC/bin:/usr/bin:/bin" LANG=C.UTF-8 \
+      npm_config_userconfig="$TMP/usuario.npmrc" npm_config_globalconfig="$TMP/global.npmrc" \
+      npm_config_cache="$NPM_LOCAL" npm_config_offline=true npm_config_update_notifier=false \
+      "$NPM" ci --offline --ignore-scripts --no-audit --no-fund --loglevel=error \
+        --allow-directory=none --allow-file=none --allow-git=none --allow-remote=none >/dev/null )
+  mkdir -p "$TMP/app/node_modules"   # sem dependências o npm não cria o diretório
+fi
+
+# Symlinks de node_modules/.bin são relativos e ficam dentro de node_modules; outros, recusados.
+RAIZ="$(cd "$TMP/app/node_modules" && pwd -P)"
+while IFS= read -r -d '' link; do
+  alvo="$(readlink -f -- "$link" || true)"
+  [[ -n "$alvo" && "$alvo" == "$RAIZ"/* ]] || { echo "symlink fora do node_modules, recusado: ${link#"$TMP/app/"}" >&2; exit 2; }
+done < <(find "$TMP/app/node_modules" -type l -print0)
+rm -rf "$DEST_TMP"
+mkdir -p "$DEST_TMP"
+mv "$TMP/app/node_modules" "$DEST_TMP/node_modules"
+printf '%s\n' "$FONTE" > "$DEST_TMP/fonte"
+chmod -R a-w "$DEST_TMP"
+mv "$DEST_TMP" "$DEST"
+echo "$DEST"

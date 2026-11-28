@@ -3,10 +3,6 @@ name: http-api-contracts
 description: Design or evolve HTTP resource, method, representation, error and compatibility contracts. Use for HTTP semantics and consumer-facing changes; skip non-HTTP protocols and test-suite strategy alone.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # HTTP API Contracts — Explicit Semantics, Evolvable Consumers, Measurable Evidence
 
 ## Scope and inputs

@@ -38,8 +38,8 @@ do not establish deployed capabilities or override its current contract.
    See [configuration vector design](semantic-config-contract-vectors.md).
 5. **Assert effective authorization and version/reconciliation boundaries.** Test allowed/denied
    actors and scopes **on the backend**; no implicit grants, privilege escalation, stale approvals,
-   cross-project reads or mutations after denial. Verify denied operations leave all scoped effects
-   unchanged. Test draft/published/effective distinctions, optimistic conflicts, immutable revision
+   cross-project reads or mutations after denial. Verify denial prevents prohibited protected reads/mutations;
+   expected denial/audit events may still occur according to the contract. Test draft/published/effective distinctions, optimistic conflicts, immutable revision
    history, run pinning, old snapshots and observed drift/freshness; never infer synchronized from a
    saved draft, an HTTP `202`, an old heartbeat or a successful validation alone. Check underlying
    confirmation receipts and independent query paths. See [authorization, revision and
@@ -62,8 +62,8 @@ do not establish deployed capabilities or override its current contract.
    `property-based-testing`.
 8. **Return reproducible, bounded evidence and gaps.** For each AC record exact command,
    environment, target revision/hash, fixture seed, observations, tier
-   (structure/reference/integration/browser/real agent), outcome using the **five project workflow
-   statuses**, changed input fingerprints, access redaction and limitations. Block an `APROVADO`
+   (structure/reference/integration/browser/real agent), outcome using the consumer
+   evidence vocabulary, changed input fingerprints, access redaction and limitations. Block an `APROVADO`
    claim for stale or merely synthetic evidence. Re-run affected criteria after changes and classify
    unexecuted Ec integration, real authorization, PostgreSQL contention, Vue/accessibility and
    actual agent behavior as **NÃO VERIFICADO** or **INCONCLUSIVO** as appropriate; never claim that

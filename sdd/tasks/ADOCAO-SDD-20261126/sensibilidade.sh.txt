@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Sensibilidade do oráculo da task ADOCAO-SDD-20261126: cada mutação, aplicada numa cópia do
+# checkout (sem .git, .local, target/ e node_modules; da pesquisa TeamCity, arquivos ≥ 2 MiB vazios;
+# Git novo para a listagem de arquivos), tem de fazer o subcomando correspondente sair com 1, e a
+# cópia sem mutação tem de passar (controle). O subcomando `kit` roda sobre uma cópia dos arquivos
+# listados do kit (KIT, padrão ~/Projetos/ec-auditoria). Tudo fica dentro de DIRETORIO_NOVO
+# (ec/, kit/ e o symlink ox/ que o subcomando skills usa) e é removido na saída. Uso, da raiz do Ec:
+#   bash sdd/tasks/ADOCAO-SDD-20261126/sensibilidade.sh.txt DIRETORIO_NOVO [KIT]
+set -euo pipefail
+[[ $# -ge 1 && $# -le 2 ]] || { echo "uso: $0 DIRETORIO_NOVO [KIT]" >&2; exit 2; }
+ORIGEM="$(pwd)"
+BASE="$(realpath -m -- "$1")"
+KIT="${2:-$HOME/Projetos/ec-auditoria}"
+[[ ! -e "$BASE" ]] || { echo "destino já existe: $BASE" >&2; exit 2; }
+mkdir -p "$BASE"
+trap 'chmod -R u+w "$BASE" 2>/dev/null; rm -rf "$BASE"' EXIT
+DEST="$BASE/ec" KIT_COPIA="$BASE/kit"
+ln -s "$ORIGEM/../ox" "$BASE/ox"
+ORACULO="$ORIGEM/sdd/tasks/ADOCAO-SDD-20261126/conferir.py.txt"
+copia() {
+  rm -rf "$DEST"; mkdir -p "$DEST"
+  tar -C "$ORIGEM" --exclude=./.git --exclude=./reverse_engineering_teamcity --exclude=target \
+    --exclude=node_modules --exclude=./.local --exclude=__pycache__ -cf - . | tar -C "$DEST" -xf -
+  ( cd "$ORIGEM" && find reverse_engineering_teamcity -type f -size -2097152c -print0 ) \
+    | tar -C "$ORIGEM" --null -T - -cf - | tar -C "$DEST" -xf -
+  # Arquivos maiores ficam como marcadores vazios: os links da pesquisa continuam resolvendo.
+  ( cd "$ORIGEM" && find reverse_engineering_teamcity -type f -size +2097151c -print0 ) \
+    | while IFS= read -r -d '' f; do mkdir -p "$DEST/$(dirname "$f")"; : > "$DEST/$f"; done
+  git -C "$DEST" init -q
+}
+copia_kit() {
+  rm -rf "$KIT_COPIA"; mkdir -p "$KIT_COPIA"
+  tar -C "$KIT" --exclude=__pycache__ -cf - bin auditor imagem tests regras-inclusao.json README.md .gitignore \
+    | tar -C "$KIT_COPIA" -xf -
+}
+falhou=0
+mutacao_kit() {  # nome comando-de-mutação (no diretório da cópia do kit)
+  local nome="$1" cod=0; shift
+  copia_kit
+  ( cd "$KIT_COPIA" && eval "$*" )
+  ( cd "$ORIGEM" && python3 -I "$ORACULO" kit "$KIT_COPIA" > /dev/null 2>&1 ) || cod=$?
+  if [[ "$cod" == 1 ]]; then echo "M $nome: kit saiu com 1 (detectou)"; else echo "M $nome: kit saiu com $cod (NÃO detectou)"; falhou=1; fi
+}
+mutacao() {  # nome subcomando comando-de-mutação
+  local nome="$1" sub="$2" cod=0; shift 2
+  copia
+  ( cd "$DEST" && eval "$*" )
+  ( cd "$DEST" && python3 -I "$ORACULO" "$sub" > /dev/null 2>&1 ) || cod=$?
+  if [[ "$cod" == 1 ]]; then echo "M $nome: $sub saiu com 1 (detectou)"; else echo "M $nome: $sub saiu com $cod (NÃO detectou)"; falhou=1; fi
+}
+controle() {
+  local cod=0
+  copia
+  for sub in autoridade skills agentes artefatos links specs runner; do
+    ( cd "$DEST" && python3 -I "$ORACULO" "$sub" > /dev/null 2>&1 ) || cod=$?
+  done
+  copia_kit
+  ( cd "$ORIGEM" && python3 -I "$ORACULO" kit "$KIT_COPIA" > /dev/null 2>&1 ) || cod=$?
+  if [[ "$cod" == 0 ]]; then echo "controle: cópia sem mutação passa nos 8 subcomandos"; else echo "controle: cópia sem mutação falhou ($cod)"; falhou=1; fi
+}
+controle
+mutacao ancora-agents autoridade "sed -i 's/^## Verificação completa/## Verificacao/' AGENTS.md"
+mutacao id-duplicado autoridade "printf -- '- GOV-05: duplicado\n' >> sdd/constitution.md"
+mutacao skill-nao-mapeada skills "mkdir .codex/skills/nova && printf -- '---\nname: nova\ndescription: x\n---\n' > .codex/skills/nova/SKILL.md"
+mutacao politica-em-skill skills "printf '\nSiga docs/development/task-verification.md.\n' >> .codex/skills/rust/SKILL.md"
+mutacao perfil-extra agentes "cp .codex/agents/ec_planejador.toml .codex/agents/ec_triador.toml"
+mutacao ancora-perfil agentes "sed -i 's/#papel-verificador/#papel-inexistente/' .codex/agents/ec_verificador.toml"
+mutacao proveniencia-local artefatos "sed -i 's#\".inputs/assets/#\".local/assets/#' application/server/frontend/public/brand/provenance.json"
+mutacao proveniencia-vazia artefatos "python3 -c \"import json;p='application/server/frontend/public/brand/provenance.json';d=json.load(open(p));d['sources']=[];open(p,'w').write(json.dumps(d))\""
+mutacao marca-alterada artefatos "printf 'x' >> .inputs/assets/definitivo/aplicacao.png"
+mutacao prompt-arquivo-extra skills "printf 'x\n' > .codex/skills/prompt/extra.md"
+mutacao link-quebrado links "printf '\n[x](inexistente.md)\n' >> docs/README.md"
+mutacao spec-sem-herdado specs "sed -i '0,/ (herdado)$/s/ (herdado)$//' sdd/specs/web-access.md"
+mutacao tarefa-antiga runner "python3 -c \"import json;p='scripts/config/automation.json';d=json.load(open(p));d['tasks'].insert(0,dict(d['tasks'][0],name='installed'));open(p,'w').write(json.dumps(d))\""
+mutacao_kit kit-byte-alterado "printf '# alterado\\n' >> bin/preparar-npm.sh"
+mutacao_kit kit-arquivo-extra "printf 'x\\n' > tests/test_extra.py"
+mutacao_kit kit-arquivo-ausente "rm tests/test_npm.py"
+mutacao_kit kit-modo-alterado "chmod 644 bin/preparar-npm.sh"
+exit "$falhou"

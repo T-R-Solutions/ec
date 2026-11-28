@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Ensaio do kit ~/Projetos/ec-auditoria sobre o checkout real do Ec, sem Docker e sem rede:
+# empacota, verifica o pacote, prepara o vendor Cargo e o node_modules como bin/auditar.sh faz, e
+# roda numa cópia da entrega (como /trabalho/entrega) os testes que a sala de testes rodaria, com
+# CARGO_HOME apontando só para o vendor e npm offline. Não substitui a bateria bin/isolamento.sh
+# (imagem, salas e credencial). Uso, da raiz do Ec:
+#   bash sdd/tasks/ADOCAO-SDD-20261126/kit-ensaio.sh.txt KIT DIRETORIO_NOVO
+# Toda etapa entra no exit final: 0 só se todas saírem com 0; senão 1 (2 = uso inválido).
+# ENSAIO_RUST_BIN e ENSAIO_NODE_BIN trocam os diretórios de cargo e npm dos testes (usado pela
+# sensibilidade do próprio ensaio, com binários falsos que falham).
+# Sem rede de fato: o roteiro se reexecuta em `unshare -rn` (namespace de rede vazio, sem root) e
+# confere, como etapa, que só existe a interface de loopback. O npm roda com configuração de usuário
+# e global vazias e sem update-notifier, audit e fund, como em bin/ambiente.sh.
+set -uo pipefail
+[[ $# -eq 2 ]] || { echo "uso: $0 KIT DIRETORIO_NOVO" >&2; exit 2; }
+if [[ "${ENSAIO_SEM_REDE:-}" != 1 ]]; then
+  command -v unshare > /dev/null || { echo "unshare ausente: o ensaio exige rede desligada" >&2; exit 2; }
+  # O namespace novo nasce com o loopback desligado; os testes usam 127.0.0.1.
+  ENSAIO_SEM_REDE=1 exec unshare -rn bash -c 'ip link set lo up && exec bash "$0" "$@"' "$0" "$@"
+fi
+EC="$(pwd)" KIT="$(realpath -m -- "$1")" DEST="$(realpath -m -- "$2")"
+[[ ! -e "$DEST" ]] || { echo "destino já existe: $DEST" >&2; exit 2; }
+mkdir -p "$DEST"
+RUST="${ENSAIO_RUST_BIN:-$HOME/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin}"
+NODE="${ENSAIO_NODE_BIN:-$HOME/.config/nvm/versions/node/v26.13.0/bin}"
+falhou=0
+registrar() { echo "passo $1: exit $2" >&2; (( $2 == 0 )) || falhou=1; }
+fim() { echo "RESULTADO: $([[ $falhou == 0 ]] && echo ok || echo falha)" >&2; exit "$falhou"; }
+
+[[ "$(ip -o link show | cut -d: -f2 | tr -d ' ')" == lo ]]; registrar rede-desligada $?   # só loopback, sem tentar conexão
+printf 'Pedido sintético do ensaio do kit.\n' > "$DEST/pedido.md"
+python3 -I "$KIT/bin/empacotar.py" criar --ox "$EC" --task ENSAIO-20261126 --base HEAD \
+  --pedido "$DEST/pedido.md" --saida "$DEST/pacote" > "$DEST/empacotar.txt" 2>&1
+registrar empacotar $?
+grep -v '^LACUNA:' "$DEST/empacotar.txt"
+python3 -I "$KIT/bin/empacotar.py" verificar "$DEST/pacote" > /dev/null
+registrar verificar $?
+python3 -I - "$DEST/pacote/auditor/manifesto.json" <<'PY'
+import json, sys
+m = json.load(open(sys.argv[1]))
+caminhos = list(m["arquivos"]["entrega"])
+print("manifesto:", len(caminhos), "arquivos na entrega;", len(m["lacunas"]), "lacunas;",
+      m["exclusoes"]["arquivos_excluidos"], "excluídos")
+ruim = 0
+for proibido in ("sdd/tasks/", "reverse_engineering_teamcity/", ".local/", "node_modules/"):
+    sem = not any(c.startswith(proibido) or f"/{proibido}" in c for c in caminhos)
+    print(f"  entrega sem {proibido}:", sem)
+    ruim += not sem
+sys.exit(1 if ruim else 0)
+PY
+registrar manifesto $?
+
+VENDOR="$(OX_AUDITORIA_CACHE="$DEST/cache" bash "$KIT/bin/preparar-vendor.sh" "$DEST/pacote" "$EC")"
+registrar vendor $?
+NPM="$(OX_AUDITORIA_CACHE="$DEST/cache" bash "$KIT/bin/preparar-npm.sh" "$DEST/pacote" "$EC")"
+registrar npm-preparo $?
+[[ -d "$VENDOR" && -d "$NPM/node_modules" ]] || { echo "sem vendor ou node_modules: testes não rodam" >&2; falhou=1; fim; }
+echo "vendor: $(find "$VENDOR" -mindepth 1 -maxdepth 1 | wc -l) crates; node_modules: $(find "$NPM/node_modules" -mindepth 1 -maxdepth 1 | wc -l) entradas (fonte $(cat "$NPM/fonte"))"
+
+mkdir -p "$DEST/trabalho/cargo-home" "$DEST/trabalho/npm-cache" "$DEST/trabalho/home"
+: > "$DEST/trabalho/usuario.npmrc"; : > "$DEST/trabalho/global.npmrc"
+cp -a "$DEST/pacote/material/entrega" "$DEST/trabalho/entrega"
+chmod -R u+w "$DEST/trabalho/entrega"
+python3 -I -c 'import sys; open(sys.argv[3], "w").write(open(sys.argv[1]).read().replace("/deps/vendor", sys.argv[2]))' \
+  "$KIT/imagem/cargo-config.toml" "$VENDOR" "$DEST/trabalho/cargo-home/config.toml"
+cp -a "$NPM/node_modules" "$DEST/trabalho/entrega/application/server/frontend/node_modules"
+chmod -R u+w "$DEST/trabalho/entrega/application/server/frontend/node_modules"
+cd "$DEST/trabalho/entrega" || { falhou=1; fim; }
+AMB=(env -i HOME="$DEST/trabalho/home" LANG=C.UTF-8 PATH="$RUST:$NODE:/usr/bin:/bin"
+     CARGO_HOME="$DEST/trabalho/cargo-home" CARGO_NET_OFFLINE=true
+     npm_config_userconfig="$DEST/trabalho/usuario.npmrc" npm_config_globalconfig="$DEST/trabalho/global.npmrc"
+     npm_config_cache="$DEST/trabalho/npm-cache" npm_config_offline=true npm_config_update_notifier=false
+     npm_config_audit=false npm_config_fund=false NO_COLOR=1 FORCE_COLOR=0)
+for ws in application/agents application/server/backend; do
+  saida="$DEST/cargo-${ws//\//-}.txt"
+  ( cd "$ws" && "${AMB[@]}" cargo test --workspace --locked --offline > "$saida" 2>&1 )
+  registrar "cargo-test $ws" $?
+  grep -oE "test result: [a-zA-Z]+\. [0-9]+ passed; [0-9]+ failed; [0-9]+ ignored" "$saida" \
+    | awk '{p+=$4; f+=$6; i+=$8} END {print "  rust: " p+0 " passaram, " f+0 " falharam, " i+0 " ignorados"}'
+done
+( cd application/server/frontend && "${AMB[@]}" npm run typecheck > "$DEST/npm-typecheck.txt" 2>&1 )
+registrar npm-typecheck $?
+( cd application/server/frontend && "${AMB[@]}" npm test > "$DEST/npm-test.txt" 2>&1 )
+registrar npm-test $?
+grep -E "Test Files|Tests " "$DEST/npm-test.txt" | sed 's/^/  /'
+for f in "$DEST"/cargo-*.txt "$DEST"/npm-*.txt; do grep -E "^error|FAILED|FAIL " "$f" | head -5; done
+fim

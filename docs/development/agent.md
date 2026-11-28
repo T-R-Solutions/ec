@@ -6,7 +6,7 @@ O Agent Rust executa somente jobs Linux confiáveis, de repositórios Git locais
 
 Da raiz do checkout, use edição/toolchain e dependências dos manifests e locks.
 Os campos e limites pertencem ao [contrato público v1](../../application/contracts/README.md).
-Consulte a [política de atualização](verification-tools.md#dependências-rust-em-desenvolvimento).
+Consulte a [política de atualização](verification-tools.md#cargo-rustsec-e-llvm).
 
 ```bash
 export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"

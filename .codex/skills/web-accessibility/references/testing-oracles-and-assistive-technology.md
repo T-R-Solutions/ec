@@ -26,6 +26,10 @@ Use `get_by_role('dialog', name='Confirm change')`, `get_by_role('textbox', name
 
 If using Playwright+axe, cite exact versions and ruleset, scan pages/states after interaction rather than only landing pages, and retain automated findings without claiming a complete audit. Playwright official guide: https://playwright.dev/docs/accessibility-testing . W3C evaluation tools overview: https://www.w3.org/WAI/test-evaluate/tools/selecting/ . W3C WCAG-EM 2.0: https://www.w3.org/TR/wcag-em-2/ . W3C guidance for user involvement: https://www.w3.org/WAI/test-evaluate/involving-users/ .
 
-## Reproduction of distributed sample
+## Exemplo descrito na origem
 
-`python validation/run_browser_tests.py` runs selected DOM/keyboard/contrast/geometry oracles under Chromium. `python validation/run_mutations.py` introduces synthetic accessibility defects and expects those oracles to reject them. The fixture is generic HTML/CSS/JavaScript and was not rendered by Vue; neither script makes a claim about assistive technology compatibility or the real Ec UI.
+O pacote de origem descreve scripts para oráculos DOM/teclado/contraste/geometria
+em Chromium e mutações de acessibilidade em HTML/CSS/JavaScript sintético. Esses
+scripts validation/ não acompanham esta instalação. O relato não comprova Vue,
+tecnologia assistiva ou a UI Ec; descubra o harness real do consumidor e aplique
+somente os oráculos pertinentes aos critérios da tarefa.

@@ -3,10 +3,6 @@ name: technical-documentation
 description: Create or maintain technical guides, API references, and conceptual documentation grounded in versioned sources, with Mermaid diagrams and polished, accessible visuals. Use when documentation is the main deliverable; skip routine inline comments, standalone ADR decisions, binary document layout, and prompt-only writing.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Documentação técnica e visual
 
 Produza documentação correta, navegável e visualmente elaborada, que permita ao

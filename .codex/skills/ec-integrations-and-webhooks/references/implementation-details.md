@@ -6,7 +6,7 @@ do not establish deployed capabilities or override its current contract.
 ## Implementation method
 
 1. **Discover authority, contract and direction.** Read the applicable Ec project
-   specificationifications, actual Rust control-plane code, Vue/TypeScript UI, YAML schemas,
+   specifications, actual Rust control-plane code, Vue/TypeScript UI, YAML schemas,
    configuration publication, existing secret manager, identity/permissions, provider versions and
    operations storage. Enumerate each integration's tenant/project, provider installation or
    account, repository scope, inbound subscription, outbound endpoint and trust boundary. State what

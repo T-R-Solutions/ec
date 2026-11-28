@@ -29,7 +29,7 @@
 
 ## Real-Ec acceptance cases (PLANNED, NOT EXECUTED)
 
-The following acceptance oracles require approved project contract contracts and access to the real Ec Rust/TypeScript codebase. `EXPECTED` is a proposal pending project workflow approval, not a statement of product behavior.
+The following acceptance oracles require approved project contracts and access to the real Ec Rust/TypeScript codebase. `EXPECTED` is a proposal pending project workflow approval, not a statement of product behavior.
 
 | Case | Evidence scenario | Proposed outcome |
 |---|---|---|

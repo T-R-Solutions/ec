@@ -80,6 +80,6 @@ mudança exige revisão de compatibilidade e, quando necessária, nova migration
 Validação independente no Server e no Agent permanece obrigatória. Mudanças
 incompatíveis de protocolo precisam tratar binários de versões diferentes.
 
-[Verificação](../development/task-verification.md) ·
-[Estado local](../development/local-state.md) ·
+[Verificação](../../sdd/workflow.md) ·
+[Estado local](../development/local-artifacts.md) ·
 [Contratos](contracts.md) · [Testes](../development/testing.md)

@@ -48,9 +48,13 @@ Use failure injection only in authorized, disposable environments. Avoid externa
 
 For each `AC`: command/arguments, target service and commit, actual specification/schema revision, environment and isolation, RNG seed, real authenticated principal and authorization scope, timestamps, timeout and trace, output hash, sensitive-data redaction, expected/observed result, scenario class (positive/negative/boundary/fault/concurrency), evidence tier, and limitations.
 
-Five project workflow statuses: `APROVADO` (verified against the current inputs), `REPROVADO` (observed contrary to contract), `NÃO VERIFICADO` (required evidence absent), `INCONCLUSIVO` (observed but insufficient to decide), `NÃO APLICÁVEL` (justified outside scope). Do not report a passing synthetic model as `APROVADO` for Ec. When the involved file, schema, spec, policy or implementation commit changes, recompute the input hash and re-run affected criteria.
+Use os estados e vínculos do contrato de evidência do consumidor. No Ec, a fonte
+é a etapa 8 de `sdd/workflow.md` (caminho desde a raiz), incluindo tratamento de inputs
+alterados e observações históricas. Um modelo sintético aprovado não aceita
+integração Ec; reexecute ou reexamine o critério afetado antes de decidir novamente.
 
-## Included fixture layers
+
+## Fixtures descritas na origem, não incluídas nesta instalação
 
 - `test_oracles.py`: type-sensitive independent comparison, stale-evidence gate and state histories, plus bounded deterministic samples.
 - `test_reference_model.py`: synthetic product state behavior and negative rejections, with no YAML parsing.
@@ -58,6 +62,6 @@ Five project workflow statuses: `APROVADO` (verified against the current inputs)
 - `run_mutation_probes.py`: deliberate incorrect observations (extensions dropped, statuses falsely confirmed, stale evidence approved) must be rejected by the oracles.
 - `run_sqlite_integration.py`: transaction/CAS behavior under local SQLite; does not test PostgreSQL, Git or Ec.
 - `ui_contract_model.ts`, `ui_contract_test.ts`: strict TypeScript behavior of a synthetic view model; not a rendered Vue/browser/accessibility test.
-- `run_project workflow_fixture.py`: actual original project workflow **structural** validator on temporary extraction, including a bad-path negative.
+- O validador estrutural do workflow de origem: actual original project workflow **structural** validator on temporary extraction, including a bad-path negative.
 
 No test here validates real Ec services. The next phase requires an project-approved integration adapter and application checkout.

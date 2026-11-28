@@ -23,4 +23,4 @@ do código próprio não reescreve licenças de terceiros ou registros históric
 Referências: [identificador SPDX GPL-3.0-only](https://spdx.org/licenses/GPL-3.0-only.html),
 [configuração de licenças do Cargo Deny](https://embarkstudios.github.io/cargo-deny/checks/licenses/cfg.html).
 Resultados de execução são registrados na
-[verificação para commits](../validation/commit-verification-20261109/report.md).
+verificação para commits.

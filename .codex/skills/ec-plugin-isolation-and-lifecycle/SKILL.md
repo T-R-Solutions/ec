@@ -3,10 +3,6 @@ name: ec-plugin-isolation-and-lifecycle
 description: Implement or review Ec plugin artifact trust, isolation, granted capabilities and lifecycle recovery. Skip manifest compatibility alone and unrelated extension UI.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Ec Plugin Isolation and Lifecycle
 
 ## Scope and inputs

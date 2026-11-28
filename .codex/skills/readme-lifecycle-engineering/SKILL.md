@@ -3,10 +3,6 @@ name: readme-lifecycle-engineering
 description: Create, audit, restructure, and keep repository or package READMEs accurate as software evolves. Use for README entry points, runnable onboarding, documentation splitting, navigation, and drift checks; skip API reference writing or general technical-documentation tasks without a README lifecycle issue.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # README Lifecycle Engineering — Accurate Entry Points, Sustainable Documentation
 
 ## Scope and inputs

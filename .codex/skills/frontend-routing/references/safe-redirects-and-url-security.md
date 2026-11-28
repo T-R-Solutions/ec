@@ -4,7 +4,7 @@
 
 ```ts
 function isAllowedRelativeDestination(raw: string): boolean {
-  if (!raw.startsWith('/') || raw.startsWith('//') || raw.includes('\')) return false
+  if (!raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) return false
   const parsed = new URL(raw, location.origin)
   return parsed.origin === location.origin
     && parsed.username === '' && parsed.password === ''

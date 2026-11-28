@@ -3,10 +3,6 @@ name: frontend-testing
 description: Implement or diagnose frontend unit, component, browser and end-to-end tests. Use for interaction or harness evidence; skip generic test strategy and backend-only contracts.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Frontend Testing — Observable Contracts, Deterministic Tests and Trustworthy Evidence
 
 ## Scope and inputs
@@ -32,6 +28,11 @@ requirements for this task.
 
 ## Load detail when needed
 
+- Ao derivar cenários de composição visual, consulte o
+  núcleo de layout em `.codex/skills/design-system/references/layout-core.md`
+  (caminho desde a raiz Ec; em outro consumidor, localize a skill design-system). Traduza
+  requisitos em oráculos observáveis, separando inspeção visual, interação e
+  integração. Testes sem decisão visual usam apenas as referências pertinentes.
 - Para capturas e regressão visual, consulte [evidência de captura](references/visual-capture-evidence.md):
   condições comparáveis, prontidão, matriz proporcional e limites dos screenshots.
 

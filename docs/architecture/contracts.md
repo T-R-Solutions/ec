@@ -1,5 +1,5 @@
 > Catálogo de requisitos da visão de produto. Os contratos executáveis do recorte
-> atual estão na [primeira jornada](../../sdd/features/first-functional-journey/spec.md)
+> atual estão na [primeira jornada](../../sdd/specs/first-functional-journey.md)
 > e o estado consolidado está em [sdd/project.md](../../sdd/project.md). Lacunas do
 > alvo abaixo não significam ausência dos incrementos já implementados.
 
@@ -7,7 +7,7 @@
 
 Atualização de estado em 2026-11-05: existe um incremento Rust executável de parsing/schema e CLI local de validação, com nove testes; publicação, API, PostgreSQL, Agent e frontend funcionais continuam pendentes. Consulte [estado e comandos executados](../development/first-functional-journey.md). As descrições de ausência total de código abaixo registram a baseline documental anterior e são superadas por esta atualização apenas quanto a esse incremento. O aceite de governança não é aceite de produto.
 
-Síntese em 2026-11-04 para contribuidores de backend, Agent, frontend e testes. **Contrato vigente** aqui significa requisito documental estabelecido; não significa API, schema ou garantia de runtime implementados. A aplicação contém apenas estrutura documental. Este catálogo referencia as fontes e lacunas sem substituir as [autoridades](../constitution.md) ou decidir protocolos e assinaturas novos.
+Síntese em 2026-11-04 para contribuidores de backend, Agent, frontend e testes. **Contrato vigente** aqui significa requisito documental estabelecido; não significa API, schema ou garantia de runtime implementados. A aplicação contém apenas estrutura documental. Este catálogo referencia as fontes e lacunas sem substituir as [autoridades](../../sdd/constitution.md) ou decidir protocolos e assinaturas novos.
 
 ## Leitura visual
 
@@ -78,7 +78,7 @@ Crate não equivale a banco ou transação. Não inferir tabelas aplicadas a par
 
 ## API e fronteira Server–Agent
 
-**Fonte:** norma de produto §§19, 20 e 22; [autoridades](../constitution.md) e [mapa físico](application-layout.md). **Responsáveis:** `ec-server-orchestration` e domínios expostos pela API; no Agent, `ec-agent-control` e `ec-agent-reporting`.
+**Fonte:** norma de produto §§19, 20 e 22; [autoridades](../../sdd/constitution.md) e [mapa físico](application-layout.md). **Responsáveis:** `ec-server-orchestration` e domínios expostos pela API; no Agent, `ec-agent-control` e `ec-agent-reporting`.
 
 HTTP versionado é o transporte estabelecido para os contratos entre componentes. Server controla autorização, fila e decisões de estado; Agent reporta capacidades e executa trabalho autorizado. Slots/capacidades anunciados não são prova de isolamento ou capacidade efetiva. Estado de pool configurado e disponibilidade observada do Agent são distintos.
 
@@ -148,9 +148,9 @@ WCAG 2.2 AA é critério de referência, incluindo teclado, foco, semântica, co
 
 Os formatos e ferramentas abaixo já existem, mas não implementam os contratos de produto descritos acima:
 
-- [Perfil](../../config/governance/profile.json) e [auditor](../../tools/governance/validate.py): catálogo, origens, seleção, caminhos e hashes; `--require-installed` exige instalação real íntegra. A [ADR-001](../decisions/ADR-001-skills-sdd-adoption.md) delimita adoção/retenção.
-- [Instalador](../../tools/governance/install_skills.py): `--check` é leitura; conflitos e destinos alheios são rejeitados; a instalação vigente não depende de baseline duplicada. A [documentação de instalação](../development/skill-installation.md) mantém o procedimento.
-- [Evidências SDD](../../sdd/evidence.md): schema 2 vincula observação aos hashes dos inputs. Estados `APPROVED`, `REJECTED`, `UNVERIFIED`, `INCONCLUSIVE` e `NOT APPLICABLE` têm significado próprio; ausência de evidência não implica aprovação.
+- [Perfil](../licensing/skills-provenance.json) e auditor: catálogo, origens, seleção, caminhos e hashes; `--require-installed` exige instalação real íntegra. A [ADR-001](../decisions/ADR-004-sdd-model.md) delimita adoção/retenção.
+- Instalador: `--check` é leitura; conflitos e destinos alheios são rejeitados; a instalação vigente não depende de baseline duplicada. A [documentação de instalação](../../sdd/workflow.md#skills) mantém o procedimento.
+- [Evidências SDD](../../sdd/workflow.md#8-validar): schema 2 vincula observação aos hashes dos inputs. Estados `APPROVED`, `REJECTED`, `UNVERIFIED`, `INCONCLUSIVE` e `NOT APPLICABLE` têm significado próprio; ausência de evidência não implica aprovação.
 - [Validador](../../sdd/tools/validate.py): estrutura, aceite e freshness são verificações distintas. Aprovação dos seis critérios de governança não aprova runtime, eficácia das skills ou adequação dos oráculos.
 
 Comandos e resultados esperados estão no [README](../../README.md); classificação dos testes e limites, na [política](../development/testing.md).
@@ -161,4 +161,4 @@ Antes de implementar uma fronteira pública, especificar inputs/outputs, tipos, 
 
 gRPC/Protobuf, SQLite local, HA, plataformas, toolchains, versões, frameworks, mecanismos de isolamento, SLOs e limites de escala ainda dependem de decisões/evidências. Os números da proposta, inclusive 1.000 e 2.000 agentes, são metas de ensaio; não são suporte comprovado ou defaults.
 
-Atualizar o catálogo quando uma norma/ADR ou implementação mudar um contrato; manter a ligação com schema/API/testes reais quando existirem. Preservar a distinção entre requisito, proposta, implementação e observação. A [validação desta revisão](../validation/application-analysis-20261104/report.md) registra a base observada.
+Atualizar o catálogo quando uma norma/ADR ou implementação mudar um contrato; manter a ligação com schema/API/testes reais quando existirem. Preservar a distinção entre requisito, proposta, implementação e observação. A validação desta revisão registra a base observada.

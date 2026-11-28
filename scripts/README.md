@@ -1,16 +1,17 @@
 # Automação Ec
 
-As entradas são `bash scripts/automate.sh plan|run` e `bash scripts/accept-task.sh --task sdd/tasks/NOME --run RECIBO` (ou `--feature sdd/features/NOME` para aceite agregado).
-O aceite exige etapas, critérios e execução atual conforme a política canônica. A configuração responsável é
+A entrada é `bash scripts/automate.sh plan|run`. O aceite de uma task não depende do runner: ele
+segue as etapas 8 e 9 do [workflow](../sdd/workflow.md). A configuração responsável é
 [`config/automation.json`](config/automation.json): tarefas, dependências,
 componentes, executores, ambiente, serviços, limites, cobertura, navegadores e
 referências de políticas. O carregador
 [`automation_config.py`](../tools/quality/automation_config.py) valida e projeta
 esses dados; scripts não mantêm catálogos alternativos.
 
-A autorização de execução/download pertence exclusivamente à
-[política de verificação](../docs/development/task-verification.md).
-Comandos abaixo descrevem a interface, sem autorizar execução automática pelo agente.
+A suíte completa e os downloads exigem pedido explícito
+([AGENTS.md](../AGENTS.md#permissões-que-exigem-pedido-explícito)); o comando exato está em
+[Verificação completa](../AGENTS.md#verificação-completa). Comandos abaixo descrevem a
+interface, sem autorizar execução automática pelo agente.
 
 ```bash
 bash scripts/automate.sh plan --scope complete
@@ -141,11 +142,12 @@ metadados de execução, resultados por alvo CodeQL, diagnósticos Geiger e reci
 de serviços. Gitleaks/Trivy exportam relatórios somente depois da redação de
 segredos. JSON inválido de ferramenta sem segredos permanece para diagnóstico.
 Snapshots, builds, perfis, IPC e screenshots são descartados conforme
-[estado local](../docs/development/local-state.md).
+[artefatos locais](../docs/development/local-artifacts.md).
 
 Preparação e variáveis: [guia operacional](../docs/development/verification-tools.md).
 Mapa de consumidores: [inventário](../docs/development/scripts-inventory.md).
-Estado de aceite e histórico: [feature SDD](../sdd/features/scripts-verification/converge.md).
+Para citar um log como evidência de task, copie-o para `sdd/tasks/<ID>/` antes da rotação
+([artefatos locais](../docs/development/local-artifacts.md)).
 
 
 ### Extração e achados revisados
@@ -197,7 +199,7 @@ ou atribuir uma causa que o resultado não demonstrou.
 | Configuração de referência do Ox | Local e adaptação no Ec |
 | --- | --- |
 | Saída humana em `lib/progress.sh` | `stacks/ec/progress.sh`, com tarefas e resultados Ec; opções em `presentation` |
-| Diretório `.local/logs/AAAA-MM-DD` e duas datas | Mesma organização, implementada por `local-state.py`; política canônica em [estado local](../docs/development/local-state.md) |
+| Diretório `.local/logs/AAAA-MM-DD` e duas datas | Mesma organização, implementada por `local-state.py`; política canônica em [artefatos locais](../docs/development/local-artifacts.md) |
 | Nomes e publicação dos logs | Convenção Ec `run-ID-ordem-projeto-ferramenta.{stdout,stderr,result}.log`, agregados e recibos preservados |
 | Temporários e locks | `/tmp/ec-automation-UID-HASH/`, workspace por run e lock cooperativo; limpeza pelo supervisor |
 | Cache particular `.cache/ox` | Ec consome Cargo preparado pelo usuário e Toolbox selecionada; não cria cópia de cache Ox |

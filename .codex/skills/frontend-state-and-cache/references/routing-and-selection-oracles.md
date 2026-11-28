@@ -12,7 +12,7 @@ The descriptions below are selection fixtures, not evaluations run against an au
 | Positive | Cache keeps showing a stale build queue after reconnect | `frontend-state-and-cache` | freshness and invalidation |
 | Positive | A low-risk optimistic client action fails and must roll back | `frontend-state-and-cache` | client cache mutation lifecycle |
 | Positive | SSR renders another user's cached data | `frontend-state-and-cache` | cross-request state isolation |
-| Negative | Design the PostgreSQL scheduler's queue indexes | `postgresql` | server DB internals, not frontend state |
+| Negative | Design the PostgreSQL scheduler's queue indexes | `database-engineering` | server DB internals, not frontend state |
 | Negative | Define the YAML schema for a Project | `ec-declarative-resource-schemas` | project-specific contract |
 | Negative | Improve a CSS Grid layout at 375px | `css-layout-engineering` | style and responsive geometry |
 | Negative | Implement web socket handshake, framing and backpressure | `web-realtime-streaming` | transport mechanics |

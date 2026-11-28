@@ -78,8 +78,12 @@ pub fn get_cfgs(
 pub fn get_krates(
     cargo_metadata: &krates::cm::Metadata,
 ) -> CargoResult<Krates> {
-    Ok(KratesBuilder::new()
-        .build_with_metadata(cargo_metadata.clone(), |_| ())?)
+    let mut builder = KratesBuilder::new();
+    // Cargo metadata resolves enabled features across workspace members.
+    // Keep those roots when constructing Krates so optional dependencies
+    // activated by a sibling remain available to the selected root graph.
+    builder.workspace(true);
+    Ok(builder.build_with_metadata(cargo_metadata.clone(), |_| ())?)
 }
 
 pub fn get_workspace(
@@ -99,6 +103,63 @@ pub fn get_workspace(
 mod cli_tests {
     use super::*;
     use rstest::*;
+
+    #[test]
+    fn workspace_sibling_features_keep_optional_dependencies_associated() {
+        use crate::graph::build_graph;
+        use crate::mapping::CargoMetadataParameters;
+        use std::fs;
+
+        let temporary = tempfile::tempdir().unwrap();
+        let root = temporary.path();
+        fs::write(
+            root.join("Cargo.toml"),
+            "[workspace]\nmembers=['first','second','shared','leaf']\nresolver='3'\n",
+        )
+        .unwrap();
+        for (name, manifest) in [
+            ("first", "[dependencies]\nshared={path='../shared'}\n"),
+            ("second", "[dependencies]\nshared={path='../shared',features=['extra']}\n"),
+            ("shared", "[dependencies]\nleaf={path='../leaf',optional=true}\n[features]\nextra=['dep:leaf']\n"),
+            ("leaf", ""),
+        ] {
+            let directory = root.join(name);
+            fs::create_dir_all(directory.join("src")).unwrap();
+            fs::write(directory.join("src/lib.rs"), "pub fn example() {}\n").unwrap();
+            fs::write(
+                directory.join("Cargo.toml"),
+                format!("[package]\nname='{name}'\nversion='0.1.0'\nedition='2024'\n{manifest}"),
+            )
+            .unwrap();
+        }
+        let metadata = MetadataCommand::new()
+            .manifest_path(root.join("first/Cargo.toml"))
+            .other_options(vec!["--offline".into()])
+            .exec()
+            .unwrap();
+        let leaf = metadata.packages.iter().find(|package| package.name == "leaf").unwrap();
+        let id: krates::Kid = leaf.id.clone().into();
+        // Reproduce the old mismatch: metadata knows the sibling's feature,
+        // but a root-only Krates reconstruction prunes its optional package.
+        let root_only: Krates = KratesBuilder::new()
+            .build_with_metadata(metadata.clone(), |_| ())
+            .unwrap();
+        assert!(root_only.node_for_kid(&id).is_none());
+        let krates = get_krates(&metadata).unwrap();
+        assert!(krates.node_for_kid(&id).is_some());
+        let parameters = CargoMetadataParameters { metadata: &metadata, krates: &krates };
+        let graph = build_graph(
+            &Args::default(),
+            &parameters,
+            "x86_64-unknown-linux-gnu",
+            &PathBuf::from("rustc"),
+            metadata.root_package().unwrap().id.clone(),
+        )
+        .unwrap();
+        assert!(graph.nodes.contains_key(&leaf.id));
+        let sibling = metadata.packages.iter().find(|package| package.name == "second").unwrap();
+        assert!(!graph.nodes.contains_key(&sibling.id));
+    }
 
     #[rstest]
     fn get_cargo_metadata_test() {

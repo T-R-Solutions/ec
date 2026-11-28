@@ -3,10 +3,6 @@ name: software-architecture
 description: Choose or review system boundaries, ownership, integration styles, and quality-attribute trade-offs. Use for structural decisions and migrations that change them; local interfaces belong to code design, and coexistence or cutover without an unresolved structural choice does not alone require architecture work.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Software Architecture
 
 Choose and validate the smallest structure that satisfies the actual problem. Treat architectural style as a consequence of constraints and evidence.

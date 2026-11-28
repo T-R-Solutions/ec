@@ -189,7 +189,7 @@ run_plan
         self.assertEqual(
             [t["name"] for t in tasks if t["project"] == "security"], ["sast-rules", "sast"]
         )
-        self.assertEqual(len([t for t in tasks if t["project"] == "docs"]), 5)
+        self.assertEqual(len([t for t in tasks if t["project"] == "docs"]), 3)
 
     def test_optional_checks_are_reachable(self):
         for name in (

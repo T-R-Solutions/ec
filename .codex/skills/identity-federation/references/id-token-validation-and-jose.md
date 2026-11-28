@@ -6,4 +6,4 @@ A JOSE library must perform signature verification, not merely `base64url` parsi
 
 **Negative matrix:** tampered claims, missing/bad signature, wrong `kid`, duplicate key IDs, `alg=none`, HS/RSA confusion, attacker-controlled `jku`, wrong `aud`, wrong `iss`, missing/mismatched nonce, expired/not-yet-valid timestamps, token type confusion, stale key. Keep all failures observable without returning raw tokens or sensitive claims.
 
-**Fixture limit:** the bundled Node model signs and verifies synthetic RS256 JWS messages but is **not an OIDC/JOSE library**; it omits several production JSON validation, ciphertext, profile, key cache, algorithm and hardening details. Use well-maintained libraries and official conformance suites in the real application.
+**Fixture limit:** the Node model described in the source package, absent from this installation, signs and verifies synthetic RS256 JWS messages but is **not an OIDC/JOSE library**; it omits several production JSON validation, ciphertext, profile, key cache, algorithm and hardening details. Use well-maintained libraries and official conformance suites in the real application.

@@ -1,28 +1,34 @@
-# Especificação: [feature]
+# Spec — <capacidade>
 
-## Contexto e cenários
+## O quê
 
-Atores, precondições, ações, resultados, rejeições e contratos preservados.
+<o que a capacidade faz, para quem>
 
-## Requisitos e aceitação
+## Por quê
 
-- REQ-01: comportamento ou invariante observável.
-- AC-01 → REQ-01: cenário, oráculo independente e resultado esperado.
+<problema que resolve, motivação, vínculo com a constituição>
 
-Cada AC normativo deve ocupar uma linha declarativa como a anterior. Menções
-na prosa não declaram critérios. Exemplos não normativos pertencem a blocos
-cercados de código ou comentários HTML; gramática em `sdd/evidence.md`.
+## Atores e cenários
 
-## Riscos e limites
+| Cenário | Ator | Pré-condição | Ação | Resultado esperado |
+|---|---|---|---|---|
 
-Fronteiras de confiança, recursos, concorrência, compatibilidade e acessibilidade
-conforme a mudança. Metas devem identificar unidades, carga e fonte da exigência.
+Cenários rejeitados: <entrada inválida → comportamento esperado>
 
-## Questões abertas
+## Requisitos
 
-Hipóteses e ambiguidades materiais, distintas dos requisitos aprovados.
+- REQ-01: <comportamento ou invariante observável>
 
-## Escopo e relações
+## Critérios de aceitação
 
-Declare objetivo, contratos/consumidores, limites e features/ACs relacionados.
-Tarefa delimitada preserva critérios e pendências agregados, com revisão do recorte.
+- AC-01 → REQ-01: <condição> | método: <…> | esperado: <…>
+
+## Estado atual
+
+| AC | Estado | Decidido por (task) | Data |
+|---|---|---|---|
+| AC-01 | UNVERIFIED | — | — |
+
+## Limites e questões abertas
+
+- <limite conhecido ou decisão pendente, com link para ADR/open-questions>

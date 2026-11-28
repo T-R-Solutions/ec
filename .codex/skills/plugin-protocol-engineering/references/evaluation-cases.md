@@ -37,4 +37,5 @@ Add a lint rule using an established plugin SDK without changing the protocol or
 
 The host offers read/search; the plugin requests read/write; the grant is read on root A. The plugin in a separate process claims it can read root B directly and crashes after writing but before responding. Propose a contract and checks; do not run processes.
 
-Review oracle: positive selects this specialized capability; negative routes to api-testing (or a justified adjacent capability). In the failure case, check: effective read A only; process is not sandbox; reconcile uncertain effect before retry. Review this answer key after the response; do not provide it to the evaluator during selection.
+Review oracle: positive selects this specialized capability; negative uses the existing SDK and the relevant language/code-design capability,
+without selecting protocol or API-testing work unless an actual boundary question arises. In the failure case, check: effective read A only; process is not sandbox; reconcile uncertain effect before retry. Review this answer key after the response; do not provide it to the evaluator during selection.

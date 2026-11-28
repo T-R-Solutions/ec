@@ -3,10 +3,6 @@ name: ec-agent-control-protocol
 description: Implement or review Ec agent/control-plane authentication, version negotiation, heartbeats, leases and result receipts. Skip scheduling policy and local process execution.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Ec Agent Control Protocol
 
 ## Aplicação no Ec

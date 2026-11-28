@@ -3,10 +3,6 @@ name: cicd-execution-runtime
 description: Implement or review CI/CD step execution, output draining, deadlines, cancellation and process isolation. Skip queue scheduling, agent protocols and log storage.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # CI/CD Execution Runtime Engineering
 
 ## Aplicação no Ec

@@ -66,9 +66,8 @@ stack or product policy on a generic task.
 12. **Deliver evidence and unresolved decisions.** Supply field contract matrix, state/transition
     diagram or table, validation timing decision, DOM/keyboard contract, server error mapping, code
     patch plan, REQ/AC-linked positive/negative cases, actual results/versions and limitations.
-    Prefer a bounded local project workflow route for small tasks; the optional `project
-    workflow/chain/frontend-form-engineering.md` bridge supports project workflow 1.3.0 when
-    warranted.
+    Use o workflow do consumidor para registrar seleção, critérios e evidência, sem impor um
+    SDD a outros projetos.
 
 
 ## Correctness constraints

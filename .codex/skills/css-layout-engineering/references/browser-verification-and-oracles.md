@@ -14,15 +14,21 @@
 6. Screenshots improve investigation but visual differences need a controlled baseline, stable fonts/OS/renderer and review. Screenshot approval does not prove semantic layout, keyboard access or accessible reflow. Keep a geometry oracle, and use visual review when perceptual overlap/alignment matters.
 7. Rerun the **target application's** E2E acceptance suite when present; record exact commands, exit codes and viewport measurements. Only the current feature contract can accept application behavior.
 
-## Packaged self-contained example
+## Exemplo descrito na origem, ausente desta instalação
 
-```bash
-python validation/run_browser_tests.py
-python validation/run_browser_mutations.py
-```
+Os scripts e fixtures validation/ da origem não estão incluídos. Use o harness
+de browser disponível no consumidor para implementar os oráculos pertinentes.
 
-These commands load synthetic HTML/CSS into Playwright Chromium without network requests and log outputs. A missing browser, Playwright import or fixture must return `NOT EXECUTED` or a failing gate, not pass. `validation/fixtures/console.html` and `console.css` are generic demonstration content, not an Ec UI and not a normative design system.
+Os scripts descritos na origem carregavam HTML/CSS sintético no Chromium sem
+requisições de rede. Ausência de browser, biblioteca ou fixture não é aprovação.
+Os exemplos console.html/console.css eram conteúdo demonstrativo, sem constituir
+UI Ec ou sistema visual normativo.
 
-## Evidence limit of the supplied example
 
-The run includes 13 viewport widths × 2 directions × 2 themes, plus four 200%-text probes, two same-viewport container queries, table confinement, CSS support and focus. It does not run full real-device behavior, cross-browser screenshots, assistive technology, production content, paint performance or 400% actual zoom. Fault injection only shows that **these oracles can catch the seeded changes**; it is not a measured field defect detection rate or independent validation of the research studies.
+## Limites do exemplo histórico
+
+O relato de origem descreve 13 larguras × 2 direções × 2 temas, quatro casos
+com texto a 200%, duas queries de container, confinamento de tabela, suporte CSS
+e foco. Não comprova dispositivos reais, múltiplos browsers, tecnologia assistiva,
+conteúdo de produção, pintura ou zoom real a 400%. Mutações mostram sensibilidade
+aos defeitos semeados, sem medir detecção em campo ou validar estudos citados.

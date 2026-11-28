@@ -6,7 +6,7 @@ do not establish deployed capabilities or override its current contract.
 ## Implementation method
 
 1. **Discover the actual authority and trust boundaries.** Read approved Ec project
-   specificationifications, the real host/agent code, runtime and deployment platform,
+   specifications, the real host/agent code, runtime and deployment platform,
    manifest/extension contracts, YAML schemas, publication pipeline and authorization contracts.
    Identify artifact producer, repository, signer, verifier, operator, control plane, runtime
    worker, secret broker and external destinations. **No Ec runtime, signing system or API may be

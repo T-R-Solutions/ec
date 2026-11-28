@@ -1,0 +1,27 @@
+archive byte comparison arvore-antes.txt: True
+archive byte comparison catalogo-antes.json: True
+archive byte comparison check-ox-antes.py.txt: True
+Independent extraction of legacy 3-column table: 67 contracts equal preserved catalogo-antes.json
+Protected-region baseline matches archived legacy workflow and recorded full-workflow identity
+Direct byte/text comparison outside Skills: identical after only authorized R3 replacement
+Parser source diff follows:
+--- preserved parser
++++ current parser
+@@ -92,9 +92,16 @@
+     excluded: set[str] = set()
+     for table in sddtask.parse_tables(section):
+         if table.header and table.header[0] == "Skill":
+-            mapped += [sddtask.strip_code(row["Skill"]) for row in table.rows]
++            for row in table.rows:
++                # A coluna Skill é a única fonte de nomes, inclusive em linhas agrupadas.
++                mapped += re.findall(r"`([^`]+)`", row["Skill"]) or [sddtask.strip_code(row["Skill"])]
++    exclusion_paragraph = False
+     for _, line in section:
+         if line.startswith("Fora do perfil:"):
++            exclusion_paragraph = True
++        elif not line.strip() or re.match(r"^(?:#{1,6}\s|[|>]|[-*+]\s|\d+[.)]\s)", line):
++            exclusion_paragraph = False
++        if exclusion_paragraph:
+             excluded |= set(re.findall(r"`([^`]+)`", line))
+     errors = []
+     if not mapped:

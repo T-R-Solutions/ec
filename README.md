@@ -23,7 +23,7 @@ Arquitetura alvo: o Server coordena e mantém estado operacional; os Agents exec
 | Entender o que existe e o que falta | [Estado do projeto](sdd/project.md) |
 | Localizar uma responsabilidade | [Mapa da aplicação](application/README.md) |
 | Fazer e verificar uma mudança | [Guia de contribuição](docs/development/contributing.md) |
-| Conferir requisitos e decisões | [Índice da documentação](docs/README.md) e [autoridades](docs/constitution.md) |
+| Conferir requisitos e decisões | [Índice da documentação](docs/README.md) e [autoridades](sdd/constitution.md) |
 
 ## Da autoria à entrega
 
@@ -56,35 +56,25 @@ O [catálogo de contratos](docs/architecture/contracts.md) detalha fontes, rejei
 
 ## Verificar este checkout
 
-O acionamento depende de pedido explícito de commit e da escolha `sim`, conforme a
-[política canônica](docs/development/task-verification.md). A entrada da suíte é:
+Cada pedido segue o [workflow SDD](sdd/workflow.md): os testes focados de cada item rodam nas
+etapas 7 e 8 da task. A suíte completa do runner exige pedido explícito e usa o comando de
+[AGENTS.md](AGENTS.md#verificação-completa):
 
 ```bash
-bash scripts/automate.sh run
+bash scripts/automate.sh plan --scope complete   # descreve, sem executar
 ```
 
-A [política canônica](docs/development/task-verification.md) define pré-requisitos,
-evidências e gates SDD. `plan` descreve comandos sem executar tarefas; filtros
-pertencem à interface técnica e não substituem a suíte completa no fluxo de commit.
-Dependências ausentes bloqueiam, não aprovam. Veja também [scripts/](scripts/README.md).
-
-A integração de scanners usa [comandos nativos da Toolbox](scripts/README.md), com
-regras e aprovação no Ec. Configurações STIC e locks de imagens do consumidor
-foram retirados. O [registro da migração](docs/validation/toolbox-native-20261108/report.md)
-distingue testes de contrato, validações reais e bloqueios de preparo/ativação.
-A autorização específica de 08/11 pertence àquela tarefa histórica. Para novas
-tarefas vale a política de verificação acima. A [configuração do consumidor](docs/development/verification-tools.md)
-segue os guias centrais consumer-integration/application; a
-[adequação de 09/11](docs/validation/toolbox-alignment-20261109/report.md) registra
-ambiente, proveniência de bases e Checks Bundle, sem execução da suíte.
+Dependências ausentes bloqueiam, não aprovam. A integração de scanners usa
+[comandos nativos da Toolbox](scripts/README.md), com regras e aprovação no Ec; a
+[configuração do consumidor](docs/development/verification-tools.md) descreve ambiente,
+proveniência de bases e Checks Bundle.
 
 ## Agentes de desenvolvimento
 
-A configuração em `.codex/config.toml` e os treze perfis em `.codex/agents/`
-seguem o [procedimento dos agentes](docs/development/codex-agents.md). Para adotar
-essa organização em outra aplicação, consulte o
-[guia de replicação](docs/development/codex-agents-replication.md), com arquivos,
-adaptações e verificações. Esses assistentes são distintos do Ec Agent do produto.
+A configuração em `.codex/config.toml` e os seis perfis em `.codex/agents/` apontam para os
+[papéis do workflow](sdd/workflow.md#agentes). A auditoria independente de cada task usa o kit
+`~/Projetos/ec-auditoria/`, fora deste checkout. Esses assistentes são distintos do Ec Agent do
+produto.
 
 ## Explore o repositório
 
@@ -92,15 +82,14 @@ adaptações e verificações. Esses assistentes são distintos do Ec Agent do p
 | --- | --- |
 | [application/](application/README.md) | Mapas do Agent, Server, frontend e testes entre componentes |
 | [docs/](docs/README.md) | Produto, contratos, arquitetura, decisões e guias |
-| [sdd/](sdd/README.md) | Workflow, contexto, pontes e evidências |
-| [tools/governance/](tools/governance/README.md) | Auditor, instalador e testes Python |
-| `config/governance/` | Catálogo, hashes e fontes preservadas |
+| [sdd/](sdd/workflow.md) | Constituição, estado, workflow, specs vivas e registros de task |
+| [tools/governance/](tools/governance/scripts/check-ox.py) | Conferência de governança e testes Python |
 | [reverse_engineering_teamcity/](reverse_engineering_teamcity/README.md) | Pesquisa histórica e protótipo de referência |
 
-As **67 skills selecionadas** estão instaladas em `.codex/skills/`; não há baseline duplicada; recuperação usa histórico Git/GitHub. Consulte o [procedimento de instalação](docs/development/skill-installation.md) para integridade e recuperação e a [ADR-002](docs/decisions/ADR-002-application-layout.md) para a organização documental.
+As **67 skills** instaladas em `.codex/skills/` formam o [catálogo do workflow](sdd/workflow.md#skills); a proveniência está em [skills-provenance.json](docs/licensing/skills-provenance.json) e a decisão no [ADR-004](docs/decisions/ADR-004-sdd-model.md). A [ADR-002](docs/decisions/ADR-002-application-layout.md) trata da organização documental.
 
 O produto completo ainda exige contratos e capacidades além dos incrementos descritos nos guias; isolamento de workloads não confiáveis, segredos por referência e implantação remota não estão demonstrados. O código próprio do Ec usa [GPL-3.0-only](LICENSE), conforme a [declaração de licenciamento](docs/development/licensing.md). Não há canal de suporte de produto definido por esta integração.
 
-As figuras descrevem o planejamento. Cada uma possui acesso à imagem ampliada e à fonte editável. O [registro da revisão visual](docs/validation/documentation-enterprise-20261104/report.md) documenta renderização, verificações e manutenção dos assets.
+As figuras descrevem o planejamento. Cada uma possui acesso à imagem ampliada e à fonte editável. O registro da revisão visual documenta renderização, verificações e manutenção dos assets.
 
-Consulte [organização e retenção do estado local](docs/development/local-state.md) para logs por ferramenta e retenção de somente duas datas em `.local/`.
+Logs, evidências e retenção: [artefatos locais](docs/development/local-artifacts.md).

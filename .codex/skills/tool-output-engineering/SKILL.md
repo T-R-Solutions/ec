@@ -3,10 +3,6 @@ name: tool-output-engineering
 description: Transform CLI output conservatively while preserving raw bytes, exit status, failure signals and explicit loss metadata. Use for tool parsers and token-budget summaries; skip destructive audit-log rewriting.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # tool-output-engineering
 
 ## Responsibility and selection

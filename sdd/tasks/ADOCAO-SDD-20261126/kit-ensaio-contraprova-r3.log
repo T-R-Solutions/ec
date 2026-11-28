@@ -1,0 +1,89 @@
+$ bash sdd/tasks/ADOCAO-SDD-20261126/kit-ensaio-sensibilidade.sh.txt ~/Projetos/ec-auditoria <scratchpad>/sens-r4c sdd/tasks/ADOCAO-SDD-20261126/kit-ensaio-r3.sh.txt
+roteiro: sdd/tasks/ADOCAO-SDD-20261126/kit-ensaio-r3.sh.txt 0289407dbd8b…
+    passo rede-desligada: exit 0
+    passo destino: exit 0
+    passo empacotar: exit 0
+    passo verificar: exit 0
+    passo manifesto: exit 0
+    passo vendor: exit 0
+    passo npm-preparo: exit 0
+    passo preparo-trabalho: exit 0
+    passo cargo-test application/agents: exit 0
+    passo cargo-test application/server/backend: exit 0
+    passo npm-typecheck: exit 0
+    passo npm-test: exit 0
+    RESULTADO: ok
+    chamadas a cargo/npm: 4
+controle: ensaio saiu com 0 (esperado 0)
+    passo rede-desligada: exit 0
+    passo destino: exit 0
+    passo empacotar: exit 0
+    passo verificar: exit 0
+    passo manifesto: exit 0
+    passo vendor: exit 0
+    passo npm-preparo: exit 0
+    passo preparo-trabalho: exit 0
+    passo cargo-test application/agents: exit 19
+    passo cargo-test application/server/backend: exit 19
+    passo npm-typecheck: exit 0
+    passo npm-test: exit 0
+    RESULTADO: falha
+    chamadas a cargo/npm: 4
+cargo-19: ensaio saiu com 1 (esperado 1)
+    passo rede-desligada: exit 0
+    passo destino: exit 0
+    passo empacotar: exit 0
+    passo verificar: exit 0
+    passo manifesto: exit 0
+    passo vendor: exit 0
+    passo npm-preparo: exit 0
+    passo preparo-trabalho: exit 0
+    passo cargo-test application/agents: exit 0
+    passo cargo-test application/server/backend: exit 0
+    passo npm-typecheck: exit 23
+    passo npm-test: exit 23
+    RESULTADO: falha
+    chamadas a cargo/npm: 4
+npm-23: ensaio saiu com 1 (esperado 1)
+    passo rede-desligada: exit 0
+    passo destino: exit 0
+    passo empacotar: exit 0
+    passo verificar: exit 0
+    passo manifesto: exit 0
+    passo vendor: exit 0
+    passo npm-preparo: exit 0
+    passo preparo-trabalho: exit 1
+    etapa anterior falhou: testes não rodam
+    RESULTADO: falha
+    chamadas a cargo/npm: 0
+config-ausente: ensaio saiu com 1 (esperado 1)
+    passo rede-desligada: exit 1
+    interfaces além do loopback: 'lo enp9s0 wlp10s0 docker0 br-bbfaaecbecb4 br-477d3574f12e br-6a29ed4c48e1 br-9dc72ef33428 veth27e5872@if2 vethf271c18@if2 vethd7c8ccb@if3'; ensaio interrompido antes do empacotamento
+    RESULTADO: falha
+    chamadas a cargo/npm: 0
+com-rede: ensaio saiu com 1 (esperado 1)
+    passo rede-desligada: exit 1
+    interfaces além do loopback: 'lo extra0'; ensaio interrompido antes do empacotamento
+    RESULTADO: falha
+    chamadas a cargo/npm: 0
+interface-extra: ensaio saiu com 1 (esperado 1)
+    passo rede-desligada: exit 0
+    passo destino: exit 0
+    passo empacotar: exit 0
+    passo verificar: exit 0
+    passo manifesto: exit 0
+    passo vendor: exit 0
+    passo npm-preparo: exit 0
+    passo preparo-trabalho: exit 0
+    passo cargo-test application/agents: exit 0
+    passo cargo-test application/server/backend: exit 0
+    passo npm-typecheck: exit 0
+    passo npm-test: exit 0
+    RESULTADO: ok
+    chamadas a cargo/npm: 4
+    NÃO: cargo/npm chamados com rede
+    NÃO: rede-desligada não reprovada
+    NÃO: outra etapa rodou depois de rede-desligada
+    NÃO: o ensaio criou o destino <scratchpad>/sens-r4c/run-ip-falha
+ip-falha: ensaio saiu com 0, esperado 1 (NÃO detectou)
+exit 1

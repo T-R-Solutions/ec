@@ -3,10 +3,6 @@ name: web-realtime-streaming
 description: Implement or diagnose browser SSE/WebSocket delivery, lifecycle, replay and bounded buffering. Skip durable server messaging guarantees and UI rendering without a streaming concern.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Web Realtime Streaming — Bounded, Recoverable, Observable Client Streams
 
 ## Scope and inputs

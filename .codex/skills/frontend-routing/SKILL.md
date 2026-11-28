@@ -3,10 +3,6 @@ name: frontend-routing
 description: Implement or review client-side URL, navigation, history and guard contracts, including Vue Router adapters. Skip information architecture, data-cache ownership and backend authorization design.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Frontend Routing Engineering — URLs, History, Guards and Verifiable Navigation
 
 ## Scope and inputs

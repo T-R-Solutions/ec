@@ -39,7 +39,7 @@ These scenarios are **prepared test plans** for evaluating whether a coding assi
 | S24 | Define permanent product rule for agent authentication | Ec norms/approved project contract, not a skill |
 | S25 | Implement run artifact storage and retention | `cicd-artifacts-and-retention` |
 | S26 | Ingest and index stdout chunks from steps | `cicd-logs-and-test-results` |
-| S27 | Implement reusable HTTP OpenAPI error guidelines for all apps | `http-api-contract-engineering` |
+| S27 | Implement reusable HTTP OpenAPI error guidelines for all apps | `http-api-contracts` |
 | S28 | Explain effective role inheritance for a project manager | `ec-effective-permissions` |
 
 ## Borderline / handoff cases

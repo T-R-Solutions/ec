@@ -3,10 +3,6 @@ name: cli-engineering
 description: Design, implement, or review command-line behavior, help, machine output, exit codes, and safe retries. Use for CLI consumer contracts; skip shell scripting without a CLI design question.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # CLI Engineering — Discoverable, Scriptable and Safe Commands
 
 ## Scope and inputs

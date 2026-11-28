@@ -11,19 +11,13 @@ pipelines, agents, access control, operations and deployment. Do not reduce the 
 scope to a pipeline designer because only one module is implemented so far. Conversely,
 planned UI or protocol does not prove a working release.
 
-The permanent product rules have precedence over template examples:
-- Product is named **Ec**.
-- Rust modular monolith for Ec Server and Ec Agent, Vue + TypeScript frontend.
-- **YAML only** as canonical *desired declarative configuration*; Visual/Form/YAML modes
-  must preserve the same semantic model, without losing fields. Markdown README examples
-  may show YAML but cannot invent a new Ec schema or assert an unimplemented command.
-- Operational state belongs to PostgreSQL and relevant operational stores, not YAML.
-- Current norm describes versioned HTTP between server/agents; **gRPC on HTTP/2 and
-  SQLite agent-local outbox are architectural proposals** pending ADR and implementation
-  validation. PostgreSQL is the planned global operational state authority.
-- No statement that 1,000 agents are supported without benchmark evidence. That number
-  is a proposed load-test target.
-- No plaintext secrets in documented YAML examples; use references or safe placeholders.
+Antes de redigir requisitos do Ec, leia `sdd/constitution.md`, as normas que ela
+vincula e `sdd/project.md` (caminhos desde a raiz do consumidor). Esses documentos
+são responsáveis por stack, configuração declarativa, transporte, armazenamento,
+segredos e estado implementado. Preserve a distinção entre norma, proposta e
+evidência; não replique no README números de capacidade ou suporte sem observação.
+Use contratos reais de schema/comandos nos exemplos e referências seguras para
+credenciais. Este método não mantém uma segunda cópia das normas de produto.
 
 ## Recommended documentation shape if repository layout supports it
 

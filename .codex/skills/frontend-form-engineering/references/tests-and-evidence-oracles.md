@@ -32,14 +32,14 @@ Never fabricate a completed end-to-end test from an HTML-only fixture. project w
 
 Verify realistic tasks with keyboard and assistive technology, ideally representative users; document platform, browser, screen reader, input method and sample limitations. Scientific literature indicates guideline combinations and error placement can affect performance in certain studies; it does not establish universal usability. Use task completion, correction success, perceived effort and error recurrence as measured dependent variables, not invented thresholds.
 
-## Artifact fixtures included
+## Fixtures descritas na origem, não incluídas nesta instalação
 
 - `validation/fixtures/form.html`, `form.css`, `form.js`: **synthetic** client with fake server requests and explicit responses; no network.
 - `validation/ts/form-state.ts`, `form-state-tests.js`, `tsconfig.json`: TypeScript model checks for pending/dirty/conflict/snapshot behavior.
 - `validation/run_browser_tests.py`: Chromium DOM, keyboard, focus, escaping and concurrency assertions.
 - `validation/run_typescript_tests.py`: compile and execute model tests plus deterministic state traces.
 - `validation/run_mutations.py`: targeted faults, with each baseline oracle first required to pass.
-- `validation/run_project workflow_fixture.py`: original project workflow structural validator on an ephemeral fixture, not an Ec project acceptance test.
+- O validador estrutural do workflow de origem: original project workflow structural validator on an ephemeral fixture, not an Ec project acceptance test.
 
 ## Reporting discipline
 

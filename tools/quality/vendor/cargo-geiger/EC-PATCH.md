@@ -21,7 +21,7 @@ grafo e política de unsafe, acrescentando:
 As regressões de `src/scan/supplemental.rs` cobrem documentação, código unsafe
 gerado, includes de extensão diferente, consumidores ambíguos e dados desconhecidos.
 O histórico da implementação e de execuções anteriores está no
-[relatório de 09/11](../../../../docs/validation/geiger-coverage-remediation-20261109/report.md).
+relatório de 09/11.
 Essas execuções não aprovam a resolução atual de dependências.
 
 ## Preparo de 11/11/2026
@@ -35,7 +35,7 @@ as mudanças anteriores das fontes; arquivos do registro Cargo não foram editad
 Build e instalação usaram o toolchain ativo e os crates já preparados. O target
 temporário fica em `/tmp` somente durante o preparo. Cargo registra a instalação;
 os logs privados guardam hashes das fontes, lock resolvido e executável. O
-[relatório deste reparo](../../../../docs/validation/automation-run-xK3jrVOn-20261111/report.md)
+relatório deste reparo
 distingue compilação, instalação e validação pendente.
 
 A suíte, os scans e as regressões não foram executados neste reparo. Uma futura
@@ -53,3 +53,18 @@ sem associação no run-IR9jPgS9. A ausência de nó/associação ativa agora re
 erro, em vez de virar uma aresta descartada com exit zero. Features, target e
 política de unsafe permanecem os do scan existente. Regressões novas exercitam
 versão não resolvida, declaração opcional, rename e perda de nó ativo.
+
+## Features compartilhadas — 15/11/2026
+
+O patch `0.14.0+ec.3` mantém todas as raízes do workspace ao reconstruir Krates,
+alinhando os nós às features unificadas retornadas por `cargo metadata`. Antes,
+uma feature ativada por um membro irmão podia permanecer no metadata, enquanto
+seu pacote opcional era removido de Krates, causando erro de associação no membro
+selecionado. A travessia do relatório continua partindo somente desse membro;
+não acrescenta arestas entre membros sem dependência.
+
+Uma fixture local real reproduz a ativação de dependência opcional por outro
+membro e exige associação e inclusão no grafo, sem incluir o irmão como
+dependência. As rejeições por perda de pacote/aresta ativa continuam vigentes.
+A fonte preparada não implica instalação nem execução aprovada; o runner usa
+o executável do host e os recibos atuais identificam a versão observada.

@@ -7,7 +7,7 @@ Atualização posterior de 05/11/2026: [publicação persistente e HTTP autentic
 
 # Executar o incremento inicial
 
-Estado em 2026-11-05: validação local executável de um recurso projeto/pipeline, sem publicação, Server HTTP, banco, Agent ou frontend funcional. A [feature](../../sdd/features/first-functional-journey/spec.md) mantém o contrato e o aceite pendente da jornada completa. Este comando não executa o script do YAML.
+Estado em 2026-11-05: validação local executável de um recurso projeto/pipeline, sem publicação, Server HTTP, banco, Agent ou frontend funcional. A [feature](../../sdd/specs/first-functional-journey.md) mantém o contrato e o aceite pendente da jornada completa. Este comando não executa o script do YAML.
 
 Pré-requisitos observados: Linux x86_64, Rust/Cargo 1.99.1 instalados via rustup; acesso ao crates.io na primeira obtenção das cinco dependências transitivas fixadas em Cargo.lock. Sem requisito PostgreSQL para este incremento local. Não há garantia de versões de compilador inferiores. `yaml-rust2 = 0.13.0` sem features padrão foi escolhido pela API de eventos, que permite rejeitar duplicatas e construções proibidas antes de produzir mapas.
 

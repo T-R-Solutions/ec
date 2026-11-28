@@ -3,10 +3,6 @@ name: vue3-engineering
 description: Implement or review Vue 3 components and composables, reactivity, typed bindings and lifecycle cleanup. Skip standalone TypeScript, routing and remote-cache policy without a Vue-specific issue.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Vue 3 Engineering
 
 ## Scope and inputs

@@ -3,10 +3,6 @@ name: domain-modeling
 description: Model business rules, domain language, valid states, invariants, and transactional boundaries when implementing or changing behavior whose meaning or consistency is uncertain. Use for domain modeling and proportional DDD; do not activate for routine persistence mapping or purely mechanical code edits.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # Domain Modeling
 
 Turn business requirements into a model whose behavior and consistency can be checked. Match modeling effort to uncertainty and consequence; simple rules can remain simple procedures.

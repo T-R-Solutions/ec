@@ -4,22 +4,13 @@
 
 Scientific-method context: [Barr et al., IEEE TSE 2015, test oracle problem](https://doi.org/10.1109/TSE.2014.2372785) and [Inozemtseva & Holmes, ICSE 2014, coverage vs effectiveness](https://doi.org/10.1145/2568225.2568271); these papers do not validate this package.
 
-## Repeatable local commands (when Node/tsc installed)
+## Comandos e recursos do consumidor
 
-```bash
-python3 validation/run_compiler_tests.py
-python3 validation/run_runtime_tests.py
-python3 validation/run_module_and_declaration_tests.py
-python3 validation/run_mutation_probes.py
-python3 validation/run_version_gate.py
-python3 validation/run_checks.py
-python3 validation/run_project workflow_fixture.py --source-zip ../skills_zip.zip
-python3 validation/build_package.py
-python3 validation/check_zip.py
-python3 validation/run_zip_negative_tests.py
-```
-
-Before copying the portable skill to another repository, replace fixtures with the *actual application's tests*. The scripts above are package-development validation, not commands the generic skill must always run for users.
+Os scripts `validation/` descritos na origem não acompanham esta instalação.
+Descubra os comandos reais para compilação, execução, módulos/declarations,
+mutações e compatibilidade de versões no projeto. Node/tsc disponíveis não
+comprovam que exista uma fixture ou que ela tenha sido executada. Use a matriz
+abaixo para escolher oráculos; registre comando, versão, inputs e resultado.
 
 ## Independent oracles
 

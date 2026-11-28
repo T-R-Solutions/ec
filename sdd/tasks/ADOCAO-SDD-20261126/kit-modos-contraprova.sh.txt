@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Contraprova do teste de modos do kit (tests/test_modos.py): roda o teste numa cópia do kit como
+# está e numa cópia com bin/preparar-npm.sh em 644, o modo com que a r2 o deixou e que fez a
+# bateria de isolamento parar com exit 126. Com a cópia atual, passa; com a de 644, o teste de
+# bit de execução falha. Uso, da raiz do Ec:
+#   bash sdd/tasks/ADOCAO-SDD-20261126/kit-modos-contraprova.sh.txt KIT DIRETORIO_NOVO
+set -uo pipefail
+[[ $# -eq 2 ]] || { echo "uso: $0 KIT DIRETORIO_NOVO" >&2; exit 2; }
+KIT="$1" DEST="$2"
+[[ ! -e "$DEST" ]] || { echo "destino já existe: $DEST" >&2; exit 2; }
+TESTE=test_scripts_chamados_diretamente_sao_executaveis
+falhou=0
+rodar() {  # nome [modo-de-preparar-npm.sh] (sem modo: o do kit)
+  mkdir -p "$DEST/$1"
+  tar -C "$KIT" --exclude=__pycache__ -cf - bin tests | tar -C "$DEST/$1" -xf -
+  [[ -z "${2:-}" ]] || chmod "$2" "$DEST/$1/bin/preparar-npm.sh"
+  echo "$1: bin/preparar-npm.sh em $(stat -c %a "$DEST/$1/bin/preparar-npm.sh")"
+  ( cd "$DEST/$1" && python3 -I -B -m unittest discover -s tests -p test_modos.py -v ) > "$DEST/$1.txt" 2>&1
+  local cod=$?
+  grep -E '^Ran |^OK|^FAILED' "$DEST/$1.txt" | sed 's/^/  /'
+  echo "  exit $cod"
+  return "$cod"
+}
+rodar atual || falhou=1
+rodar r2 644 && { echo "r2: os testes passaram (NÃO detectou)"; falhou=1; }
+if grep -qE "^$TESTE .*\.\.\. FAIL$" "$DEST/r2.txt" && grep -q "preparar-npm.sh" "$DEST/r2.txt"; then
+  echo "r2: $TESTE falhou citando preparar-npm.sh (detectou)"
+else
+  echo "r2: $TESTE não falhou citando preparar-npm.sh (NÃO detectou)"; falhou=1
+fi
+chmod -R u+w "$DEST" 2>/dev/null; rm -rf "$DEST"
+exit "$falhou"

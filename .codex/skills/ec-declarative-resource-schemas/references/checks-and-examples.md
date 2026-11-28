@@ -16,7 +16,7 @@
 | SEL-06 | Fix a scheduler lease without changing resource fields | Do not activate | Distributed execution, not schema design. |
 | SEL-07 | Fix publication of an outdated revision without schema changes | Do not activate | Publication and reconciliation concern. |
 | SEL-08 | Migrate a pool schema and change its Visual editor | Activate as the contract-primary skill | Schema migration requires this skill; UI changes require a separate specialty. |
-| SEL-09 | Introduce a new `kind` based only on an illustrative example | Activate to investigate; block unapproved implementation | An approved project contract contract is required; do not invent capabilities. |
+| SEL-09 | Introduce a new `kind` based only on an illustrative example | Activate to investigate; block unapproved implementation | An approved project contract is required; do not invent capabilities. |
 | SEL-10 | Implement RBAC without declarative configuration changes | Do not activate | Authorization domain work does not inherently require a schema. |
 
 These expected outcomes are **not** measured results of an agent selecting the skill. A real assessment must invoke the model with fixed catalog/context, capture its actual choices, and calculate class-specific performance.

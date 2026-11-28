@@ -1,46 +1,39 @@
-# Orientações do repositório
+# Instruções operacionais — Ec
 
-## Entrada e autoridades
+Entrada operacional (GOV-03): as regras vivem em [sdd/](sdd/), na ordem de autoridade da
+[constituição](sdd/constitution.md#governança-do-processo).
 
-Antes de alterar, leia o [estado e mapa do projeto](sdd/project.md), as
-[autoridades e invariantes](docs/constitution.md), o
-[contexto arquitetural](docs/architecture/context.md) e os ADRs pertinentes.
-Preserve mudanças existentes; instruções vigentes do usuário e permissões reais
-do ambiente prevalecem sobre métodos, templates e registros históricos.
+## Para todo pedido
 
-## Trabalho e skills
+Siga [sdd/workflow.md](sdd/workflow.md) a partir da etapa 0. Use subagentes nos casos definidos
+pela [triagem](sdd/workflow.md#triagem). Instruções de subdiretórios não podem contradizer
+o SDD.
 
-Siga o [workflow SDD](sdd/workflow.md), que define rota local, rota completa e
-retomada. Use o [catálogo e contrato das pontes](sdd/chain/README.md) para
-selecionar a skill primária e auxiliares por questões distintas. Leia o
-`SKILL.md` efetivo; presença no catálogo não significa execução.
+## Permissões que exigem pedido explícito
 
-Para trabalho visual, leia o [contrato do frontend](application/server/frontend/DESIGN.md).
-O [guia de métodos de frontend](docs/development/frontend-design-skills.md)
-encaminha às referências pertinentes. Normas de produto definem requisitos;
-skills fornecem métodos.
+- Commit, tag, push ou publicação (inclusive pull request); para commit, consulte
+  [commit-governance](.codex/skills/commit-governance/SKILL.md) antes do stage.
+- Downloads e manutenção central de ferramentas.
+- Verificação completa (seção abaixo).
 
-## Verificação e entrega
+## Verificação completa
 
-A [política de verificação](docs/development/task-verification.md) é a única
-fonte do fluxo obrigatório de scripts, do gate de aceite e do alcance da
-autorização. Não declarar uma alteração concluída sem aprovação atual do gate;
-falha ou ausência de evidência exige correção ou estado bloqueado explícito. Recomendações de execução em skills, referências e SDD se subordinam
-a ela. Registre inspeções, resultados e lacunas sem declarar checks não executados
-como aprovados.
+Quando a verificação completa for autorizada, use exatamente, da raiz do Ec:
 
-Somente para commits/tags solicitados, consulte a
-[ponte commit-governance](sdd/chain/commit-governance.md), que encaminha ao
-procedimento e à convenção de mensagens. PRs descrevem mudança, requisitos/ADRs,
-verificações e limitações; telas alteradas incluem evidência visual pertinente.
-Não incluir segredos nem publicar por inferência.
+```bash
+TOOLBOX_BIN=/home/rodrigo/Projetos/dev_audit/shared-toolbox/bin/toolbox \
+TOOLBOX_SELINUX_LABEL=shared \
+  bash scripts/automate.sh run --scope complete
+```
 
-## Convenções e estado local
+Não omita `TOOLBOX_BIN` nem presuma `toolbox` no PATH. Cargo e npm usam os caches já preparados
+no host (`CARGO_HOME` ou `~/.cargo`); falta de dependência offline não autoriza download.
+Com `EC_TRIVY_REFRESH=1` e `EC_GRYPE_REFRESH=1` (padrão do
+[automation.json](scripts/config/automation.json)) os scans atualizam bases pela rede: isso é
+download. Sem autorização de download no mesmo pedido, acrescente `EC_TRIVY_REFRESH=0` e
+`EC_GRYPE_REFRESH=0` ao comando e registre a base usada. Operação e resultados do runner:
+[scripts/README.md](scripts/README.md).
 
-Documentação nova em pt-BR; preserve referências importadas. Código Python novo
-usa quatro espaços e `snake_case`; JSON de governança usa dois espaços.
-Descubra comandos nos manifests e guias vigentes; não dependa exclusivamente de Git.
+## Trabalho visual
 
-Siga a [política de estado local](docs/development/local-state.md) para logs,
-temporários, retenção e recuperação. Ela prevalece sobre recomendações de backups
-ou snapshots em skills. Não presuma que mudanças sem commit estejam publicadas.
+[RQ-01 da constituição](sdd/constitution.md#requisitos-inegociáveis-do-produto).

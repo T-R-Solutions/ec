@@ -3,10 +3,6 @@ name: cicd-build-cache
 description: Implement or review CI/CD build-cache keys, trust scopes, integrity and eviction. Skip immutable run-artifact retention and runtime scheduling.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # CI/CD Build Cache Engineering
 
 ## Scope and inputs

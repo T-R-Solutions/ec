@@ -25,6 +25,9 @@ Use deterministic deferred promises and injected clocks for concurrency. Prefer 
 
 For each REQ/AC: record authoritative spec revision, fixture inputs, code commit, client/Node/compiler/browser/API versions, commands, expected/observed states, scope identity (without secrets), outcome (`APROVADO`, `REPROVADO`, `NÃO VERIFICADO`, `INCONCLUSIVO`, `NÃO APLICÁVEL`), evidence link and owner. A script that prints `PASS` cannot approve an untested backend behavior.
 
-This package includes one strict TypeScript model, Node test cases, a Chromium DOM fixture loading the actual compiled model, and controlled mutants. It **does not** include a real Vue component, an project workflow feature implementation, a live Ec server, a network fault injection cluster or an agent-routing benchmark.
+O pacote de origem descreve modelo TypeScript, testes Node, fixture Chromium e
+mutações controladas; esses executáveis não acompanham esta instalação. O relato
+original também não inclui componente Vue real, implementação de feature, servidor
+Ec ativo, cluster de falhas de rede ou benchmark de seleção por agentes.
 
 Reference: [TanStack Vue query cancellation](https://tanstack.com/query/latest/docs/framework/vue/guides/query-cancellation); [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html).

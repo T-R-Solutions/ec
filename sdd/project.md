@@ -1,51 +1,76 @@
-# Contexto e estado do Ec
+# Ec — estado do projeto
 
-Ec é uma plataforma CI/CD em implementação. Esta entrada consolida o estado
-documentado nos registros vinculados; cada incremento conserva sua data e seus
-limites. Sua atualização não representa nova execução ou aceite do produto.
-As [autoridades](../docs/constitution.md) definem requisitos e precedência;
-o [contexto arquitetural](../docs/architecture/context.md) define responsabilidades.
+Estado atual apenas. Autorizações anteriores estão no histórico do Git e não renovam permissões.
 
-## Implementação e caminhos
+## Identidade e fase
 
-Os caminhos abaixo partem da raiz do repositório. Os guias dos componentes
-registram incrementos implementados, comandos reais, evidências e limites.
+- Produto: Ec — plataforma CI/CD com Ec Server, Ec Agent e frontend web, para equipes que
+  configuram, publicam e executam pipelines.
+- Fase: `implementation-incremental`. Estado do produto: primeira jornada parcial; entrada com
+  login e senha e home pós-login implementadas; demais telas operacionais pendentes.
+
+## Escopo autorizado vigente
+
+| Data | Task | Escopo | Exclusões |
+|---|---|---|---|
+| 2026-11-26 | [ADOCAO-SDD-20261126](tasks/ADOCAO-SDD-20261126.md) | Governança AGENTS → SDD → skills no modelo do Ox, política de artefatos locais e kit `~/Projetos/ec-auditoria/` | Código da aplicação, verificação completa, downloads, qualificação do kit e commits além do commit de preservação do legado |
+
+Pedidos novos definem o próprio escopo no prompt da task; o pedido original é o
+limite de permissão.
+
+## Auditoria independente
+
+Kit do mantenedor fora deste checkout: `~/Projetos/ec-auditoria/` (uso, isolamento em Docker e
+limites no README do kit). Regra para o executor: [workflow](workflow.md#evidência-e-retomada).
+
+## Stack e organização
+
+Caminhos a partir da raiz. Versões e comandos vivem nos manifests (`Cargo.toml`, `Cargo.lock`,
+`rust-toolchain.toml`, `package.json`, `package-lock.json`) e nos guias dos componentes.
 
 | Área | Local | Estado e referência |
-| --- | --- | --- |
-| Contrato público v1 | `application/contracts/` | Campos/limites únicos, consumidos por Server, Agent e frontend. [Fronteira](../docs/decisions/ADR-003-public-journey-contract.md) |
-| Agent Rust | `application/agents/` | Workspace executável; sessão, execução, entrega de saída e artefatos no recorte da primeira jornada. [Operação e limites](../docs/development/agent.md) |
-| Server Rust | `application/server/backend/` | Parsing/schema, publicação, sessões/autorização HTTP, PostgreSQL e fila/tentativas. [Publicação](../docs/development/publication.md) e [orquestração](../docs/development/orchestration.md) |
-| Frontend Vue 3/TypeScript/Pinia | `application/server/frontend/` | Entrada com login e senha implementada em 15/11/2026; aceite no registro da tarefa login-enterprise; entrada centralizada refatorada em 16/11/2026 (estado em `sdd/tasks/login-focused/`); home pós-login de projetos ativos/inativos implementada; estado de aceite em `sdd/tasks/post-login-home/`. Modelos/API preservados; demais telas operacionais pendentes. [Guia](../docs/development/frontend.md) e [contrato visual](../application/server/frontend/DESIGN.md) |
-| Testes entre componentes | `application/integration/tests/` | Harnesses de integração e ponta a ponta separados. [Guia](../docs/development/testing.md) |
-| Verificação | `scripts/` | Runner e integração nativa com a Toolbox; disponibilidade/preparo externos não são presumidos. [Guia](../scripts/README.md) |
-| Governança | `.codex/skills/`, `config/governance/`, `tools/governance/` | Instalação ativa, catálogo/proveniência e ferramentas. [Seleção e pontes](chain/README.md) |
-| Documentação e pesquisa | `docs/`, `reverse_engineering_teamcity/` | Normas, decisões e registros; a pesquisa TeamCity é referência histórica, não implementação do produto |
+|---|---|---|
+| Contrato público v1 | `application/contracts/` | Campos e limites únicos, consumidos por Server, Agent e frontend. [ADR-003](../docs/decisions/ADR-003-public-journey-contract.md) |
+| Agent Rust | `application/agents/` | Workspace próprio; sessão, execução, entrega de saída e artefatos no recorte da primeira jornada. [Guia](../docs/development/agent.md) |
+| Server Rust | `application/server/backend/` | Parsing/schema, publicação, sessões e autorização HTTP, login com senha, PostgreSQL e fila/tentativas. [Publicação](../docs/development/publication.md) e [orquestração](../docs/development/orchestration.md) |
+| Frontend Vue 3/TypeScript/Pinia | `application/server/frontend/` | Entrada com login e senha e home pós-login de projetos ativos/inativos; demais telas pendentes. [Guia](../docs/development/frontend.md) |
+| Testes entre componentes | `application/integration/tests/` | Harnesses de integração e ponta a ponta. [Guia](../docs/development/testing.md) |
+| Verificação | `scripts/`, `tools/quality/` | Runner com a Toolbox; disponibilidade externa não é presumida. [Guia](../scripts/README.md) |
+| Governança | `sdd/`, `.codex/`, `tools/governance/` | Python 3.11+ stdlib; não valida o produto |
+| Pesquisa | `reverse_engineering_teamcity/` | Referência histórica (POL-07) |
 
-Os workspaces Rust têm `Cargo.toml`, `Cargo.lock` e `rust-toolchain.toml`; o
-frontend usa `package.json`, `package-lock.json` e npm. Consulte versões e comandos
-nesses arquivos e nos guias, sem copiá-los para esta entrada.
-Scripts de verificação seguem a [política canônica](../docs/development/task-verification.md).
+- Plataforma: Linux x86_64; toolchain Rust `stable` com perfil mínimo nos dois workspaces.
+- Visual: RQ-01; revisão de layout conforme [papel revisor visual](workflow.md#papel-revisor-visual).
+- Artefatos locais, logs e retenção: [artefatos locais](../docs/development/local-artifacts.md).
 
-## Pendências e aceitação
+## Estado das capacidades
 
-- A [primeira jornada](features/first-functional-journey/spec.md) mantém critérios
-  pendentes, incluindo segredos por referência e aceite agregado; implementação
-  parcial ou evidência histórica não aprova a jornada atual.
-- Transporte gRPC/Protobuf e SQLite no Agent permanecem propostas. Isolamento,
-  plataformas e capacidade precisam de decisões e evidências específicas; metas
-  de carga não são capacidade demonstrada.
-- As skills instaladas e o perfil não comprovam eficácia comportamental nem
-  descoberta pela interface. O estado de aceite está nas evidências das features.
+Specs vivas em [specs/](specs/README.md). As migradas em 2026-11-26 têm ACs `(herdado)`: o estado
+vem do modelo anterior e a evidência bruta foi removida (recuperável no Git em `0dd3fc6`).
 
-## Histórico e manutenção
+- `first-functional-journey`: AC-08 APPROVED (herdado); AC-01 a AC-07 UNVERIFIED, incluindo
+  segredos por referência e a jornada agregada.
+- `web-access`: entrada com login e senha e home pós-login com ACs APPROVED (herdado) das tasks
+  do modelo anterior; sem certificação WCAG integral nem leitor de tela.
+- Transporte gRPC/Protobuf, SQLite no Agent, isolamento e capacidade: propostas (RQ-03).
 
-Os registros datados permanecem nas [validações](../docs/README.md) e na
-[convergência de governança](features/governance-adoption/converge.md). Consultar
-um registro antigo não reativa seu estado, comando ou autorização. A evolução
-dos scripts está na [feature correspondente](features/scripts-verification/converge.md).
+## Comandos
 
-Fontes originais ficam em `config/governance/sources/`; os hashes vigentes e de
-origem estão no [perfil](../config/governance/profile.json). A instalação ativa
-não tem baseline duplicada. Logs e temporários seguem a
-[política de estado local](../docs/development/local-state.md).
+Do SDD: no [workflow](workflow.md). Do produto, offline, da raiz:
+
+```bash
+cargo test --manifest-path application/agents/Cargo.toml --locked --offline
+cargo test --manifest-path application/server/backend/Cargo.toml --locked --offline
+npm --prefix application/server/frontend run typecheck
+npm --prefix application/server/frontend test
+```
+
+Harnesses com PostgreSQL, Docker ou navegador: [testes](../docs/development/testing.md) e
+[Agent](../docs/development/agent.md). Verificação completa:
+[AGENTS.md](../AGENTS.md#verificação-completa).
+
+## Decisões pendentes
+
+- Proposta de [comunicação e validação](../docs/ec-arquitetura-comunicacao-e-validacao.md)
+  (RQ-03): transporte, banco local no Agent e ensaios de escala.
+- Segredos por referência e sua resolução (POL-04), pré-requisito de jobs com credenciais.

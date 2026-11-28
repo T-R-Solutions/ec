@@ -63,7 +63,7 @@ A database serializable transaction cannot wrap an external Git update; use revi
 
 - Deprovision/disable is an identity operational event. It must have a trusted immediate-denial path for actions and an explicit reconciliation plan for desired bindings; an unchanged Git projection is not proof that access is safe.
 - Stateful/cached tokens may outlive a user's disable event. Define an actual token/authorization revocation mitigation and test its race with pending admin proposals. The session service, not this skill, implements token mechanics.
-- **Reactivation restore is an unresolved Ec policy.** Two defensible alternatives: (A) require a fresh approval/rebinding before former privileges return; (B) restore only a reviewed subset under a time-limited reactivation policy. Both need an explicit approved project contract contract and reconciliation proof. The synthetic model illustrates (A) using a principal epoch: it is **not** mandatory Ec behavior.
+- **Reactivation restore is an unresolved Ec policy.** Two defensible alternatives: (A) require a fresh approval/rebinding before former privileges return; (B) restore only a reviewed subset under a time-limited reactivation policy. Both need an explicit approved project contract and reconciliation proof. The synthetic model illustrates (A) using a principal epoch: it is **not** mandatory Ec behavior.
 - Archive/delete identities must preserve regulated audit references and define retention/anonymization without silent orphaning; legal requirements require separate review.
 
 ## 5. UI composition and verification gates

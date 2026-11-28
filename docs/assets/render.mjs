@@ -209,7 +209,7 @@ md.renderer.rules.image = (tokens, idx, options, env) => {
   return `<img src="${src}" alt="${alt}" loading="eager" style="min-width:${minWidth}px"${graph ? ` data-native-width="${graph.width}" data-label-font="${graph.minimum_label_font_px}"` : ''}>`;
 };
 const documents = [...new Set(['README.md', 'docs/architecture/application-overview.md', 'docs/assets/README.md',
-  'docs/validation/documentation-enterprise-20261104/report.md', ...Object.keys(catalog.documents)])].sort();
+  ...Object.keys(catalog.documents)])].sort();
 for (const file of documents) {
   const text = await fs.readFile(path.join(root, file), 'utf8');
   let html = md.render(text, {file, slugs: new Map()});

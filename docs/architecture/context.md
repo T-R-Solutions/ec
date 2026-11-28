@@ -1,6 +1,6 @@
 # Contexto arquitetural do Ec
 
-As [autoridades](../constitution.md) definem invariantes de produto. O
+As [autoridades](../../sdd/constitution.md) definem invariantes de produto. O
 [estado do projeto](../../sdd/project.md) reúne implementação e pendências;
 esta página concentra responsabilidades, sem repetir uma cronologia de entregas.
 

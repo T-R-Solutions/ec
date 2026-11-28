@@ -3,10 +3,6 @@ name: workspace-integrity-engineering
 description: Protect multiauthor workspaces through content preconditions, path boundaries, conflict detection and crash recovery. Use for concurrent file edits, watchers and Git worktrees; skip ordinary schema migrations.
 ---
 
-No Ec, siga `docs/development/task-verification.md` para acionar checks e
-`docs/development/local-state.md` para arquivos de trabalho (caminhos desde a
-raiz). Em outros consumidores, siga as políticas locais.
-
 # workspace-integrity-engineering
 
 ## Aplicação no Ec
@@ -31,7 +27,9 @@ Inspect actual contracts and resources before execution. A missing version requi
 
 1. Inventory authorized roots, existing dirty and untracked files, symlinks, external writers, filesystem and Git availability. Identifique o conteúdo observado por hash e a recuperação realmente disponível sob a política de retenção do consumidor. Não crie backups quando proibidos; Git status não preserva bytes sem commit.
 
-2. Bind each proposed edit to an observed base hash and destination identity. Compare immediately before commit; a mismatched base becomes a conflict, never a blind overwrite. A merge requires independent verification and retention of both inputs.
+2. Bind each proposed edit to an observed base hash and destination identity. Compare immediately before commit; a mismatched base becomes a conflict, never a blind overwrite. Uma mesclagem exige verificação independente e identificação dos dois inputs.
+   Sua retenção deve ser permitida pela política do consumidor; se não houver
+   recuperação autorizada, preserve o conflito no lugar e explicite esse limite.
 
 3. Constrain path resolution and the actual operation. Reject traversal and escaping symlinks; consider case normalization, mount boundaries and races. Canonicalizing once before opening is not a complete defense against TOCTOU. Use suitable platform primitives or explicitly narrow the threat model.
 
