@@ -48,7 +48,10 @@ a leitura; cada gate continua valendo sozinho.
 ### 0. Entrada
 
 Ler [constitution.md](constitution.md) e [project.md](project.md); conferir `git status` (POL-05).
-Outras fontes só quando a task as toca.
+Outras fontes só quando a task as toca. Todo registro novo declara no cabeçalho
+`Impacto de layout: sim — <superfícies>` ou `não — <motivo>`. A exceção fechada abrange apenas
+`ADOCAO-SDD-20261126` e `SKILLS-CATALOGO-20261127`; data ou ID retroativo não concede isenção.
+Quando sim, o cabeçalho lista `ACs visuais: AC-n`, existentes na seção 1.
 
 ### 1. Prompt
 
@@ -118,7 +121,13 @@ atualiza a documentação afetada e `sdd/project.md`, ou registra o motivo de n�
 
 ### 8. Validar
 
-1. O verificador (na rota Local, a raiz) executa os métodos e devolve, por AC, método executado,
+1. O verificador (na rota Local, a raiz) confronta a declaração de impacto com a mudança efetiva
+   e registra as superfícies consideradas e o fundamento. Extensão de arquivo é sinal de inspeção:
+   refatoração interna de Vue pode manter “não” se não muda o resultado renderizado; mudança de
+   composição por token compartilhado exige “sim” mesmo sem editar CSS. Descoberta tardia exige
+   corrigir declaração, acrescentar/atualizar AC visual e conferir a qualificação antes do aceite.
+   AC de layout aplicável não vira NOT APPLICABLE para dispensar parecer.
+   Executa os métodos e devolve, por AC, método executado,
    inputs com papel, resultado observado e estado, sem hashes, além de comandos, exits e lacunas.
    Toda task que cria ou altera layout também exige o parecer do
    [revisor visual](#papel-revisor-visual) sobre o resultado renderizado antes do aceite.
@@ -246,6 +255,10 @@ verificabilidade ([Rotas](#rotas)).
 
 Em qualquer rota com criação ou alteração de layout, a raiz ou o orquestrador também delega
 a revisão ao [revisor visual](#papel-revisor-visual). A rota Local mantém essa exigência.
+Antes da etapa 1, com declaração “sim”, conferir a qualificação vigente do mecanismo.
+Sem qualificação, anotar no início do registro “aceite visual bloqueado” e a condição de
+retomada (autoridade, cliente isolado e ensaios reais necessários). O trabalho independente
+continua. O diagnóstico shell isolado não substitui a fase da sessão real.
 
 ### Delegação
 
@@ -296,37 +309,36 @@ com a skill `design-review`. A verificação técnica e a auditoria independente
 seguem seus gates e evidências próprios.
 
 Antes da delegação, a raiz ou o orquestrador registra o mecanismo e a evidência de restrição
-que impedem acesso ao checkout, código, diffs, decisões e histórico de implementação, por
-ferramentas, arquivos, rede, pontes e canais de mensagens (POL-10). O contexto começa sem
-histórico herdado. Instruções textuais, `fork_turns="none"` e checkout somente leitura são
-insuficientes para demonstrar essa restrição. Sem ambiente efetivamente restrito, bloquear
-a revisão dependente e registrar a condição de retomada. O registro do mecanismo e da
-evidência de restrição entra como input de `configuração` dos ACs visuais na seção 8. O
-escritor usa `sddtask.py evidence` para calcular e conferir os hashes desses inputs.
+que impedem acesso ao checkout, código, diffs, decisões e histórico de implementação e de
+sessões, por ferramentas, arquivos, rede, pontes e canais de mensagens (POL-10). O contexto
+começa sem histórico herdado. Instruções textuais, `fork_turns="none"` e checkout somente leitura
+são insuficientes. Só entram capturas, fixtures, ACs e regras entregues; a rede só alcança
+destinos explicitamente necessários no plano. Sem ambiente restrito qualificado, bloquear
+o aceite visual e registrar condição de retomada, prosseguindo trabalho independente.
 
-O revisor recebe somente os seguintes insumos, identificados para a observação e armazenados
-conforme [Evidência e retomada](#evidência-e-retomada), inclusive a exceção para arquivos acima
-de 1 MiB.
+A qualificação exige ensaio positivo de leitura do material e negativos de checkout,
+`git log`, diretório de sessões e destino de rede fora da lista, nas fases shell e na própria
+sessão do revisor, com mesmo cliente, ferramentas e configuração. Configuração alterada
+(imagem, montagens, rede, cliente, ferramentas ou comando) invalida a qualificação.
+Ausência de ferramenta não é acesso negado demonstrado. O
+[mecanismo e procedimento operacional](../tools/governance/visual-review/README.md)
+separam diagnóstico, emissão protegida e sessão real; a implantação da autoridade é do mantenedor.
 
-- Objetivo visual, ACs, superfícies e estados afetados, com as regras aplicáveis do SDD, o
-  [DESIGN.md do frontend](../application/server/frontend/DESIGN.md) para composição e linguagem
-  visual, as [regras de telas e imagens](../docs/EC-REGRAS-CRIACAO-DE-TELAS-E-IMAGENS.md) para os
-  contratos das superfícies e `design-review` para o método de avaliação, com suas referências
-  necessárias. Ao integrar fontes fornecidas, incluir a origem registrada em
-  `docs/design/sources/`. Trechos preservam origem e versão.
-- Capturas atuais do navegador, com estado, viewport CSS, zoom, escala e tema, cobrindo os
-  critérios das superfícies afetadas. Sanitizar exposições de fontes e histórico conservando a
-  evidência visual necessária ao julgamento.
-- Quando necessária, navegação em instância isolada com fixtures, API simulada ou Server de
-  teste e ferramentas restritas. Editor, terminal, DevTools com acesso a fontes, diálogos de
-  arquivo e pontes devem impedir acesso às fontes do Ec.
-  Evidência de uma captura sustenta apenas os critérios observáveis nessa captura.
+O revisor recebe somente insumos identificados e armazenados conforme
+[Evidência e retomada](#evidência-e-retomada): objetivo, ACs, superfícies/estados, regras aplicáveis,
+[DESIGN.md](../application/server/frontend/DESIGN.md),
+[regras de telas e imagens](../docs/EC-REGRAS-CRIACAO-DE-TELAS-E-IMAGENS.md), `design-review`
+e referências necessárias, com origem e versão dos trechos. Fontes fornecidas incluem origem
+registrada em `docs/design/sources/`. A transferência do método para a skill está pendente da edição autorizada pelo mantenedor;
+o contrato vigente conserva provisoriamente metadados e rubrica abaixo. Capturas atuais registram
+estado, viewport CSS, zoom, escala e tema. Sanitizar exposições de fontes e histórico,
+preservando a evidência necessária. Uma captura sustenta só critérios nela observáveis.
+Navegação necessária usa instância isolada com fixtures/API simulada/Server de teste;
+editor, terminal, DevTools, diálogos e pontes impedem acesso às fontes do Ec.
 
-O parecer identifica o implementador responsável por um identificador opaco fornecido pela
-coordenação como destinatário das correções, sem detalhes técnicos da implementação, e devolve,
-por AC, método, inputs, cobertura e limites, regra citada, resultado observado e estado do SDD.
-Cada achado inclui superfície/estado, evidência, impacto e severidade justificada. Usar a
-escala abaixo, vinculando o impacto à tarefa do usuário e aos critérios aplicáveis.
+O parecer identifica o implementador por identificador opaco fornecido pela coordenação,
+sem detalhes de implementação, e informa por AC método, inputs, cobertura/limites, regra,
+resultado e estado do SDD. Cada achado inclui superfície/estado, evidência, impacto e severidade justificada pela tarefa.
 
 | Severidade | Impacto observado |
 |---|---|
@@ -335,20 +347,30 @@ escala abaixo, vinculando o impacto à tarefa do usuário e aos critérios aplic
 | Média | Prejudica leitura, hierarquia ou operação de uma parte do fluxo, com recuperação disponível |
 | Baixa | Defeito localizado com impacto limitado no fluxo |
 
-Falha média ou superior, ou qualquer não conformidade com regra obrigatória aplicável,
-independentemente da severidade, produz `REJECTED` no AC afetado e pedido de refatoração ao
-implementador responsável. A raiz ou o orquestrador encaminha o parecer, mantém o aceite
-bloqueado e atribui a correção ao responsável. O revisor observa e emite parecer, sem editar
-a implementação, os critérios ou o registro.
+Falha Média, Alta ou Crítica (rubrica acima; transferência para `design-review` pendente), ou qualquer
+não conformidade com regra obrigatória aplicável independentemente da severidade, produz
+`REJECTED` e pedido de refatoração. A raiz ou o orquestrador encaminha o parecer, mantém o
+aceite bloqueado e atribui a correção ao implementador responsável. O revisor observa e emite
+parecer; não edita implementação, critérios nem registro.
 
 Evidência ausente deixa o AC `UNVERIFIED`. Evidência insuficiente ou conflitante resulta em
-`INCONCLUSIVE`. `NOT APPLICABLE` exige motivo vinculado ao escopo. `APPROVED` exige observação
-atual suficiente e ausência de achado bloqueante no critério. Todos os ACs visuais obrigatórios
-precisam de `APPROVED` ou `NOT APPLICABLE` justificado antes do fechamento.
+`INCONCLUSIVE`. `NOT APPLICABLE` exige motivo vinculado ao escopo; não dispensa parecer de
+AC de layout aplicável. `APPROVED` exige observação atual suficiente e ausência de achado
+bloqueante. Todos os ACs visuais obrigatórios precisam de `APPROVED` ou `NOT APPLICABLE`
+justificado antes do fechamento.
+
+Na seção 8, cada observação visual APPROVED registra os inputs renderizados como `material`,
+a configuração e a qualificação como `configuração`, e recibo e parecer como `oráculo`.
+A tabela `AC visual | Configuração | Qualificação | Recibo | Parecer` vincula caminhos também
+citados nos inputs do AC. `validate.py` e `sddtask.py evidence` conferem qualificação vigente,
+assinatura de autoridade externa protegida, procedência da emissão, task, revisão, IDs e hashes
+dos critérios, configuração, materiais e parecer. O recibo é emitido pelo supervisor que
+observa a sessão real; o parecer precisa atribuir APPROVED ao mesmo AC. Um arquivo escrito
+pelo executor com hashes coincidentes não comprova emissão; chave escolhida pelo executor
+não concede autoridade. Qualificar o mecanismo não comprova execução de uma revisão específica.
 
 Após refatoração, o responsável produz nova evidência renderizada. A raiz ou o orquestrador
-reencaminha apenas os insumos visuais e critérios permitidos ao revisor, preservando sua
-restrição de acesso e a observação anterior. A etapa 8 é repetida para os ACs afetados até
-veredito aceito ou bloqueio documentado. Mudança nos inputs invalida o parecer dependente
-conforme GOV-05. O escritor do registro integra os pareceres e seus inputs e executa a
-sequência canônica de evidência da [etapa 8](#8-validar).
+reencaminha somente insumos permitidos, preservando restrição e observação anterior. Repete
+a etapa 8 até aceite ou bloqueio documentado. Mudança nos inputs invalida o parecer dependente
+(GOV-05). O escritor integra os pareceres/inputs e executa a sequência canônica da
+[etapa 8](#8-validar), calculando e conferindo hashes por `sddtask.py evidence`.

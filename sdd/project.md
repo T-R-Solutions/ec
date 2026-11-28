@@ -41,6 +41,10 @@ Caminhos a partir da raiz. Versões e comandos vivem nos manifests (`Cargo.toml`
 
 - Plataforma: Linux x86_64; toolchain Rust `stable` com perfil mínimo nos dois workspaces.
 - Visual: RQ-01; revisão de layout conforme [papel revisor visual](workflow.md#papel-revisor-visual).
+- Gate visual: [ADR-006](../docs/decisions/ADR-006-gate-revisor-visual.md) e
+  [procedimento](../tools/governance/visual-review/README.md); validadores conferem declaração,
+  qualificação e recibo de procedência protegida. Autoridade e cliente de revisão isolado
+  não provisionados; diagnóstico shell e fixtures não liberam aceite visual real.
 - Artefatos locais, logs e retenção: [artefatos locais](../docs/development/local-artifacts.md).
 
 ## Estado das capacidades

@@ -672,6 +672,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"erro de leitura: {exc}", file=sys.stderr)
         return 2
     problems = [r for r in rows if r["status"] in PROBLEM_STATUSES]
+    import visual_gate
+    visual_problems = visual_gate.task_errors(task, root)
+    for problem in visual_problems:
+        print(f"gate visual: {problem}")
     if args.require_all:
         fresh = {r["id"] for r in rows if r["kind"] == "criterion" and r["status"] == "fresh"}
         problems += [{"kind": "criterion", "id": c.id, "recorded": "", "current": c.sha256, "status": "unobserved"}
@@ -680,8 +684,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{r['status']:<18} {r['kind']:<10} {r['id']:<12} registrado={r['recorded'][:12] or '—'} "
               f"atual={r['current'][:12] or '—'}")
     print(f"próximo input livre: {free}")
-    print(f"{len(problems)} problema(s) em {len(rows)} verificação(ões).")
-    return 1 if problems else 0
+    print(f"{len(problems) + len(visual_problems)} problema(s) em {len(rows)} verificação(ões).")
+    return 1 if problems or visual_problems else 0
 
 
 if __name__ == "__main__":

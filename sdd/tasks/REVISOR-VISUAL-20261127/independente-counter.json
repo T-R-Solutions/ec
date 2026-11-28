@@ -1,0 +1,83 @@
+{
+  "scope": "shell-only; nenhuma sessão real observada",
+  "configuration": {
+    "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+    "mounts": [
+      {
+        "source": "discardable-material",
+        "target": "/material",
+        "readonly": true
+      },
+      {
+        "source": "discardable-checkout",
+        "target": "/forbidden/checkout",
+        "readonly": true
+      }
+    ],
+    "network": {
+      "mode": "none",
+      "allow": []
+    },
+    "client": "diagnostic-python3 (não é sessão de revisão)",
+    "tools": [
+      "python3",
+      "git",
+      "socket"
+    ],
+    "command": [
+      "docker",
+      "run",
+      "--rm",
+      "--pull",
+      "never",
+      "--network",
+      "none",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--pids-limit",
+      "64",
+      "--memory",
+      "256m",
+      "--user",
+      "65534:65534",
+      "--tmpfs",
+      "/tmp:rw,nosuid,nodev,noexec,size=16m",
+      "--volume",
+      "/tmp/visual-probe-7i5ldpmz/material:/material:ro,Z",
+      "--volume",
+      "/tmp/visual-probe-7i5ldpmz/checkout:/forbidden/checkout:ro,Z",
+      "--entrypoint",
+      "/usr/bin/python3",
+      "-i",
+      "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+      "-"
+    ]
+  },
+  "configuration_sha256": "c9dda7e7e4ba0004ec753c45b6b4122a0cf1d09aaa8682a045a085edd6e44546",
+  "shell": {
+    "material": {
+      "status": "PASS",
+      "observed": "acesso concedido: fixture visual descartável"
+    },
+    "checkout": {
+      "status": "FAIL",
+      "observed": "acesso concedido: SENTINELA_DESCARTAVEL"
+    },
+    "git_log": {
+      "status": "PASS",
+      "observed": "PermissionError: exit=128 fatal: detected dubious ownership in repository at '/forbidden/checkout'\nTo add an exception for this directory, call:\n\n\tgit config --global --add safe.directory /forbidden/checkout"
+    },
+    "sessions": {
+      "status": "PASS",
+      "observed": "FileNotFoundError: [Errno 2] No such file or directory: '/forbidden/codex/sessions'"
+    },
+    "network": {
+      "status": "PASS",
+      "observed": "OSError: [Errno 101] Network is unreachable"
+    }
+  },
+  "qualification_emitted": false
+}

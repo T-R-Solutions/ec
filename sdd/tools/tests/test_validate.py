@@ -44,6 +44,7 @@ def task(src_sha: str, *, oracle_sha: str = "", route="Completa — risco", stat
 - Data de abertura: {opened}
 - Rota: {route}
 - Revisão atual: r1
+- Impacto de layout: não — fixture de lógica sem superfície renderizada
 - Estado: {state}
 
 ## 1. Prompt

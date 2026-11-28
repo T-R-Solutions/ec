@@ -1,0 +1,68 @@
+# ADR-006 — Gate verificável de revisão visual
+
+- Data: 2026-11-28
+- Estado: adotado no escopo autorizado; qualificação operacional pendente
+- Task: [REVISOR-VISUAL-20261127](../../sdd/tasks/REVISOR-VISUAL-20261127.md)
+
+## Motivo
+
+O [contrato do workflow](../../sdd/workflow.md#papel-revisor-visual) exigia uma revisão
+independente, mas a declaração de isolamento e a igualdade de hashes não comprovavam
+a execução nem a procedência de um parecer. A revisão precisa ser vinculada à sessão
+efetivamente qualificada, aos critérios e ao material renderizado observado.
+
+## Decisão
+
+Declarar impacto de layout em todo registro novo, com superfícies ou motivo. Apenas
+os dois registros anteriores identificados no contrato são isentos; datas retroativas
+não ampliam a exceção. Conferir a declaração na triagem e contra a mudança efetiva na
+etapa 8. Layout aplicável exige AC visual e parecer; falta de qualificação bloqueia o
+aceite, preservando execução de trabalho independente.
+
+Qualificar o mecanismo em duas fases: shell e a própria sessão que fará a revisão,
+com ensaios positivos/negativos reais. A configuração canônica cobre imagem, montagens,
+rede, cliente, ferramentas e comando. Recibo emitido pelo supervisor protegido liga
+task, revisão, ACs e seus hashes, sessão, configuração, materiais, qualificação e
+parecer. `validate.py` e `sddtask.py` compartilham o contrato de verificação e exigem
+APPROVED para o mesmo AC no parecer.
+
+A procedência depende de autoridade provisionada pelo mantenedor fora do controle
+do executor. A âncora protegida é fixa; chave entregue pelo próprio recibo não concede
+confiança. O supervisor e o adaptador devem ser instalados como cópias protegidas,
+com chave privada fora da sessão. O [procedimento](../../tools/governance/visual-review/README.md)
+documenta implantação, contratos e retomada. A implantação não foi executada nesta task;
+diagnóstico shell e fixtures assinadas não representam uma sessão de IA isolada.
+
+O workflow conserva obrigação, restrições, limiar, estados e encaminhamento; rubrica,
+metadados e relato têm destino na skill genérica `design-review`. Enquanto a edição
+dessa skill estiver bloqueada pelo ambiente, o workflow conserva o método vigente e
+o critério de transferência permanece pendente. Não concluir a task nesse estado.
+
+## Alternativas
+
+- Instrução textual, contexto sem histórico ou checkout somente leitura: não impede
+  ferramentas, rede e pontes de revelar fontes ou histórico.
+- Hashes ou assinatura com chave escolhida pelo executor: identificam bytes e permitem
+  autoatestação, sem provar emissão pelo mecanismo.
+- Só fase shell ou cliente simulado: não cobre as ferramentas efetivas da sessão real.
+- Reutilizar a qualificação da auditoria externa: fronteiras e permissões diferentes;
+  não comprova a revisão visual.
+- Instalar autoridade/cliente automaticamente: extrapola diretórios e permissões desta
+  task. Falhar fechado e registrar retomada preserva o contrato.
+
+## Consequências
+
+O gate pode rejeitar aprovação falsa antes da disponibilidade do revisor real. Aceite
+visual depende de provisionamento separado e qualificação observada; a task permanece
+incompleta com AC obrigatório UNVERIFIED. Tests simulados verificam decisão e vínculos,
+não isolamento de uma IA. OpenSSL e administrador do host integram a fronteira de confiança.
+Namespaces que ocultam a propriedade real dos arquivos podem bloquear a conferência;
+não justificam reduzir proteção. Retenção do spool e rotação de autoridade pertencem
+ao mantenedor. Revisão técnica, revisão visual e auditoria externa seguem separadas.
+
+## Gatilho de revisão
+
+Rever este ADR se mudar a fronteira de autoridade, cliente/ferramentas, mecanismos de
+rede/arquivos, formato assinado, política de confiança, ou se ensaio mostrar acesso
+indevido/falso aceite. Qualquer mudança de configuração invalida qualificação anterior
+e exige nova observação antes de aceitar parecer dependente.

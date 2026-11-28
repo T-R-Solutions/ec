@@ -1,0 +1,175 @@
+test_all_pass_is_only_emission_decision (test_visual_gate.QualificationTests.test_all_pass_is_only_emission_decision) ... ok
+test_configuration_changes_invalidate_qualification (test_visual_gate.QualificationTests.test_configuration_changes_invalidate_qualification) ... ok
+test_configuration_requires_all_components_and_types (test_visual_gate.QualificationTests.test_configuration_requires_all_components_and_types) ... ok
+test_malformed_results_fail_controlled (test_visual_gate.QualificationTests.test_malformed_results_fail_controlled) ... ok
+test_negative_access_granted (test_visual_gate.QualificationTests.test_negative_access_granted) ... ok
+test_required_probe_absent (test_visual_gate.QualificationTests.test_required_probe_absent) ... ok
+test_session_phase_absent (test_visual_gate.QualificationTests.test_session_phase_absent) ... ok
+test_case_02_signed_simulation_accepted_by_both_clis (test_visual_gate.VisualGateTests.test_case_02_signed_simulation_accepted_by_both_clis) ... FAIL
+test_cases_01_03_to_08_10_to_12_rejected_by_both_clis (test_visual_gate.VisualGateTests.test_cases_01_03_to_08_10_to_12_rejected_by_both_clis) ... 
+  test_cases_01_03_to_08_10_to_12_rejected_by_both_clis (test_visual_gate.VisualGateTests.test_cases_01_03_to_08_10_to_12_rejected_by_both_clis) (case=3) ... FAIL
+  test_cases_01_03_to_08_10_to_12_rejected_by_both_clis (test_visual_gate.VisualGateTests.test_cases_01_03_to_08_10_to_12_rejected_by_both_clis) (case=5) ... FAIL
+  test_cases_01_03_to_08_10_to_12_rejected_by_both_clis (test_visual_gate.VisualGateTests.test_cases_01_03_to_08_10_to_12_rejected_by_both_clis) (case=6) ... FAIL
+  test_cases_01_03_to_08_10_to_12_rejected_by_both_clis (test_visual_gate.VisualGateTests.test_cases_01_03_to_08_10_to_12_rejected_by_both_clis) (case=10) ... FAIL
+  test_cases_01_03_to_08_10_to_12_rejected_by_both_clis (test_visual_gate.VisualGateTests.test_cases_01_03_to_08_10_to_12_rejected_by_both_clis) (case=11) ... FAIL
+  test_cases_01_03_to_08_10_to_12_rejected_by_both_clis (test_visual_gate.VisualGateTests.test_cases_01_03_to_08_10_to_12_rejected_by_both_clis) (case=12) ... FAIL
+test_cases_legacy_allowlist_closed_not_dates (test_visual_gate.VisualGateTests.test_cases_legacy_allowlist_closed_not_dates) ... ok
+test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof) ... ok
+test_other_ac_revision_task_and_criterion_text_rejected (test_visual_gate.VisualGateTests.test_other_ac_revision_task_and_criterion_text_rejected) ... 
+  test_other_ac_revision_task_and_criterion_text_rejected (test_visual_gate.VisualGateTests.test_other_ac_revision_task_and_criterion_text_rejected) (field='task') ... FAIL
+  test_other_ac_revision_task_and_criterion_text_rejected (test_visual_gate.VisualGateTests.test_other_ac_revision_task_and_criterion_text_rejected) (field='revision') ... FAIL
+  test_other_ac_revision_task_and_criterion_text_rejected (test_visual_gate.VisualGateTests.test_other_ac_revision_task_and_criterion_text_rejected) (field='acs') ... FAIL
+  test_other_ac_revision_task_and_criterion_text_rejected (test_visual_gate.VisualGateTests.test_other_ac_revision_task_and_criterion_text_rejected) (field='criteria') ... FAIL
+test_path_spoof_cannot_replace_openssl (test_visual_gate.VisualGateTests.test_path_spoof_cannot_replace_openssl) ... FAIL
+test_simulated_trust_never_configurable_by_environment (test_visual_gate.VisualGateTests.test_simulated_trust_never_configurable_by_environment) ... ok
+
+======================================================================
+FAIL: test_case_02_signed_simulation_accepted_by_both_clis (test_visual_gate.VisualGateTests.test_case_02_signed_simulation_accepted_by_both_clis)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 163, in test_case_02_signed_simulation_accepted_by_both_clis
+    self.assertBoth(0)
+    ~~~~~~~~~~~~~~~^^^
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 158, in assertBoth
+    self.assertEqual(observed, code, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : FAIL: sdd/tasks/FIX-20261124.md: gate visual: AC-01: autoridade não protegida: /usr/bin/openssl
+1 falha(s).
+
+
+======================================================================
+FAIL: test_cases_01_03_to_08_10_to_12_rejected_by_both_clis (test_visual_gate.VisualGateTests.test_cases_01_03_to_08_10_to_12_rejected_by_both_clis) (case=3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 188, in test_cases_01_03_to_08_10_to_12_rejected_by_both_clis
+    self.save_record(); self.assertBoth(1, expected)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 160, in assertBoth
+    self.assertIn(message, output)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'qualificação não vigente' not found in 'FAIL: sdd/tasks/FIX-20261124.md: gate visual: AC-01: autoridade não protegida: /usr/bin/openssl\n1 falha(s).\n'
+
+======================================================================
+FAIL: test_cases_01_03_to_08_10_to_12_rejected_by_both_clis (test_visual_gate.VisualGateTests.test_cases_01_03_to_08_10_to_12_rejected_by_both_clis) (case=5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 188, in test_cases_01_03_to_08_10_to_12_rejected_by_both_clis
+    self.save_record(); self.assertBoth(1, expected)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 160, in assertBoth
+    self.assertIn(message, output)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'insumos renderizados diferentes' not found in 'FAIL: sdd/tasks/FIX-20261124.md: gate visual: AC-01: autoridade não protegida: /usr/bin/openssl\n1 falha(s).\n'
+
+======================================================================
+FAIL: test_cases_01_03_to_08_10_to_12_rejected_by_both_clis (test_visual_gate.VisualGateTests.test_cases_01_03_to_08_10_to_12_rejected_by_both_clis) (case=6)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 188, in test_cases_01_03_to_08_10_to_12_rejected_by_both_clis
+    self.save_record(); self.assertBoth(1, expected)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 160, in assertBoth
+    self.assertIn(message, output)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'recibo de outra configuração' not found in 'FAIL: sdd/tasks/FIX-20261124.md: gate visual: AC-01: autoridade não protegida: /usr/bin/openssl\n1 falha(s).\n'
+
+======================================================================
+FAIL: test_cases_01_03_to_08_10_to_12_rejected_by_both_clis (test_visual_gate.VisualGateTests.test_cases_01_03_to_08_10_to_12_rejected_by_both_clis) (case=10)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 188, in test_cases_01_03_to_08_10_to_12_rejected_by_both_clis
+    self.save_record(); self.assertBoth(1, expected)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 160, in assertBoth
+    self.assertIn(message, output)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'parecer não atribui APPROVED' not found in 'FAIL: sdd/tasks/FIX-20261124.md: gate visual: AC-01: autoridade não protegida: /usr/bin/openssl\n1 falha(s).\n'
+
+======================================================================
+FAIL: test_cases_01_03_to_08_10_to_12_rejected_by_both_clis (test_visual_gate.VisualGateTests.test_cases_01_03_to_08_10_to_12_rejected_by_both_clis) (case=11)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 188, in test_cases_01_03_to_08_10_to_12_rejected_by_both_clis
+    self.save_record(); self.assertBoth(1, expected)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 160, in assertBoth
+    self.assertIn(message, output)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'parecer de outra task' not found in 'FAIL: sdd/tasks/FIX-20261124.md: gate visual: AC-01: autoridade não protegida: /usr/bin/openssl\n1 falha(s).\n'
+
+======================================================================
+FAIL: test_cases_01_03_to_08_10_to_12_rejected_by_both_clis (test_visual_gate.VisualGateTests.test_cases_01_03_to_08_10_to_12_rejected_by_both_clis) (case=12)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 188, in test_cases_01_03_to_08_10_to_12_rejected_by_both_clis
+    self.save_record(); self.assertBoth(1, expected)
+                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 160, in assertBoth
+    self.assertIn(message, output)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'assinatura do mecanismo inválida' not found in 'FAIL: sdd/tasks/FIX-20261124.md: gate visual: AC-01: autoridade não protegida: /usr/bin/openssl\n1 falha(s).\n'
+
+======================================================================
+FAIL: test_other_ac_revision_task_and_criterion_text_rejected (test_visual_gate.VisualGateTests.test_other_ac_revision_task_and_criterion_text_rejected) (field='task')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 196, in test_other_ac_revision_task_and_criterion_text_rejected
+    self.assertBoth(1, expected)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 160, in assertBoth
+    self.assertIn(message, output)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'outra task' not found in 'FAIL: sdd/tasks/FIX-20261124.md: gate visual: AC-01: autoridade não protegida: /usr/bin/openssl\n1 falha(s).\n'
+
+======================================================================
+FAIL: test_other_ac_revision_task_and_criterion_text_rejected (test_visual_gate.VisualGateTests.test_other_ac_revision_task_and_criterion_text_rejected) (field='revision')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 196, in test_other_ac_revision_task_and_criterion_text_rejected
+    self.assertBoth(1, expected)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 160, in assertBoth
+    self.assertIn(message, output)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'outra task' not found in 'FAIL: sdd/tasks/FIX-20261124.md: gate visual: AC-01: autoridade não protegida: /usr/bin/openssl\n1 falha(s).\n'
+
+======================================================================
+FAIL: test_other_ac_revision_task_and_criterion_text_rejected (test_visual_gate.VisualGateTests.test_other_ac_revision_task_and_criterion_text_rejected) (field='acs')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 196, in test_other_ac_revision_task_and_criterion_text_rejected
+    self.assertBoth(1, expected)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 160, in assertBoth
+    self.assertIn(message, output)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'outra task' not found in 'FAIL: sdd/tasks/FIX-20261124.md: gate visual: AC-01: autoridade não protegida: /usr/bin/openssl\n1 falha(s).\n'
+
+======================================================================
+FAIL: test_other_ac_revision_task_and_criterion_text_rejected (test_visual_gate.VisualGateTests.test_other_ac_revision_task_and_criterion_text_rejected) (field='criteria')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 196, in test_other_ac_revision_task_and_criterion_text_rejected
+    self.assertBoth(1, expected)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 160, in assertBoth
+    self.assertIn(message, output)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'outro texto' not found in 'FAIL: sdd/tasks/FIX-20261124.md: gate visual: AC-01: autoridade não protegida: /usr/bin/openssl\n1 falha(s).\n'
+
+======================================================================
+FAIL: test_path_spoof_cannot_replace_openssl (test_visual_gate.VisualGateTests.test_path_spoof_cannot_replace_openssl)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 203, in test_path_spoof_cannot_replace_openssl
+    self.assertBoth(1, 'assinatura do mecanismo inválida')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/sdd/tools/tests/test_visual_gate.py", line 160, in assertBoth
+    self.assertIn(message, output)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'assinatura do mecanismo inválida' not found in 'FAIL: sdd/tasks/FIX-20261124.md: gate visual: AC-01: autoridade não protegida: /usr/bin/openssl\n1 falha(s).\n'
+
+----------------------------------------------------------------------
+Ran 14 tests in 4.132s
+
+FAILED (failures=12)

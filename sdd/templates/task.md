@@ -3,6 +3,8 @@
 - Data de abertura: <AAAA-MM-DD>
 - Rota: <Local | Completa> — <motivo em uma linha>
 - Revisão atual: r1
+- Impacto de layout: <sim — superfícies afetadas | não — motivo>
+- ACs visuais: <AC-n | nenhum>
 - Spec(s): <`sdd/specs/<capacidade>.md` | NOT APPLICABLE — motivo>
 - Estado: <aberta | concluída | incompleta | bloqueada>
 
@@ -85,6 +87,11 @@ Conflitos com POL/GOV/RQ: <nenhum | conflito e ADR>
 Falhas e tentativas abandonadas: <… | nenhuma>
 
 ## 8. Validação
+
+Conferência de impacto de layout: <superfícies consideradas, mudança efetiva e fundamento; extensão é sinal de inspeção, não decisão>.
+
+Quando houver AC visual: registrar os quatro arquivos como inputs do AC e usar a tabela
+`AC visual | Configuração | Qualificação | Recibo | Parecer`.
 
 | Input | Caminho ou saída | Papel | SHA-256 |
 |---|---|---|---|

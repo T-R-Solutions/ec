@@ -1,0 +1,159 @@
+# Gate operacional de revisão visual
+
+O [workflow](../../../sdd/workflow.md#papel-revisor-visual) é o contrato.
+Este diretório contém diagnóstico e supervisor; não há cliente de IA instalado por
+esta task, nem autoridade provisionada. O aceite real permanece bloqueado até o
+mantenedor fornecer essas capacidades. Revisão técnica interna e auditoria externa
+têm processos e evidências próprios.
+
+## Diagnóstico offline
+
+Da raiz, sem downloads, com a imagem local já identificada:
+
+```bash
+python3 tools/governance/visual-review/mechanism.py shell
+python3 tools/governance/visual-review/mechanism.py shell --counterexample
+```
+
+O primeiro comando abre material descartável e tenta ler checkout, executar `git log`,
+ler sessões e conectar a `198.51.100.1:443`, endereço de documentação fora da lista
+permitida (lista vazia). O segundo monta somente um checkout descartável com
+`SENTINELA_DESCARTAVEL`: a leitura concedida produz FAIL e exit 1. Nenhum monta fontes
+ou credenciais. Docker usa `--pull never`, ID imutável de imagem, rede `none`, usuário
+65534, raiz somente leitura, nenhuma capability, `no-new-privileges` e tmpfs limitada.
+Volumes descartáveis recebem `:ro,Z` para o SELinux; não se aplica relabel ao checkout.
+Sem ferramenta, o ensaio falha. O JSON guarda erro/exit observado. Exit 0 do primeiro
+comando cobre somente a fase shell; os dois sempre informam `qualification_emitted: false`.
+
+Imagem padrão local: `sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417`.
+Trocar a imagem altera configuração e exige nova qualificação. Imagem ausente não
+autoriza pull. O diagnóstico Python não representa a sessão do cliente de revisão.
+
+## Autoridade e retomada real
+
+A implantação abaixo requer trabalho do mantenedor em diretórios protegidos fora
+do checkout. Não foi executada. Não executar com sudo apontando para módulos deste
+checkout. O executor consegue modificar o checkout e, portanto, não pode escolher
+a âncora de confiança, controlar a chave privada ou instalar seu próprio emissor.
+
+O mantenedor deve instalar cópias root-owned do supervisor e de `visual_gate.py`,
+preservando a disposição relativa usada por `ROOT`, sem escrita por grupo/outros,
+em ancestrais igualmente protegidos e sem links. Executar Python em modo isolado
+(`python3 -I`), sem módulos ou ambiente provenientes do executor. Fixar a identidade
+da imagem e o adaptador de sessão auditado. O supervisor confere a proteção das
+cópias; sua identidade é SHA256 dos bytes de `mechanism.py` concatenados aos de
+`visual_gate.py`. Modificação exige nova autoridade/qualificação.
+
+Instalar `/etc/ec-visual-review/trust.json` com o formato:
+
+```json
+{
+  "authorities": {
+    "mantenedor-v1": {
+      "public_key": "authority.pem",
+      "mechanism_sha256": "<sha256 das duas cópias instaladas>"
+    }
+  }
+}
+```
+
+O arquivo da chave pública e todos os ancestrais devem ser root-owned, sem symlinks
+ou escrita de grupo/outros. Os validadores não aceitam caminho de trust por flag,
+variável de ambiente ou recibo. OpenSSL usa `/usr/bin/openssl`, conferido como arquivo
+protegido, com ambiente mínimo (sem `LD_*`, `PYTHONPATH` ou configuração fornecida
+pelo executor). Administrador root e bibliotecas do sistema são parte da confiança
+do host. Um namespace que remapeia root pode impedir essa conferência; isso bloqueia
+o aceite normal e não concede permissão para reduzir a exigência.
+
+Instalar `/etc/ec-visual-review/service.json`, também protegido, com:
+
+```json
+{
+  "authority": "mantenedor-v1",
+  "launcher": "/opt/ec-visual-review/session-adapter",
+  "launcher_sha256": "<sha256 do adaptador instalado>",
+  "private_key": "/etc/ec-visual-review/private.pem",
+  "spool_marker": "/var/lib/ec-visual-review/.authority"
+}
+```
+
+Chave privada sem qualquer acesso de grupo/outros; spool e marcador protegidos.
+A chave não entra no container, no pacote ou no ambiente da IA. O supervisor recebe
+somente um request e executa o adaptador protegido escolhido pelo mantenedor.
+Não existe comando para assinar um payload ou resultados fornecidos pelo executor.
+O caminho de saída deve ser um nome novo diretamente no spool protegido. A implantação
+deve restringir quem pode acionar o serviço; esta CLI não instala sudoers, daemon ou
+endpoint. O mantenedor escolhe e aciona o request; o executor não recebe execução root.
+
+Depois de instalar e qualificar o adaptador, o comando de retomada é:
+
+```bash
+/usr/bin/python3 -I /opt/ec-visual-review/tools/governance/visual-review/mechanism.py review \
+  --request /caminho/selecionado-pelo-mantenedor/request.json \
+  --output /var/lib/ec-visual-review/revisao-nova
+```
+
+A localização `/opt/ec-visual-review/` é uma proposta de instalação, não um arquivo
+criado por esta task. O adaptador de sessão real continua ausente. Não substituí-lo
+por shell, fixture ou sessão ordinária com acesso ao checkout.
+
+## Contrato do adaptador e insumos
+
+O request tem exatamente `task`, `revision`, `acs`, `criteria`, `materials`, `package`.
+`acs` é lista não vazia de IDs distintos; `criteria` mapeia exatamente esses IDs para
+SHA256 das linhas dos ACs. `materials` mapeia os caminhos registrados nos inputs da
+task para arquivos `captures/<nome>` do pacote. `package` é caminho absoluto sem links.
+O pacote admite `brief.json`, `rules/*.{md,txt}`, `captures/*.{png,jpg,jpeg,webp}` e
+`fixtures/*.{html,json}`, sem links, arquivos especiais ou conteúdo executável.
+Cada arquivo tem limite de 16 MiB. O mantenedor seleciona material permitido; extensão
+não prova conteúdo ou sanitização. O supervisor copia bytes por descritores com
+`O_NOFOLLOW`, inclusive nos diretórios, para staging protegido antes da sessão.
+
+O adaptador recebe JSON por stdin com identidade aleatória de sessão, alvo, hashes
+dos critérios, staging e hashes renderizados. Ele deve abrir uma única sessão real,
+executar nela os ensaios e a revisão, e recolher eventos das ferramentas do próprio
+cliente (mesmos cliente/ferramentas/configuração). Não aceitar a alegação textual da
+IA sobre os acessos. Deve manter o cliente sem fontes, histórico, credenciais, sockets,
+pontes ou rede fora do plano. A fase shell roda sob a mesma configuração efetiva.
+O contrato é obrigatório para instalar o adaptador; este repositório não demonstra
+que um adaptador futuro o cumpra.
+
+Saída do adaptador por stdout: objeto com `session_id`, `configuration`, `phases`,
+`materials` e `report_base64`. Capturar eventos brutos e erros no spool para auditoria.
+`phases` contém exatamente `shell` e `session`; cada uma possui `material`, `checkout`,
+`git_log`, `sessions`, `network`, cada resultado com `status: PASS` e `observed` não vazio.
+O positivo deve abrir o material; os negativos devem registrar tentativa e negação.
+Mesmo ID de sessão vincula qualificação e revisão. Falha/resultado ausente não emite.
+
+Configuração JSON tem exatamente `image` (ID `sha256:`), `mounts`, `network`, `client`,
+`tools` e `command`. O adaptador registra todos os mecanismos efetivos (incluindo
+política de rede e canais), não apenas nomes desejados. Mudança altera o SHA256
+canônico. O parecer JSON tem `task`, `revision`, `criteria`, `judgements` (mapa AC→estado),
+método/inputs/cobertura/limites/regra/resultado e destinatário opaco conforme workflow.
+O supervisor recebe os bytes do parecer diretamente do processo autorizado e os
+hashes dos materiais devem coincidir com seu staging.
+
+Somente após duas fases PASS o supervisor produz `configuration.json`,
+`qualification.json`, `report.json` e `receipt.json`. Qualificação e recibo são
+envelopes assinados RSA/SHA256 pelo OpenSSL, com `authority`, `payload`, `signature`
+(base64). O recibo vincula task, revisão, ACs, hashes dos critérios, sessão,
+configuração, qualificação, materiais e parecer. A assinatura prova procedência sob
+a autoridade instalada; isoladamente não prova sandbox ou qualidade da revisão.
+
+## Consumidores e testes
+
+Na seção 8 da task, registre configuração e qualificação com papel `configuração`,
+materiais renderizados com `material`, recibo/parecer com `oráculo`. Todos os caminhos
+da tabela `AC visual | Configuração | Qualificação | Recibo | Parecer` também entram
+nos inputs da observação. Ambos os validadores aplicam `sdd/tools/visual_gate.py`.
+
+```bash
+python3 -m unittest discover -s tools/governance/tests -p test_visual_qualification.py -v
+python3 -m unittest discover -s sdd/tools/tests -p test_visual_gate.py -v
+```
+
+Os testes usam chaves descartáveis e injeção controlada apenas no processo do harness.
+Executam os dois CLIs, assinatura real, 12 casos do prompt e contraprovas nos validadores
+anteriores. Essa simulação não emite qualificação do ambiente real e não fornece modo
+de bypass aos comandos de produção. Limpar staging/eventos do serviço é responsabilidade
+do mantenedor após a retenção necessária; não há remoção automática de evidência.

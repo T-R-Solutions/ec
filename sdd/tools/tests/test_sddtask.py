@@ -33,6 +33,7 @@ def record(evidence: str, extra: str = "", criteria: str = f"{AC1}\n{AC2}") -> s
     return f"""# FIX-1 — Corrigir
 
 - Rota: Local — reparo
+- Impacto de layout: não — fixture de parser sem superfície renderizada
 - Estado: aberta
 
 ## 1. Prompt
@@ -372,6 +373,9 @@ class NewCommandTests(unittest.TestCase):
         self.assertEqual([t.header[0] for t in task.tables(4)], ["SKILL.md"])
         self.assertIn(validate.PROMPT_SKILL, task.section_text(4))
         self.assertNotIn("ADR:", task.section_text(4))
+        self.assertTrue(any('impacto de layout' in e for e in validate.task_errors(self.root, path, None)))
+        path.write_text(text.replace('- Impacto de layout: <sim — superfícies afetadas | não — motivo>',
+                                     '- Impacto de layout: não — correção documental sem superfície renderizada'))
         self.assertEqual(validate.task_errors(self.root, path, None), [])
 
     def test_full_route_keeps_every_template_section(self) -> None:

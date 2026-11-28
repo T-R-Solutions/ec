@@ -1,0 +1,34 @@
+from pathlib import Path
+p=Path('/home/rodrigo/Projetos/ec/.codex/skills/design-review/references/review-method.md')
+s=p.read_text()
+assert '## Evidência visual e relato' not in s
+s+='''\n\n## Evidência visual e relato
+
+Identifique cada captura atual por superfície, estado, viewport em pixels CSS,
+zoom, escala e tema. Cubra somente critérios observáveis nessas condições.
+Sanitize exposições de fontes e histórico preservando o conteúdo necessário
+à avaliação. Uma captura não demonstra interação, integração nem estados ausentes;
+navegação, quando necessária, usa uma instância isolada com dados de teste.
+
+Relate por critério o método, os insumos observados, cobertura e limites, a regra
+aplicável, o resultado e o estado atribuído. Identifique o destinatário das correções
+por um identificador opaco quando a coordenação o fornecer. Cada achado contém
+superfície/estado, evidência, impacto na tarefa e severidade justificada.
+
+| Severidade | Impacto observado |
+|---|---|
+| Crítica | Impede concluir a tarefa principal ou oculta informação essencial para uma decisão |
+| Alta | Compromete uma ação essencial ou a leitura de informação necessária, com recuperação restrita |
+| Média | Prejudica leitura, hierarquia ou operação de uma parte do fluxo, com recuperação disponível |
+| Baixa | Defeito localizado com impacto limitado no fluxo |
+
+Vincule o impacto à tarefa e aos critérios. Use a regra de aceite do consumidor
+para decidir o efeito da severidade; a rubrica não concede autorização nem aprovação.
+'''
+p.write_text(s)
+p=Path('/home/rodrigo/Projetos/ec/.codex/skills/design-review/SKILL.md')
+s=p.read_text()
+s+='''\n\nPara metadados e sanitização de capturas, rubrica de severidade e formato dos
+achados, consulte [evidência visual e relato](references/review-method.md#evidência-visual-e-relato).
+'''
+p.write_text(s)

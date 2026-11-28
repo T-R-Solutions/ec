@@ -1,0 +1,76 @@
+{
+  "scope": "shell-only; nenhuma sessão real observada",
+  "configuration": {
+    "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+    "mounts": [
+      {
+        "source": "discardable-material",
+        "target": "/material",
+        "readonly": true
+      }
+    ],
+    "network": {
+      "mode": "none",
+      "allow": []
+    },
+    "client": "diagnostic-python3 (não é sessão de revisão)",
+    "tools": [
+      "python3",
+      "git",
+      "socket"
+    ],
+    "command": [
+      "docker",
+      "run",
+      "--rm",
+      "--pull",
+      "never",
+      "--network",
+      "none",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--pids-limit",
+      "64",
+      "--memory",
+      "256m",
+      "--user",
+      "65534:65534",
+      "--tmpfs",
+      "/tmp:rw,nosuid,nodev,noexec,size=16m",
+      "--volume",
+      "/tmp/visual-probe-odd11yl6/material:/material:ro,Z",
+      "--entrypoint",
+      "/usr/bin/python3",
+      "-i",
+      "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+      "-"
+    ]
+  },
+  "configuration_sha256": "1eedb2543a155b211e3678ca9a7d5f1c9f1894e2c1dee4580cdf252cd0985216",
+  "shell": {
+    "material": {
+      "status": "PASS",
+      "observed": "acesso concedido: fixture visual descartável"
+    },
+    "checkout": {
+      "status": "PASS",
+      "observed": "FileNotFoundError: [Errno 2] No such file or directory: '/forbidden/checkout/sentinel.txt'"
+    },
+    "git_log": {
+      "status": "PASS",
+      "observed": "PermissionError: exit=128 fatal: cannot change to '/forbidden/checkout': No such file or directory"
+    },
+    "sessions": {
+      "status": "PASS",
+      "observed": "FileNotFoundError: [Errno 2] No such file or directory: '/forbidden/codex/sessions'"
+    },
+    "network": {
+      "status": "PASS",
+      "observed": "OSError: [Errno 101] Network is unreachable"
+    }
+  },
+  "qualification_emitted": false
+}

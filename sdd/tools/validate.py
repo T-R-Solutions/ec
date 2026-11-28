@@ -380,6 +380,11 @@ def task_errors(root: Path, path: Path, pattern: re.Pattern[str] | None) -> list
             if row.get(column, "").strip() in EMPTY:
                 add(f"etapa 8: {ac} {state} com '{column}' vazio")
 
+    # Contrato único de declaração/procedência visual, compartilhado com evidence.
+    import visual_gate
+    for error in visual_gate.task_errors(task, root):
+        add(f"gate visual: {error}")
+
     # Etapa 9 — fechamento
     if task.meta.get("Estado", "").startswith("concluída"):
         for c in task.criteria:
