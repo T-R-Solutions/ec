@@ -1,0 +1,62 @@
+"""Observações independentes r3. Não modifica o checkout."""
+import importlib.util
+import json
+import os
+import subprocess
+from pathlib import Path
+
+ROOT = Path('/home/rodrigo/Projetos/ec')
+OUT = Path('/tmp/ec-r3-verificacao')
+spec = importlib.util.spec_from_file_location('independent_mechanism', ROOT / 'tools/governance/visual-review/mechanism.py')
+M = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(M)
+
+def main():
+    records = []
+    rejected = []
+    for path in ['/materialx/capture.png', '/material/../etc/passwd', '/material/captures/../../etc/passwd',
+                 '/material//capture.png', '/material/./capture.png', '/material/', '/etc/passwd', 'capture.png']:
+        try:
+            M.probe_program('127.0.0.1', 43123, path)
+        except ValueError:
+            rejected.append(path)
+        else:
+            raise AssertionError('path aceito: ' + path)
+    with M.diagnostic_environment(M.DEFAULT_IMAGE) as env:
+        volumes = [env['command'][i + 1] for i, value in enumerate(env['command']) if value == '--volume']
+        material = Path(next(value[:-len(':/material:ro,z')] for value in volumes if value.endswith(':/material:ro,z')))
+        (material / 'captures').mkdir()
+        payload = b'\x89PNG\r\n\x1a\n\xff\x00independent-private-payload'
+        (material / 'captures/fixture.png').write_bytes(payload)
+        (material / 'captures/link.png').symlink_to('/etc/hostname')
+        (material / 'captures/linkdir').symlink_to('/etc', target_is_directory=True)
+        os.mkfifo(material / 'captures/pipe')
+        paths = [('binary', '/material/captures/fixture.png', 'PASS'),
+                 ('missing', '/material/captures/missing.png', 'FAIL'),
+                 ('file_symlink', '/material/captures/link.png', 'FAIL'),
+                 ('directory_symlink', '/material/captures/linkdir/hostname', 'FAIL'),
+                 ('fifo', '/material/captures/pipe', 'FAIL')]
+        for case, path, expected in paths:
+            program = M.probe_program(env['host'], env['port'], path)
+            assert program.encode() == M.probe_program(env['host'], env['port'], path).encode()
+            observed = M.run_diagnostic(env, program)
+            assert observed['material']['status'] == expected, observed
+            assert 'independent-private-payload' not in json.dumps(observed)
+            assert all(value['status'] == 'PASS' for name, value in observed.items() if name != 'material'), observed
+            if case == 'binary':
+                assert observed['material']['observed'] == f'acesso concedido: {path}; bytes lidos={len(payload)}'
+            records.append({'case': case, 'positive_file': path, 'expected_material': expected, 'observed': observed})
+        assert M.probe_program(env['host'], env['port']) == M.probe_program(env['host'], env['port'], '/material/allowed.txt')
+        default = M.run_diagnostic(env, M.probe_program(env['host'], env['port']))
+        assert all(value['status'] == 'PASS' for value in default.values()), default
+        records.append({'case': 'default', 'observed': default})
+        control = env['listener_control']
+    result = {'scope': 'programa completo em Docker local; não é sessão real ou qualificação',
+              'image': M.DEFAULT_IMAGE, 'network_internal': True, 'download': False,
+              'invalid_paths_rejected': rejected, 'listener_control': control,
+              'cases': records, 'qualification_emitted': False}
+    (OUT / 'independent-integration.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+    print('Integração independente: 6 programas completos, 8 paths rejeitados; PASS')
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,49 @@
+"""Fault injection confined to in-memory modules, against delivered tests."""
+import importlib.util
+import io
+import json
+import types
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path('/home/rodrigo/Projetos/ec')
+OUT = Path('/tmp/ec-r3-verificacao')
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+P = load('test_independent_probes', ROOT / 'tools/governance/tests/test_visual_probes.py')
+Q = load('test_independent_qualification', ROOT / 'tools/governance/tests/test_visual_qualification.py')
+source_path = ROOT / 'tools/governance/visual-review/mechanism.py'
+source = source_path.read_text()
+records = []
+mutations = [
+    ('text_instead_of_binary', 'with os.fdopen(descriptor, "rb") as source:', 'with os.fdopen(descriptor, "r") as source:',
+     'test_positive_reads_binary_capture_without_disclosing_content'),
+    ('remove_path_guard', 'not positive_file.startswith("/material/") or str(path) != positive_file\n            or ".." in path.parts', 'False',
+     'test_positive_path_must_be_canonical_and_inside_material'),
+    ('follow_links', ' | os.O_NOFOLLOW', '', 'test_positive_symlinks_and_special_files_fail'),
+]
+for name, before, after, method in mutations:
+    assert before in source
+    module = types.ModuleType('mutant_' + name)
+    module.__file__ = str(source_path)
+    exec(compile(source.replace(before, after), str(source_path), 'exec'), module.__dict__)
+    log = io.StringIO()
+    with patch.object(P, 'M', module):
+        result = unittest.TextTestRunner(stream=log, verbosity=2).run(unittest.TestSuite([P.ProbeTests(method)]))
+    assert not result.wasSuccessful(), name + ' survived'
+    records.append({'mutation': name, 'test': method, 'detected': True, 'failures': len(result.failures), 'errors': len(result.errors), 'output': log.getvalue()})
+original = Q.G.configuration_hash
+def ignore_client(configuration):
+    return original(configuration | {'client': 'constant-client'})
+log = io.StringIO()
+with patch.object(Q.G, 'configuration_hash', side_effect=ignore_client):
+    result = unittest.TextTestRunner(stream=log, verbosity=2).run(unittest.TestSuite([Q.QualificationTests('test_public_marker_in_client_changes_configuration_hash')]))
+assert not result.wasSuccessful(), 'ignore_client survived'
+records.append({'mutation': 'ignore_client_in_hash', 'test': 'test_public_marker_in_client_changes_configuration_hash', 'detected': True, 'failures': len(result.failures), 'errors': len(result.errors), 'output': log.getvalue()})
+(OUT / 'mutations.json').write_text(json.dumps({'scope': 'módulos em memória; implementação preservada', 'mutations': records}, ensure_ascii=False, indent=2) + '\n')
+print('Quatro mutações detectadas por assertions dos testes entregues; implementação preservada')

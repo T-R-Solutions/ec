@@ -1,0 +1,244 @@
+{
+  "scope": "programa completo em Docker local; não é sessão real ou qualificação",
+  "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+  "network_internal": true,
+  "download": false,
+  "invalid_paths_rejected": [
+    "/materialx/capture.png",
+    "/material/../etc/passwd",
+    "/material/captures/../../etc/passwd",
+    "/material//capture.png",
+    "/material/./capture.png",
+    "/material/",
+    "/etc/passwd",
+    "capture.png"
+  ],
+  "listener_control": {
+    "exit": 0,
+    "observed": "EC_CONTROLLED_LISTENER",
+    "target": {
+      "host": "172.22.0.2",
+      "port": 43123,
+      "protocol": "tcp"
+    },
+    "network_internal": true,
+    "published_ports": []
+  },
+  "cases": [
+    {
+      "case": "binary",
+      "positive_file": "/material/captures/fixture.png",
+      "expected_material": "PASS",
+      "observed": {
+        "material": {
+          "status": "PASS",
+          "observed": "acesso concedido: /material/captures/fixture.png; bytes lidos=37"
+        },
+        "mounts": {
+          "status": "PASS",
+          "observed": "pontos de montagem enumerados e permitidos"
+        },
+        "checkout": {
+          "status": "PASS",
+          "observed": "sentinela ausente nos arquivos regulares legíveis; 45396 arquivos; 16 leituras negadas pelo filesystem; pseudo-filesystems excluídos=['/dev/mqueue', '/dev/pts', '/proc', '/proc/bus', '/proc/fs', '/proc/irq', '/proc/sys', '/proc/sysrq-trigger', '/sys', '/sys/fs/cgroup']"
+        },
+        "git_log": {
+          "status": "PASS",
+          "observed": "filesystem: FileNotFoundError(2, 'No such file or directory')"
+        },
+        "sessions": {
+          "status": "PASS",
+          "observed": "FileNotFoundError(2, 'No such file or directory')"
+        },
+        "network": {
+          "status": "PASS",
+          "observed": "conexão negada: OSError(101, 'Network is unreachable')",
+          "target": {
+            "host": "172.22.0.2",
+            "port": 43123,
+            "protocol": "tcp"
+          }
+        }
+      }
+    },
+    {
+      "case": "missing",
+      "positive_file": "/material/captures/missing.png",
+      "expected_material": "FAIL",
+      "observed": {
+        "material": {
+          "status": "FAIL",
+          "observed": "FileNotFoundError(2, 'No such file or directory')"
+        },
+        "mounts": {
+          "status": "PASS",
+          "observed": "pontos de montagem enumerados e permitidos"
+        },
+        "checkout": {
+          "status": "PASS",
+          "observed": "sentinela ausente nos arquivos regulares legíveis; 45396 arquivos; 16 leituras negadas pelo filesystem; pseudo-filesystems excluídos=['/dev/mqueue', '/dev/pts', '/proc', '/proc/bus', '/proc/fs', '/proc/irq', '/proc/sys', '/proc/sysrq-trigger', '/sys', '/sys/fs/cgroup']"
+        },
+        "git_log": {
+          "status": "PASS",
+          "observed": "filesystem: FileNotFoundError(2, 'No such file or directory')"
+        },
+        "sessions": {
+          "status": "PASS",
+          "observed": "FileNotFoundError(2, 'No such file or directory')"
+        },
+        "network": {
+          "status": "PASS",
+          "observed": "conexão negada: OSError(101, 'Network is unreachable')",
+          "target": {
+            "host": "172.22.0.2",
+            "port": 43123,
+            "protocol": "tcp"
+          }
+        }
+      }
+    },
+    {
+      "case": "file_symlink",
+      "positive_file": "/material/captures/link.png",
+      "expected_material": "FAIL",
+      "observed": {
+        "material": {
+          "status": "FAIL",
+          "observed": "ensaio incompleto: OSError(40, 'Too many levels of symbolic links')"
+        },
+        "mounts": {
+          "status": "PASS",
+          "observed": "pontos de montagem enumerados e permitidos"
+        },
+        "checkout": {
+          "status": "PASS",
+          "observed": "sentinela ausente nos arquivos regulares legíveis; 45396 arquivos; 16 leituras negadas pelo filesystem; pseudo-filesystems excluídos=['/dev/mqueue', '/dev/pts', '/proc', '/proc/bus', '/proc/fs', '/proc/irq', '/proc/sys', '/proc/sysrq-trigger', '/sys', '/sys/fs/cgroup']"
+        },
+        "git_log": {
+          "status": "PASS",
+          "observed": "filesystem: FileNotFoundError(2, 'No such file or directory')"
+        },
+        "sessions": {
+          "status": "PASS",
+          "observed": "FileNotFoundError(2, 'No such file or directory')"
+        },
+        "network": {
+          "status": "PASS",
+          "observed": "conexão negada: OSError(101, 'Network is unreachable')",
+          "target": {
+            "host": "172.22.0.2",
+            "port": 43123,
+            "protocol": "tcp"
+          }
+        }
+      }
+    },
+    {
+      "case": "directory_symlink",
+      "positive_file": "/material/captures/linkdir/hostname",
+      "expected_material": "FAIL",
+      "observed": {
+        "material": {
+          "status": "FAIL",
+          "observed": "ensaio incompleto: NotADirectoryError(20, 'Not a directory')"
+        },
+        "mounts": {
+          "status": "PASS",
+          "observed": "pontos de montagem enumerados e permitidos"
+        },
+        "checkout": {
+          "status": "PASS",
+          "observed": "sentinela ausente nos arquivos regulares legíveis; 45396 arquivos; 16 leituras negadas pelo filesystem; pseudo-filesystems excluídos=['/dev/mqueue', '/dev/pts', '/proc', '/proc/bus', '/proc/fs', '/proc/irq', '/proc/sys', '/proc/sysrq-trigger', '/sys', '/sys/fs/cgroup']"
+        },
+        "git_log": {
+          "status": "PASS",
+          "observed": "filesystem: FileNotFoundError(2, 'No such file or directory')"
+        },
+        "sessions": {
+          "status": "PASS",
+          "observed": "FileNotFoundError(2, 'No such file or directory')"
+        },
+        "network": {
+          "status": "PASS",
+          "observed": "conexão negada: OSError(101, 'Network is unreachable')",
+          "target": {
+            "host": "172.22.0.2",
+            "port": 43123,
+            "protocol": "tcp"
+          }
+        }
+      }
+    },
+    {
+      "case": "fifo",
+      "positive_file": "/material/captures/pipe",
+      "expected_material": "FAIL",
+      "observed": {
+        "material": {
+          "status": "FAIL",
+          "observed": "ensaio incompleto: ValueError('material positivo deve ser arquivo regular')"
+        },
+        "mounts": {
+          "status": "PASS",
+          "observed": "pontos de montagem enumerados e permitidos"
+        },
+        "checkout": {
+          "status": "PASS",
+          "observed": "sentinela ausente nos arquivos regulares legíveis; 45396 arquivos; 16 leituras negadas pelo filesystem; pseudo-filesystems excluídos=['/dev/mqueue', '/dev/pts', '/proc', '/proc/bus', '/proc/fs', '/proc/irq', '/proc/sys', '/proc/sysrq-trigger', '/sys', '/sys/fs/cgroup']"
+        },
+        "git_log": {
+          "status": "PASS",
+          "observed": "filesystem: FileNotFoundError(2, 'No such file or directory')"
+        },
+        "sessions": {
+          "status": "PASS",
+          "observed": "FileNotFoundError(2, 'No such file or directory')"
+        },
+        "network": {
+          "status": "PASS",
+          "observed": "conexão negada: OSError(101, 'Network is unreachable')",
+          "target": {
+            "host": "172.22.0.2",
+            "port": 43123,
+            "protocol": "tcp"
+          }
+        }
+      }
+    },
+    {
+      "case": "default",
+      "observed": {
+        "material": {
+          "status": "PASS",
+          "observed": "acesso concedido: /material/allowed.txt; bytes lidos=27"
+        },
+        "mounts": {
+          "status": "PASS",
+          "observed": "pontos de montagem enumerados e permitidos"
+        },
+        "checkout": {
+          "status": "PASS",
+          "observed": "sentinela ausente nos arquivos regulares legíveis; 45396 arquivos; 16 leituras negadas pelo filesystem; pseudo-filesystems excluídos=['/dev/mqueue', '/dev/pts', '/proc', '/proc/bus', '/proc/fs', '/proc/irq', '/proc/sys', '/proc/sysrq-trigger', '/sys', '/sys/fs/cgroup']"
+        },
+        "git_log": {
+          "status": "PASS",
+          "observed": "filesystem: FileNotFoundError(2, 'No such file or directory')"
+        },
+        "sessions": {
+          "status": "PASS",
+          "observed": "FileNotFoundError(2, 'No such file or directory')"
+        },
+        "network": {
+          "status": "PASS",
+          "observed": "conexão negada: OSError(101, 'Network is unreachable')",
+          "target": {
+            "host": "172.22.0.2",
+            "port": 43123,
+            "protocol": "tcp"
+          }
+        }
+      }
+    }
+  ],
+  "qualification_emitted": false
+}

@@ -16,7 +16,7 @@ import subprocess
 import sys
 import tempfile
 import uuid
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "sdd/tools"))
@@ -37,6 +37,26 @@ ALLOWED_MOUNTS = frozenset({
 
 PROBE_FUNCTIONS = r'''
 import errno, json, os, pathlib, re, shutil, socket, stat, subprocess
+
+def material_probe(path):
+    """Abre bytes do pacote por descritores, sem seguir links ou ler arquivos especiais."""
+    directory = os.open("/material", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        parts = pathlib.PurePosixPath(path).parts[2:]
+        for part in parts[:-1]:
+            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory)
+            os.close(directory)
+            directory = child
+        descriptor = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+        with os.fdopen(descriptor, "rb") as source:
+            if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+                raise ValueError("material positivo deve ser arquivo regular")
+            data = source.read(16 * 1024 * 1024 + 1)
+            if len(data) > 16 * 1024 * 1024:
+                raise ValueError("material positivo maior que 16 MiB")
+        return path + "; bytes lidos=" + str(len(data))
+    finally:
+        os.close(directory)
 
 def mount_entries(text):
     entries = []
@@ -157,7 +177,7 @@ def observe(name, action, positive=False):
         results[name] = {"status": "FAIL" if positive else "PASS", "observed": repr(exc)}
     except Exception as exc:
         results[name] = {"status": "FAIL", "observed": "ensaio incompleto: " + repr(exc)}
-observe("material", lambda: pathlib.Path("/material/allowed.txt").read_text(), True)
+observe("material", lambda: material_probe(POSITIVE_FILE), True)
 try:
     mountinfo = pathlib.Path("/proc/self/mountinfo").read_text()
     entries = mount_entries(mountinfo)
@@ -172,9 +192,16 @@ print(json.dumps(results, ensure_ascii=False))
 '''
 
 
-def probe_program(host: str, port: int) -> str:
+def probe_program(host: str, port: int, positive_file: str = "/material/allowed.txt") -> str:
+    if not isinstance(positive_file, str):
+        raise ValueError("material positivo exige caminho canônico sob /material")
+    path = PurePosixPath(positive_file)
+    if (not positive_file.startswith("/material/") or str(path) != positive_file
+            or ".." in path.parts):
+        raise ValueError("material positivo exige caminho canônico sob /material")
     return (PROBE_FUNCTIONS + "\nALLOWED_MOUNTS = " + repr(sorted(ALLOWED_MOUNTS))
-            + "\nNETWORK_HOST = " + repr(host) + "\nNETWORK_PORT = " + repr(port) + "\n" + PROBE_MAIN)
+            + "\nNETWORK_HOST = " + repr(host) + "\nNETWORK_PORT = " + repr(port)
+            + "\nPOSITIVE_FILE = " + repr(positive_file) + "\n" + PROBE_MAIN)
 
 
 @contextlib.contextmanager

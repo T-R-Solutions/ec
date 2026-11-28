@@ -47,6 +47,10 @@ Caminhos a partir da raiz. Versões e comandos vivem nos manifests (`Cargo.toml`
   não provisionados; diagnóstico shell e fixtures não liberam aceite visual real.
   Contrato do adaptador fechado na r2: mounts, listener controlado, positivo de rede
   condicional e pacote único; método de revisão migrado à `design-review`.
+  A r3 parametriza o positivo binário de material e admite marcador público sem
+  autoridade sob as condições do procedimento, incluído em `client` e no hash.
+  Porteiro, autenticação real e prazo de 600 s aguardam ensaios do kit. AC-06 continua
+  UNVERIFIED; instalação exige commit novo identificado contendo a r3.
 - Artefatos locais, logs e retenção: [artefatos locais](../docs/development/local-artifacts.md).
 
 ## Estado das capacidades

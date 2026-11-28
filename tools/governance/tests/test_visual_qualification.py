@@ -32,6 +32,14 @@ class QualificationTests(unittest.TestCase):
         changed = config(); changed['command'] = ['other-command']
         self.assertNotEqual(old['configuration_sha256'], G.configuration_hash(changed))
 
+    def test_public_marker_in_client_changes_configuration_hash(self):
+        configured = config()
+        configured['client'] = 'claude-code/2.1.331; ANTHROPIC_API_KEY=ec-visual-review-public-marker-v1'
+        qualified = G.qualify(configured, phases(), 'session')
+        self.assertIsInstance(configured['client'], str)
+        changed = configured | {'client': configured['client'].replace('marker-v1', 'marker-v2')}
+        self.assertNotEqual(qualified['configuration_sha256'], G.configuration_hash(changed))
+
     def test_malformed_results_fail_controlled(self):
         for bad in (None, [], 'PASS', {'shell': [], 'session': phases()['session']}):
             with self.subTest(bad=bad), self.assertRaises(G.GateError):

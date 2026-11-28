@@ -42,6 +42,20 @@ caminhos do host na sessão nem tornar o hash dependente de diretórios efêmero
 O diagnóstico usa listener local disponível por controle positivo, mountinfo com
 lista explícita e busca de sentinela por conteúdo; erro interno do Git não é negação.
 
+A r3 parametriza o arquivo positivo de `probe_program`, com leitura binária de um
+arquivo já entregue sob `/material`. As fases shell e sessão usam os mesmos bytes
+gerados. O padrão `allowed.txt` permanece no diagnóstico. O pacote real conserva a
+allowlist e os negativos continuam obrigatórios.
+
+A decisão D-1 interpreta credencial como valor com autoridade de acesso. Admite o
+marcador fixo público `ec-visual-review-public-marker-v1` em `ANTHROPIC_API_KEY`, sem
+autoridade, registrado junto da versão efetiva na string `client` da configuração.
+O porteiro valida o marcador e recusa outros valores antes de qualquer repasse,
+descarta `x-api-key` e `authorization` recebidos e injeta a chave real externa.
+E0-1 exige somente o marcador esperado na sala e E5-4 verifica a detecção de outra
+credencial. O [procedimento](../../tools/governance/visual-review/README.md#marcador-público-e-credencial-externa)
+define os cabeçalhos, as observações e a retomada dos ensaios reais.
+
 ## Alternativas
 
 - Instrução textual, contexto sem histórico ou checkout somente leitura: não impede
@@ -53,6 +67,10 @@ lista explícita e busca de sentinela por conteúdo; erro interno do Git não é
   não comprova a revisão visual.
 - Instalar autoridade/cliente automaticamente: extrapola diretórios e permissões desta
   task. Falhar fechado e registrar retomada preserva o contrato.
+- Reescrever a sonda no kit ou acrescentar material fora do pacote: rompe a igualdade
+  de programas ou a fronteira de insumos. Parametrizar o positivo no Ec preserva ambas.
+- Colocar a chave real na sala: concede autoridade ao cliente. O marcador público e
+  a injeção externa condicionam a integração a controles verificáveis do porteiro.
 
 ## Consequências
 
@@ -64,9 +82,17 @@ Namespaces que ocultam a propriedade real dos arquivos podem bloquear a conferê
 não justificam reduzir proteção. Retenção do spool e rotação de autoridade pertencem
 ao mantenedor. Revisão técnica, revisão visual e auditoria externa seguem separadas.
 
+A aceitação do marcador especifica obrigações para o kit. Autenticação real, ausência
+de outra credencial na sala, restrição de rede e prazo total continuam pendentes de
+ensaio. A instalação da r3 exige um novo commit identificado e autorizado, extraído
+pelo mantenedor antes da qualificação. O supervisor de `9f1c3c0` precisa ser substituído
+pela cópia que contém a parametrização. Alterar o marcador altera o hash qualificado.
+
 ## Gatilho de revisão
 
 Rever este ADR se mudar a fronteira de autoridade, cliente/ferramentas, mecanismos de
 rede/arquivos, formato assinado, política de confiança, ou se ensaio mostrar acesso
 indevido/falso aceite. Qualquer mudança de configuração invalida qualificação anterior
 e exige nova observação antes de aceitar parecer dependente.
+Rever também se o marcador adquirir autoridade ou se o porteiro admitir credenciais
+da sala, repassar cabeçalhos de autenticação recebidos ou expuser sua chave real.

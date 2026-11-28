@@ -1,0 +1,30 @@
+# Verificação independente r3 — gates finais
+
+Verificador `/root/revisor_r3/verificador`, 2026-11-28. Complementa o relatório inicial congelado, sem modificar implementação, critérios, gate ou registro. Oráculo continua sendo a r3 e o contrato vigente. A execução final começou após integração das primeiras observações pelo escritor e sua sequência canônica de evidence.
+
+## Execução observada
+
+- `python3 tools/governance/scripts/run-tests.py --timings /tmp/ec-r3-verificacao/governance-final.json`: exit 0; 341 testes em 113,400 s, zero falhas, erros ou skips. Outputs `governance-final.log` e `governance-final.json`.
+- Comparação automática com `r2-verify-governance-final.json`: todos os 335 IDs preservados; seis IDs novos (cinco probes e um qualification). Output `test-ids-final.json`.
+- `python3 sdd/tools/validate.py --root .`: exit 0; estrutura de três tasks e duas specs. Output `validate-final.log`.
+- `git diff --check`: exit 0. Output `diff-final.log`.
+- `python3 sdd/tools/sddtask.py evidence --task REVISOR-VISUAL-20261127 --check --require-all`: exit 0 antes e depois do runner; zero problemas em 89 verificações. Outputs `evidence-final.log` e `evidence-after-runner.log`.
+- Inspeção da sequência do escritor em `sdd/tasks/REVISOR-VISUAL-20261127/r3-evidence-sequencia.json`: os comandos `--write` e depois `--check --require-all` estão registrados, cada um com exit 0. O verificador não executou `--write` no registro.
+- Comparação com HEAD: 77 linhas de inputs históricos, 23 textos de critérios anteriores e 37 linhas de observações anteriores preservados literalmente. Observações substituídas arquivadas em subseções “(obsoletas)” com motivo. Output `history-check.json`.
+- Os seis arquivos congelados de implementação/documentação continuam idênticos à captura do inventário final durante esta rodada. Output `final-checks.json`.
+
+## Observações por AC
+
+| AC | Método e inputs com papel | Resultado observado | Estado |
+|---|---|---|---|
+| AC-11 | Runner completo de governança, validate e comparação de IDs; material: mechanism.py e testes atuais; oráculos: `tools/governance/scripts/run-tests.py`, `sdd/tools/validate.py`, baseline r2, `governance-final.json`, `test-ids-final.json`, `validate-final.log` | Ambos gates exit 0. 341 testes, todos 335 anteriores preservados, seis acrescentados; zero falhas/erros/skips. Não é a verificação completa de automate.sh. | APPROVED |
+| AC-23 | Inspeção da sequência canônica do escritor, check independente e comparação histórica; material: registro/evidências atuais; oráculos: `sdd/tools/sddtask.py`, `r3-evidence-sequencia.json`, `evidence-after-runner.log`, `history-check.json` | Sequência --write seguida de --check --require-all com exits 0/0; check independente exit 0. Histórico preservado sem renovação dos inputs antigos; observações substituídas arquivadas com motivos. | APPROVED |
+| AC-26 | Focados, gate, quatro ambientes Docker, integração binária, mutações, validate, runner e evidence; material: seis arquivos congelados da r3; oráculos: relatórios inicial/final, testes entregues, harness, scripts independentes e logs citados | Todos os checks executados exit 0; contraprovas fixed/arbitrary/network detectadas, programa legado mantém as lacunas previstas, quatro mutações detectadas. Observações atuais para a integração; AC-06 continua UNVERIFIED, sem sessão/autoridade real. | APPROVED |
+
+## Limites e fechamento
+
+As observações iniciais mantêm AC-05, AC-07, AC-12, AC-14, AC-15, AC-16, AC-17, AC-18, AC-19, AC-20, AC-24 e AC-25 APPROVED. AC-06 continua UNVERIFIED: faltam autoridade protegida, adaptador e qualificação/revisão reais. O contrato do porteiro foi revisado como especificação; nenhum porteiro futuro, autenticação de API ou prazo real foi demonstrado.
+
+A task permanece bloqueada pela regra de conclusão e pela dependência real de AC-06; auditoria independente externa permanece pendente. Sem API real, egress, download, sudo, provisionamento, verificação completa, commit, tag, push ou publicação. Alterações após a captura de inventário são artefatos e integração do escritor nos caminhos autorizados; o inventário inicial não foi reescrito para absorvê-las.
+
+O escritor deve integrar este parecer e os logs finais como novos inputs, executar novamente a sequência canônica e realizar o check final após seu fechamento. Frescor exit 0 não transforma AC-06 em aprovado.

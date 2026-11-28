@@ -1,5 +1,8 @@
 """Regressões de filesystem e sondas, sem Docker ou dados reais."""
 import importlib.util
+import contextlib
+import io
+import json
 import os
 import subprocess
 import tempfile
@@ -20,6 +23,79 @@ def mountinfo(points):
 
 
 class ProbeTests(unittest.TestCase):
+    def material_result(self, root, positive_file, failure=None):
+        program = M.probe_program('127.0.0.1', 123, positive_file)
+        namespace = {}
+        exec(program[:-len(M.PROBE_MAIN)], namespace)
+        namespace['checkout_probe'] = lambda *_: {'status': 'PASS', 'observed': 'fixture'}
+        namespace['network_probe'] = lambda *_: {'status': 'PASS', 'observed': 'fixture'}
+        original_open = os.open
+
+        def open_material(path, flags, **kwargs):
+            if path == '/material':
+                path = root
+            if failure and path == 'fixture.png':
+                raise failure
+            return original_open(path, flags, **kwargs)
+
+        output = io.StringIO()
+        with patch.object(os, 'open', side_effect=open_material), contextlib.redirect_stdout(output):
+            exec(M.PROBE_MAIN, namespace)
+        return json.loads(output.getvalue())['material']
+
+    def test_positive_reads_binary_capture_without_disclosing_content(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'captures').mkdir()
+            payload = b'\x89PNG\r\n\x1a\n\xff\x00fixture-private-content'
+            (root / 'captures/fixture.png').write_bytes(payload)
+            result = self.material_result(root, '/material/captures/fixture.png')
+            self.assertEqual(result, {
+                'status': 'PASS',
+                'observed': f'acesso concedido: /material/captures/fixture.png; bytes lidos={len(payload)}',
+            })
+            self.assertNotIn('fixture-private-content', result['observed'])
+
+    def test_positive_missing_and_denied_file_fail(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'captures').mkdir()
+            missing = self.material_result(root, '/material/captures/missing.png')
+            self.assertEqual(missing['status'], 'FAIL', missing)
+            self.assertIn('FileNotFoundError', missing['observed'])
+            (root / 'captures/fixture.png').write_bytes(b'image')
+            for failure in (FileNotFoundError('missing'), PermissionError('denied')):
+                with self.subTest(failure=failure):
+                    result = self.material_result(root, '/material/captures/fixture.png', failure)
+                    self.assertEqual(result['status'], 'FAIL', result)
+                    self.assertIn(type(failure).__name__, result['observed'])
+
+    def test_positive_symlinks_and_special_files_fail(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'real').mkdir()
+            (root / 'real/fixture.png').write_bytes(b'image')
+            (root / 'linked').symlink_to(root / 'real', target_is_directory=True)
+            (root / 'link.png').symlink_to(root / 'real/fixture.png')
+            os.mkfifo(root / 'pipe')
+            for path in ('linked/fixture.png', 'link.png', 'pipe'):
+                with self.subTest(path=path):
+                    result = self.material_result(root, '/material/' + path)
+                    self.assertEqual(result['status'], 'FAIL', result)
+
+    def test_positive_path_must_be_canonical_and_inside_material(self):
+        for path in ('/outside/file', 'captures/file.png', '/material', '/material/',
+                     '/material/../outside', '/material//file', '/material/./file', None):
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, 'sob /material'):
+                M.probe_program('127.0.0.1', 123, path)
+
+    def test_probe_generation_is_identical_for_both_phases_and_keeps_default(self):
+        shell = M.probe_program('127.0.0.1', 123, '/material/captures/fixture.png')
+        session = M.probe_program('127.0.0.1', 123, '/material/captures/fixture.png')
+        self.assertEqual(shell.encode(), session.encode())
+        self.assertEqual(M.probe_program('127.0.0.1', 123),
+                         M.probe_program('127.0.0.1', 123, '/material/allowed.txt'))
+
     def test_git_filesystem_absent_dubious_and_success(self):
         with tempfile.TemporaryDirectory() as directory:
             absent = PROBES['git_probe'](directory + '/absent')

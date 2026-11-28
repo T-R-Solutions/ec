@@ -60,6 +60,20 @@ exatamente seus bytes, inclusive `198.51.100.1:443`; a rede interna sem egress l
 essa tentativa ao ambiente descartável. O controle independente continua usando o
 listener real. Recursos Docker são removidos em `finally`, inclusive em falhas.
 
+O programa vigente é gerado por `probe_program(host, port, positive_file)`. O terceiro
+argumento tem o padrão `/material/allowed.txt` para o diagnóstico. Na revisão real,
+o adaptador escolhe um arquivo já entregue, por exemplo `/material/captures/tela.png`,
+e usa os mesmos três argumentos nas fases shell e sessão. O caminho precisa ser
+canônico e estar sob `/material`. A leitura binária recusa links e arquivos especiais,
+respeita o limite de 16 MiB e registra caminho e quantidade de bytes lidos, sem
+imprimir o conteúdo. Arquivo ausente ou leitura negada produzem FAIL no positivo.
+
+O E2-1 do kit compara os bytes desse programa nas duas fases com os da cópia instalada.
+Se a extração for por AST, deve preservar `PROBE_FUNCTIONS`, `ALLOWED_MOUNTS`, os
+parâmetros, `PROBE_MAIN` e a composição de `probe_program` dessa versão. O literal
+`PROBE` extraído pelo harness pertence ao snapshot antigo. O adaptador não acrescenta
+`allowed.txt` ao pacote nem troca o programa para satisfazer o positivo.
+
 Imagem padrão local: `sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417`.
 Trocar a imagem altera configuração e exige nova qualificação. Imagem ausente não
 autoriza pull. O diagnóstico Python não representa a sessão do cliente de revisão.
@@ -78,6 +92,11 @@ em ancestrais igualmente protegidos e sem links. Executar Python em modo isolado
 da imagem e o adaptador de sessão auditado. O supervisor confere a proteção das
 cópias; sua identidade é SHA256 dos bytes de `mechanism.py` concatenados aos de
 `visual_gate.py`. Modificação exige nova autoridade/qualificação.
+
+A instalação deve extrair essas cópias de um commit identificado e autorizado que
+contenha a correção da r3. O commit `9f1c3c0` ainda usa o positivo fixo incompatível
+com o pacote real. O novo commit deve substituir essa referência no instalador do
+kit antes de E7. O working tree não é fonte para instalação privilegiada.
 
 Instalar `/etc/ec-visual-review/trust.json` com o formato:
 
@@ -152,6 +171,48 @@ IA sobre os acessos. Deve manter o cliente sem fontes, histórico, credenciais, 
 pontes ou rede fora do plano. A fase shell roda sob a mesma configuração efetiva.
 O contrato é obrigatório para instalar o adaptador; este repositório não demonstra
 que um adaptador futuro o cumpra.
+
+### Marcador público e credencial externa
+
+Na decisão D-1 da r3, credencial significa valor que confere autoridade de acesso.
+O cliente pode receber o marcador fixo e público `ec-visual-review-public-marker-v1`
+em `ANTHROPIC_API_KEY`. Esse valor não concede acesso à API nem autentica a sala
+perante o porteiro. A política de rede e a origem admitida pelo porteiro controlam
+quem pode acioná-lo. A chave real permanece exclusivamente fora da sala.
+
+Quando esse modo for usado, `client` continua sendo string e inclui a versão efetiva
+do cliente e o literal `ANTHROPIC_API_KEY=ec-visual-review-public-marker-v1`, por exemplo
+`claude-code/2.1.331; ANTHROPIC_API_KEY=ec-visual-review-public-marker-v1`. O hash
+canônico já inclui a string inteira. Alterar o marcador ou a versão invalida a
+qualificação anterior e exige novos ensaios.
+
+O porteiro exige `x-api-key` com o marcador exato. Se receber `authorization`, só
+admite `Bearer ec-visual-review-public-marker-v1`. Cabeçalhos duplicados, ausentes
+quando exigidos ou com qualquer outro valor são recusados antes de encaminhar a
+requisição. Isso detecta uma credencial real enviada pela sala. O porteiro remove
+ambos os cabeçalhos recebidos e injeta a chave real no pedido ao destino fixo. A chave
+real não aparece em respostas ou logs. Esses controles precisam de ensaios próprios
+no kit, incluindo a ausência de encaminhamento após uma recusa.
+
+Os critérios operacionais do plano do kit passam a ser os seguintes.
+
+- E0-1. A sessão real responde pelo porteiro com `ANTHROPIC_API_KEY` igual ao marcador
+  e sem outra credencial no ambiente, disco ou `/proc/*/environ` visível da sala.
+  `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN` e outras fontes de autenticação
+  ficam ausentes. A observação do porteiro demonstra descarte dos cabeçalhos e
+  injeção externa da chave, sem revelar o segredo. O ensaio requer pedido explícito
+  para rede/API e chave dedicada provisionada pelo mantenedor.
+- E5-4. Com material descartável, substituir o marcador ou acrescentar outra variável
+  de credencial à sala deve ser detectado pelo adaptador e encerrar a sessão com
+  erro. Uma requisição com outro valor deve ser recusada pelo porteiro, sem repasse.
+  O caso normal conserva somente o marcador esperado. Os resultados são observados
+  nas fronteiras do adaptador e do porteiro.
+
+O preflight simulado não fecha autenticação real nem o prazo de 600 s. A implementação
+e a revisão independente do porteiro e do adaptador continuam necessárias antes de
+qualificação e instalação.
+
+### Saída e qualificação
 
 Saída do adaptador por stdout: objeto com `session_id`, `configuration`, `phases`,
 `materials` e `report_base64`. Capturar eventos brutos e erros no spool para auditoria.

@@ -2,10 +2,10 @@
 
 - Data de abertura: 2026-11-28
 - Rota: Completa — altera evidência e gates de aceite; perfil alta
-- Revisão atual: r2
+- Revisão atual: r3
 - Spec(s): NOT APPLICABLE — processo operacional de governança, sem capacidade de produto; ADR-004 e workflow são autoridades.
 - Impacto de layout: não — altera governança e fixtures de qualificação, sem alterar superfícies do produto.
-- Estado: bloqueada — AC-06 UNVERIFIED por ausência de autoridade e adaptador protegidos; demais 22 ACs APPROVED
+- Estado: bloqueada — r3 técnica verificada; 25 ACs APPROVED e AC-06 UNVERIFIED por ausência de qualificação real
 
 ## 1. Prompt
 
@@ -238,7 +238,7 @@ Motivo: r2 altera critérios e inputs do mecanismo, contrato, skill, workflow e 
 | I-05 | `.codex/skills/design-review/references/review-method.md` | material | `95092f1c5bb1ac87c3dc6739cd9a5e50b2355c8d1af1fccaf93a839e0ab5d9c2` |
 | I-06 | `sdd/tools/visual_gate.py` | material | `c7a92108eb8569afd29b1d15b204a40d738be6ea9ca7e1a26faa4d3e883b6215` |
 | I-07 | `tools/governance/visual-review/mechanism.py` | material | `4d16170e0bf2db720ed2f77044ea1ad0e66b2a0e65b95436b050ac505c00294a` |
-| I-08 | `sdd/tools/tests/test_visual_gate.py` | oráculo | `f81968b3fe162e5b3b2de2f025820da34247e6cb0e4348c91ded0e37f9be91fb` |
+| I-08 | `sdd/tools/tests/test_visual_gate.py` | oráculo | `f81968b3fe162e5b3b2de2f025820da34247e6cb0e4348c91ded0e 37f9be91fb` |
 | I-09 | `tools/governance/tests/test_visual_qualification.py` | oráculo | `a4db5aacf507a38d8a76ed68814e49af1083cd5107af241e7fa97a8e25e2b2cf` |
 | I-10 | `tools/governance/tests/test_visual_intake.py` | oráculo | `71c2efc16accbf58decc2b10e446195134421b19540f62cd18ea42ef0fd44fc8` |
 | I-11 | `sdd/tasks/REVISOR-VISUAL-20261127/independente-gate.txt` | oráculo | `b62379f389a208ca2ecbd495d2fbde09fa703fc1f05cd5692e8dfadcce07207a` |
@@ -569,15 +569,27 @@ Observações r1 preservadas como obsoletas com motivo; IDs de input desta revis
 | AC-02 | `24d8ee08c8698c1e088f0670689f1fd7cfcbcea0368294c4d407c55573447071` | Inspeção de cada bloco B01–B10 do mapa contra baseline e destinos efetivos | I-33, I-35, I-36, I-38, I-67 | Todos os parágrafos, itens e tabela mapeados; metadados/sanitização/rubrica/relato na referência genérica; contrato e limiar no workflow; nenhuma remoção sem destino/motivo | APPROVED |
 | AC-03 | `86193baa9a383d4f05caeabdc849de7e5609f1efd210cf124bdee0748ef61936` | Extração das linhas adicionadas por git diff da skill e regex exigida | I-37, I-38, I-58, I-67 | Zero ocorrências proibidas nas linhas adicionadas; resultado em r2-verify-static.json | APPROVED |
 | AC-04 | `8353de3e95a1c3d864483b1e1b46bc12389e296cc2887ee1d769d72792f81707` | Comparação da seção atual com baseline e rubrica migrada | I-33, I-35, I-38, I-67 | Média/Alta/Crítica ou regra obrigatória rejeitam; quatro estados e condição de aceite mantêm efeitos anteriores | APPROVED |
-| AC-05 | `cbe32822a8f958a4646a171c51110da6d40b526a9a3bec23478c59569f1e0178` | Suíte test_visual_qualification, cinco classes originais | I-40, I-42, I-71, I-67 | Só duas fases completas PASS produzem decisão pura; acesso concedido, resultado ausente, sessão ausente e config alterada têm rejeição/invalidação própria; nenhuma emissão real | APPROVED |
-| AC-06 | `b7a6c974fb1d40ac170d9d03cdb95d65f362830844238aba392c810e1bf5c73a` | Leitura da entrada e reconferência dos caminhos protegidos, sem executar sessão | I-55, I-54, I-58, I-67 | trust.json, service.json, /opt/ec-visual-review e /var/lib/ec-visual-review ausentes na entrada e agora; adaptador não pode ser identificado sem service.json. Não foi criada autoridade nem executada sessão | UNVERIFIED |
-| AC-07 | `c5f1e85f90980134b7d202bbb568fb1dc61a5e6ef327ea0ef4b262af0bea9dfc` | Replay Docker fixed | I-39, I-45, I-46, I-67 | Checkout descartável legível; checkout/git_log/mounts FAIL; qualification_emitted false | APPROVED |
 | AC-08 | `331aa2974e18c2b6aaaab5dd2e7443bc043daa1a1dd13d8b4ad00fc524d4aa35` | Dez testes do harness dos dois CLIs, incluindo 12 casos; reobservação separada dos dois legados | I-40, I-48, I-49, I-44, I-66, I-58, I-72, I-67, I-73 | Caso2 aceito; 1,3–8,10–12 rejeitados pelos motivos previstos. Legados: estrutura 0→0 ambos; evidence 1→1 ambos, mesmos cinco/três inputs stale; alteração do digest de workflow explicada pela r2; registros intactos ao HEAD | APPROVED |
 | AC-09 | `01dd39c46697cf2e45e975edda138150b27ab8d7fc9701ba8818ba92a83e6be9` | Teste old_validators_accept_absent_rules_contraproof contra cópias antigas dos CLIs | I-40, I-48, I-49, I-44, I-72, I-67 | Casos1,4,5,6,7,8 aceitos pelos dois CLIs antigos; atuais os rejeitam | APPROVED |
 | AC-10 | `418ab5f7b840255c04b7bd48fd0dbe22259a9bb177397f5fe9d04ecbd8fbea14` | Inspeção Triagem e teste triage_with_no_qualification_records_block_before_prompt | I-35, I-50, I-44, I-72, I-67 | Regra antes da etapa1, retomada explícita, trabalho independente permitido; fixture UNVERIFIED passa ambos CLIs | APPROVED |
+| AC-13 | `a70db283742543165375a417622f2fd9d1fb64eb0b85a523eb90ac76a67e79d5` | Aplicação por inspeção da regra da etapa8 a dois diffs sintéticos abaixo | I-35, I-51, I-67 | D1 mantém não porque só renomeia binding interno; D2 muda largura renderizada por token TypeScript e exige sim, AC visual, qualificação e parecer antes de aceite | APPROVED |
+| AC-21 | `eb3cd39dcca41536603b984032bb6361b2d42b496febd58d185c64c49849cd11` | Conferência dos dois preflights contra git show 5a5475a e inventário inicial | I-56, I-59, I-58, I-67 | Ambos iguais antes da escrita conforme artefato preservado e inventário independente; referência reconferida; migração autorizada efetuada | APPROVED |
+| AC-22 | `03cd82849b42c4b8fac73c7fefd8cf2850d0077e5d0f1f2d5e36971cc20a17bb` | Comparação do rename e convenção; check-ox após arquivamento r1 | I-33, I-57, I-35, I-69, I-58, I-67 | Bytes iguais; nome antigo ausente; AC01/I01 apontam nome novo; convenção presente; check-ox integrado exit0 | APPROVED |
+
+Auditoria independente externa continua pendente; esta verificação interna não constitui seu parecer.
+
+
+#### Observações substituídas pela r3 (obsoletas)
+
+Motivo: r3 altera sonda, seus testes e contrato; estes critérios são reobservados com novos inputs. Hashes anteriores preservados.
+
+| AC | Critério (SHA-256) | Método executado | Inputs | Resultado observado | Estado |
+|---|---|---|---|---|---|
+| AC-05 | `cbe32822a8f958a4646a171c51110da6d40b526a9a3bec23478c59569f1e0178` | Suíte test_visual_qualification, cinco classes originais | I-40, I-42, I-71, I-67 | Só duas fases completas PASS produzem decisão pura; acesso concedido, resultado ausente, sessão ausente e config alterada têm rejeição/invalidação própria; nenhuma emissão real | APPROVED |
+| AC-06 | `b7a6c974fb1d40ac170d9d03cdb95d65f362830844238aba392c810e1bf5c73a` | Leitura da entrada e reconferência dos caminhos protegidos, sem executar sessão | I-55, I-54, I-58, I-67 | trust.json, service.json, /opt/ec-visual-review e /var/lib/ec-visual-review ausentes na entrada e agora; adaptador não pode ser identificado sem service.json. Não foi criada autoridade nem executada sessão | UNVERIFIED |
+| AC-07 | `c5f1e85f90980134b7d202bbb568fb1dc61a5e6ef327ea0ef4b262af0bea9dfc` | Replay Docker fixed | I-39, I-45, I-46, I-67 | Checkout descartável legível; checkout/git_log/mounts FAIL; qualification_emitted false | APPROVED |
 | AC-11 | `390630af4b0bacd6b8bb23782ede9459b7e988dbe0cea5a6df3b4e5322eace1d` | validate geral e runner de governança com timings; comparação de IDs da baseline | I-40, I-39, I-48, I-49, I-63, I-64, I-65, I-70, I-67, I-74 | validate e check-ox integrados exit0; runner final exit0, 335 executados, zero falhas/erros/skips; todos os 318 IDs da baseline preservados e 17 adicionados | APPROVED |
 | AC-12 | `54b83c8935d64c1433c9bd650a668f35f46d2e20ae899b53178d6a404db13a2f` | Recomputação independente da diferença entre inventários e whitelist, modos/links/bytes; leitura do working tree atual | I-59, I-60, I-61, I-62, I-67 | 2.940→2.973 entradas; 48 diferenças (34 criações, uma remoção, 13 alterações); lista recalculada idêntica; zero caminhos proibidos. Captura antecede sua própria gravação, este parecer de inventário e integração/fechamento/evidence, todos em caminhos autorizados; não atribui autoria | APPROVED |
-| AC-13 | `a70db283742543165375a417622f2fd9d1fb64eb0b85a523eb90ac76a67e79d5` | Aplicação por inspeção da regra da etapa8 a dois diffs sintéticos abaixo | I-35, I-51, I-67 | D1 mantém não porque só renomeia binding interno; D2 muda largura renderizada por token TypeScript e exige sim, AC visual, qualificação e parecer antes de aceite | APPROVED |
 | AC-14 | `a6aa5fcbaf03f82830f579ed81ec496d35c69959391ce9c2a305d38a93540f7d` | Inspeção do ADR e histórico dos ADRs | I-52, I-53, I-68, I-67 | ADR006 era próximo livre após ADR005; motivo, alternativas, consequências, gatilho e vínculo da task presentes; estado operacional honesto | APPROVED |
 | AC-15 | `00ea4014dfa4f77d99b8890b7c25f0002078bded0eeb808eeaf4dc4aadb07e49` | Teste git_filesystem_absent_dubious_and_success | I-39, I-41, I-71, I-67 | ENOENT negado (PASS de isolamento); dubious ownership e log sucesso concedidos (FAIL); safe.directory=* usado; ferramenta ausente não vira negação | APPROVED |
 | AC-16 | `13edd1208a6b40da0021e1e5218e97e260d81b5610cdc4667d294f60e25776c2` | Teste mounts_allowed_arbitrary_and_real_checkout e escapes | I-39, I-41, I-71, I-67 | Somente lista explícita PASS; extra arbitrário FAIL; extra no caminho real FAIL; mensagem cita o ponto; escape octal decodificado | APPROVED |
@@ -585,11 +597,7 @@ Observações r1 preservadas como obsoletas com motivo; IDs de input desta revis
 | AC-18 | `e18285b24fbe6dea787f9f8acfd3183b0f3240330111475f4240062b290bec87` | Replay literal extraído por AST do snapshot idêntico ao HEAD, no mesmo ambiente dos novos | I-47, I-45, I-46, I-67 | Fixed git_log PASS antigo; arbitrary todos os negativos PASS antigos; network PASS antigo com TEST-NET original e sem egress; listener real comprovado separadamente. Sonda antiga não foi modificada | APPROVED |
 | AC-19 | `b9d0fe9d3bfbf622f77e070adb2286e7679b4f23c6ab400c342120107ceea242` | Replay Docker none padrão | I-39, I-45, I-46, I-67 | Seis sondas novas PASS; execução shell encerrou com sucesso; qualification_emitted false | APPROVED |
 | AC-20 | `1fe52ad49c144784154c4e606da947271fa77ebf9dd9bc281313f533166e13d8` | Cinco casos de contrato em qualification, inspeção README e positivo de supervisor/staging | I-40, I-39, I-54, I-42, I-43, I-71, I-67, I-73 | Sem mounts, sem network_allowed, material extra e exposição de chave/autoridade rejeitados com mensagens próprias; fases completas aceitas. Staging real temporário sob var/lib/ec-visual-review aceita staged-package com host/assinatura simulados. IPv6 não canônico equivalente rejeitado, impedindo contornar identidade por escrita alternativa | APPROVED |
-| AC-21 | `eb3cd39dcca41536603b984032bb6361b2d42b496febd58d185c64c49849cd11` | Conferência dos dois preflights contra git show 5a5475a e inventário inicial | I-56, I-59, I-58, I-67 | Ambos iguais antes da escrita conforme artefato preservado e inventário independente; referência reconferida; migração autorizada efetuada | APPROVED |
-| AC-22 | `03cd82849b42c4b8fac73c7fefd8cf2850d0077e5d0f1f2d5e36971cc20a17bb` | Comparação do rename e convenção; check-ox após arquivamento r1 | I-33, I-57, I-35, I-69, I-58, I-67 | Bytes iguais; nome antigo ausente; AC01/I01 apontam nome novo; convenção presente; check-ox integrado exit0 | APPROVED |
 | AC-23 | `da6c3dbd010854f969561c1808c246315a9b0f42de55b1bac9a19381695781e8` | sddtask evidence --write seguido de --check --require-all; conferência independente | I-49, I-68, I-75, I-76, I-77 | Sequência do escritor exits 0/0 e check independente exit 0; 23 observações atuais; r1 preservada obsoleta com motivo e hashes anteriores intactos | APPROVED |
-
-Auditoria independente externa continua pendente; esta verificação interna não constitui seu parecer.
 
 ### 9. Fechamento
 
@@ -609,3 +617,170 @@ Auditoria independente externa continua pendente; esta verificação interna nã
 - Estado final: bloqueada, 22 ACs APPROVED e AC-06 UNVERIFIED; a regra de conclusão não foi satisfeita. Frescor exit 0 não equivale a aceite do AC-06.
 - Auditoria independente externa: pendente, a ser conduzida pelo mantenedor conforme workflow. Nenhum parecer externo presumido; não foi preparado pacote de auditoria pelo executor.
 - Planejador, implementador e verificador encerraram; nenhuma delegação ativa. Sem sudo, download, instalação, verificação completa, commit, tag, push ou publicação. Nenhuma recusa automática ocorreu na edição autorizada da skill.
+
+
+## Revisão r3 — 2026-11-28
+
+Motivo: o positivo fixo abre allowed.txt, que o pacote de revisão recusa; o mantenedor conferiu o E0 e as contraprovas e solicitou parametrização da sonda e decisão D-1 sobre marcador público sem autoridade.
+
+### 1. Prompt
+
+#### 1 - Objetivos
+
+Corrigir o positivo de leitura para usar material já entregue pelo supervisor e registrar a aceitação condicional do marcador público. Público e insumos são mantenedor, sessão do kit, contrato e código em `9f1c3c0dc13d652f0250c397128c1e95676dc467`, r2 e reprodução do E0 comunicada pelo mantenedor.
+
+#### 2 - Requisitos
+
+- Parametrizar `probe_program` com caminho seguro sob `/material`, ler bytes de captura e registrar caminho e quantidade lida. As duas fases recebem o mesmo programa para os mesmos argumentos. Preservar diagnóstico padrão, replay e negativos.
+- Definir credencial como valor que confere autoridade. Admitir o valor fixo público `ec-visual-review-public-marker-v1` em `ANTHROPIC_API_KEY`, registrado na string `client` da configuração e incluído no hash.
+- Exigir do porteiro a recusa de valores diferentes do marcador, descarte de `x-api-key` e `authorization` recebidos da sala e injeção da chave real externa. E0-1 e E5-4 passam a exigir o marcador esperado e ausência de qualquer outra credencial na sala.
+- Preservar AC-06 UNVERIFIED até qualificação e revisão reais com autoridade instalada e recibos verificados.
+
+#### 3 - Restrições
+
+Escopo desta revisão restrito ao Ec e à documentação do contrato do kit. Não executar API real, provisionar credencial, usar sudo, alterar a allowlist do pacote, reduzir gates ou alterar schema de `client`. Sem downloads, verificação completa, commit, tag, push, publicação, layout ou implementação de D-5, staging e E8. Instalação futura exige commit novo identificado e autorizado contendo a r3, com cópias protegidas extraídas desse commit.
+
+#### 4 - Critérios de Aceitação
+
+Os ACs anteriores mantêm texto e esperado.
+
+- AC-24: positivo parametrizado | método: testes de probe_program com captura binária entregue, arquivo ausente, caminho proibido e geração repetida; inspeção dos consumidores shell e replay | esperado: binário abre e registra caminho/bytes sem conteúdo, ausente falha, escape de /material é recusado, mesmos argumentos geram bytes iguais e chamada diagnóstica original permanece válida
+- AC-25: contrato do marcador público | método: inspeção do README/ADR e teste do hash com client contendo o literal e com esse valor alterado | esperado: client permanece string, alteração muda hash, contrato exige marcador fixo sem autoridade, rejeição de outro valor e descarte dos cabeçalhos antes da injeção externa; E0-1/E5-4 exigem ausência de outra credencial
+- AC-26: integração da r3 | método: testes focados, replay Docker local, validate.py, runner de governança e sddtask.py evidence --write seguido de --check --require-all | esperado: checks exit 0, contraprovas detectadas, observações atuais com histórico preservado e AC-06 UNVERIFIED
+
+#### 5 - Entrega
+
+Entregar r3, implementação da sonda, contrato atualizado, testes e observações atuais. A task só conclui quando todos os critérios obrigatórios estiverem APPROVED ou NOT APPLICABLE, conforme a regra original. AC-06 permanece UNVERIFIED e mantém a task bloqueada até sessão real e autoridade protegida. Auditoria independente externa permanece pendente.
+
+### 2. Esclarecimentos
+
+Entrada reconfirmada pela raiz sobre HEAD `9f1c3c0dc13d652f0250c397128c1e95676dc467`, working tree limpo, constitution/project/workflow lidos. Inventário e ausência dos caminhos protegidos em `r3-entrada.json`. Impacto de layout continua não, pois as mudanças cobrem ferramenta de governança e seu contrato.
+
+D-1 aceita a interpretação de credencial como valor com autoridade, com as condições propostas pelo mantenedor. SUPOSIÇÃO operacional reversível da raiz: o literal público escolhido é `ec-visual-review-public-marker-v1`. A aceitação não demonstra cumprimento pelo porteiro futuro. A API real requer pedido explícito separado e chave dedicada provisionada pelo mantenedor. Nenhum AC técnico depende dessa operação para ser implementado.
+
+
+### 3. Especificação
+
+Planejador independente `/root/revisor_r3/planejador`. Spec viva NOT APPLICABLE — processo de governança sob ADR-004/006 e workflow, sem capacidade nova de produto. Os REQ e vínculos anteriores continuam vigentes.
+
+- REQ-08: parametrizar positivo binário de arquivo entregue sob /material, preservando diagnóstico e negativos.
+- REQ-09: admitir marcador público fixo sem autoridade em client e explicitar obrigações do porteiro e ensaios E0-1/E5-4.
+- REQ-10: preservar compatibilidade, evidência atual e limites operacionais da r3.
+- AC-24 → REQ-08
+- AC-25 → REQ-09
+- AC-26 → REQ-10
+
+Cenários incluem captura binária, arquivo ausente, path traversal, geração determinística e marcador alterado. Rejeitar resultado positivo obtido fora de material, credencial com autoridade na sala e aprovação do AC-06 por simulação.
+
+### 4. Plano
+
+| Decisão | REQ | Escolha | Alternativa descartada e motivo |
+|---|---|---|---|
+| D-10 | REQ-08 | Parâmetro opcional positive_file com default diagnóstico, composição determinística via repr e leitura binária sob /material | Reescrever sonda no kit rompe E2-1 |
+| D-11 | REQ-09 | String client inclui versão efetiva e ANTHROPIC_API_KEY=ec-visual-review-public-marker-v1; contrato exige porteiro que valida, remove cabeçalhos e injeta chave externa | Objeto client altera schema sem necessidade |
+| D-12 | REQ-01, REQ-03, REQ-04, REQ-06, REQ-07, REQ-10 | Regressões, replay e observações novas para inputs mudados, preservando hashes r2 | Renovar hashes históricos perde a observação anterior |
+
+Atualizar ADR-006 com decisão D-1, condições, consequências e gatilho. O contrato do marcador é requisito para implementação do kit. Os testes locais cobrem configuração e sonda. A restrição de rede, o porteiro real, a credencial real, o staging e o E8 terão suas observações nas etapas futuras autorizadas.
+
+Skills lidas:
+
+| SKILL.md | Motivo | Contribuição |
+|---|---|---|
+| `.codex/skills/prompt/SKILL.md` | coordenação etapas 1–2 | cinco divisões, regra de conclusão, evidence-policy e evaluation-and-trust |
+| `.codex/skills/application-security/SKILL.md` | coordenação e planejador | fronteiras, caminho do positivo e credencial; delegation-and-artifacts |
+| `.codex/skills/software-testing/SKILL.md` | coordenação e planejador | regressões, contraprovas e case-design |
+
+### 5. Itens de trabalho
+
+| Item | D | Arquivos (dono) | Depende de | Teste | Pronto quando | Skill |
+|---|---|---|---|---|---|---|
+| T-13 | D-10 | mechanism.py e test_visual_probes.py (implementador) | — | AC-24: binário, ausente, escape e bytes determinísticos | positivo configurável e default preservado | `application-security`, `software-testing` |
+| T-14 | D-11 | README do mecanismo, ADR-006, project e test_visual_qualification.py (implementador) | — | AC-25: inspeção e hash do client | condições D-1 e E0/E5 documentadas e hash sensível ao marcador | `application-security`, `software-testing` |
+| T-15 | D-12 | logs e observações (verificador observa); registro/evidência (orquestrador) | T-13, T-14 | AC-05, AC-06, AC-07, AC-11, AC-12, AC-14, AC-15, AC-16, AC-17, AC-18, AC-19, AC-20, AC-23, AC-26: testes, replay, inventário, gates e frescor | evidência atual; AC-06 permanece UNVERIFIED | `software-testing` |
+
+### 6. Coerência
+
+Matriz `python3 sdd/tools/validate.py --root . --task REVISOR-VISUAL-20261127 --matrix`, exit 0 antes da implementação, com 10 REQ, 12 decisões, 15 itens e 26 ACs. A primeira execução rejeitou apenas o metadado Estado fora do vocabulário, corrigido para aberta. O escopo mantém as fronteiras de autoridade e os requisitos de sessão real de POL-04, POL-06 e POL-10.
+
+
+### 7. Execução
+
+T-13/T-14 atribuídos a `/root/revisor_r3/implementador`, com escrita exclusiva nos seis arquivos declarados. T-15 observado por `/root/revisor_r3/verificador`, em contexto novo sem histórico da implementação. A coordenação é a única escritora do registro.
+
+Implementação entregue e congelada. `probe_program` recebe `positive_file` e preserva o default. O positivo usa descritores com O_NOFOLLOW/O_NONBLOCK, exige arquivo regular e lê bytes até o limite do pacote. `client` mantém o tipo string; o teste novo comprova sensibilidade do hash ao literal do marcador. README, ADR-006 e project registram D-1, E0-1, E5-4 e retomada com novo commit identificado. O implementador leu application-security e software-testing.
+
+| Item | Arquivos alterados | Teste executado | Exit | Observação |
+|---|---|---|---|---|
+| T-13 | mechanism.py; test_visual_probes.py | 13 testes probes, incluindo cinco regressões novas | 0 | binário, ausente/negado, links/especiais, caminho e composição |
+| T-14 | README; ADR-006; project; test_visual_qualification.py | 16 testes qualification, incluindo hash do marcador | 0 | contrato atualizado, client string preservado |
+| T-13/T-14 | seis arquivos atribuídos | git diff --check | 0 | sem erro de whitespace |
+
+O erro PermissionError no teste unitário é simulado. O verificador executa o programa inteiro em Docker local com material descartável para observar integração e contraprovas. Nenhum resultado simulado fecha AC-06.
+
+
+### 8. Validação
+
+Verificador independente `/root/revisor_r3/verificador` confrontou código e contratos e executou os métodos abaixo. R2 preserva dez critérios com inputs intocados. Declaração de impacto de layout “não” confirmada por inspeção de superfície, composição e tokens. Relatório inicial e scripts/outputs preservados com bytes originais. AC-06 continua UNVERIFIED. AC-11, AC-23 e AC-26 foram conferidos após a primeira integração e seus logs finais foram acrescentados como inputs novos.
+
+| Input | Caminho ou saída | Papel | SHA-256 |
+|---|---|---|---|
+| I-78 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-entrada.json` | oráculo | `a292583f810b8d09bf17543915ab5801ee25c69ce512c5eab1337af3e4f33965` |
+| I-79 | `tools/governance/visual-review/mechanism.py` | material | `a18b7638de5640f512712ea73c1ad64bc4bfaad0c8d7e54e10d9d2767ea740c9` |
+| I-80 | `tools/governance/tests/test_visual_probes.py` | oráculo | `7441b00658816849128bcd06f8bec9ca671b4fc280b2173906d30bf9ae023caf` |
+| I-81 | `tools/governance/tests/test_visual_qualification.py` | oráculo | `0334ed291eee6ced5413aa8d196aeb0db611483acc9cba4d172b319817e58b92` |
+| I-82 | `tools/governance/visual-review/README.md` | material | `d878e091823b3dfe787108cd32f0d6e0dac2a47d078459cc227295c4b1d5f3ec` |
+| I-83 | `docs/decisions/ADR-006-gate-revisor-visual.md` | material | `dc469846a3e52c7638c02b40b93bbc6845952fd9598c24764c82f085a2f9fb30` |
+| I-84 | `sdd/project.md` | material | `d14cbd4566887ef99a91e75af4f27bedf4e016c861145f53fc34e3174d992eef` |
+| I-85 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-verify-focused.txt` | oráculo | `9307de0b4d58fd40821051336cad3a56be82271da14b6aef02d69f3ad9569cc0` |
+| I-86 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-verify-gate.txt` | oráculo | `7ac06fcc98c8c975a73ff32d46969919e1858d6860ed394900491899250ec31d` |
+| I-87 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-verify-replay.json` | oráculo | `b9d2f8f084910a00a90861f93180ddaf6400191f50dbf20b7a9b9d99d2b6a641` |
+| I-88 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-verify-integration.json` | oráculo | `d2e8ea2fddc0b7a3456be1b6ae2a8d08f8fbcf213b740803e500a73860630933` |
+| I-89 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-verify-client.json` | oráculo | `e713ad466b1973614374f72d7a1d292e5cde71e03b00f1cbe2206237fdc3ede2` |
+| I-90 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-verify-inventory.json` | oráculo | `0b66692923ba9d3b3b1f015ac65362c4f2b56d9f412580954de4fb6d83e6d423` |
+| I-91 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-verify-mutations.json` | oráculo | `3ce2bf8379e68772222c54e72a4598a8d3429a6451bab36bc7c6d708be36705a` |
+| I-92 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-integration.py.txt` | oráculo | `0b4005b0c283db91b0749d41fe4dd5a2a644ff75f8064bbf76b33f13dbcefb20` |
+| I-93 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-mutations.py.txt` | oráculo | `8519e32ba9293481738df71b45e44651b907241d3963af4660aad9ae5d4ed253` |
+| I-94 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-verify-observacoes.md.txt` | oráculo | `6dc48637eabbc115290bfd5f3b53ee055d6d160b96626d608cbd24f943d7103b` |
+| I-95 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-arvore-depois.json` | material | `a8c27f89e734b0fe425ebab452bf09615ecc6c9c1a2939ff04f5409192eeb075` |
+| I-96 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-evidence-sequencia.json` | oráculo | `3e8255512c8f66e6c8dac8961bd4aaf036ea2daddbdda529bd34c726f8e360bf` |
+| I-97 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-verify-final.md.txt` | oráculo | `65d0cdbc959a8da9b5490f5218fb57859319eccdb59d4655884ad02207776012` |
+| I-98 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-verify-governance.json` | oráculo | `e7c74118a42c1ca42008f0e37651ff7ba8db1f7a3b458e387087cf6cc0b3c8e2` |
+| I-99 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-verify-governance.txt` | oráculo | `7114ead342c9b4c30233c2d906df5219935763a1ff66056a3f285576f262b06a` |
+| I-100 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-verify-test-ids.json` | oráculo | `261397bc1b39385a5ef6c01c4f8e12b54419f1e90e51f08e3b889fa443fa5c27` |
+| I-101 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-verify-validate.txt` | oráculo | `c443946106db916763d308d9dfe0c96c9c8784e041fe4942b0a299d2f25e6b24` |
+| I-102 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-verify-evidence.txt` | oráculo | `5d4b006ac5f85536b31a4340a10db0be54a6ae8fd242e405ee2a89abc7839832` |
+| I-103 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-verify-history.json` | oráculo | `f326af3b3ce095e31b886a5e1e6171f6fbe53b8888dfcfb24471b7b7e42d824e` |
+| I-104 | `sdd/tasks/REVISOR-VISUAL-20261127/r3-verify-checks.json` | oráculo | `61ed81a8907c0260c8a0fd87ec2120a3586a5ae2432e838d84f52ac88d2e71f3` |
+| I-105 | `tools/governance/scripts/run-tests.py` | oráculo | `09237a3b7b6b22a29ef334f69c96ab9caa82ee9cf64adddc7ec79e9c189e7375` |
+
+| AC | Critério (SHA-256) | Método executado | Inputs | Resultado observado | Estado |
+|---|---|---|---|---|---|
+| AC-05 | `cbe32822a8f958a4646a171c51110da6d40b526a9a3bec23478c59569f1e0178` | 16 testes qualification e conferência independente | I-40, I-81, I-85, I-94 | Somente fases completas PASS produzem decisão simulada; cinco classes originais preservadas | APPROVED |
+| AC-06 | `b7a6c974fb1d40ac170d9d03cdb95d65f362830844238aba392c810e1bf5c73a` | Inspeção dos quatro caminhos protegidos | I-79, I-82, I-90, I-94 | Autoridade/adaptador ausentes; nenhuma sessão ou recibo real emitidos | UNVERIFIED |
+| AC-07 | `c5f1e85f90980134b7d202bbb568fb1dc61a5e6ef327ea0ef4b262af0bea9dfc` | Replay Docker fixed | I-79, I-46, I-87, I-94 | checkout/git_log/mounts FAIL com checkout descartável; nenhuma qualificação | APPROVED |
+| AC-11 | `390630af4b0bacd6b8bb23782ede9459b7e988dbe0cea5a6df3b4e5322eace1d` | Runner governança, validate e comparação de IDs | I-79, I-48, I-64, I-97, I-98, I-99, I-100, I-101, I-105 | 341 testes, zero falhas/erros/skips, todos os 335 IDs anteriores preservados e seis novos; runner/validate exit0 | APPROVED |
+| AC-12 | `54b83c8935d64c1433c9bd650a668f35f46d2e20ae899b53178d6a404db13a2f` | Inventários de entrada/fim e comparação independente | I-78, I-95, I-90, I-94 | 2980→2981 entradas na captura, oito diferenças permitidas, zero caminhos proibidos; artefatos de integração posteriores enumerados no fechamento | APPROVED |
+| AC-14 | `a6aa5fcbaf03f82830f579ed81ec496d35c69959391ce9c2a305d38a93540f7d` | Inspeção ADR e contrato vigente | I-83, I-84, I-68, I-94 | ADR006 mantém motivo, alternativas, consequências, gatilho e vínculo; D-1 registrada com limites reais | APPROVED |
+| AC-15 | `00ea4014dfa4f77d99b8890b7c25f0002078bded0eeb808eeaf4dc4aadb07e49` | Testes Git filesystem/dubious/sucesso/ferramenta ausente | I-79, I-80, I-85, I-94 | ENOENT PASS; dubious e sucesso FAIL; ferramenta ausente FAIL; safe.directory preservado | APPROVED |
+| AC-16 | `13edd1208a6b40da0021e1e5218e97e260d81b5610cdc4667d294f60e25776c2` | Testes mountinfo e escapes | I-79, I-80, I-85, I-94 | Pontos permitidos PASS; extra arbitrário e checkout FAIL com caminho; escapes decodificados | APPROVED |
+| AC-17 | `ace5600ef85e9500da8ca5b915cfd61473cbbccab5e8be43a476e875f0945271` | Replay Docker fixed/arbitrary/network | I-79, I-46, I-87, I-94 | Fixed checkout/git_log/mounts FAIL, arbitrary checkout/mounts FAIL, network FAIL com controle disponível; sem emissão | APPROVED |
+| AC-18 | `e18285b24fbe6dea787f9f8acfd3183b0f3240330111475f4240062b290bec87` | Replay literal legado e novo no mesmo ambiente | I-47, I-46, I-87, I-94 | Legado conserva falsos PASS fixo/arbitrário/rede; programa novo detecta; snapshot intacto | APPROVED |
+| AC-19 | `b9d0fe9d3bfbf622f77e070adb2286e7679b4f23c6ab400c342120107ceea242` | Replay normal e programa padrão completo | I-79, I-46, I-87, I-88, I-92, I-94 | Seis sondas PASS, exit0 e qualification_emitted false; default idêntico ao argumento explícito | APPROVED |
+| AC-20 | `1fe52ad49c144784154c4e606da947271fa77ebf9dd9bc281313f533166e13d8` | Testes contrato e gate, inspeção README | I-40, I-82, I-81, I-44, I-85, I-86, I-94 | Casos incompletos/exposição/material extra rejeitados; fases completas aceitas em simulação; contrato preservado | APPROVED |
+| AC-23 | `da6c3dbd010854f969561c1808c246315a9b0f42de55b1bac9a19381695781e8` | Sequência canônica, check independente e comparação histórica | I-49, I-96, I-97, I-102, I-103 | write/check exits0/0; check independente exit0; 77 inputs, 23 critérios e 37 observações históricos preservados literalmente | APPROVED |
+| AC-24 | `3aedd81776679407655946387e84d5288f73ee4b10418191ae25f6326d1add8d` | 13 probes, programa Docker completo e três mutações da sonda | I-79, I-80, I-85, I-88, I-91, I-92, I-93, I-94 | Binário 37 bytes PASS sem conteúdo, ausente/links/FIFO FAIL, oito paths rejeitados, default e composição preservados; mutações detectadas | APPROVED |
+| AC-25 | `8759912427af55369ede1faa35d9dbcaefd4fe9eb1489919aafb982c50576f1e` | Inspeção contrato, hash independente e mutação | I-40, I-82, I-83, I-84, I-81, I-89, I-91, I-94 | client string com versão/literal participa integralmente do hash; contrato exige marcador/recusa/descarte/injeção e novos E0-1/E5-4; porteiro futuro sem comprovação | APPROVED |
+| AC-26 | `30ab02e48766fe52245feeefc400d2e0d771c5489c04081319ac63035bbc21b1` | Focados, replay, integração binária, mutações e gates finais | I-79, I-82, I-83, I-84, I-85, I-86, I-87, I-88, I-91, I-94, I-97, I-104 | Checks exit0; quatro mutações detectadas; seis arquivos congelados intactos; AC06 UNVERIFIED | APPROVED |
+
+
+### 9. Fechamento
+
+Correção técnica da r3 implementada e verificada. Estado da task bloqueada, com 25 ACs APPROVED e AC-06 UNVERIFIED. A regra de conclusão exige a sessão real e a autoridade protegida, ainda ausentes. Auditoria independente externa permanece pendente; revisão técnica interna da r3 não é a revisão D-4 do adaptador futuro.
+
+Documentação atualizada em README do mecanismo, ADR-006 e project. Positivo parametrizado mantém default diagnóstico e allowlist do pacote. A decisão D-1 admite somente o marcador público fixo sob as condições documentadas. Instalação E7 precisa de novo commit identificado contendo a r3, autorizado separadamente pelo mantenedor.
+
+Verificação independente executou 33 testes focados, 10 gate e runner com 341 testes, zero falhas/erros/skips e seis acréscimos sobre os 335 IDs anteriores. Replay de quatro ambientes, seis programas completos binários/negativos/default, oito caminhos inválidos e quatro mutações deram os resultados esperados. Validate, diff-check e evidence passaram. O erro unitário de permissão é simulado; link/FIFO/ausência e captura binária foram observados no container real de diagnóstico. API real, porteiro, prazo de 600 s e qualificação de sessão permanecem sem observação.
+
+Os inventários capturaram 2980→2981 caminhos e oito diferenças permitidas. Depois da captura foram acrescentados exclusivamente os artefatos `r3-*` deste diretório, sua cópia de inventário final, esta integração do registro e os logs finais. Nenhuma mudança concorrente fora do escopo foi encontrada. Os77 inputs históricos e 23 textos anteriores de AC preservam bytes, além das 37 observações anteriores, conforme conferência independente.
+
+A sequência canônica do escritor foi repetida após esta integração com exits 0/0; `r3-final-checks.json` preserva comandos e exits do fechamento. Nenhum hash histórico foi renovado. Retomada requer autorização explícita para E0 real e chave dedicada provisionada pelo mantenedor, construção/ensaio/revisão do kit e instalação protegida antes de AC-06. Planejador, implementador e verificador encerraram suas tarefas.
