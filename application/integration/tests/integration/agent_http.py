@@ -45,9 +45,9 @@ def main():
             h.sql(
                 "SELECT string_agg(version::text,',' ORDER BY version) FROM ec_migrations"
             ).stdout.strip()
-            == "1,2,3"
+            == "1,2,3,4,5"
         )
-        print("PASS migration banco v2 -> v3", flush=True)
+        print("PASS migration banco v2 -> v5", flush=True)
         with tempfile.TemporaryDirectory(prefix="ec-agent-", dir=h.temporary_parent()) as tmp:
             tmp = Path(tmp)
             repo = tmp / "source"

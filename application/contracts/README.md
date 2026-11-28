@@ -9,3 +9,9 @@ workspace Server para usar seus checks e lock, sem um terceiro workspace. Ver [A
 Não editar saídas geradas: ficam apenas no OUT_DIR do Cargo. JSON aqui descreve
 um protocolo; o YAML continua a configuração desejada canônica. Mudanças de
 contrato exigem revisar compatibilidade e os consumidores já implantados.
+
+O descritor também fornece limites da entrada com senha: mínimo de 15 caracteres,
+máximo de 1024 bytes, corpo HTTP até 8192 bytes e budgets de tentativas. O novo
+`POST /api/v1/session` recebe exatamente `{login,password}` e retorna
+`{token,identity,expires}`. GET/DELETE Bearer permanecem compatíveis; a UI deixa
+de solicitar token manual. Login corresponde ao nome canônico da identidade.

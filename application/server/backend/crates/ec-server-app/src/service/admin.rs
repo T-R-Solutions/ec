@@ -2,7 +2,11 @@ use super::http::serve;
 use super::{AnyError, connect, name, random};
 use ec_server_orchestration as orchestration;
 use postgres::Client;
-use std::{fs::OpenOptions, io::Write, os::unix::fs::OpenOptionsExt};
+use std::{
+    fs::OpenOptions,
+    io::{IsTerminal, Read, Write},
+    os::unix::fs::OpenOptionsExt,
+};
 /// Administrative commands require trusted local database access; none are HTTP routes.
 pub fn run() -> Result<(), AnyError> {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -32,8 +36,38 @@ pub fn run() -> Result<(), AnyError> {
             {
                 tx.batch_execute(include_str!("../../../../migrations/003_results.sql"))?;
             }
+            if tx
+                .query_opt("SELECT version FROM ec_migrations WHERE version=4", &[])?
+                .is_none()
+            {
+                tx.batch_execute(include_str!(
+                    "../../../../migrations/004_password_login.sql"
+                ))?;
+            }
+            if tx
+                .query_opt("SELECT version FROM ec_migrations WHERE version=5", &[])?
+                .is_none()
+            {
+                tx.batch_execute(include_str!(
+                    "../../../../migrations/005_project_activity.sql"
+                ))?;
+            }
             tx.commit()?;
         }
+        Some("set-project-active") if args.len() == 3 => {
+            if !name(&args[1]) {
+                return Err("Projeto inválido".into());
+            }
+            let active = args[2].parse::<bool>()?;
+            if client.execute(
+                "UPDATE projects SET active=$2 WHERE name=$1",
+                &[&args[1], &active],
+            )? != 1
+            {
+                return Err("Projeto ausente".into());
+            }
+        }
+        Some("set-password") if args.len() == 2 => set_password(&mut client, &args[1])?,
         Some("provision") if args.len() == 6 => provision(&mut client, &args)?,
         Some("provision-agent") if args.len() == 4 => {
             if !name(&args[1]) || !name(&args[2]) {
@@ -72,6 +106,44 @@ pub fn run() -> Result<(), AnyError> {
         }
         _ => return Err("Argumentos inválidos; consulte docs/development/publication.md".into()),
     }
+    Ok(())
+}
+fn set_password(client: &mut Client, identity: &str) -> Result<(), AnyError> {
+    if !name(identity) || std::io::stdin().is_terminal() {
+        return Err("Senha exige stdin privado e identidade válida".into());
+    }
+    let mut input = String::new();
+    std::io::stdin()
+        .take(ec_contracts::PASSWORD_MAX_BYTES as u64 + 3)
+        .read_to_string(&mut input)?;
+    // Accept the single line terminator of an administrator-owned input file;
+    // spaces and all other password bytes remain significant.
+    if input.ends_with('\n') {
+        input.pop();
+        if input.ends_with('\r') {
+            input.pop();
+        }
+    }
+    let encoded = ec_server_access::hash_password(&input)?;
+    let mut tx = client.transaction()?;
+    if tx
+        .query_opt(
+            "SELECT name FROM identities WHERE name=$1 FOR KEY SHARE",
+            &[&identity],
+        )?
+        .is_none()
+    {
+        return Err("Identidade ausente".into());
+    }
+    tx.execute(
+        "INSERT INTO password_credentials(identity,password_hash) VALUES($1,$2) ON CONFLICT(identity) DO UPDATE SET password_hash=EXCLUDED.password_hash",
+        &[&identity, &encoded],
+    )?;
+    tx.execute(
+        "UPDATE sessions SET revoked=true WHERE identity=$1",
+        &[&identity],
+    )?;
+    tx.commit()?;
     Ok(())
 }
 fn provision(client: &mut Client, args: &[String]) -> Result<(), AnyError> {

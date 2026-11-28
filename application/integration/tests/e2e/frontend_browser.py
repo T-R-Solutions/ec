@@ -2,8 +2,8 @@
 
 A reconstrução do frontend retirou editor, execução e demonstrações da UI.
 Esses contratos de domínio continuam nos harnesses HTTP de integração; esta
-jornada observa somente os controles de sessão realmente expostos pela tela.
-Sem tokens em traces, URLs, resultados ou screenshots.
+jornada observa sessão e home de projetos autorizados realmente expostos pela tela.
+Sem credenciais em traces, URLs, resultados ou screenshots.
 """
 
 import base64
@@ -52,6 +52,7 @@ def main(engine):
             for actor, project, role in [
                 ("admin", "ec", "admin"),
                 ("viewer", "ec", "viewer"),
+                ("archive-owner", "archived", "admin"),
                 ("foreign", "other", "admin"),
                 ("expired", "ec", "viewer"),
                 ("revoked", "ec", "viewer"),
@@ -59,6 +60,8 @@ def main(engine):
                 path = tmp / actor
                 h.cli("provision", actor, project, role, str(path), "local")
                 tokens[actor] = path.read_text()
+            h.sql("INSERT INTO grants(project, identity, role) VALUES ('archived', 'admin', 'admin')")
+            h.cli("set-project-active", "archived", "false")
             h.sql("UPDATE sessions SET expires=clock_timestamp()-interval '1 second' WHERE identity='expired'")
             h.cli("revoke", "revoked")
             server = h.start()
@@ -75,14 +78,21 @@ def main(engine):
             assert h.snapshot() == before
             passed("HTTP real rejeita sessão ausente/inválida/expirada/revogada e mantém escopo de projeto sem publicação")
 
+            passwords = {actor: "fixture-password-for-" + actor for actor in tokens}
+            for actor, password in passwords.items():
+                subprocess.run(
+                    [str(h.BIN), "set-password", actor], env=h.ENV,
+                    input=password + "\n", text=True, capture_output=True, check=True,
+                )
+
             browser = cleanup.enter_context(Browser(engine))
             browser.viewport(1440, 1000)
             browser.navigate(FRONTEND_URL)
-            browser.wait("return !!document.querySelector('#session-token')")
+            browser.wait("return !!document.querySelector('#login')")
 
             def screenshot(name):
-                # O campo é esvaziado antes do request; nunca capturar credencial digitada.
-                assert browser.js("return !document.querySelector('#session-token')?.value")
+                # A senha é esvaziada antes do request; nunca capturar segredo digitado.
+                assert browser.js("return !document.querySelector('#password')?.value")
                 viewports[name] = browser.js(
                     "return {width:innerWidth,height:innerHeight,dpr:devicePixelRatio}"
                 )
@@ -94,68 +104,96 @@ def main(engine):
                     !location.search && !location.hash &&
                     !document.body.innerText.includes(arguments[0]) &&
                     !document.documentElement.outerHTML.includes(arguments[0])""",
-                    tokens["admin"],
+                    passwords["admin"],
                 )
 
             def login(actor):
-                browser.input("#session-token", tokens[actor])
+                browser.input("#login", actor)
+                browser.input("#password", passwords[actor])
                 browser.key("Enter")
-                browser.wait("return document.querySelector('h1')?.textContent==='Sessão verificada'")
+                browser.wait("return document.querySelector('h1')?.textContent==='Projetos'")
+                browser.wait("return document.activeElement.textContent==='Projetos'")
+                browser.wait("return !!document.querySelector('#active-heading')")
+                browser.click('Opções do usuário')
                 assert browser.js(
                     "return Array.from(document.querySelectorAll('dd')).some(e=>e.textContent===arguments[0])",
                     actor,
                 )
-                browser.wait("return document.activeElement.id==='session-title'")
-                assert not browser.js("return !!document.querySelector('#session-token')")
+                assert not browser.js("return !!document.querySelector('#login')")
 
-            assert browser.js("return document.activeElement.id==='session-token'")
-            assert not browser.js("return !!document.querySelector('nav, aside, .shell')")
+            assert browser.js("return document.activeElement.id==='login'")
+            assert not browser.js("return !!document.querySelector('nav, .shell')")
             screenshot("login-desktop.png")
-            browser.click("Verificar sessão")
-            browser.wait("return document.body.innerText.includes('Informe o token de sessão')")
-            assert browser.js("return document.activeElement.id==='session-token'")
+            browser.click("Entrar")
+            browser.wait("return document.body.innerText.includes('Informe seu usuário')")
+            assert browser.js("return document.activeElement.id==='login'")
             passed("Formulário vazio mantém foco e rejeita envio antes de autenticar")
 
-            for actor in (None, "expired", "revoked"):
-                browser.input("#session-token", tokens[actor] if actor else "invalid-session")
+            for actor in ("unknown-user", "admin"):
+                browser.input("#login", actor)
+                browser.input("#password", "incorrect-fixture-password")
                 browser.key("Enter")
-                browser.wait("return document.body.innerText.includes('Sessão recusada ou expirada')")
-                assert browser.js("return document.activeElement.id==='session-token'")
-                assert browser.js("return document.querySelector('#session-token').value===''")
+                browser.wait("return document.body.innerText.includes('Usuário ou senha incorretos')")
+                assert browser.js("return document.activeElement.id==='password'")
+                assert browser.js("return document.querySelector('#password').value===''")
                 assert not browser.js("return !!document.querySelector('.session-confirmation')")
             screenshot("login-refused.png")
             assert h.snapshot() == before
-            passed("Navegador recebe 401 real para token inválido/expirado/revogado, limpa campo e permite tentar novamente")
+            passed("Navegador recebe recusa genérica para usuário desconhecido/senha incorreta, limpa senha e permite nova tentativa")
 
             login("admin")
-            assert session["expires"] in browser.text()
+            assert browser.js("return !!document.querySelectorAll('dd')[1].textContent")
             assert private_state_absent()
-            screenshot("login-confirmed.png")
-            passed("Token provisionado confirma identidade e validade reais; credencial ausente de DOM, URL e storages")
+            browser.click("Fechar painel")
+            browser.wait("return document.querySelector('#active-projects')?.textContent.includes('ec')")
+            assert browser.js("return document.querySelector('#inactive-projects').textContent.includes('archived')")
+            assert not browser.js("return Array.from(document.querySelectorAll('.project-title')).some(e=>e.textContent==='other')")
+            screenshot("home-desktop.png")
+            browser.js("document.querySelector('#active-heading button').focus()")
+            browser.key("Enter")
+            assert not browser.js("return !!document.querySelector('#active-projects')")
+            browser.key("Enter")
+            assert browser.js("return !!document.querySelector('#active-projects')")
+            browser.click("Configurações")
+            browser.click("Escuro")
+            browser.click("Fechar painel")
+            screenshot("home-dark.png")
+            for width, height, name in [(768, 1024, "home-tablet.png"), (390, 844, "home-mobile.png"), (320, 640, "home-reflow.png")]:
+                browser.viewport(width, height)
+                assert browser.js("return document.documentElement.scrollWidth<=innerWidth")
+                screenshot(name)
+            browser.viewport(1440, 1000)
+            browser.click("Configurações")
+            browser.click("Claro")
+            browser.click("Fechar painel")
+            passed("Home real agrupa ativos/inativos, filtra autorização, recolhe/reabre via teclado e mantém reflow/temas")
+            passed("Login e senha confirmam identidade e validade reais; credencial ausente de DOM, URL e storages")
 
             # Recarregar perde somente a sessão em memória; não revoga no servidor.
             browser.navigate(FRONTEND_URL)
-            browser.wait("return !!document.querySelector('#session-token')")
+            browser.wait("return !!document.querySelector('#login')")
             assert not browser.js("return !!document.querySelector('.session-confirmation')")
             assert private_state_absent()
-            assert h.call("GET", "/session", tokens["admin"])[0] == 200
+            assert h.sql("SELECT count(*) FROM sessions WHERE identity='admin' AND NOT revoked").stdout.strip() != "0"
             passed("Recarregar remove sessão da aba sem inventar revogação remota")
 
             login("admin")
+            assert h.sql("SELECT count(*) FROM sessions WHERE identity='admin' AND NOT revoked").stdout.strip() == "2"
             browser.click("Revogar e sair")
-            browser.wait("return !!document.querySelector('#session-token')")
-            assert h.call("GET", "/session", tokens["admin"])[0] == 401
-            assert browser.js("return document.activeElement.id==='session-token'")
+            browser.wait("return !!document.querySelector('#login')")
+            assert h.sql("SELECT count(*) FROM sessions WHERE identity='admin' AND NOT revoked").stdout.strip() == "1"  # sessão da aba anterior permanece independente
+            assert browser.js("return document.activeElement.id==='login'")
             assert private_state_absent()
             screenshot("login-ended.png")
             passed("Sair revoga sessão no Server e retorna formulário vazio com foco")
 
             # Outra identidade não herda a confirmação da sessão anterior.
             login("viewer")
-            assert "admin" not in browser.text()
+            assert browser.js("return document.querySelector('#workspace-user dd').textContent==='viewer'")
+            assert not browser.js("return Array.from(document.querySelectorAll('.project-title')).some(e=>e.textContent==='archived')")
             browser.click("Revogar e sair")
-            browser.wait("return !!document.querySelector('#session-token')")
-            assert h.call("GET", "/session", tokens["viewer"])[0] == 401
+            browser.wait("return !!document.querySelector('#login')")
+            assert h.sql("SELECT count(*) FROM sessions WHERE identity='viewer' AND NOT revoked AND expires>clock_timestamp()").stdout.strip() == "0"
             passed("Troca de identidade usa nova sessão e revoga somente seu token")
 
             # O foco da janela revalida a sessão no Server, sem simular seu relógio.
@@ -164,12 +202,12 @@ def main(engine):
             tokens["viewer"] = fresh.read_text()
             login("viewer")
             h.sql("UPDATE sessions SET expires=clock_timestamp()-interval '1 second' WHERE identity='viewer'")
-            assert h.call("GET", "/session", tokens["viewer"])[0] == 401
+            assert h.sql("SELECT count(*) FROM sessions WHERE identity='viewer' AND NOT revoked AND expires>clock_timestamp()").stdout.strip() == "0"
             browser.js("window.dispatchEvent(new Event('focus'))")
-            browser.wait("return !!document.querySelector('#session-token')")
-            assert not browser.js("return !!document.querySelector('.session-confirmation, .session-details')")
-            assert browser.js("return document.querySelector('#session-token').value===''")
-            browser.wait("return document.activeElement.id==='session-token'")
+            browser.wait("return !!document.querySelector('#login')")
+            assert not browser.js("return !!document.querySelector('.workspace, .session-details')")
+            assert browser.js("return document.querySelector('#password').value===''")
+            browser.wait("return document.activeElement.id==='login'")
             screenshot("login-expired.png")
             passed("Expiração real no PostgreSQL é detectada ao retornar à janela e remove identidade e confirmação")
 
@@ -178,12 +216,12 @@ def main(engine):
             tokens["viewer"] = fresh.read_text()
             login("viewer")
             h.cli("revoke", "viewer")
-            assert h.call("GET", "/session", tokens["viewer"])[0] == 401
+            assert h.sql("SELECT count(*) FROM sessions WHERE identity='viewer' AND NOT revoked AND expires>clock_timestamp()").stdout.strip() == "0"
             browser.js("window.dispatchEvent(new Event('focus'))")
-            browser.wait("return !!document.querySelector('#session-token')")
-            assert not browser.js("return !!document.querySelector('.session-confirmation, .session-details')")
-            assert browser.js("return document.querySelector('#session-token').value===''")
-            browser.wait("return document.activeElement.id==='session-token'")
+            browser.wait("return !!document.querySelector('#login')")
+            assert not browser.js("return !!document.querySelector('.workspace, .session-details')")
+            assert browser.js("return document.querySelector('#password').value===''")
+            browser.wait("return document.activeElement.id==='login'")
             screenshot("login-revoked.png")
             passed("Revogação administrativa real é detectada ao retornar à janela e remove identidade e confirmação")
 
@@ -191,16 +229,22 @@ def main(engine):
                 (768, 1024, "login-tablet.png"),
                 (390, 844, "login-mobile.png"),
                 (320, 900, "login-reflow.png"),
+                (320, 480, "login-short.png"),
             ]:
                 browser.viewport(width, height)
                 assert browser.js("return document.documentElement.scrollWidth<=innerWidth")
-                assert browser.js("return document.querySelector('#session-token').getBoundingClientRect().width>0")
+                assert browser.js("return document.querySelector('#login').getBoundingClientRect().width>0")
                 screenshot(name)
+                if height == 480:
+                    browser.js("document.querySelector('button[type=submit]').scrollIntoView({block:'center'})")
+                    assert browser.js("const r=document.querySelector('button[type=submit]').getBoundingClientRect(); return r.top>=0 && r.bottom<=innerHeight")
+                    browser.js("document.querySelector('#login').focus()")
+                    assert browser.js("const r=document.querySelector('#login').getBoundingClientRect(); return r.top>=0 && r.bottom<=innerHeight")
             browser.js("document.querySelector('.skip').focus()")
             browser.key("Enter")
             assert browser.js("return document.activeElement.id==='access-content'")
             browser.key("Tab")
-            assert browser.js("return document.activeElement.id==='session-token'")
+            assert browser.js("return document.activeElement.id==='login'")
             assert h.snapshot() == before
             passed("Desktop/tablet/mobile e reflow 320 CSS px sem overflow; skip link e Tab alcançam o campo")
 

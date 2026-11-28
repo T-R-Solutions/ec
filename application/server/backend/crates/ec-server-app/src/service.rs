@@ -4,6 +4,7 @@ type AnyError = Box<dyn std::error::Error + Send + Sync>;
 mod admin;
 mod agents;
 mod http;
+mod login;
 mod projects;
 mod protocol;
 pub use admin::run;

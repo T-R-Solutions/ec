@@ -33,7 +33,7 @@ Comece pelo componente e depois pelo README do domínio responsável. Consulte a
 Unitários ficarão no `src/` correspondente; integração e ponta a ponta, em `tests/` fora do `src/` do módulo. A [política de testes](../docs/development/testing.md) distingue os escopos locais, entre crates, entre domínios frontend e entre componentes.
 
 Os comandos Cargo/npm reais estão nos guias dos componentes. A
-[política de verificação](../docs/development/task-verification.md) controla o
+[política de verificação](../sdd/workflow.md) controla o
 acionamento da suíte. Scanners têm configuração do consumidor no
 [contrato Toolbox/Ec](../scripts/README.md); a integração nativa substituiu STIC.
 Os gates dependem de ferramentas/bases/runtimes preparados externamente; esta
@@ -43,7 +43,7 @@ O `.gitignore` distingue fontes/locks/regras de caches e resultados privados.
 
 [Projeto](../README.md) · [Decisão da estrutura](../docs/decisions/ADR-002-application-layout.md)
 
-Na [limpeza de 09/11/2026](../docs/validation/cleanup-20261109/report.md), foram
+Na limpeza de 09/11/2026, foram
 retirados somente caches Python derivados e marcadores de diretórios já
 preenchidos. Marcadores dos diretórios vazios previstos, migrations, fixtures,
 fontes, manifests, locks e históricos permanecem.

@@ -92,6 +92,9 @@ pub(super) fn header(request: &Request, key: &str) -> String {
 fn handle(request: &mut Request) -> Result<Value, Failure> {
     let db = |_| (500, "database");
     let mut client = connect().map_err(db)?;
+    if request.url() == "/api/v1/session" && request.method().as_str() == "POST" {
+        return super::login::login(request, &mut client);
+    }
     let mut transaction = client.transaction().map_err(db)?;
     transaction.batch_execute("SET LOCAL application_name='ec-http'; SET LOCAL lock_timeout='5s'; SET LOCAL statement_timeout='10s'")
         .map_err(db)?;
@@ -116,9 +119,9 @@ fn handle(request: &mut Request) -> Result<Value, Failure> {
         return Ok(json!({"identity":actor,"expires":row.get::<_,String>(0)}));
     }
     if url == "/api/v1/projects" && method == "GET" {
-        let rows = transaction.query("SELECT p.name,g.role,p.published,p.effective FROM projects p JOIN grants g ON g.project=p.name WHERE g.identity=$1 ORDER BY p.name", &[&actor]).map_err(db)?;
+        let rows = transaction.query("SELECT p.name,g.role,p.published,p.effective,p.active FROM projects p JOIN grants g ON g.project=p.name WHERE g.identity=$1 ORDER BY p.name", &[&actor]).map_err(db)?;
         return Ok(
-            json!({"projects":rows.iter().map(|request|json!({"project":request.get::<_,String>(0),"role":request.get::<_,String>(1),"published":request.get::<_,i64>(2),"effective":request.get::<_,i64>(3)})).collect::<Vec<_>>()}),
+            json!({"projects":rows.iter().map(|request|json!({"project":request.get::<_,String>(0),"role":request.get::<_,String>(1),"published":request.get::<_,i64>(2),"effective":request.get::<_,i64>(3),"active":request.get::<_,bool>(4)})).collect::<Vec<_>>()}),
         );
     }
     if url == "/api/v1/session" && method == "DELETE" {

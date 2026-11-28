@@ -8,6 +8,8 @@ fn main() -> ExitCode {
                 | "migrate"
                 | "provision"
                 | "revoke"
+                | "set-password"
+                | "set-project-active"
                 | "admit-repository"
                 | "provision-agent"
                 | "revoke-agent"
@@ -15,7 +17,7 @@ fn main() -> ExitCode {
         )
     ) {
         eprintln!(
-            "Uso: validate-yaml | migrate | provision | revoke | admit-repository | provision-agent | revoke-agent | serve"
+            "Uso: validate-yaml | migrate | provision | revoke | set-password | set-project-active | admit-repository | provision-agent | revoke-agent | serve"
         );
         return ExitCode::from(2);
     }

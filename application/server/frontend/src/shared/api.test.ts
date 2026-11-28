@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { client, ApiError, projectPath } from './api'
+import { client, signIn, ApiError, projectPath } from './api'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -34,4 +34,22 @@ test('401 expira sessão; rejeições e falhas de transporte continuam erros', a
   expect(expired).toHaveBeenCalledTimes(1)
   fetch.mockRejectedValueOnce(new Error('offline'))
   await expect(api('/session')).rejects.toThrow('offline')
+})
+
+
+test('login envia credenciais somente no corpo do POST e conserva erros de autenticação', async () => {
+  const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ token: 'opaque', identity: 'viewer', expires: '2030-01-01' }) })
+  vi.stubGlobal('fetch', fetch)
+  expect((await signIn('viewer', 'private-password')).identity).toBe('viewer')
+  expect(fetch).toHaveBeenCalledWith('/api/v1/session', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ login: 'viewer', password: 'private-password' }),
+    cache: 'no-store', credentials: 'omit',
+  })
+  fetch.mockResolvedValueOnce({ ok: false, status: 401, json: async () => ({ code: 'credentials' }) })
+  await expect(signIn('viewer', 'incorrect')).rejects.toEqual(new ApiError(401, 'credentials'))
+})
+
+test.each([null, {}, {token:'opaque',identity:'viewer',expires:'invalid'}, {token:'bad\nheader',identity:'viewer',expires:'2030-01-01'}])('resposta de login malformada não confirma sessão: %j', async value => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ok:true,json:async()=>value}))
+  await expect(signIn('viewer', 'private-password')).rejects.toEqual(new ApiError(502, 'invalid_session_response'))
 })

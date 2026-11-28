@@ -1,14 +1,14 @@
 import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
-import { client, type Api } from '../../../shared/api'
+import { client, signIn, type Api } from '../../../shared/api'
 export const useSession = defineStore('session', () => {
   const api = shallowRef<Api>(); const identity = ref(''); const expires = ref(''); const generation = ref(0)
   function clear() { api.value = undefined; identity.value = ''; expires.value = ''; generation.value++ }
-  async function enter(token: string) {
+  async function enter(login: string, password: string) {
     clear()
     const n=generation.value
-    const candidate = client(token, ()=>{if(generation.value===n)clear()})
-    const s = await candidate<{identity:string;expires:string}>('/session')
+    const s = await signIn(login, password)
+    const candidate = client(s.token, ()=>{if(generation.value===n)clear()})
     if(generation.value!==n)return
     identity.value = s.identity; expires.value = s.expires; api.value = candidate
   }
@@ -24,3 +24,4 @@ export const useSession = defineStore('session', () => {
   return { api, identity, expires, generation, enter, refresh, leave, clear }
 })
 export { default as SignIn } from './SignIn.vue'
+export { signInMessages } from './feedback'

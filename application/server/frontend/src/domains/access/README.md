@@ -1,4 +1,4 @@
-Atualização de 15/11/2026: Estado atual: SignIn e store de sessão por token provisionado, com revalidação e revogação. Gestão de usuários/equipes permanece planejada. O texto de baseline abaixo descreve organização/escopo histórico, não disponibilidade atual.
+Atualização de 15/11/2026: Estado atual: SignIn com usuário/senha e store de sessão em memória, com revalidação e revogação. Gestão de usuários/equipes permanece planejada. O texto de baseline abaixo descreve organização/escopo histórico, não disponibilidade atual.
 
 # access — Pessoas e acesso
 
@@ -34,6 +34,6 @@ Páginas, descritores e interface mínima de sessão para composição em app. A
 
 ## Referências
 
-[Organização da aplicação](../../../../../../docs/architecture/application-layout.md) · [Política de testes](../../../../../../docs/development/testing.md) · [Autoridades](../../../../../../docs/constitution.md).
+[Organização da aplicação](../../../../../../docs/architecture/application-layout.md) · [Política de testes](../../../../../../docs/development/testing.md) · [Autoridades](../../../../../../sdd/constitution.md).
 
 [Voltar ao componente](../../../README.md). Mantenha este escopo junto de mudanças de responsabilidade, interface, dependências ou verificação; publique comandos somente após executá-los.

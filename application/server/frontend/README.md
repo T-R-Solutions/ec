@@ -5,11 +5,11 @@
 Aplicação Vue 3 + TypeScript + Pinia com fontes, `package.json`, lock npm e
 comandos de typecheck/test/build. O [guia frontend](../../../docs/development/frontend.md)
 descreve as jornadas implementadas e limitações. Verificação e scanners seguem a
-[política comum](../../../docs/development/task-verification.md) e o
+[política comum](../../../sdd/workflow.md) e o
 [contrato Toolbox/Ec](../../../scripts/README.md); não instalar
 ferramentas ou alterar a Toolbox como efeito de execução dos testes.
 
-Estado atual (15/11/2026): login por token provisionado e confirmação/revogação de sessão. Shell, galerias, demonstrações e telas operacionais anteriores foram retirados por pedido. A organização de domínios abaixo mantém responsabilidades e código de contrato; não indica telas disponíveis.
+Estado atual (16/11/2026): login por usuário e senha, seguido da home de projetos autorizados com grupos ativos/inativos recolhíveis, navegação global e opções pessoais. As demais áreas operacionais aparecem como indisponíveis enquanto sua reconstrução está pendente. O aceite deste incremento está em `sdd/tasks/post-login-home/`; não implica aceite da jornada agregada.
 
 ## Mapa de responsabilidades
 

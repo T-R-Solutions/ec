@@ -24,7 +24,7 @@ O menor escopo suficiente determina a localização. Unitários pertencem ao `sr
 
 Os testes Python em `tools/governance/tests/` verificam governança; os de
 `scripts/tests/` exercitam contratos da automação. Permanecem separados dos
-harnesses de produto. A [política de verificação](../../../docs/development/task-verification.md)
+harnesses de produto. A [política de verificação](../../../sdd/workflow.md)
 controla sua execução. A [integração nativa](../../../scripts/README.md)
 inclui regressões de regras, identidades, montagens e paridade Trivy;
 esses testes não equivalem à execução de scanners nem aos testes de autorização.

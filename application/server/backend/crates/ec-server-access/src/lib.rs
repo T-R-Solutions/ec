@@ -1,5 +1,7 @@
 use ec_contracts::hash;
 use postgres::GenericClient;
+mod password;
+pub use password::{hash_password, valid_password, verify_password};
 /// Procura uma sessão válida a partir do hash do token.
 ///
 /// # Errors

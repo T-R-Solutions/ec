@@ -167,7 +167,7 @@ def main():
                 "INSERT INTO revisions VALUES('other',1,convert_to('historical v1 bytes','UTF8'),'historical-hash','{}'); UPDATE projects SET published=1,effective=1 WHERE name='other'; INSERT INTO receipts VALUES('other','other','legacy',0,1);"
             )
             legacy = h.sql(
-                "SELECT row_to_json(r) FROM revisions r; SELECT row_to_json(r) FROM receipts r; SELECT row_to_json(p) FROM projects p ORDER BY name;"
+                "SELECT row_to_json(r) FROM revisions r; SELECT row_to_json(r) FROM receipts r; SELECT row_to_json(p) FROM (SELECT name,published,effective FROM projects ORDER BY name) p;"
             ).stdout
             before = h.sql("SELECT count(*) FROM sessions; SELECT count(*) FROM grants;").stdout
             h.cli("migrate")
@@ -179,17 +179,18 @@ def main():
             assert (
                 legacy
                 == h.sql(
-                    "SELECT row_to_json(r) FROM revisions r; SELECT row_to_json(r) FROM receipts r; SELECT row_to_json(p) FROM projects p ORDER BY name;"
+                    "SELECT row_to_json(r) FROM revisions r; SELECT row_to_json(r) FROM receipts r; SELECT row_to_json(p) FROM (SELECT name,published,effective FROM projects ORDER BY name) p;"
                 ).stdout
             )
             assert (
                 h.sql(
                     "SELECT string_agg(version::text,',' ORDER BY version) FROM ec_migrations;"
                 ).stdout.strip()
-                == "1,2,3"
+                == "1,2,3,4,5"
             )
+            assert h.sql("SELECT bool_and(active) FROM projects").stdout.strip() == "t"
             print(
-                "PASS migration 001 com dados -> 002, reaplicação, revisões/ponteiros/recibos/sessões/grants preservados",
+                "PASS migration 001 com dados -> 005, reaplicação, estado legado preservado e projetos ativos",
                 flush=True,
             )
             admin = users["alice"]

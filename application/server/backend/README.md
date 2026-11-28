@@ -10,7 +10,7 @@ Os guias de [publicação](../../../docs/development/publication.md),
 Monólito modular Rust com workspace, manifests/lock e testes de produto.
 A divisão abaixo organiza responsabilidades; os guias delimitam o que está
 implementado em cada incremento. Verificações seguem a
-[política comum](../../../docs/development/task-verification.md) e o
+[política comum](../../../sdd/workflow.md) e o
 [contrato Toolbox/Ec](../../../scripts/README.md).
 
 ## Mapa de responsabilidades
@@ -43,6 +43,21 @@ Adaptadores HTTP, PostgreSQL e armazenamento pertencem aos domínios responsáve
 
 Unitários ficam em `src/`; integração de cada crate em seu `tests/`. Integração entre crates/adaptadores e testes de processo do Server ficam em `crates/ec-server-app/tests/`. Cenários entre componentes ficam em `application/integration/tests/`.
 
-[Organização e dependências](../../../docs/architecture/application-layout.md) · [Política de testes](../../../docs/development/testing.md) · [Autoridades](../../../docs/constitution.md) · [Server](../README.md).
+## Entrada com login e senha
+
+O incremento de senha mantém os tokens de sessão e adiciona o endpoint público
+de login e o comando administrativo `set-password`. Consulte o
+[contrato da composição](crates/ec-server-app/README.md#login-local-com-senha)
+para provisionamento, política, limites e compromissos operacionais.
+
+O harness `tests/password_login_http.py` usa o container PostgreSQL dedicado
+definido em `scripts/config/automation.json`, cria/remove banco UUID e encerra
+os próprios processos. O collector de cobertura Server o executa com o
+binário instrumentado. Em execução focada, é preciso compilar com
+`test-failpoints` e informar `EC_COVERAGE_SERVER_BIN`; a feature permite a
+saída limpa por EOF para persistir perfis LLVM. A execução e o aceite seguem
+a política comum, incluindo disponibilidade e preparo dos serviços.
+
+[Organização e dependências](../../../docs/architecture/application-layout.md) · [Política de testes](../../../docs/development/testing.md) · [Autoridades](../../../sdd/constitution.md) · [Server](../README.md).
 
 [Mapa da aplicação](../../README.md) · [Contribuir e verificar o checkout](../../../docs/development/contributing.md)

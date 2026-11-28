@@ -22,10 +22,10 @@ A organização modular não demonstra conclusão de todas as capacidades planej
 A organização não define serviços independentes por crate nem decide como os arquivos do frontend serão distribuídos. Configuração desejada continua em YAML canônico; sessões, fila, leases e resultados são estado operacional.
 
 Integração interna pertence ao `tests/` do componente responsável. Jornadas que atravessam backend, frontend e/ou Agent ficam nos [testes da plataforma](../integration/tests/README.md). Manifests, locks e comandos reais estão nos guias dos componentes. A
-[verificação](../../docs/development/task-verification.md) e o
+[verificação](../../sdd/workflow.md) e o
 [contrato de scanners](../../scripts/README.md) são comuns ao
 checkout; a integração STIC tem estrutura migrada e gates bloqueados por capacidades externas.
 
-[Organização](../../docs/architecture/application-layout.md) · [Política de testes](../../docs/development/testing.md) · [Autoridades](../../docs/constitution.md) · [Entrada do projeto](../../README.md).
+[Organização](../../docs/architecture/application-layout.md) · [Política de testes](../../docs/development/testing.md) · [Autoridades](../../sdd/constitution.md) · [Entrada do projeto](../../README.md).
 
 [Mapa da aplicação](../README.md) · [Contribuir e verificar o checkout](../../docs/development/contributing.md)
