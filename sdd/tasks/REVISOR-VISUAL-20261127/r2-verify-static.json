@@ -1,0 +1,102 @@
+{
+  "AC-01": {
+    "snapshot_matches_historical_capture": true,
+    "created_with_sddtask_exit": 0,
+    "opened": "2026-11-28"
+  },
+  "AC-03": {
+    "forbidden_added_lines": []
+  },
+  "snapshot_unchanged_from_HEAD": true,
+  "AC-21": {
+    "before_first_write": true,
+    "files": [
+      {
+        "path": ".codex/skills/design-review/SKILL.md",
+        "preflight_equal": true,
+        "recorded_preflight_matches_reference": true,
+        "initial_inventory_matches_reference": true
+      },
+      {
+        "path": ".codex/skills/design-review/references/review-method.md",
+        "preflight_equal": true,
+        "recorded_preflight_matches_reference": true,
+        "initial_inventory_matches_reference": true
+      }
+    ]
+  },
+  "AC-22": {
+    "rename_bytes_equal": true,
+    "old_absent": true,
+    "convention": true
+  },
+  "AC-06": {
+    "current_protected_paths": {
+      "/etc/ec-visual-review/trust.json": false,
+      "/etc/ec-visual-review/service.json": false,
+      "/opt/ec-visual-review": false,
+      "/var/lib/ec-visual-review": false
+    },
+    "session_executed": false
+  },
+  "legacy": {
+    "ADOCAO-SDD-20261126": {
+      "structure": {
+        "command": [
+          "python3",
+          "sdd/tools/validate.py",
+          "--root",
+          ".",
+          "--task",
+          "ADOCAO-SDD-20261126"
+        ],
+        "exit": 0,
+        "stdout": "PASS: estrutura, 1 task(s), 0 spec(s). Formato e coerência declarada; não prova comportamento do produto.\n",
+        "stderr": ""
+      },
+      "evidence": {
+        "command": [
+          "python3",
+          "sdd/tools/sddtask.py",
+          "evidence",
+          "--task",
+          "ADOCAO-SDD-20261126",
+          "--check"
+        ],
+        "exit": 1,
+        "stdout": "stale              input      I-02         registrado=6250ef198f9e atual=6b5fa77e90ef\nstale              input      I-03         registrado=d8aa4ae694a4 atual=b9264ac57081\nstale              input      I-05         registrado=6b602900290a atual=9ef39601e26e\nstale              input      I-07         registrado=a7dfbe0d7571 atual=21341c6e519f\nstale              input      I-16         registrado=3908e9d5371c atual=b12ee67621da\npróximo input livre: I-76\n5 problema(s) em 95 verificação(ões).\n",
+        "stderr": ""
+      },
+      "record_unchanged_from_HEAD": true
+    },
+    "SKILLS-CATALOGO-20261127": {
+      "structure": {
+        "command": [
+          "python3",
+          "sdd/tools/validate.py",
+          "--root",
+          ".",
+          "--task",
+          "SKILLS-CATALOGO-20261127"
+        ],
+        "exit": 0,
+        "stdout": "PASS: estrutura, 1 task(s), 0 spec(s). Formato e coerência declarada; não prova comportamento do produto.\n",
+        "stderr": ""
+      },
+      "evidence": {
+        "command": [
+          "python3",
+          "sdd/tools/sddtask.py",
+          "evidence",
+          "--task",
+          "SKILLS-CATALOGO-20261127",
+          "--check"
+        ],
+        "exit": 1,
+        "stdout": "stale              input      I-01         registrado=83a2225075f9 atual=9ef39601e26e\nstale              input      I-15         registrado=09b626af60d3 atual=4860eca20dab\nstale              input      I-16         registrado=3908e9d5371c atual=b12ee67621da\npróximo input livre: I-22\n3 problema(s) em 31 verificação(ões).\n",
+        "stderr": ""
+      },
+      "record_unchanged_from_HEAD": true
+    }
+  }
+}

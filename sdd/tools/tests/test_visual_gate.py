@@ -28,14 +28,19 @@ IMAGE = "sha256:" + "1" * 64
 
 
 def config():
-    return {"image": IMAGE, "mounts": [{"target": "/material", "readonly": True}],
+    return {"image": IMAGE, "mounts": [{"source": "staged-package", "target": "/material", "readonly": True}],
             "network": {"mode": "none", "allow": []}, "client": "fixture-session-client",
             "tools": ["Read", "Probe"], "command": ["fixture-client", "--isolated"]}
 
 
 def phases():
-    return {phase: {probe: {"status": "PASS", "observed": "fixture positive read" if probe == "material" else "fixture denied"}
-                    for probe in G.PROBES} for phase in ("shell", "session")}
+    result = {phase: {probe: {"status": "PASS", "observed": "fixture positive read" if probe == "material" else "fixture denied"}
+                      for probe in G.PROBES} for phase in ("shell", "session")}
+    for phase in result.values():
+        phase['network']['target'] = {'host': '192.0.2.1', 'port': 443, 'protocol': 'tcp'}
+        phase['network']['listener_control'] = {'exit': 0, 'observed': 'fixture listener available',
+                                               'target': phase['network']['target']}
+    return result
 
 
 class VisualGateTests(TV.ValidatorTests):

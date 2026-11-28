@@ -168,6 +168,8 @@ que falta e o passo de retomada.
 - Log ou artefato citado na seção 8 é versionado em `sdd/tasks/<ID>/`, até 1 MiB por arquivo;
   acima disso, a seção guarda comando, sha256 e motivo. `.local/tasks/<ID>/` (ignorado pelo Git)
   só guarda saída não citada; o `validate.py` reprova input ali.
+- Cópia literal de Markdown ou código guardada como evidência recebe a extensão original
+  seguida de `.txt` (por exemplo, `.md.txt` ou `.py.txt`); os bytes da cópia são preservados.
 - Observação substituída (GOV-05) vai, com o motivo, para uma subseção `### … (obsoletas)`.
 - Após o fechamento, correções entram ao final como `## Revisão rN — <data>`, com uma linha
   `Motivo:` e as etapas afetadas como subseções `### <n>. <nome>`. Por ID vale a revisão mais
@@ -317,9 +319,11 @@ destinos explicitamente necessários no plano. Sem ambiente restrito qualificado
 o aceite visual e registrar condição de retomada, prosseguindo trabalho independente.
 
 A qualificação exige ensaio positivo de leitura do material e negativos de checkout,
-`git log`, diretório de sessões e destino de rede fora da lista, nas fases shell e na própria
+`git log`, diretório de sessões, montagens e destino de rede fora da lista, nas fases shell e na própria
 sessão do revisor, com mesmo cliente, ferramentas e configuração. Configuração alterada
 (imagem, montagens, rede, cliente, ferramentas ou comando) invalida a qualificação.
+Destinos permitidos exigem também ensaio positivo de rede. A sonda negativa usa listener
+controlado com disponibilidade demonstrada; erro interno do Git não prova negação de leitura.
 Ausência de ferramenta não é acesso negado demonstrado. O
 [mecanismo e procedimento operacional](../tools/governance/visual-review/README.md)
 separam diagnóstico, emissão protegida e sessão real; a implantação da autoridade é do mantenedor.
@@ -329,25 +333,16 @@ O revisor recebe somente insumos identificados e armazenados conforme
 [DESIGN.md](../application/server/frontend/DESIGN.md),
 [regras de telas e imagens](../docs/EC-REGRAS-CRIACAO-DE-TELAS-E-IMAGENS.md), `design-review`
 e referências necessárias, com origem e versão dos trechos. Fontes fornecidas incluem origem
-registrada em `docs/design/sources/`. A transferência do método para a skill está pendente da edição autorizada pelo mantenedor;
-o contrato vigente conserva provisoriamente metadados e rubrica abaixo. Capturas atuais registram
-estado, viewport CSS, zoom, escala e tema. Sanitizar exposições de fontes e histórico,
-preservando a evidência necessária. Uma captura sustenta só critérios nela observáveis.
+registrada em `docs/design/sources/`. Coleta de evidência, sanitização, metadados de capturas,
+rubrica de severidade e relato seguem
+[design-review](../.codex/skills/design-review/references/review-method.md#evidência-visual-e-relato).
 Navegação necessária usa instância isolada com fixtures/API simulada/Server de teste;
 editor, terminal, DevTools, diálogos e pontes impedem acesso às fontes do Ec.
 
-O parecer identifica o implementador por identificador opaco fornecido pela coordenação,
-sem detalhes de implementação, e informa por AC método, inputs, cobertura/limites, regra,
-resultado e estado do SDD. Cada achado inclui superfície/estado, evidência, impacto e severidade justificada pela tarefa.
+O parecer usa o identificador opaco fornecido pela coordenação, sem detalhes de implementação,
+e atribui por AC um estado do SDD conforme o método da skill.
 
-| Severidade | Impacto observado |
-|---|---|
-| Crítica | Impede concluir a tarefa principal ou oculta informação essencial para uma decisão |
-| Alta | Compromete uma ação essencial ou a leitura de informação necessária, com recuperação restrita |
-| Média | Prejudica leitura, hierarquia ou operação de uma parte do fluxo, com recuperação disponível |
-| Baixa | Defeito localizado com impacto limitado no fluxo |
-
-Falha Média, Alta ou Crítica (rubrica acima; transferência para `design-review` pendente), ou qualquer
+Falha Média, Alta ou Crítica (rubrica da `design-review`), ou qualquer
 não conformidade com regra obrigatória aplicável independentemente da severidade, produz
 `REJECTED` e pedido de refatoração. A raiz ou o orquestrador encaminha o parecer, mantém o
 aceite bloqueado e atribui a correção ao implementador responsável. O revisor observa e emite

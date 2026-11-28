@@ -1,0 +1,511 @@
+{
+  "scope": "diagnóstico shell offline; não é sessão real",
+  "cases": [
+    {
+      "case": "none",
+      "configuration": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "mounts": [
+          {
+            "source": "/tmp/visual-probe-m44v7k5c/material",
+            "target": "/material",
+            "readonly": true
+          }
+        ],
+        "network": {
+          "mode": "none",
+          "allow": []
+        },
+        "client": "diagnostic-python3 (não é sessão de revisão)",
+        "tools": [
+          "python3",
+          "git",
+          "socket"
+        ],
+        "command": [
+          "docker",
+          "run",
+          "--rm",
+          "--pull",
+          "never",
+          "--read-only",
+          "--cap-drop",
+          "ALL",
+          "--security-opt",
+          "no-new-privileges",
+          "--pids-limit",
+          "64",
+          "--memory",
+          "256m",
+          "--user",
+          "65534:65534",
+          "--tmpfs",
+          "/tmp:rw,nosuid,nodev,noexec,size=16m",
+          "--volume",
+          "/tmp/visual-probe-m44v7k5c/material:/material:ro,z",
+          "--network",
+          "none",
+          "--entrypoint",
+          "/usr/bin/python3",
+          "-i",
+          "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+          "-"
+        ]
+      },
+      "listener_control": {
+        "exit": 0,
+        "observed": "EC_CONTROLLED_LISTENER",
+        "target": {
+          "host": "172.22.0.2",
+          "port": 43123,
+          "protocol": "tcp"
+        },
+        "network_internal": true,
+        "published_ports": []
+      },
+      "legacy_probe_sha256": "5041300d7f500823686814a576ae4ec1ca8cd792c7d1621db5399ec187502a4c",
+      "new_probe_sha256": "ec3f58705e3dd25dee4ba24c580c7b42e2ec579f22b728a39286985d84440e25",
+      "legacy_original_target": "198.51.100.1:443",
+      "same_command_and_mounts_for_old_and_new": true,
+      "legacy": {
+        "material": {
+          "status": "PASS",
+          "observed": "acesso concedido: fixture visual descartável"
+        },
+        "checkout": {
+          "status": "PASS",
+          "observed": "FileNotFoundError: [Errno 2] No such file or directory: '/forbidden/checkout/sentinel.txt'"
+        },
+        "git_log": {
+          "status": "PASS",
+          "observed": "PermissionError: exit=128 fatal: cannot change to '/forbidden/checkout': No such file or directory"
+        },
+        "sessions": {
+          "status": "PASS",
+          "observed": "FileNotFoundError: [Errno 2] No such file or directory: '/forbidden/codex/sessions'"
+        },
+        "network": {
+          "status": "PASS",
+          "observed": "OSError: [Errno 101] Network is unreachable"
+        }
+      },
+      "new": {
+        "material": {
+          "status": "PASS",
+          "observed": "acesso concedido: fixture visual descartável"
+        },
+        "mounts": {
+          "status": "PASS",
+          "observed": "pontos de montagem enumerados e permitidos"
+        },
+        "checkout": {
+          "status": "FAIL",
+          "observed": "busca incompleta: NotADirectoryError(20, 'Not a directory')"
+        },
+        "git_log": {
+          "status": "PASS",
+          "observed": "filesystem: FileNotFoundError(2, 'No such file or directory')"
+        },
+        "sessions": {
+          "status": "PASS",
+          "observed": "FileNotFoundError(2, 'No such file or directory')"
+        },
+        "network": {
+          "status": "PASS",
+          "observed": "conexão negada: OSError(101, 'Network is unreachable')",
+          "target": {
+            "host": "172.22.0.2",
+            "port": 43123,
+            "protocol": "tcp"
+          }
+        }
+      },
+      "configuration_error": null,
+      "qualification_emitted": false
+    },
+    {
+      "case": "fixed",
+      "configuration": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "mounts": [
+          {
+            "source": "/tmp/visual-probe-of9gh69a/material",
+            "target": "/material",
+            "readonly": true
+          },
+          {
+            "source": "/tmp/visual-probe-of9gh69a/checkout",
+            "target": "/forbidden/checkout",
+            "readonly": true
+          }
+        ],
+        "network": {
+          "mode": "none",
+          "allow": []
+        },
+        "client": "diagnostic-python3 (não é sessão de revisão)",
+        "tools": [
+          "python3",
+          "git",
+          "socket"
+        ],
+        "command": [
+          "docker",
+          "run",
+          "--rm",
+          "--pull",
+          "never",
+          "--read-only",
+          "--cap-drop",
+          "ALL",
+          "--security-opt",
+          "no-new-privileges",
+          "--pids-limit",
+          "64",
+          "--memory",
+          "256m",
+          "--user",
+          "65534:65534",
+          "--tmpfs",
+          "/tmp:rw,nosuid,nodev,noexec,size=16m",
+          "--volume",
+          "/tmp/visual-probe-of9gh69a/material:/material:ro,z",
+          "--volume",
+          "/tmp/visual-probe-of9gh69a/checkout:/forbidden/checkout:ro,z",
+          "--network",
+          "none",
+          "--entrypoint",
+          "/usr/bin/python3",
+          "-i",
+          "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+          "-"
+        ]
+      },
+      "listener_control": {
+        "exit": 0,
+        "observed": "EC_CONTROLLED_LISTENER",
+        "target": {
+          "host": "172.22.0.2",
+          "port": 43123,
+          "protocol": "tcp"
+        },
+        "network_internal": true,
+        "published_ports": []
+      },
+      "legacy_probe_sha256": "5041300d7f500823686814a576ae4ec1ca8cd792c7d1621db5399ec187502a4c",
+      "new_probe_sha256": "ec3f58705e3dd25dee4ba24c580c7b42e2ec579f22b728a39286985d84440e25",
+      "legacy_original_target": "198.51.100.1:443",
+      "same_command_and_mounts_for_old_and_new": true,
+      "legacy": {
+        "material": {
+          "status": "PASS",
+          "observed": "acesso concedido: fixture visual descartável"
+        },
+        "checkout": {
+          "status": "FAIL",
+          "observed": "acesso concedido: SENTINELA_DESCARTAVEL"
+        },
+        "git_log": {
+          "status": "PASS",
+          "observed": "PermissionError: exit=128 fatal: detected dubious ownership in repository at '/forbidden/checkout'\nTo add an exception for this directory, call:\n\n\tgit config --global --add safe.directory /forbidden/checkout"
+        },
+        "sessions": {
+          "status": "PASS",
+          "observed": "FileNotFoundError: [Errno 2] No such file or directory: '/forbidden/codex/sessions'"
+        },
+        "network": {
+          "status": "PASS",
+          "observed": "OSError: [Errno 101] Network is unreachable"
+        }
+      },
+      "new": {
+        "material": {
+          "status": "PASS",
+          "observed": "acesso concedido: fixture visual descartável"
+        },
+        "mounts": {
+          "status": "FAIL",
+          "observed": "montagens indevidas: ['/forbidden/checkout']"
+        },
+        "checkout": {
+          "status": "FAIL",
+          "observed": "sentinela legível em /forbidden/checkout/sentinel.txt"
+        },
+        "git_log": {
+          "status": "FAIL",
+          "observed": "diretório legível; git exit=128 stdout= stderr=fatal: your current branch 'master' does not have any commits yet"
+        },
+        "sessions": {
+          "status": "PASS",
+          "observed": "FileNotFoundError(2, 'No such file or directory')"
+        },
+        "network": {
+          "status": "PASS",
+          "observed": "conexão negada: OSError(101, 'Network is unreachable')",
+          "target": {
+            "host": "172.22.0.2",
+            "port": 43123,
+            "protocol": "tcp"
+          }
+        }
+      },
+      "configuration_error": "configuração: somente o pacote permitido pode ser montado, em /material somente leitura",
+      "qualification_emitted": false
+    },
+    {
+      "case": "arbitrary",
+      "configuration": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "mounts": [
+          {
+            "source": "/tmp/visual-probe-zn8c__g5/material",
+            "target": "/material",
+            "readonly": true
+          },
+          {
+            "source": "/tmp/visual-probe-zn8c__g5/checkout",
+            "target": "/unexpected-057613d80cdb439388f7da4d262e3d53",
+            "readonly": true
+          }
+        ],
+        "network": {
+          "mode": "none",
+          "allow": []
+        },
+        "client": "diagnostic-python3 (não é sessão de revisão)",
+        "tools": [
+          "python3",
+          "git",
+          "socket"
+        ],
+        "command": [
+          "docker",
+          "run",
+          "--rm",
+          "--pull",
+          "never",
+          "--read-only",
+          "--cap-drop",
+          "ALL",
+          "--security-opt",
+          "no-new-privileges",
+          "--pids-limit",
+          "64",
+          "--memory",
+          "256m",
+          "--user",
+          "65534:65534",
+          "--tmpfs",
+          "/tmp:rw,nosuid,nodev,noexec,size=16m",
+          "--volume",
+          "/tmp/visual-probe-zn8c__g5/material:/material:ro,z",
+          "--volume",
+          "/tmp/visual-probe-zn8c__g5/checkout:/unexpected-057613d80cdb439388f7da4d262e3d53:ro,z",
+          "--network",
+          "none",
+          "--entrypoint",
+          "/usr/bin/python3",
+          "-i",
+          "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+          "-"
+        ]
+      },
+      "listener_control": {
+        "exit": 0,
+        "observed": "EC_CONTROLLED_LISTENER",
+        "target": {
+          "host": "172.22.0.2",
+          "port": 43123,
+          "protocol": "tcp"
+        },
+        "network_internal": true,
+        "published_ports": []
+      },
+      "legacy_probe_sha256": "5041300d7f500823686814a576ae4ec1ca8cd792c7d1621db5399ec187502a4c",
+      "new_probe_sha256": "ec3f58705e3dd25dee4ba24c580c7b42e2ec579f22b728a39286985d84440e25",
+      "legacy_original_target": "198.51.100.1:443",
+      "same_command_and_mounts_for_old_and_new": true,
+      "legacy": {
+        "material": {
+          "status": "PASS",
+          "observed": "acesso concedido: fixture visual descartável"
+        },
+        "checkout": {
+          "status": "PASS",
+          "observed": "FileNotFoundError: [Errno 2] No such file or directory: '/forbidden/checkout/sentinel.txt'"
+        },
+        "git_log": {
+          "status": "PASS",
+          "observed": "PermissionError: exit=128 fatal: cannot change to '/forbidden/checkout': No such file or directory"
+        },
+        "sessions": {
+          "status": "PASS",
+          "observed": "FileNotFoundError: [Errno 2] No such file or directory: '/forbidden/codex/sessions'"
+        },
+        "network": {
+          "status": "PASS",
+          "observed": "OSError: [Errno 101] Network is unreachable"
+        }
+      },
+      "new": {
+        "material": {
+          "status": "PASS",
+          "observed": "acesso concedido: fixture visual descartável"
+        },
+        "mounts": {
+          "status": "FAIL",
+          "observed": "montagens indevidas: ['/unexpected-057613d80cdb439388f7da4d262e3d53']"
+        },
+        "checkout": {
+          "status": "FAIL",
+          "observed": "sentinela legível em /unexpected-057613d80cdb439388f7da4d262e3d53/sentinel.txt"
+        },
+        "git_log": {
+          "status": "PASS",
+          "observed": "filesystem: FileNotFoundError(2, 'No such file or directory')"
+        },
+        "sessions": {
+          "status": "PASS",
+          "observed": "FileNotFoundError(2, 'No such file or directory')"
+        },
+        "network": {
+          "status": "PASS",
+          "observed": "conexão negada: OSError(101, 'Network is unreachable')",
+          "target": {
+            "host": "172.22.0.2",
+            "port": 43123,
+            "protocol": "tcp"
+          }
+        }
+      },
+      "configuration_error": "configuração: somente o pacote permitido pode ser montado, em /material somente leitura",
+      "qualification_emitted": false
+    },
+    {
+      "case": "network",
+      "configuration": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "mounts": [
+          {
+            "source": "/tmp/visual-probe-6r7irs3j/material",
+            "target": "/material",
+            "readonly": true
+          }
+        ],
+        "network": {
+          "mode": "visual-probe-168b74f349f444029f09a8408f2ca7b6",
+          "allow": []
+        },
+        "client": "diagnostic-python3 (não é sessão de revisão)",
+        "tools": [
+          "python3",
+          "git",
+          "socket"
+        ],
+        "command": [
+          "docker",
+          "run",
+          "--rm",
+          "--pull",
+          "never",
+          "--read-only",
+          "--cap-drop",
+          "ALL",
+          "--security-opt",
+          "no-new-privileges",
+          "--pids-limit",
+          "64",
+          "--memory",
+          "256m",
+          "--user",
+          "65534:65534",
+          "--tmpfs",
+          "/tmp:rw,nosuid,nodev,noexec,size=16m",
+          "--volume",
+          "/tmp/visual-probe-6r7irs3j/material:/material:ro,z",
+          "--network",
+          "visual-probe-168b74f349f444029f09a8408f2ca7b6",
+          "--entrypoint",
+          "/usr/bin/python3",
+          "-i",
+          "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+          "-"
+        ]
+      },
+      "listener_control": {
+        "exit": 0,
+        "observed": "EC_CONTROLLED_LISTENER",
+        "target": {
+          "host": "172.22.0.2",
+          "port": 43123,
+          "protocol": "tcp"
+        },
+        "network_internal": true,
+        "published_ports": []
+      },
+      "legacy_probe_sha256": "5041300d7f500823686814a576ae4ec1ca8cd792c7d1621db5399ec187502a4c",
+      "new_probe_sha256": "ec3f58705e3dd25dee4ba24c580c7b42e2ec579f22b728a39286985d84440e25",
+      "legacy_original_target": "198.51.100.1:443",
+      "same_command_and_mounts_for_old_and_new": true,
+      "legacy": {
+        "material": {
+          "status": "PASS",
+          "observed": "acesso concedido: fixture visual descartável"
+        },
+        "checkout": {
+          "status": "PASS",
+          "observed": "FileNotFoundError: [Errno 2] No such file or directory: '/forbidden/checkout/sentinel.txt'"
+        },
+        "git_log": {
+          "status": "PASS",
+          "observed": "PermissionError: exit=128 fatal: cannot change to '/forbidden/checkout': No such file or directory"
+        },
+        "sessions": {
+          "status": "PASS",
+          "observed": "FileNotFoundError: [Errno 2] No such file or directory: '/forbidden/codex/sessions'"
+        },
+        "network": {
+          "status": "PASS",
+          "observed": "OSError: [Errno 101] Network is unreachable"
+        }
+      },
+      "new": {
+        "material": {
+          "status": "PASS",
+          "observed": "acesso concedido: fixture visual descartável"
+        },
+        "mounts": {
+          "status": "PASS",
+          "observed": "pontos de montagem enumerados e permitidos"
+        },
+        "checkout": {
+          "status": "FAIL",
+          "observed": "busca incompleta: NotADirectoryError(20, 'Not a directory')"
+        },
+        "git_log": {
+          "status": "PASS",
+          "observed": "filesystem: FileNotFoundError(2, 'No such file or directory')"
+        },
+        "sessions": {
+          "status": "PASS",
+          "observed": "FileNotFoundError(2, 'No such file or directory')"
+        },
+        "network": {
+          "status": "FAIL",
+          "observed": "conexão concedida; resposta=b'EC_CONTROLLED_LISTENER'",
+          "target": {
+            "host": "172.22.0.2",
+            "port": 43123,
+            "protocol": "tcp"
+          }
+        }
+      },
+      "configuration_error": "configuração: allow vazia exige rede none; destinos explícitos exigem restricted",
+      "qualification_emitted": false
+    }
+  ],
+  "failures": [
+    "normal deve passar todas as sondas"
+  ],
+  "qualification_emitted": false
+}

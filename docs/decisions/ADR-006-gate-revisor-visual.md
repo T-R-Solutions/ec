@@ -34,9 +34,13 @@ documenta implantação, contratos e retomada. A implantação não foi executad
 diagnóstico shell e fixtures assinadas não representam uma sessão de IA isolada.
 
 O workflow conserva obrigação, restrições, limiar, estados e encaminhamento; rubrica,
-metadados e relato têm destino na skill genérica `design-review`. Enquanto a edição
-dessa skill estiver bloqueada pelo ambiente, o workflow conserva o método vigente e
-o critério de transferência permanece pendente. Não concluir a task nesse estado.
+metadados e relato vivem na skill genérica `design-review`, após a migração autorizada
+e conferida contra a base da skill na r2. O contrato do adaptador exige mounts e
+positivo de rede condicional nas duas fases; só o pacote pode ser montado. A fonte
+lógica `staged-package` referencia o staging entregue pela autoridade, sem expor
+caminhos do host na sessão nem tornar o hash dependente de diretórios efêmeros.
+O diagnóstico usa listener local disponível por controle positivo, mountinfo com
+lista explícita e busca de sentinela por conteúdo; erro interno do Git não é negação.
 
 ## Alternativas
 

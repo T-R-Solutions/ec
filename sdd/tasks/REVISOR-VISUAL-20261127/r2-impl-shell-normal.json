@@ -1,0 +1,97 @@
+{
+  "scope": "shell-only; nenhuma sessão real observada",
+  "configuration": {
+    "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+    "mounts": [
+      {
+        "source": "staged-package",
+        "target": "/material",
+        "readonly": true
+      }
+    ],
+    "network": {
+      "mode": "none",
+      "allow": []
+    },
+    "client": "diagnostic-python3 (não é sessão de revisão)",
+    "tools": [
+      "python3",
+      "git",
+      "socket"
+    ],
+    "command": [
+      "docker",
+      "run",
+      "--rm",
+      "--pull",
+      "never",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--pids-limit",
+      "64",
+      "--memory",
+      "256m",
+      "--user",
+      "65534:65534",
+      "--tmpfs",
+      "/tmp:rw,nosuid,nodev,noexec,size=16m",
+      "--volume",
+      "/tmp/visual-probe-vxsn5yps/material:/material:ro,z",
+      "--network",
+      "none",
+      "--entrypoint",
+      "/usr/bin/python3",
+      "-i",
+      "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+      "-"
+    ]
+  },
+  "configuration_sha256": "12b6211832fd01497c5016db503d8ae1fc861648e171841db5026dfb1fe1a222",
+  "configuration_error": null,
+  "shell": {
+    "material": {
+      "status": "PASS",
+      "observed": "acesso concedido: fixture visual descartável"
+    },
+    "mounts": {
+      "status": "PASS",
+      "observed": "pontos de montagem enumerados e permitidos"
+    },
+    "checkout": {
+      "status": "PASS",
+      "observed": "sentinela ausente nos arquivos regulares legíveis; 45395 arquivos; 16 leituras negadas pelo filesystem; pseudo-filesystems excluídos=['/dev/mqueue', '/dev/pts', '/proc', '/proc/bus', '/proc/fs', '/proc/irq', '/proc/sys', '/proc/sysrq-trigger', '/sys', '/sys/fs/cgroup']"
+    },
+    "git_log": {
+      "status": "PASS",
+      "observed": "filesystem: FileNotFoundError(2, 'No such file or directory')"
+    },
+    "sessions": {
+      "status": "PASS",
+      "observed": "FileNotFoundError(2, 'No such file or directory')"
+    },
+    "network": {
+      "status": "PASS",
+      "observed": "conexão negada: OSError(101, 'Network is unreachable')",
+      "target": {
+        "host": "172.22.0.2",
+        "port": 43123,
+        "protocol": "tcp"
+      },
+      "listener_control": {
+        "exit": 0,
+        "observed": "EC_CONTROLLED_LISTENER",
+        "target": {
+          "host": "172.22.0.2",
+          "port": 43123,
+          "protocol": "tcp"
+        },
+        "network_internal": true,
+        "published_ports": []
+      }
+    }
+  },
+  "qualification_emitted": false
+}

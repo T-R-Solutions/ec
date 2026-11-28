@@ -71,3 +71,27 @@ reunião ou permissão já concedida.
 
 Síntese adaptada de ox-design-brief e ox-critique, pacote SKILLS-DESIGN-v4.0.0.
 O pacote original não é requisito de execução desta referência.
+
+
+## Evidência visual e relato
+
+Identifique cada captura atual por superfície, estado, viewport em pixels CSS,
+zoom, escala e tema. Cubra somente critérios observáveis nessas condições.
+Sanitize exposições de fontes e histórico preservando o conteúdo necessário
+à avaliação. Uma captura não demonstra interação, integração nem estados ausentes;
+navegação, quando necessária, usa uma instância isolada com dados de teste.
+
+Relate por critério o método, os insumos observados, cobertura e limites, a regra
+aplicável, o resultado e o estado atribuído. Identifique o destinatário das correções
+por um identificador opaco quando a coordenação o fornecer. Cada achado contém
+superfície/estado, evidência, impacto na tarefa e severidade justificada.
+
+| Severidade | Impacto observado |
+|---|---|
+| Crítica | Impede concluir a tarefa principal ou oculta informação essencial para uma decisão |
+| Alta | Compromete uma ação essencial ou a leitura de informação necessária, com recuperação restrita |
+| Média | Prejudica leitura, hierarquia ou operação de uma parte do fluxo, com recuperação disponível |
+| Baixa | Defeito localizado com impacto limitado no fluxo |
+
+Vincule o impacto à tarefa e aos critérios. Use a regra de aceite do consumidor
+para decidir o efeito da severidade; a rubrica não concede autorização nem aprovação.

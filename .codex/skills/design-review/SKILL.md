@@ -46,3 +46,7 @@ com o brief e a tarefa antes de recomendá-las.
 Lead with the consequential finding or decision. Give the artifact/state, evidence, task impact, recommendation, rationale, exceptions/costs and validation method as relevant. For decision communication, add the decision needed or recorded, unresolved concerns and next evidence step. Distinguish inspected, proposed, authorized, implemented and validated. Keep the output proportional; do not manufacture findings, meetings or documents to fill a template.
 
 Other named skills are optional specialist suggestions. Use them only when available and needed for a specific unresolved question; their absence does not prevent using this skill. Report any expertise or verification gap without claiming a handoff occurred.
+
+
+Para metadados e sanitização de capturas, rubrica de severidade e formato dos
+achados, consulte [evidência visual e relato](references/review-method.md#evidência-visual-e-relato).

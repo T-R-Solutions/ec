@@ -1,0 +1,63 @@
+{
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "sdd/tools/validate.py",
+        "--root",
+        "."
+      ],
+      "exit": 0,
+      "stdout": "PASS: estrutura, 3 task(s), 2 spec(s). Formato e coerência declarada; não prova comportamento do produto.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "tools/governance/scripts/check-ox.py",
+        "--root",
+        "."
+      ],
+      "exit": 0,
+      "stdout": "PASS: SDD, normative IDs, skill map, local links and external-content inspection. No product acceptance.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "sdd/tools/sddtask.py",
+        "evidence",
+        "--task",
+        "REVISOR-VISUAL-20261127",
+        "--check",
+        "--require-all"
+      ],
+      "exit": 0,
+      "stdout": "próximo input livre: I-78\n0 problema(s) em 68 verificação(ões).\n",
+      "stderr": ""
+    }
+  ],
+  "post_inventory_changes": [
+    "sdd/tasks/REVISOR-VISUAL-20261127.md",
+    "sdd/tasks/REVISOR-VISUAL-20261127/r2-arvore-depois.txt",
+    "sdd/tasks/REVISOR-VISUAL-20261127/r2-diferencas.json",
+    "sdd/tasks/REVISOR-VISUAL-20261127/r2-evidence-sequencia.json",
+    "sdd/tasks/REVISOR-VISUAL-20261127/r2-verify-ac23.md",
+    "sdd/tasks/REVISOR-VISUAL-20261127/r2-verify-evidence-final.txt",
+    "sdd/tasks/REVISOR-VISUAL-20261127/r2-verify-inventory.json",
+    "sdd/tasks/REVISOR-VISUAL-20261127/r2-verify-observacoes.md"
+  ],
+  "unexpected_post_inventory_changes": [],
+  "artifacts_above_1_MiB": [],
+  "note": "Este próprio log é criado depois da conferência; saída prevista na seção9."
+}

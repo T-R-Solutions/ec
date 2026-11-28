@@ -45,6 +45,8 @@ Caminhos a partir da raiz. Versões e comandos vivem nos manifests (`Cargo.toml`
   [procedimento](../tools/governance/visual-review/README.md); validadores conferem declaração,
   qualificação e recibo de procedência protegida. Autoridade e cliente de revisão isolado
   não provisionados; diagnóstico shell e fixtures não liberam aceite visual real.
+  Contrato do adaptador fechado na r2: mounts, listener controlado, positivo de rede
+  condicional e pacote único; método de revisão migrado à `design-review`.
 - Artefatos locais, logs e retenção: [artefatos locais](../docs/development/local-artifacts.md).
 
 ## Estado das capacidades

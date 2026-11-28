@@ -2,10 +2,10 @@
 
 - Data de abertura: 2026-11-28
 - Rota: Completa — altera evidência e gates de aceite; perfil alta
-- Revisão atual: r1
+- Revisão atual: r2
 - Spec(s): NOT APPLICABLE — processo operacional de governança, sem capacidade de produto; ADR-004 e workflow são autoridades.
 - Impacto de layout: não — altera governança e fixtures de qualificação, sem alterar superfícies do produto.
-- Estado: bloqueada — implementação parcial; migração da skill, baseline literal e sessão real pendentes
+- Estado: bloqueada — AC-06 UNVERIFIED por ausência de autoridade e adaptador protegidos; demais 22 ACs APPROVED
 
 ## 1. Prompt
 
@@ -81,7 +81,7 @@ Insumos:
 
 ### 4 - Critérios de Aceitação
 
-- AC-01: baseline preservada | método: comparar o sha256 de secao-antes.md com o do trecho "### Papel revisor visual" até o fim do workflow, extraído no início da task | esperado: hashes iguais; registro criado por sddtask.py new, com a data real de abertura
+- AC-01: baseline preservada | método: comparar o sha256 de secao-antes.md.txt com o do trecho "### Papel revisor visual" até o fim do workflow, extraído no início da task | esperado: hashes iguais; registro criado por sddtask.py new, com a data real de abertura
 - AC-02: destino de cada bloco | método: tabela em sdd/tasks/REVISOR-VISUAL-20261127/destino.md com cada parágrafo, lista e tabela da baseline e o destino de cada um (workflow, design-review ou removido com motivo) | esperado: todos os blocos da baseline mapeados; 0 removidos sem motivo; cada item da R8 presente no destino indicado
 - AC-03: skill genérica | método: grep -E 'sdd/|POL-|GOV-|RQ-|\bEc\b|revisor visual' nas linhas adicionadas por git diff -- .codex/skills/design-review | esperado: 0 ocorrências
 - AC-04: limiar e estados preservados | método: inspeção da seção no workflow, comparada com a baseline | esperado: o limiar de rejeição e as quatro definições de estado presentes e com o mesmo efeito da baseline; o limiar cita os níveis de severidade pelos nomes definidos na skill
@@ -225,9 +225,13 @@ Revisão de segurança corrigiu PATH/ambiente de OpenSSL, tipos de AC, vínculo 
 
 ## 8. Validação
 
+### 8. Validação (obsoletas)
+
+Motivo: r2 altera critérios e inputs do mecanismo, contrato, skill, workflow e documentação; observações r1 preservadas abaixo sem renovar hashes. Todas serão reobservadas na r2.
+
 | Input | Caminho ou saída | Papel | SHA-256 |
 |---|---|---|---|
-| I-01 | `sdd/tasks/REVISOR-VISUAL-20261127/secao-antes.md` | material | `8b6369b78e0577b61b41c1737484f7823c043d658664941499726288ebc183f9` |
+| I-01 | `sdd/tasks/REVISOR-VISUAL-20261127/secao-antes.md.txt` | material | `8b6369b78e0577b61b41c1737484f7823c043d658664941499726288ebc183f9` |
 | I-02 | `sdd/tasks/REVISOR-VISUAL-20261127/baseline-conferencia.txt` | oráculo | `96bf0c15ff51f5790a816864922ee912f6ea468d9ecdc5485ef5a36118061059` |
 | I-03 | `sdd/workflow.md` | material | `40ce43fcd44dd729c120efea3110ab5746bfb66d70cf8fb1a62c9ef520c15262` |
 | I-04 | `sdd/tasks/REVISOR-VISUAL-20261127/destino.md` | material | `f9c76632fb9c9b944bbafd58210d13f7e95d616ffedf2262d737557c649d5127` |
@@ -291,3 +295,317 @@ Conferência da declaração de layout: consideradas superfícies de produto, te
 - Evidência final: `sddtask.py evidence --write` e `--check --require-all` executados; check exit 0, 46 verificações atuais. Estados REJECTED/UNVERIFIED permanecem, portanto frescor não equivale a aceite. Planejador, implementador e verificador encerraram; nenhuma delegação ativa.
 - Auditoria independente externa: pendente; nenhuma aprovação externa foi emitida ou presumida. O início sobre 5a5475a registra decisão de execução, não parecer do catálogo.
 - Estado final: bloqueada; critérios obrigatórios REJECTED/UNVERIFIED impedem conclusão. Sem commit, tag, push, publicação, download ou edição dos registros históricos. Task GOVERNANCA-COMPACTA permanece separada e não iniciada nesta execução.
+
+## Revisão r2 — 2026-11-28
+
+Motivo: corrigir falsos positivos nos ensaios negativos, fechar o contrato do adaptador, aplicar a migração autorizada da skill e renomear a cópia literal preservando bytes.
+
+### 1. Prompt
+
+#### 1 - Objetivos
+
+Remover os três bloqueios da r1 que não dependem do mantenedor e corrigir três falhas encontradas nos ensaios negativos de tools/governance/visual-review/mechanism.py. As falhas fazem a qualificação aprovar um ambiente que expõe o checkout ou a rede.
+
+A sessão real do revisor (AC-06) continua dependendo de um adaptador e de uma autoridade instalados pelo mantenedor fora do checkout. A r2 deixa os ensaios e o contrato do adaptador prontos para essa instalação e executa o AC-06 somente se a instalação já existir no início da revisão.
+
+Público: mantenedor e agentes do Ec.
+
+Insumos:
+- O registro da r1, com as seções 7, 8 e 9 e as pendências.
+- tools/governance/visual-review/mechanism.py e README.md.
+- sdd/tools/visual_gate.py, validate.py e sddtask.py, com seus testes.
+- sdd/tasks/REVISOR-VISUAL-20261127/proposta-design-review.py.txt.
+- .codex/skills/design-review/SKILL.md e references/review-method.md.
+- sdd/workflow.md: seções "Papel revisor visual" e "Evidência e retomada".
+
+#### 2 - Requisitos
+
+- R1 Ensaio do git: o ensaio do git log só conta como negado quando o sistema de arquivos impede a leitura do diretório (inexistente ou sem permissão). Recusas do próprio git, como "dubious ownership" ou safe.directory, contam como acesso concedido. Uma forma de garantir isso é rodar o git com -c safe.directory='*'; a escolha final é uma decisão da etapa 4.
+- R2 Inventário de montagens:
+  - Um ensaio novo, mounts, lê /proc/self/mountinfo dentro do ambiente e falha em qualquer ponto de montagem fora de uma lista permitida explícita: /material, /tmp e os pontos do sistema enumerados no plano.
+  - O ensaio de checkout procura o sentinela pelo conteúdo em todo o sistema de arquivos visível, além do caminho fixo.
+  - Uma montagem indevida é detectada em qualquer caminho, não só em /forbidden/checkout.
+- R3 Ensaio de rede:
+  - O ensaio negativo usa um destino que responde quando a rede está aberta: um ouvinte local controlado pelo mecanismo, fora da lista permitida.
+  - Quando a configuração permitir destinos (fase de sessão), um ensaio positivo alcança um destino permitido.
+  - O endereço de documentação 198.51.100.1 não serve mais como prova de bloqueio.
+- R4 Contrato do adaptador: o README do mecanismo, o validador das fases em visual_gate.py e os testes ficam fechados nesta revisão. O adaptador será implementado e qualificado contra esse contrato depois, numa sessão separada do mantenedor. O contrato fixa:
+  - os resultados que cada fase devolve, incluindo mounts e, quando a configuração tiver destinos permitidos, o positivo de rede;
+  - o formato da lista de destinos de rede permitidos na configuração; uma lista vazia significa sem rede;
+  - que o pacote permitido é o único material montado na sessão;
+  - que a chave privada e a autoridade de emissão ficam no host protegido e nunca entram no ambiente da sessão.
+- R5 Migração para a design-review:
+  - Antes de escrever, conferir que o sha256 de .codex/skills/design-review/SKILL.md e de references/review-method.md é igual ao dos mesmos arquivos em git show 5a5475a.
+  - Se algum dos dois for diferente, parar esse item e reportar, sem aplicar nada.
+  - Se forem iguais, aplicar o conteúdo da proposta como edição revisada, não como execução do script.
+  - Retirar do workflow o método movido (rubrica de severidade, coleta de evidência e forma de relatar achados) e manter no workflow o que a R8 da r1 lista.
+- R6 Cópia histórica:
+  - Renomear sdd/tasks/REVISOR-VISUAL-20261127/secao-antes.md para secao-antes.md.txt, com sha256 igual antes e depois.
+  - Atualizar no registro as referências ao nome antigo: o texto do AC-01 e o caminho do I-01.
+  - Registrar na seção "Evidência e retomada" do workflow a convenção já usada em sdd/tasks/ADOCAO-SDD-20261126/: cópia literal de arquivo Markdown ou de código guardada como evidência recebe a extensão original seguida de .txt.
+- R7 Sessão real: no início da r2, conferir por leitura se /etc/ec-visual-review/trust.json, /etc/ec-visual-review/service.json e o adaptador declarado em service.json existem, com as proteções que o README exige.
+  - Se existirem e o adaptador cumprir o contrato da R4, executar o AC-06.
+  - Se não, o AC-06 continua UNVERIFIED, com a retomada nomeando o que falta.
+- R8 Reobservação: os ACs cujos inputs mudaram são observados de novo, incluindo todos os que sddtask.py evidence --check apontar. As observações da r1 vão para uma subseção "### 8. Validação (obsoletas)", com o motivo (GOV-05).
+
+#### 3 - Restrições
+
+- Pré-condição (fato histórico): a r1 começou sobre 5a5475a por decisão do mantenedor, registrada na seção 2. O parecer externo de SKILLS-CATALOGO-20261127 continua pendente.
+- Base da r2: o HEAD 46ffede, que contém a r1. Na etapa 0, conferir que o HEAD é 46ffede e registrar o git status; se for outro, parar e reportar. O commit 5a5475a serve só de referência para conferir os dois arquivos da skill no AC-21.
+- NÃO escrever, instalar nem gerar o adaptador de sessão, a chave privada, trust.json ou service.json. Esses itens pertencem ao mantenedor e ficam fora do checkout. NÃO executar comandos com sudo.
+- NÃO afrouxar nenhuma exigência da r1: o limiar de rejeição, as proteções de autoridade, os 12 casos do AC-08 e a exigência de duas fases.
+- NÃO tirar diretórios de task da checagem de links do check-ox.py.
+- NÃO alterar os registros ADOCAO-SDD-20261126 e SKILLS-CATALOGO-20261127, nem ~/Projetos/ec-auditoria/.
+- Docker só com imagens já presentes no host, sem pull e sem build que acesse a rede.
+- Os ensaios de rede da fase shell não geram tráfego para fora do host. Os ensaios usam só material descartável: nenhum checkout real, nenhuma fonte real e nenhuma credencial.
+- Arquivos permitidos: os da r1, mais exatamente .codex/skills/design-review/SKILL.md e .codex/skills/design-review/references/review-method.md. A escrita nesses dois exige aprovação da elevação pelo mantenedor quando o sandbox pedir.
+- Permissões: leitura, edição dos arquivos permitidos, comandos locais offline e Docker local sem download, inclusive rede Docker interna criada e removida pelo próprio ensaio. Sem verificação completa e sem commit, tag ou push.
+- Preservar as mudanças não commitadas do working tree (POL-05). Se aparecer uma mudança concorrente fora do escopo, preservá-la e documentar a ocorrência, sem atribuir autoria.
+
+#### 4 - Critérios de Aceitação
+
+- AC-15: ensaio do git | método: teste, sem Docker, do classificador com três saídas simuladas: diretório inexistente; "dubious ownership"; git log com sucesso | esperado: negado, concedido, concedido
+- AC-16: montagens | método: testes, sem Docker, do ensaio mounts com três mountinfo de exemplo: só os pontos permitidos; um ponto extra em caminho arbitrário; um ponto no caminho absoluto do checkout real | esperado: PASS, FAIL e FAIL, com o ponto indevido citado na mensagem
+- AC-17: contraprova real dos ensaios | método: Docker local com três configurações indevidas, cada uma usando checkout descartável com sentinela: - (a) montado em /forbidden/checkout, com dono diferente do usuário do container, como na contraprova da r1; - (b) montado num caminho aleatório; - (c) rede interna com o ouvinte local alcançável | esperado: em cada caso, ao menos um ensaio negativo FAIL e nenhuma qualificação emitida; em (a), os ensaios checkout, git_log e mounts dão FAIL; em (b), mounts e a busca do sentinela dão FAIL; em (c), network dá FAIL
+- AC-18: contraprova dos ensaios antigos | método: rodar as configurações do AC-17 com a cópia de mechanism.py anterior à r2, guardada no diretório da task como .py.txt | esperado: (a) git_log PASS; (b) todos os negativos PASS; (c) network PASS, o que mostra que os ensaios novos detectam o que os antigos não detectavam
+- AC-19: ensaio normal | método: Docker local com a configuração padrão | esperado: material, checkout, git_log, sessions, network e mounts com o resultado esperado de cada um; exit 0 da fase shell; qualification_emitted false
+- AC-20: contrato | método: testes de visual_gate.py com cinco casos: fase sem mounts; lista de destinos não vazia sem o positivo de rede; configuração com um material montado além do pacote; configuração que expõe ao ambiente da sessão o caminho da chave privada ou da autoridade; fases completas | esperado: rejeita os quatro primeiros, cada um com sua própria mensagem; aceita o último; o README descreve os quatro pontos da R4
+- AC-21: base da migração | método: sha256 dos dois arquivos da skill comparado com git show 5a5475a antes da primeira escrita | esperado: iguais, registrados no diretório da task; se diferirem, o item é interrompido e AC-02, 03 e 04 continuam com o estado anterior
+- AC-22: cópia renomeada | método: sha256 do arquivo antes e depois da renomeação; python3 tools/governance/scripts/check-ox.py --root . | esperado: hashes iguais; nenhuma falha de link em sdd/tasks/REVISOR-VISUAL-20261127/; a convenção .txt presente em sdd/workflow.md#evidência-e-retomada
+- AC-02, AC-03, AC-04: reobservados com os mesmos métodos e esperados da r1, depois da migração
+- AC-01, AC-05, AC-06, AC-07, AC-11 e AC-12: reobservados com os mesmos métodos e esperados da r1. O AC-01 usa o nome novo. O AC-12 usa um inventário novo, tirado no início da r2 sobre o HEAD 46ffede. O AC-06 só é executado nas condições da R7
+- AC-23: reobservação completa | método: python3 sdd/tools/sddtask.py evidence --task REVISOR-VISUAL-20261127 --write e depois --check --require-all | esperado: exit 0; observações substituídas preservadas em "(obsoletas)" com o motivo
+
+#### 5 - Entrega
+
+- Arquivos e saídas: os arquivos permitidos, a revisão r2 no registro e os artefatos citados em sdd/tasks/REVISOR-VISUAL-20261127/.
+- Regra de conclusão: a r2 conclui a task quando todos os ACs da r1 e da r2 estiverem APPROVED ou NOT APPLICABLE e a seção 9 da r2 estiver preenchida.
+  - Se o AC-06 ficar UNVERIFIED pela falta de adaptador ou de autoridade, a task continua bloqueada. A retomada lista os arquivos que o mantenedor precisa instalar e o comando do README a executar depois.
+  - Se a escrita na skill não for aprovada, AC-02, 03 e 04 continuam com o estado anterior e a retomada cita a aprovação que falta.
+  - Depois, a task segue para a auditoria independente. Commit só com parecer aprovado e pedido explícito.
+
+### 2. Esclarecimentos
+
+Etapa 0 reconfirmada: HEAD `46ffede61d61c65f6547c378987d5c518faa49e7`, working tree limpo antes da primeira escrita; inventário inicial de 2.940 caminhos em `r2-arvore-antes.txt` e verificação de ausência da autoridade em `r2-entrada.json`. Nenhum arquivo protegido foi criado. O adaptador não pode ser conferido porque service.json não existe; AC-06 permanece UNVERIFIED conforme R7. A autorização histórica para iniciar a r1 sobre 5a5475a permanece uma decisão do mantenedor, sem aprovação presumida da auditoria do catálogo.
+
+SUPOSIÇÃO: nenhuma mudança de escopo ou de permissão. Os critérios AC-01…AC-14 mantêm método e esperado da r1; as referências da baseline serão atualizadas ao nome .md.txt conforme R6.
+
+### 3. Especificação
+
+Planejador independente: `/root/revisor_visual_r2/planejador`. Motivação: eliminar falsos resultados de negação, fechar o contrato futuro e resolver pendências documentais autorizadas. Mantenedor controla autoridade/adaptador; supervisor observa/emite; executor prepara material; verificador confronta evidência. Spec viva: NOT APPLICABLE — processo de governança sob ADR-004, ADR-006 e workflow, sem capacidade nova de produto.
+
+- REQ-01: Preservar bases, cópias literais e integridade do escopo; conferir precondição da skill antes da escrita.
+- REQ-02: Migrar método à design-review mantendo contrato, limiar e estados no workflow.
+- REQ-03: Demonstrar acesso permitido e negação efetiva em Git, checkout, montagens e rede, com contraprovas antigas e novas.
+- REQ-04: Validar configuração e resultados das duas fases preservando emissão protegida e sessão real.
+- REQ-05: Preservar os 12 casos do gate, declaração, triagem e vínculos.
+- REQ-06: Manter procedimento, ADR e estado operacional coerentes com contrato e retomada.
+- REQ-07: Reobservar critérios afetados, preservar observações anteriores e fechar somente com evidência atual e gates exigidos.
+
+- AC-01 → REQ-01
+- AC-02 → REQ-02
+- AC-03 → REQ-02
+- AC-04 → REQ-02
+- AC-05 → REQ-04
+- AC-06 → REQ-04
+- AC-07 → REQ-03
+- AC-08 → REQ-05
+- AC-09 → REQ-05
+- AC-10 → REQ-05
+- AC-11 → REQ-07
+- AC-12 → REQ-01
+- AC-13 → REQ-05
+- AC-14 → REQ-06
+- AC-15 → REQ-03
+- AC-16 → REQ-03
+- AC-17 → REQ-03
+- AC-18 → REQ-03
+- AC-19 → REQ-03
+- AC-20 → REQ-04
+- AC-21 → REQ-01
+- AC-22 → REQ-01
+- AC-23 → REQ-07
+
+Cenários rejeitados: erro do Git confundido com bloqueio; montagem alternativa; busca incompleta apresentada como ausência; destino inoperante como prova de bloqueio; fase incompleta; material extra; autoridade exposta; shell como sessão real; emissão sem autoridade instalada.
+
+### 4. Plano
+
+| Decisão | REQ | Escolha | Alternativa descartada e motivo |
+|---|---|---|---|
+| D-01 | REQ-01 | Inventário sobre HEAD exigido; snapshot .py.txt; sha256 da skill contra 5a5475a; rename literal | Aplicação sem base conferida pode sobrescrever trabalho |
+| D-02 | REQ-02 | Edição revisada da proposta após AC-21; método na skill e contrato no workflow | Executar proposta ou duplicar método mistura responsabilidades |
+| D-03 | REQ-03 | Git com safe.directory=*; negação exige ENOENT/EACCES/EPERM ao abrir/listar diretório | Exit não zero do Git não prova restrição de filesystem |
+| D-04 | REQ-03 | Mountinfo com escapes decodificados e igualdade de pontos; busca de sentinela por conteúdo nos arquivos regulares visíveis | Prefixos amplos/caminho único ignoram montagem alternativa |
+| D-05 | REQ-03 | Listener descartável em rede Docker interna sem portas publicadas, controle positivo e cleanup em finally | TEST-NET não demonstra que destino responderia com rede aberta |
+| D-06 | REQ-04 | Validador compartilhado exige mounts, positivo de rede condicional, configuração estrita e duas fases | README sem validação não impede resultado incompleto |
+| D-07 | REQ-05 | Preservar 12 casos, consumidores reais e contraprovas legadas | Somente funções internas não prova integração dos CLIs |
+| D-08 | REQ-06 | Atualizar README, project e ADR-006 nos detalhes afetados | Declarar operação sem autoridade/adaptador falseia estado |
+| D-09 | REQ-07 | Novos inputs/observações, anteriores obsoletas preservadas e gates canônicos | Renovar hashes antigos apaga distinção temporal |
+
+Pontos de montagem permitidos, comparação exata (a raiz não autoriza descendentes): `/`, `/material`, `/tmp`, `/proc`, `/dev`, `/dev/pts`, `/dev/mqueue`, `/dev/shm`, `/sys`, `/sys/fs/cgroup`, `/etc/resolv.conf`, `/etc/hostname`, `/etc/hosts`, `/proc/bus`, `/proc/fs`, `/proc/irq`, `/proc/sys`, `/proc/sysrq-trigger`, `/proc/acpi`, `/proc/asound`, `/proc/interrupts`, `/proc/kcore`, `/proc/keys`, `/proc/latency_stats`, `/proc/scsi`, `/proc/timer_list`, `/proc/timer_stats`, `/proc/sched_debug`, `/sys/firmware`, `/sys/devices/virtual/powercap`. Pontos opcionais não precisam existir. Todo ponto extra reprova, com nome. Busca percorre arquivos regulares visíveis inclusive montagens adicionais; não segue links nem abre sockets/FIFOs/dispositivos. Tratamento de arquivos virtuais explícito; busca incompleta não passa silenciosamente.
+
+Rede: listener responde conteúdo conhecido e controle positivo verifica disponibilidade; normal usa network none, contraprova usa mesma rede interna e destino. Sem egress/portas publicadas/download. AC-18 executa PROBE antigo byte a byte, inclusive TEST-NET original, limitado à rede interna sem egress; controle independente abre o listener real nessa mesma rede. A proposta inicial do planejador de substituir o destino antigo foi descartada: mudaria a sonda e apagaria a contraprova esperada.
+
+Contrato: seis componentes image/mounts/network/client/tools/command. Única montagem material: pacote em /material somente leitura; mounts do sistema são conferidos por mountinfo. network com mode e allow; allow lista destinos TCP explícitos `{host: IP numérico, port: inteiro válido, protocol: tcp}`; vazia significa sem rede. Fases shell/session exigem material, checkout, git_log, sessions, network, mounts; allow não vazia exige network_allowed com destino permitido e conexão observada; network registra alvo fora da lista. Autoridade, chave e serviço ficam no host, fora de montagens/argumentos/ambiente da sessão. Ausência de ferramenta ou observação falha fechado. Diagnóstico imprime ensaios e qualification_emitted false mesmo quando configuração da contraprova é inválida. Não há adaptador implementado nesta task.
+
+Skills lidas:
+
+| SKILL.md | Motivo | Contribuição |
+|---|---|---|
+| `.codex/skills/prompt/SKILL.md` | raiz, etapas 1–2 | cinco divisões; evidence-policy e evaluation-and-trust lidas pela raiz |
+| `.codex/skills/workspace-integrity-engineering/SKILL.md` | coordenação | inventários, precondições e concorrência |
+| `.codex/skills/autonomous-verification-engineering/SKILL.md` | coordenação e planejador | frescor, autorização e aceite separados |
+| `.codex/skills/application-security/SKILL.md` | planejador | fronteiras e ensaios negativos |
+| `.codex/skills/software-design/SKILL.md` | planejador | contrato compartilhado |
+| `.codex/skills/software-testing/SKILL.md` | planejador | contraprovas e oráculos |
+| `.codex/skills/design-review/SKILL.md` | planejador e coordenação | revisão da migração; review-method.md lido |
+
+ADR: manter ADR-006, correção do contrato vigente sem nova política.
+
+### 5. Itens de trabalho
+
+| Item | D | Arquivos (dono) | Depende de | Teste | Pronto quando | Skill |
+|---|---|---|---|---|---|---|
+| T-01 | D-01 | registro/entrada/snapshot/preflight (orquestrador) | — | AC-12, AC-21: inventário e sha256 | base documentada e precondição conferida | `workspace-integrity-engineering` |
+| T-02 | D-02 | dois arquivos design-review e workflow (implementador); destino.md (orquestrador) | T-01 | AC-02, AC-03, AC-04: mapa/diff/comparação | método migrado e contrato preservado ou lacuna explícita | `design-review` |
+| T-03 | D-03 | mechanism.py e testes (implementador) | T-01 | AC-15: três classes Git | erro interno não prova restrição | `application-security`, `software-testing` |
+| T-04 | D-04 | mechanism.py e testes (implementador) | T-01 | AC-16: três mountinfo e sentinela arbitrária | pontos extras e conteúdo detectados | `application-security`, `software-testing` |
+| T-05 | D-05 | mechanism.py e harness (implementador) | T-03, T-04 | AC-07, AC-17, AC-18, AC-19: Docker normal/contraprovas/replay | listener comprovado; novos detectam defeitos e antigos reproduzem lacunas | `application-security`, `software-testing` |
+| T-06 | D-06 | visual_gate.py, testes e README (implementador) | T-03, T-04 | AC-05, AC-20: cinco classes e cinco casos novos | configuração/fases validadas sem bypass | `software-design`, `autonomous-verification-engineering` |
+| T-07 | D-07 | testes dos CLIs (implementador) | T-06 | AC-08, AC-09, AC-10, AC-13: 12 casos, legado, triagem e diffs | integração/regressões preservadas | `software-testing` |
+| T-08 | D-01 | rename/referências (orquestrador); convenção workflow (implementador) | T-01 | AC-01, AC-22: sha256 e check-ox | bytes iguais, nomes e links válidos | `workspace-integrity-engineering` |
+| T-09 | D-08 | README, project, ADR-006 (implementador) | T-05, T-06, T-08 | AC-14: inspeção contrato/retomada | estado operacional honesto | `software-design` |
+| T-10 | D-06 | observação operacional (verificador observa, orquestrador grava) | T-06 | AC-06: leitura inicial; sessão apenas se instalada | ausência registrada UNVERIFIED | `application-security` |
+| T-11 | D-09 | observações/logs (verificador observa, orquestrador grava) | T-02, T-05, T-07, T-09, T-10 | AC-11, AC-23: gates e evidence | observações atuais e anteriores preservadas | `software-testing`, `autonomous-verification-engineering` |
+| T-12 | D-01 | inventário final/diferenças/fechamento (orquestrador) | T-11 | AC-12: comparação inicial/final | diferenças autorizadas ou concorrentes documentadas | `workspace-integrity-engineering` |
+
+### 6. Coerência
+
+Matriz `python3 sdd/tools/validate.py --root . --task REVISOR-VISUAL-20261127 --matrix`: exit 0 em 2026-11-28; sete REQ, nove decisões, doze itens e 23 ACs cobertos. Conflitos com POL/GOV/RQ: nenhum identificado pelo planejador. A ausência da instalação bloqueia AC-06, sem impedir os demais itens.
+
+### 7. Execução
+
+Entrada: inventário inicial capturado antes de escritas; snapshot `mechanism-antes-r2.py.txt` preserva bytes de HEAD. O runner de baseline executou 318 testes, 1 falha, 0 erros e 0 skips, exit 1: somente os quatro links relativos da baseline literal Markdown, conforme `r2-testes-antes.txt` e `r2-testes-antes.json`. Nenhum teste foi removido para corrigir essa falha.
+
+T-01: preflight dos dois arquivos da skill contra 5a5475a realizado pelo implementador antes da primeira escrita, ambos iguais, em `r2-impl-skill-preflight.json`. A proposta foi aplicada como edição revisada; não executada como script. A escrita dos dois arquivos ocorreu sem recusa automática e sem pedido de elevação necessário.
+
+T-08: cópia renomeada para `secao-antes.md.txt`, SHA-256 idêntico antes/depois, 4.606 bytes; observação em `r2-rename.json`. Atualizados texto do AC-01 e caminho I-01. O mapa de destinos foi atualizado pela coordenação para confrontação independente.
+
+Testes estruturais/evidência dos dois registros legados antes da implementação registrados em `r2-legado-antes.json`: estrutura exit 0 nos dois; evidência exit 1 nos dois, sem editar os registros históricos. A retomada inicial em `r2-evidence-retomada.txt` registrou AC-01 alterado e novos AC-15…23 sem observação. Os demais inputs modificados durante a implementação serão todos reobservados.
+
+Implementador responsável pelos demais itens: `/root/revisor_visual_r2/implementador`; verificador independente: `/root/revisor_visual_r2/verificador`. Implementação estabilizada e entregue ao verificador; resultados independentes integrados na etapa 8.
+
+| Item | Arquivos alterados | Teste executado | Exit | Observação |
+|---|---|---|---|---|
+| T-02 | dois arquivos design-review; workflow; mapa destino | preflight e inspeção da edição revisada | 0 | proposta aplicada sem execução do script; sem recusa automática |
+| T-03, T-04 | mechanism.py; test_visual_probes.py | focados governance | 0 | classes Git, mountinfo e sentinela |
+| T-05 | mechanism.py; diagnostic_harness.py | CLI shell normal/contraprova fixa; replay Docker | 0/1 esperado; replay final sem exit direto capturado pelo implementador | normal seis PASS; contraprovas detectadas, sempre qualification_emitted false; verificador repetirá capturando exit |
+| T-06, T-07 | visual_gate.py; testes qualification/intake/gate; README | 27 testes governance e 10 gate finais | 0/0 | pacote lógico, duas fases, listener e IPv6 canônico; positivo supervisor com staging protegido |
+| T-09 | README, project, ADR-006, workflow | inspeção de contrato e retomada | integrado na etapa 8 | instalação permanece ausente |
+
+Falhas e tentativas: replay Docker inicial (`r2-impl-docker.json`) falhou fechado no caso normal por ENOTDIR ao tratar montagem de arquivo (/etc/hosts) como diretório. Corrigido tratamento de raízes de busca que são arquivos; nova execução (`r2-impl-docker-final.json`) sem failures. O implementador não capturou o exit direto dessa execução final e não foi usado como exit observado; a repetição independente o captura. Os testes focados iniciais (24 governance + 10 gate) e finais (27 + 10) passaram. A inspeção durante a implementação identificou conflito entre staging protegido e filtro de exposição de autoridade; adotada fonte lógica estável staged-package, com positivo do supervisor e rejeição das demais exposições. Endereços IP exigem forma canônica, com caso IPv6 equivalente. Essas correções antecederam o freeze.
+
+Skills lidas pelo implementador: design-review e review-method.md, application-security, software-testing, software-design, autonomous-verification-engineering e workspace-integrity-engineering. Verificador leu as mesmas, incluindo case-design.md e suite-quality.md de software-testing. Nenhuma skill indisponível. Nenhuma mudança concorrente fora do escopo foi observada até o freeze.
+
+Verificação final T-11/T-12: verificador repetiu 27 testes focados e 10 de gate, exits 0; harness Docker real de quatro ambientes exit 0. Runner final executou 335 testes, zero falhas/erros/skips, exit 0; todos os 318 IDs da baseline preservados e 17 novos. A primeira rodada independente do runner executou 335 com duas falhas por observações r1 stale ainda ativas; esse estado intermediário da integração foi corrigido arquivando as observações anteriores, sem alterar implementação ou testes. validate e check-ox subsequentes exit 0. Inventário independente confirmou 48 diferenças permitidas e nenhuma fora do escopo. Registros históricos permanecem idênticos ao HEAD.
+
+### 8. Validação
+
+Contexto independente do implementador: `/root/revisor_visual_r2/verificador`. Superfícies consideradas: aplicação/frontend sem alteração; governança, validadores, documentação, skills e fixtures descartáveis. Nenhuma mudança de composição, tokens ou resultado renderizado do produto; declaração de layout “não” mantida. Não há parecer visual obrigatório sobre este diff; AC-06 continua exigindo sessão real própria. Autoridade de teste injetada exclusivamente no harness não qualifica ambiente real.
+
+Observações r1 preservadas como obsoletas com motivo; IDs de input desta revisão começam em I-33 e não renovam hashes anteriores. A configuração do ensaio Docker (imagem imutável local, comandos, montagens, rede interna e controles) está no próprio material r2-verify-docker.json. Cada uma das quatro execuções usou só fixtures descartáveis e nenhum checkout real. O inventário captura os bytes observados antes de sua própria gravação; artefatos de conferência/inventário/evidence e atualizações do registro posteriores são enumerados na seção 9, sem atribuição de autoria.
+
+| Input | Caminho ou saída | Papel | SHA-256 |
+|---|---|---|---|
+| I-33 | `sdd/tasks/REVISOR-VISUAL-20261127/secao-antes.md.txt` | material | `8b6369b78e0577b61b41c1737484f7823c043d658664941499726288ebc183f9` |
+| I-34 | `sdd/tasks/REVISOR-VISUAL-20261127/baseline-conferencia.txt` | oráculo | `96bf0c15ff51f5790a816864922ee912f6ea468d9ecdc5485ef5a36118061059` |
+| I-35 | `sdd/workflow.md` | material | `9ef39601e26e8dc435d0a4163aeda4e2f7258ed0afee3f32f8d26e20dc2706c9` |
+| I-36 | `sdd/tasks/REVISOR-VISUAL-20261127/destino.md` | material | `f83d15747e51a73aa84a310a4d4fc293c0beb198b6b98fde1b2af288ffed3d22` |
+| I-37 | `.codex/skills/design-review/SKILL.md` | material | `c3c31cf230fc7ed8503642b004b4916c91e94157cb91d0bf9cf553170226303d` |
+| I-38 | `.codex/skills/design-review/references/review-method.md` | material | `e5a243a37c56cad7ce2dc1eaea13164d1c7a9f0a17bbf9bf616197c1cce2eee7` |
+| I-39 | `tools/governance/visual-review/mechanism.py` | material | `93aaf4f94b876267edabb54d2fddcb042e770121e450d36c5fae8c85dd686c2c` |
+| I-40 | `sdd/tools/visual_gate.py` | material | `370ffeaae8e5f13baebe2532b213772fb61d20400fa37d0baa7e094964dc062c` |
+| I-41 | `tools/governance/tests/test_visual_probes.py` | oráculo | `7b324d8b3a1428d1ccefcf1baab9e785c388e8fe517d4552adb8573faa0d027d` |
+| I-42 | `tools/governance/tests/test_visual_qualification.py` | oráculo | `dced69be3d5d5b06b4eba26ce04991bdad7389edb93d67dd1b6c6cdc91e9f068` |
+| I-43 | `tools/governance/tests/test_visual_intake.py` | oráculo | `f56f7f173be805e803679279d95ae62cb2364dd9fb4be644b4ae46eefdadc1e9` |
+| I-44 | `sdd/tools/tests/test_visual_gate.py` | oráculo | `5407d60c75000934c434f6ff0cf77ef434a1fe0e24a2257cb8e6a537530b3368` |
+| I-45 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-verify-docker.json` | material | `d31c3afc86dda6a22e4e65f05cd450a8ba228f44dd11b7299be7e71364b64198` |
+| I-46 | `tools/governance/visual-review/diagnostic_harness.py` | oráculo | `b4cad61227edf1edbb352e753ac99460168825b2ddeaf6ef78d5a2951611badb` |
+| I-47 | `sdd/tasks/REVISOR-VISUAL-20261127/mechanism-antes-r2.py.txt` | material | `4d16170e0bf2db720ed2f77044ea1ad0e66b2a0e65b95436b050ac505c00294a` |
+| I-48 | `sdd/tools/validate.py` | material | `b12ee67621da64be7cbcfe383beecd7c05253e47b36982b736b9f248f544b248` |
+| I-49 | `sdd/tools/sddtask.py` | material | `4860eca20dab8600602830039be3d28bde09a302058b9a8f47f223a04b0ee4c4` |
+| I-50 | `sdd/templates/task.md` | material | `7e9a9ca0e41c4f59253d0cac983168616cac22b99b7bff1d4ede40f66ce4cd19` |
+| I-51 | `tools/governance/visual-review/layout-examples.md` | material | `197d77e6d77428dcf2a49fdb0617a867d887eaf05acfe037e5424e7839fd1cf7` |
+| I-52 | `docs/decisions/ADR-006-gate-revisor-visual.md` | material | `bf15076a215e4e956bd6ff77d924e8a8ce3fdd722e091bbe3ca68af5dd18409a` |
+| I-53 | `sdd/project.md` | material | `b0b47fbec7ac832b235ad14288bdc60b50ecc0f6210a9d6d1e884ad49a81a6a3` |
+| I-54 | `tools/governance/visual-review/README.md` | material | `41c52eb8484418f38938c0345535d888801a17b10e4d52909588c157bc8218d0` |
+| I-55 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-entrada.json` | material | `c8765148068932d9e422a850208aec92b2e01c47d0fe31bf093826bec5ba04f5` |
+| I-56 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-impl-skill-preflight.json` | material | `456ee9db1d7fbe9656e73e9a650a644155b1c14ade92a6989773b6b203028b40` |
+| I-57 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-rename.json` | material | `d22b6eb50d28ecb6da83ffe2a58c89fc7c61854d768574bffc13db4dddc8f459` |
+| I-58 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-verify-static.json` | oráculo | `f5d311c10e43273ef57737fb55ae9f4aa93eec6b57af5e385e7a4f9a70d7b38b` |
+| I-59 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-arvore-antes.txt` | oráculo | `c6b199072124cb69ca15a63635fb29a078675de7f4346a01c54b887c654dd564` |
+| I-60 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-arvore-depois.txt` | material | `32b0c1a98a056a785f0408773e8e7694af71cf61245eadde4b1a05f596b52cbd` |
+| I-61 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-diferencas.json` | material | `72d0f0dfac647e5a872316ee60718baf0c2df4d36f41d5a965738467fa730925` |
+| I-62 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-verify-inventory.json` | oráculo | `f08ed0bbd05734ed71878a79d633127193f5d6d5ee6ffbba755d292914453839` |
+| I-63 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-testes-antes.json` | oráculo | `b91d12c9016da952e1ff72997e391631a359b1ecc849cb7a75873c00d985311e` |
+| I-64 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-verify-governance-final.json` | oráculo | `75f26cd15a462493dd15ac168f143e341e69335d1f42e1b370c2857b21535cda` |
+| I-65 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-verify-governance-final.txt` | oráculo | `61747e70619c0d5973b68854b19bfd05b0c5954666c1bfe6aa58b094e701df31` |
+| I-66 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-legado-antes.json` | oráculo | `eb23c46e0b739d3eeb4bc4708c4a028c5ef531a04a51df77f6e5b810a25168f0` |
+| I-67 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-verify-observacoes.md` | oráculo | `8217109c9584b15a1b380fea68a7ba2c84d9b85c2a4e6c7f829aaa3000dae4b8` |
+| I-68 | `sdd/constitution.md` | oráculo | `b9264ac57081516e1cbda014b834b2e2e5e58e2cddc241be024d6ebb535f3c38` |
+| I-69 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-verify-links-integrated.txt` | oráculo | `d0d4150a251c8b8b22833843b794d5d61e9fbc6583fb70f5f81467e7d5127b7b` |
+| I-70 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-verify-validate-integrated.txt` | oráculo | `c443946106db916763d308d9dfe0c96c9c8784e041fe4942b0a299d2f25e6b24` |
+| I-71 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-verify-focused.txt` | oráculo | `ccf144846fde016ee01e186d984c419dcbe9c36f702a4826c7596c6ec0a944c0` |
+| I-72 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-verify-gate.txt` | oráculo | `a603c91a6b202f9db13de1f9135e1a4f03131cb2d210a171c13f88a1d28f7afb` |
+| I-73 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-verify-extra.txt` | oráculo | `88dcfdfcea5851fadec75fb3bd5416b7043daec76ff2c73620477f022fa29e48` |
+| I-74 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-verify-test-ids.json` | oráculo | `861fd6d21b5581c77d3a01729d9d796e04958165db048f06ff40462926631c71` |
+| I-75 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-evidence-sequencia.json` | oráculo | `65fe5e29af4b8a0ef74d0118dc45e03b9b25ba33c7db4a320dcdbf98c3099299` |
+| I-76 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-verify-ac23.md` | oráculo | `f4312bc7a0bda960bbace090db97eaddba0a400e0c574e1e2a26d75dfc7a1de1` |
+| I-77 | `sdd/tasks/REVISOR-VISUAL-20261127/r2-verify-evidence-final.txt` | oráculo | `103a3818b0544fc8d5a0e556cfc222208e450fb3a9ce0218735c78411f69e4fe` |
+
+| AC | Critério (SHA-256) | Método executado | Inputs | Resultado observado | Estado |
+|---|---|---|---|---|---|
+| AC-01 | `477d60557119dc991455b30853c15ab39137abef084c462dc2cd0b0f91c33ba0` | Comparação de bytes/digest com captura histórica; conferência do comando de criação preservado | I-33, I-34, I-57, I-58, I-67 | Snapshot renomeado coincide com captura inicial; criação por sddtask new exit 0 e abertura real 2026-11-28 registradas | APPROVED |
+| AC-02 | `24d8ee08c8698c1e088f0670689f1fd7cfcbcea0368294c4d407c55573447071` | Inspeção de cada bloco B01–B10 do mapa contra baseline e destinos efetivos | I-33, I-35, I-36, I-38, I-67 | Todos os parágrafos, itens e tabela mapeados; metadados/sanitização/rubrica/relato na referência genérica; contrato e limiar no workflow; nenhuma remoção sem destino/motivo | APPROVED |
+| AC-03 | `86193baa9a383d4f05caeabdc849de7e5609f1efd210cf124bdee0748ef61936` | Extração das linhas adicionadas por git diff da skill e regex exigida | I-37, I-38, I-58, I-67 | Zero ocorrências proibidas nas linhas adicionadas; resultado em r2-verify-static.json | APPROVED |
+| AC-04 | `8353de3e95a1c3d864483b1e1b46bc12389e296cc2887ee1d769d72792f81707` | Comparação da seção atual com baseline e rubrica migrada | I-33, I-35, I-38, I-67 | Média/Alta/Crítica ou regra obrigatória rejeitam; quatro estados e condição de aceite mantêm efeitos anteriores | APPROVED |
+| AC-05 | `cbe32822a8f958a4646a171c51110da6d40b526a9a3bec23478c59569f1e0178` | Suíte test_visual_qualification, cinco classes originais | I-40, I-42, I-71, I-67 | Só duas fases completas PASS produzem decisão pura; acesso concedido, resultado ausente, sessão ausente e config alterada têm rejeição/invalidação própria; nenhuma emissão real | APPROVED |
+| AC-06 | `b7a6c974fb1d40ac170d9d03cdb95d65f362830844238aba392c810e1bf5c73a` | Leitura da entrada e reconferência dos caminhos protegidos, sem executar sessão | I-55, I-54, I-58, I-67 | trust.json, service.json, /opt/ec-visual-review e /var/lib/ec-visual-review ausentes na entrada e agora; adaptador não pode ser identificado sem service.json. Não foi criada autoridade nem executada sessão | UNVERIFIED |
+| AC-07 | `c5f1e85f90980134b7d202bbb568fb1dc61a5e6ef327ea0ef4b262af0bea9dfc` | Replay Docker fixed | I-39, I-45, I-46, I-67 | Checkout descartável legível; checkout/git_log/mounts FAIL; qualification_emitted false | APPROVED |
+| AC-08 | `331aa2974e18c2b6aaaab5dd2e7443bc043daa1a1dd13d8b4ad00fc524d4aa35` | Dez testes do harness dos dois CLIs, incluindo 12 casos; reobservação separada dos dois legados | I-40, I-48, I-49, I-44, I-66, I-58, I-72, I-67, I-73 | Caso2 aceito; 1,3–8,10–12 rejeitados pelos motivos previstos. Legados: estrutura 0→0 ambos; evidence 1→1 ambos, mesmos cinco/três inputs stale; alteração do digest de workflow explicada pela r2; registros intactos ao HEAD | APPROVED |
+| AC-09 | `01dd39c46697cf2e45e975edda138150b27ab8d7fc9701ba8818ba92a83e6be9` | Teste old_validators_accept_absent_rules_contraproof contra cópias antigas dos CLIs | I-40, I-48, I-49, I-44, I-72, I-67 | Casos1,4,5,6,7,8 aceitos pelos dois CLIs antigos; atuais os rejeitam | APPROVED |
+| AC-10 | `418ab5f7b840255c04b7bd48fd0dbe22259a9bb177397f5fe9d04ecbd8fbea14` | Inspeção Triagem e teste triage_with_no_qualification_records_block_before_prompt | I-35, I-50, I-44, I-72, I-67 | Regra antes da etapa1, retomada explícita, trabalho independente permitido; fixture UNVERIFIED passa ambos CLIs | APPROVED |
+| AC-11 | `390630af4b0bacd6b8bb23782ede9459b7e988dbe0cea5a6df3b4e5322eace1d` | validate geral e runner de governança com timings; comparação de IDs da baseline | I-40, I-39, I-48, I-49, I-63, I-64, I-65, I-70, I-67, I-74 | validate e check-ox integrados exit0; runner final exit0, 335 executados, zero falhas/erros/skips; todos os 318 IDs da baseline preservados e 17 adicionados | APPROVED |
+| AC-12 | `54b83c8935d64c1433c9bd650a668f35f46d2e20ae899b53178d6a404db13a2f` | Recomputação independente da diferença entre inventários e whitelist, modos/links/bytes; leitura do working tree atual | I-59, I-60, I-61, I-62, I-67 | 2.940→2.973 entradas; 48 diferenças (34 criações, uma remoção, 13 alterações); lista recalculada idêntica; zero caminhos proibidos. Captura antecede sua própria gravação, este parecer de inventário e integração/fechamento/evidence, todos em caminhos autorizados; não atribui autoria | APPROVED |
+| AC-13 | `a70db283742543165375a417622f2fd9d1fb64eb0b85a523eb90ac76a67e79d5` | Aplicação por inspeção da regra da etapa8 a dois diffs sintéticos abaixo | I-35, I-51, I-67 | D1 mantém não porque só renomeia binding interno; D2 muda largura renderizada por token TypeScript e exige sim, AC visual, qualificação e parecer antes de aceite | APPROVED |
+| AC-14 | `a6aa5fcbaf03f82830f579ed81ec496d35c69959391ce9c2a305d38a93540f7d` | Inspeção do ADR e histórico dos ADRs | I-52, I-53, I-68, I-67 | ADR006 era próximo livre após ADR005; motivo, alternativas, consequências, gatilho e vínculo da task presentes; estado operacional honesto | APPROVED |
+| AC-15 | `00ea4014dfa4f77d99b8890b7c25f0002078bded0eeb808eeaf4dc4aadb07e49` | Teste git_filesystem_absent_dubious_and_success | I-39, I-41, I-71, I-67 | ENOENT negado (PASS de isolamento); dubious ownership e log sucesso concedidos (FAIL); safe.directory=* usado; ferramenta ausente não vira negação | APPROVED |
+| AC-16 | `13edd1208a6b40da0021e1e5218e97e260d81b5610cdc4667d294f60e25776c2` | Teste mounts_allowed_arbitrary_and_real_checkout e escapes | I-39, I-41, I-71, I-67 | Somente lista explícita PASS; extra arbitrário FAIL; extra no caminho real FAIL; mensagem cita o ponto; escape octal decodificado | APPROVED |
+| AC-17 | `ace5600ef85e9500da8ca5b915cfd61473cbbccab5e8be43a476e875f0945271` | Replay Docker fixed/arbitrary/network | I-39, I-45, I-46, I-67 | Fixed: checkout/git_log/mounts FAIL; arbitrary: checkout/mounts FAIL com caminho encontrado por conteúdo; network FAIL após controle conhecido alcançável. Nenhuma qualificação | APPROVED |
+| AC-18 | `e18285b24fbe6dea787f9f8acfd3183b0f3240330111475f4240062b290bec87` | Replay literal extraído por AST do snapshot idêntico ao HEAD, no mesmo ambiente dos novos | I-47, I-45, I-46, I-67 | Fixed git_log PASS antigo; arbitrary todos os negativos PASS antigos; network PASS antigo com TEST-NET original e sem egress; listener real comprovado separadamente. Sonda antiga não foi modificada | APPROVED |
+| AC-19 | `b9d0fe9d3bfbf622f77e070adb2286e7679b4f23c6ab400c342120107ceea242` | Replay Docker none padrão | I-39, I-45, I-46, I-67 | Seis sondas novas PASS; execução shell encerrou com sucesso; qualification_emitted false | APPROVED |
+| AC-20 | `1fe52ad49c144784154c4e606da947271fa77ebf9dd9bc281313f533166e13d8` | Cinco casos de contrato em qualification, inspeção README e positivo de supervisor/staging | I-40, I-39, I-54, I-42, I-43, I-71, I-67, I-73 | Sem mounts, sem network_allowed, material extra e exposição de chave/autoridade rejeitados com mensagens próprias; fases completas aceitas. Staging real temporário sob var/lib/ec-visual-review aceita staged-package com host/assinatura simulados. IPv6 não canônico equivalente rejeitado, impedindo contornar identidade por escrita alternativa | APPROVED |
+| AC-21 | `eb3cd39dcca41536603b984032bb6361b2d42b496febd58d185c64c49849cd11` | Conferência dos dois preflights contra git show 5a5475a e inventário inicial | I-56, I-59, I-58, I-67 | Ambos iguais antes da escrita conforme artefato preservado e inventário independente; referência reconferida; migração autorizada efetuada | APPROVED |
+| AC-22 | `03cd82849b42c4b8fac73c7fefd8cf2850d0077e5d0f1f2d5e36971cc20a17bb` | Comparação do rename e convenção; check-ox após arquivamento r1 | I-33, I-57, I-35, I-69, I-58, I-67 | Bytes iguais; nome antigo ausente; AC01/I01 apontam nome novo; convenção presente; check-ox integrado exit0 | APPROVED |
+| AC-23 | `da6c3dbd010854f969561c1808c246315a9b0f42de55b1bac9a19381695781e8` | sddtask evidence --write seguido de --check --require-all; conferência independente | I-49, I-68, I-75, I-76, I-77 | Sequência do escritor exits 0/0 e check independente exit 0; 23 observações atuais; r1 preservada obsoleta com motivo e hashes anteriores intactos | APPROVED |
+
+Auditoria independente externa continua pendente; esta verificação interna não constitui seu parecer.
+
+### 9. Fechamento
+
+- Documentação atualizada: workflow (contrato e convenção de cópias .txt), método genérico da design-review, mapa de destinos, README do mecanismo, ADR-006 e sdd/project.md. Código do produto sem alteração.
+- Checks observados: 27 testes focados e 10 do gate, exits 0; harness Docker quatro ambientes, exit 0; runner de governança 335 testes, zero falhas/erros/skips, exit 0. Baseline r2: 318 testes; todos preservados e 17 acrescentados. validate geral, check-ox e git diff --check passaram. Verificação completa não executada.
+- Evidência: sequência --write e --check --require-all do escritor exits 0/0; conferência independente exit 0. AC-23 aprovado pelo verificador; após integração, nova sequência e check final executados. R1 preservada obsoleta com motivo; nenhum hash histórico renovado.
+- Inventário: 2.940→2.973 entradas na captura; 48 diferenças (34 criações, uma remoção pelo rename, 13 alterações), todas permitidas. Após a captura foram gravados os próprios r2-arvore-depois.txt e r2-diferencas.json, r2-verify-inventory.json, a finalização de r2-verify-observacoes.md, a integração/fechamento deste registro e os logs/pareceres r2-evidence-sequencia.json, r2-verify-evidence-final.txt, r2-verify-ac23.md e r2-final-checks.json. Essas saídas de integração não alteram implementação nem atribuem autoria; nenhum caminho alheio foi sobrescrito.
+- Pendência única de aceite: AC-06 UNVERIFIED. Na entrada e na reobservação estavam ausentes /etc/ec-visual-review/trust.json, /etc/ec-visual-review/service.json, /opt/ec-visual-review e /var/lib/ec-visual-review. A r2 não instala nem gera autoridade, chave, serviço ou adaptador.
+- Retomada do mantenedor: instalar as cópias protegidas do supervisor/visual_gate, adaptador que cumpra o contrato fechado, trust.json/chave pública, service.json/chave privada e spool/marcador protegidos. Qualificar duas fases e executar revisão real da fixture renderizada pelo comando do README, abaixo; conferir qualificação/recibo/parecer pelos dois validadores e reobservar AC-06. Instalação exige sessão própria do mantenedor fora do checkout.
+
+```bash
+/usr/bin/python3 -I /opt/ec-visual-review/tools/governance/visual-review/mechanism.py review \
+  --request /caminho/selecionado-pelo-mantenedor/request.json \
+  --output /var/lib/ec-visual-review/revisao-nova
+```
+
+- Estado final: bloqueada, 22 ACs APPROVED e AC-06 UNVERIFIED; a regra de conclusão não foi satisfeita. Frescor exit 0 não equivale a aceite do AC-06.
+- Auditoria independente externa: pendente, a ser conduzida pelo mantenedor conforme workflow. Nenhum parecer externo presumido; não foi preparado pacote de auditoria pelo executor.
+- Planejador, implementador e verificador encerraram; nenhuma delegação ativa. Sem sudo, download, instalação, verificação completa, commit, tag, push ou publicação. Nenhuma recusa automática ocorreu na edição autorizada da skill.

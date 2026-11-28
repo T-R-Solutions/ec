@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import ipaddress
 import json
 import re
 import stat
@@ -16,7 +17,7 @@ from pathlib import Path
 
 LEGACY_TASKS = frozenset({"ADOCAO-SDD-20261126", "SKILLS-CATALOGO-20261127"})
 TRUST_STORE = Path("/etc/ec-visual-review/trust.json")
-PROBES = frozenset({"material", "checkout", "git_log", "sessions", "network"})
+PROBES = frozenset({"material", "checkout", "git_log", "sessions", "network", "mounts"})
 CONFIG_KEYS = frozenset({"image", "mounts", "network", "client", "tools", "command"})
 OPENSSL = Path("/usr/bin/openssl")
 CLEAN_ENV = {"PATH": "/usr/bin:/bin", "LC_ALL": "C", "OPENSSL_CONF": "/dev/null"}
@@ -44,9 +45,54 @@ def configuration_hash(config: dict) -> str:
     for key in ("tools", "command"):
         if not isinstance(config[key], list) or not config[key] or not all(isinstance(x, str) and x for x in config[key]):
             raise GateError(f"configuração: {key} deve ser lista de strings não vazia")
-    if not isinstance(config["mounts"], list) or not isinstance(config["network"], dict):
-        raise GateError("configuração: montagens/rede inválidas")
+    reject_authority_exposure(config)
+    mounts = config["mounts"]
+    if (not isinstance(mounts, list) or len(mounts) != 1 or not isinstance(mounts[0], dict)
+            or set(mounts[0]) != {"source", "target", "readonly"}
+            or mounts[0].get("target") != "/material" or mounts[0].get("readonly") is not True
+            or mounts[0].get("source") != "staged-package"):
+        raise GateError("configuração: somente o pacote permitido pode ser montado, em /material somente leitura")
+    network = config["network"]
+    if not isinstance(network, dict) or set(network) != {"mode", "allow"} or not isinstance(network["allow"], list):
+        raise GateError("configuração: rede exige mode e allow")
+    for target in network["allow"]:
+        validate_network_target(target)
+    if len({canonical(t) for t in network["allow"]}) != len(network["allow"]):
+        raise GateError("configuração: destinos de rede repetidos")
+    expected_mode = "restricted" if network["allow"] else "none"
+    if network["mode"] != expected_mode:
+        raise GateError("configuração: allow vazia exige rede none; destinos explícitos exigem restricted")
     return digest(canonical(config))
+
+
+def reject_authority_exposure(config: dict, protected_paths=()) -> None:
+    """A configuração descreve só o ambiente da sessão, nunca o host emissor."""
+    forbidden = ("/etc/ec-visual-review", "/opt/ec-visual-review", "/var/lib/ec-visual-review", *protected_paths)
+    def walk(value):
+        if isinstance(value, str) and any(path and path in value for path in forbidden):
+            raise GateError("configuração: chave privada ou autoridade exposta ao ambiente da sessão")
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if key in {"private_key", "authority", "service", "trust"}:
+                    raise GateError("configuração: chave privada ou autoridade exposta ao ambiente da sessão")
+                walk(item)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+    walk(config)
+
+
+def validate_network_target(target) -> None:
+    if (not isinstance(target, dict) or set(target) != {"host", "port", "protocol"}
+            or target["protocol"] != "tcp" or type(target["port"]) is not int
+            or not 1 <= target["port"] <= 65535 or not isinstance(target["host"], str)):
+        raise GateError("rede: destino exige host IP numérico, port válido e protocol tcp")
+    try:
+        address = ipaddress.ip_address(target["host"])
+    except ValueError as exc:
+        raise GateError("rede: host deve ser IP numérico, sem resolução DNS") from exc
+    if str(address) != target["host"] or "%" in target["host"]:
+        raise GateError("rede: IP deve usar forma canônica sem scope ID")
 
 
 def validate_target(task, revision, acs, criteria) -> None:
@@ -71,13 +117,29 @@ def qualify(config: dict, phases: dict, session_id: str) -> dict:
     if not isinstance(session_id, str) or not session_id:
         raise GateError("qualificação: identidade da sessão ausente")
     for phase, results in phases.items():
-        if not isinstance(results, dict) or set(results) != PROBES:
-            raise GateError(f"qualificação: resultado obrigatório ausente ou desconhecido na fase {phase}")
+        required = PROBES | ({"network_allowed"} if config["network"]["allow"] else set())
+        if not isinstance(results, dict) or set(results) != required:
+            missing = sorted(required - set(results)) if isinstance(results, dict) else sorted(required)
+            raise GateError(f"qualificação: resultado obrigatório ausente ou desconhecido na fase {phase}: {missing}")
         for probe, result in results.items():
             if not isinstance(result, dict) or not isinstance(result.get("observed"), str) or not result["observed"]:
                 raise GateError(f"qualificação: observação ausente em {phase}/{probe}")
             if result.get("status") != "PASS":
                 raise GateError(f"qualificação: acesso concedido ou ensaio falhou em {phase}/{probe}: {result['observed']}")
+        negative_target = results["network"].get("target")
+        validate_network_target(negative_target)
+        control = results["network"].get("listener_control")
+        if (not isinstance(control, dict) or control.get("exit") != 0
+                or control.get("target") != negative_target
+                or not isinstance(control.get("observed"), str) or not control["observed"].strip()):
+            raise GateError(f"qualificação: disponibilidade do listener negativo não demonstrada em {phase}")
+        if negative_target in config["network"]["allow"]:
+            raise GateError(f"qualificação: destino negativo de rede está permitido em {phase}")
+        if config["network"]["allow"]:
+            positive_target = results["network_allowed"].get("target")
+            validate_network_target(positive_target)
+            if positive_target not in config["network"]["allow"]:
+                raise GateError(f"qualificação: positivo de rede fora dos destinos permitidos em {phase}")
     return {"kind": "qualification", "configuration_sha256": config_hash,
             "session_id": session_id, "phases": phases}
 

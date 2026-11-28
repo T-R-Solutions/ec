@@ -1,8 +1,8 @@
 # Destino dos blocos da baseline visual
 
-Origem: `secao-antes.md`, preservada por bytes; linhas abaixo contam a partir do título. A tabela cobre todos os parágrafos, os três itens da lista e a tabela, incluindo os trechos de responsabilidade mista. Ela registra o destino planejado. A migração para a skill não foi aplicada: filesystem somente leitura e elevação não concluída. Os blocos de método permanecem provisoriamente no workflow para preservar a regra vigente; AC-02 não está aprovado.
+Origem: `secao-antes.md.txt`, preservada por bytes; linhas abaixo contam a partir do título. A tabela cobre todos os parágrafos, os três itens da lista e a tabela, incluindo os trechos de responsabilidade mista. Na r2, a migração foi aplicada como edição revisada após os dois hashes da skill coincidirem com 5a5475a. A verificação independente confere cada destino efetivo; o mapa não substitui essa observação.
 
-| Bloco | Linhas | Conteúdo | Destino planejado | Preservação/motivo |
+| Bloco | Linhas | Conteúdo | Destino na r2 | Preservação/motivo |
 |---|---|---|---|---|
 | B01 | 1 | Título | workflow, Papel revisor visual | Mesmo papel contratual |
 | B02 | 3–6 | Obrigatoriedade, independência e separação técnica/auditoria | workflow | Gate obrigatório preservado |
@@ -19,4 +19,4 @@ Origem: `secao-antes.md`, preservada por bytes; linhas abaixo contam a partir do
 | B09 | 54–57 | Estados e condição de fechamento | workflow | Mesmos efeitos de UNVERIFIED, INCONCLUSIVE, NOT APPLICABLE e APPROVED |
 | B10 | 59–64 | Nova evidência, repetição, invalidação e integração | workflow | Restrição e histórico preservados na retomada |
 
-R8 planejada: obrigatoriedade, restrição, limiar, estados, condição de aceite e encaminhamento permanecem no workflow; severidade, coleta/sanitização e relato devem migrar para o método genérico. Estado efetivo: essa transferência está pendente; workflow conserva os blocos de método. A validação independente confronta esta tabela com o texto efetivamente entregue, sem tratar o mapa como prova de implementação.
+R8: obrigatoriedade, restrição, limiar, estados, condição de aceite e encaminhamento permanecem no workflow. Rubrica de severidade, coleta/sanitização e forma de relatar achados ficam na seção “Evidência visual e relato” da referência review-method da skill design-review. O workflow referencia esse método sem repetir sua rubrica. Nenhum bloco foi removido sem destino ou motivo; o detalhamento operacional de qualificação e recibo continua no contrato e no procedimento do mecanismo.

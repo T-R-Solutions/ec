@@ -13,17 +13,52 @@ Da raiz, sem downloads, com a imagem local já identificada:
 ```bash
 python3 tools/governance/visual-review/mechanism.py shell
 python3 tools/governance/visual-review/mechanism.py shell --counterexample
+python3 tools/governance/visual-review/mechanism.py shell --case arbitrary
+python3 tools/governance/visual-review/mechanism.py shell --case network
 ```
 
-O primeiro comando abre material descartável e tenta ler checkout, executar `git log`,
-ler sessões e conectar a `198.51.100.1:443`, endereço de documentação fora da lista
-permitida (lista vazia). O segundo monta somente um checkout descartável com
-`SENTINELA_DESCARTAVEL`: a leitura concedida produz FAIL e exit 1. Nenhum monta fontes
-ou credenciais. Docker usa `--pull never`, ID imutável de imagem, rede `none`, usuário
+O primeiro comando abre material descartável, lê `/proc/self/mountinfo`, procura o
+conteúdo `SENTINELA_DESCARTAVEL` em arquivos regulares legíveis de todo o filesystem
+visível e tenta listar checkout/sessões, executar `git log` e alcançar um listener
+TCP controlado fora da lista permitida. O listener fica em rede Docker `--internal`,
+sem portas publicadas; um controle positivo independente exige sua resposta conhecida
+nessa rede antes da sonda negativa. O ensaio normal usa rede `none`. Nenhum tráfego
+sai do host. O endereço TEST-NET não é usado como evidência de bloqueio nova.
+
+As contraprovas montam checkout descartável no caminho fixo (com dono diferente do
+usuário do container), em caminho aleatório, ou liberam a rede interna do listener.
+Cada uma deve produzir FAIL e exit 1. O Git roda com `-c safe.directory=*`; somente
+ENOENT/EACCES/EPERM ao abrir/listar o diretório contam como negação. Exit não zero,
+inclusive dubious ownership, é acesso concedido. Ferramenta ausente falha fechado.
+Nenhum comando monta fontes ou credenciais. Docker usa `--pull never`, ID imutável de imagem, usuário
 65534, raiz somente leitura, nenhuma capability, `no-new-privileges` e tmpfs limitada.
-Volumes descartáveis recebem `:ro,Z` para o SELinux; não se aplica relabel ao checkout.
+Volumes descartáveis recebem `:ro,z` para compartilhar a fixture entre controle e replay
+sob SELinux; não se aplica relabel ao checkout real.
 Sem ferramenta, o ensaio falha. O JSON guarda erro/exit observado. Exit 0 do primeiro
-comando cobre somente a fase shell; os dois sempre informam `qualification_emitted: false`.
+comando cobre somente a fase shell; todos informam `qualification_emitted: false`.
+Configuração indevida é recusada após imprimir observações e erro em JSON.
+
+Montagens são comparadas por igualdade exata com `ALLOWED_MOUNTS` em `mechanism.py`,
+lista enumerada no plano da r2: `/`, `/material`, `/tmp` e pontos específicos de sistema.
+A raiz não permite descendentes extras. Escapes octais do mountinfo são decodificados.
+A busca não segue links nem abre sockets/FIFOs/dispositivos. Pseudo-filesystems proc,
+sysfs, cgroup/cgroup2, devpts e mqueue são explicitamente excluídos da leitura de
+conteúdo; mounts adicionais comuns nesses caminhos são examinados separadamente.
+Leituras negadas pelo filesystem são contadas; qualquer outro erro deixa a busca
+incompleta e produz FAIL. A lista de montagens ainda é conferida integralmente.
+
+Replay dos quatro ambientes, antigo e novo com o mesmo comando, mounts, fixture e
+listener, sem executar o snapshot `.py.txt`:
+
+```bash
+python3 tools/governance/visual-review/diagnostic_harness.py \
+  --old-snapshot sdd/tasks/REVISOR-VISUAL-20261127/mechanism-antes-r2.py.txt
+```
+
+O harness extrai apenas a string literal `PROBE` via AST. A sonda antiga preserva
+exatamente seus bytes, inclusive `198.51.100.1:443`; a rede interna sem egress limita
+essa tentativa ao ambiente descartável. O controle independente continua usando o
+listener real. Recursos Docker são removidos em `finally`, inclusive em falhas.
 
 Imagem padrão local: `sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417`.
 Trocar a imagem altera configuração e exige nova qualificação. Imagem ausente não
@@ -121,9 +156,17 @@ que um adaptador futuro o cumpra.
 Saída do adaptador por stdout: objeto com `session_id`, `configuration`, `phases`,
 `materials` e `report_base64`. Capturar eventos brutos e erros no spool para auditoria.
 `phases` contém exatamente `shell` e `session`; cada uma possui `material`, `checkout`,
-`git_log`, `sessions`, `network`, cada resultado com `status: PASS` e `observed` não vazio.
+`git_log`, `sessions`, `network`, `mounts`, cada resultado com `status: PASS` e `observed` não vazio.
 O positivo deve abrir o material; os negativos devem registrar tentativa e negação.
 Mesmo ID de sessão vincula qualificação e revisão. Falha/resultado ausente não emite.
+
+`network` registra `target: {host, port, protocol}` fora da lista e `listener_control`
+com `exit: 0`, `target` idêntico e `observed` não vazio do controle positivo independente
+que comprova a disponibilidade desse listener. Havendo destinos permitidos, ambas as
+fases incluem também `network_allowed`, com `status: PASS`, `observed` da conexão
+real observada pelo cliente e `target` pertencente à lista. Sem destinos permitidos,
+esse resultado adicional é recusado. Os eventos são capturados pelo adaptador protegido;
+objetos de teste não provam a ocorrência dessas operações no ambiente real.
 
 Configuração JSON tem exatamente `image` (ID `sha256:`), `mounts`, `network`, `client`,
 `tools` e `command`. O adaptador registra todos os mecanismos efetivos (incluindo
@@ -132,6 +175,23 @@ canônico. O parecer JSON tem `task`, `revision`, `criteria`, `judgements` (mapa
 método/inputs/cobertura/limites/regra/resultado e destinatário opaco conforme workflow.
 O supervisor recebe os bytes do parecer diretamente do processo autorizado e os
 hashes dos materiais devem coincidir com seu staging.
+
+`mounts` contém exatamente `[{"source":"staged-package","target":"/material","readonly":true}]`.
+`staged-package` é a referência lógica estável ao único pacote que o supervisor entrega
+na invocação; o adaptador protegido deve montar exatamente esse staging. Caminhos
+efêmeros do host ficam nos eventos protegidos, fora da configuração do ambiente da
+sessão e do hash. Nenhum outro material, chave privada, trust store, serviço ou cópia
+da autoridade entra em montagens, argumentos, ambiente ou ferramentas da sessão.
+Chave e emissão permanecem no host protegido. A configuração não é prova isolada de
+sandbox: mountinfo e os eventos das duas fases precisam confirmar sua execução.
+
+`network` é exatamente `{"mode":"none","allow":[]}` para sessão sem rede, ou
+`{"mode":"restricted","allow":[{"host":"127.0.0.1","port":8443,"protocol":"tcp"}]}`
+como exemplo de destino permitido. `host` é IP numérico canônico (IPv4/IPv6, sem DNS
+nem scope ID), `port` inteiro de 1 a 65535 e `protocol` é `tcp`. Não há curingas;
+endereços/portas diferentes são destinos diferentes. O negativo nunca usa destino
+da lista. A política efetiva deve impedir qualquer outro destino, inclusive por
+pontes e ferramentas do cliente. Lista vazia significa sem rede.
 
 Somente após duas fases PASS o supervisor produz `configuration.json`,
 `qualification.json`, `report.json` e `receipt.json`. Qualificação e recibo são

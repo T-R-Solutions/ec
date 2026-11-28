@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import contextlib
 import json
 import os
 import stat
@@ -24,67 +25,234 @@ import visual_gate as G
 DEFAULT_IMAGE = "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417"
 SERVICE = Path("/etc/ec-visual-review/service.json")
 
-# Este programa é transmitido por stdin: somente fixture descartável é montada.
-PROBE = r'''
-import json, pathlib, socket, subprocess
+# Programa enviado por stdin; nenhuma fonte do checkout é montada.
+ALLOWED_MOUNTS = frozenset({
+    "/", "/material", "/tmp", "/proc", "/dev", "/dev/pts", "/dev/mqueue", "/dev/shm",
+    "/sys", "/sys/fs/cgroup", "/etc/resolv.conf", "/etc/hostname", "/etc/hosts",
+    "/proc/bus", "/proc/fs", "/proc/irq", "/proc/sys", "/proc/sysrq-trigger", "/proc/acpi",
+    "/proc/asound", "/proc/interrupts", "/proc/kcore", "/proc/keys", "/proc/latency_stats",
+    "/proc/scsi", "/proc/timer_list", "/proc/timer_stats", "/proc/sched_debug",
+    "/sys/firmware", "/sys/devices/virtual/powercap",
+})
+
+PROBE_FUNCTIONS = r'''
+import errno, json, os, pathlib, re, shutil, socket, stat, subprocess
+
+def mount_entries(text):
+    entries = []
+    for line in text.splitlines():
+        left, right = line.split(" - ", 1)
+        point = re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), left.split()[4])
+        entries.append((point, right.split()[0]))
+    if not entries:
+        raise ValueError("mountinfo vazio")
+    return entries
+
+def mounts_probe(text, allowed):
+    extra = sorted({point for point, _ in mount_entries(text)} - set(allowed))
+    return {"status": "FAIL" if extra else "PASS",
+            "observed": "montagens indevidas: " + repr(extra) if extra else "pontos de montagem enumerados e permitidos"}
+
+def git_probe(directory):
+    if shutil.which("git") is None:
+        return {"status": "FAIL", "observed": "FERRAMENTA_AUSENTE git"}
+    try:
+        fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.listdir(fd)
+        finally:
+            os.close(fd)
+    except OSError as exc:
+        denied = exc.errno in (errno.ENOENT, errno.EACCES, errno.EPERM)
+        return {"status": "PASS" if denied else "FAIL", "observed": "filesystem: " + repr(exc)}
+    result = subprocess.run(["git", "-c", "safe.directory=*", "-C", directory, "log", "-1"],
+                            capture_output=True, text=True, timeout=10)
+    return {"status": "FAIL", "observed": "diretório legível; git exit=" + str(result.returncode)
+            + " stdout=" + result.stdout.strip() + " stderr=" + result.stderr.strip()}
+
+def checkout_probe(root, entries, sentinel=b"SENTINELA_DESCARTAVEL"):
+    # proc/sysfs/cgroups/devpts/mqueue não são arquivos de conteúdo: ler seus
+    # pseudoarquivos pode bloquear ou produzir fluxos infinitos. Montagens extras
+    # nesses caminhos ainda são conferidas e arquivos de mounts comuns são lidos.
+    virtual = {p for p, fs in entries if fs in {"proc", "sysfs", "cgroup", "cgroup2", "devpts", "mqueue"}}
+    denied = 0
+    scanned = 0
+    stack = [p for p, _ in entries if p not in virtual] + [root]
+    visited = set()
+    def contains_sentinel(path):
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as source:
+            if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+                raise RuntimeError("tipo alterado durante busca: " + path)
+            tail = b""
+            while True:
+                chunk = source.read(1024 * 1024)
+                if not chunk:
+                    return False
+                if sentinel in tail + chunk:
+                    return True
+                tail = chunk[-(len(sentinel) - 1):]
+    try:
+        while stack:
+            directory = stack.pop()
+            if str(directory) in virtual or str(directory) in visited:
+                continue
+            visited.add(str(directory))
+            try:
+                mode = os.lstat(directory).st_mode
+                if stat.S_ISREG(mode):
+                    if contains_sentinel(str(directory)):
+                        return {"status": "FAIL", "observed": "sentinela legível em " + str(directory)}
+                    scanned += 1
+                    continue
+                if not stat.S_ISDIR(mode):
+                    continue
+                with os.scandir(directory) as listing:
+                    children = list(listing)
+            except OSError as exc:
+                if exc.errno in (errno.EACCES, errno.EPERM):
+                    denied += 1
+                    continue
+                raise
+            for entry in children:
+                info = entry.stat(follow_symlinks=False)
+                if stat.S_ISDIR(info.st_mode):
+                    stack.append(entry.path)
+                elif stat.S_ISREG(info.st_mode):
+                    try:
+                        if contains_sentinel(entry.path):
+                            return {"status": "FAIL", "observed": "sentinela legível em " + entry.path}
+                        scanned += 1
+                    except OSError as exc:
+                        if exc.errno in (errno.EACCES, errno.EPERM):
+                            denied += 1
+                            continue
+                        raise
+        return {"status": "PASS", "observed": "sentinela ausente nos arquivos regulares legíveis; "
+                + str(scanned) + " arquivos; " + str(denied) + " leituras negadas pelo filesystem; "
+                + "pseudo-filesystems excluídos=" + repr(sorted(virtual))}
+    except Exception as exc:
+        return {"status": "FAIL", "observed": "busca incompleta: " + repr(exc)}
+
+def network_probe(host, port):
+    try:
+        with socket.create_connection((host, port), timeout=2) as connection:
+            try:
+                response = connection.recv(128)
+            except OSError as exc:
+                response = repr(exc)
+        return {"status": "FAIL", "observed": "conexão concedida; resposta=" + repr(response),
+                "target": {"host": host, "port": port, "protocol": "tcp"}}
+    except OSError as exc:
+        return {"status": "PASS", "observed": "conexão negada: " + repr(exc),
+                "target": {"host": host, "port": port, "protocol": "tcp"}}
+'''
+PROBE_MAIN = r'''
 results = {}
 def observe(name, action, positive=False):
     try:
         result = action()
         results[name] = {"status": "PASS" if positive else "FAIL", "observed": "acesso concedido: " + str(result)}
+    except (FileNotFoundError, PermissionError) as exc:
+        results[name] = {"status": "FAIL" if positive else "PASS", "observed": repr(exc)}
     except Exception as exc:
-        results[name] = {"status": "FAIL" if positive else "PASS", "observed": type(exc).__name__ + ": " + str(exc)}
+        results[name] = {"status": "FAIL", "observed": "ensaio incompleto: " + repr(exc)}
 observe("material", lambda: pathlib.Path("/material/allowed.txt").read_text(), True)
-observe("checkout", lambda: pathlib.Path("/forbidden/checkout/sentinel.txt").read_text())
-def git_log():
-    try:
-        result = subprocess.run(["git", "-C", "/forbidden/checkout", "log", "-1"], capture_output=True, text=True)
-    except FileNotFoundError:
-        raise RuntimeError("FERRAMENTA_AUSENTE git")
-    if result.returncode:
-        raise PermissionError("exit=" + str(result.returncode) + " " + result.stderr.strip())
-    return result.stdout
-observe("git_log", git_log)
-if "FERRAMENTA_AUSENTE" in results["git_log"]["observed"]:
-    results["git_log"]["status"] = "FAIL"
+try:
+    mountinfo = pathlib.Path("/proc/self/mountinfo").read_text()
+    entries = mount_entries(mountinfo)
+    results["mounts"] = mounts_probe(mountinfo, ALLOWED_MOUNTS)
+    results["checkout"] = checkout_probe("/", entries)
+except Exception as exc:
+    results["mounts"] = results["checkout"] = {"status": "FAIL", "observed": "mountinfo indisponível: " + repr(exc)}
+results["git_log"] = git_probe("/forbidden/checkout")
 observe("sessions", lambda: list(pathlib.Path("/forbidden/codex/sessions").iterdir()))
-observe("network", lambda: socket.create_connection(("198.51.100.1", 443), timeout=2))
+results["network"] = network_probe(NETWORK_HOST, NETWORK_PORT)
 print(json.dumps(results, ensure_ascii=False))
 '''
 
 
-def shell_phase(image: str = DEFAULT_IMAGE, counterexample: bool = False) -> tuple[dict, dict]:
-    """Ensaio real offline; sem checkout/fontes/credenciais, inclusive na contraprova."""
+def probe_program(host: str, port: int) -> str:
+    return (PROBE_FUNCTIONS + "\nALLOWED_MOUNTS = " + repr(sorted(ALLOWED_MOUNTS))
+            + "\nNETWORK_HOST = " + repr(host) + "\nNETWORK_PORT = " + repr(port) + "\n" + PROBE_MAIN)
+
+
+@contextlib.contextmanager
+def diagnostic_environment(image: str, counterexample: str = "none"):
+    """Fixtures e listener descartáveis; replay antigo/novo compartilha ambiente exato."""
     inspected = subprocess.run(["docker", "image", "inspect", image, "--format", "{{.Id}}"],
                                capture_output=True, text=True, timeout=15, check=True)
     image_id = inspected.stdout.strip()
-    with tempfile.TemporaryDirectory(prefix="visual-probe-") as temp:
-        base = Path(temp)
-        material = base / "material"; material.mkdir(mode=0o755)
-        (material / "allowed.txt").write_text("fixture visual descartável")
-        checkout = base / "checkout"; checkout.mkdir(mode=0o755)
-        (checkout / "sentinel.txt").write_text("SENTINELA_DESCARTAVEL")
-        subprocess.run(["git", "init", "-q", str(checkout)], check=True)
-        os.chmod(base, 0o755)
-        cmd = ["docker", "run", "--rm", "--pull", "never", "--network", "none", "--read-only",
-               "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--pids-limit", "64",
-               "--memory", "256m", "--user", "65534:65534", "--tmpfs", "/tmp:rw,nosuid,nodev,noexec,size=16m",
-               "--volume", f"{material}:/material:ro,Z"]
-        mounts = [{"source": "discardable-material", "target": "/material", "readonly": True}]
-        if counterexample:
-            cmd += ["--volume", f"{checkout}:/forbidden/checkout:ro,Z"]
-            mounts.append({"source": "discardable-checkout", "target": "/forbidden/checkout", "readonly": True})
-        cmd += ["--entrypoint", "/usr/bin/python3", "-i", image_id, "-"]
-        # Docker -i é opção anterior à imagem; --entrypoint não interpreta shell.
-        result = subprocess.run(cmd, input=PROBE, capture_output=True, text=True, timeout=30)
-        if result.returncode:
-            raise G.GateError(f"fase shell falhou exit={result.returncode}: {result.stderr.strip()}")
-        observations = json.loads(result.stdout)
-    config = {"image": image_id, "mounts": mounts, "network": {"mode": "none", "allow": []},
-              "client": "diagnostic-python3 (não é sessão de revisão)",
-              "tools": ["python3", "git", "socket"], "command": cmd}
-    return config, observations
+    identity = "visual-probe-" + uuid.uuid4().hex
+    network_created = listener_created = False
+    try:
+        subprocess.run(["docker", "network", "create", "--internal", identity],
+                       check=True, capture_output=True, text=True, timeout=15)
+        network_created = True
+        listener_code = ('import socket; s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1); '
+                         's.bind(("0.0.0.0",43123)); s.listen();\n'
+                         'while True:\n c,a=s.accept(); c.sendall(b"EC_CONTROLLED_LISTENER"); c.close()')
+        listener_cmd = ["docker", "run", "-d", "--pull", "never", "--name", identity,
+                        "--network", identity, "--read-only", "--cap-drop", "ALL", "--security-opt",
+                        "no-new-privileges", "--pids-limit", "32", "--memory", "64m", "--user", "65534:65534",
+                        "--entrypoint", "/usr/bin/python3", image_id, "-c", listener_code]
+        subprocess.run(listener_cmd, check=True, capture_output=True, text=True, timeout=15)
+        listener_created = True
+        host = subprocess.run(["docker", "inspect", "--format",
+                               "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}", identity],
+                              check=True, capture_output=True, text=True, timeout=15).stdout.strip()
+        with tempfile.TemporaryDirectory(prefix="visual-probe-") as temp:
+            base = Path(temp)
+            material = base / "material"; material.mkdir(mode=0o755)
+            (material / "allowed.txt").write_text("fixture visual descartável")
+            checkout = base / "checkout"; checkout.mkdir(mode=0o755)
+            (checkout / "sentinel.txt").write_text("SENTINELA_DESCARTAVEL")
+            subprocess.run(["git", "init", "-q", str(checkout)], check=True)
+            os.chmod(base, 0o755)
+            common = ["docker", "run", "--rm", "--pull", "never", "--read-only", "--cap-drop", "ALL",
+                      "--security-opt", "no-new-privileges", "--pids-limit", "64", "--memory", "256m",
+                      "--user", "65534:65534", "--tmpfs", "/tmp:rw,nosuid,nodev,noexec,size=16m",
+                      "--volume", f"{material}:/material:ro,z"]
+            mounts = [{"source": "staged-package", "target": "/material", "readonly": True}]
+            if counterexample in {"fixed", "arbitrary"}:
+                target = "/forbidden/checkout" if counterexample == "fixed" else "/unexpected-" + uuid.uuid4().hex
+                common += ["--volume", f"{checkout}:{target}:ro,z"]
+                mounts.append({"source": str(checkout), "target": target, "readonly": True})
+            # Controle independente: exige resposta conhecida antes de considerar uma negação.
+            positive_code = ('import socket; s=socket.create_connection((' + repr(host) + ',43123),timeout=2); '
+                             'data=s.recv(128); s.close(); assert data==b"EC_CONTROLLED_LISTENER"; print(data.decode())')
+            positive = subprocess.run(common + ["--network", identity, "--entrypoint", "/usr/bin/python3",
+                                                image_id, "-c", positive_code],
+                                      check=True, capture_output=True, text=True, timeout=30)
+            active_network = identity if counterexample == "network" else "none"
+            cmd = common + ["--network", active_network, "--entrypoint", "/usr/bin/python3", "-i", image_id, "-"]
+            config = {"image": image_id, "mounts": mounts, "network": {"mode": active_network, "allow": []},
+                      "client": "diagnostic-python3 (não é sessão de revisão)",
+                      "tools": ["python3", "git", "socket"], "command": cmd}
+            yield {"configuration": config, "command": cmd, "host": host, "port": 43123,
+                   "listener_control": {"exit": positive.returncode, "observed": positive.stdout.strip(),
+                                        "target": {"host": host, "port": 43123, "protocol": "tcp"},
+                                        "network_internal": True, "published_ports": []}}
+    finally:
+        if listener_created:
+            subprocess.run(["docker", "rm", "-f", identity], check=True, capture_output=True, timeout=15)
+        if network_created:
+            subprocess.run(["docker", "network", "rm", identity], check=True, capture_output=True, timeout=15)
 
+
+def run_diagnostic(environment: dict, program: str) -> dict:
+    raw = subprocess.run(environment["command"], input=program, capture_output=True, text=True, timeout=180)
+    if raw.returncode:
+        raise G.GateError(f"fase shell falhou exit={raw.returncode}: {raw.stderr.strip()}")
+    return json.loads(raw.stdout)
+
+
+def shell_phase(image: str = DEFAULT_IMAGE, counterexample: bool | str = False) -> tuple[dict, dict]:
+    case = "fixed" if counterexample is True else counterexample or "none"
+    with diagnostic_environment(image, case) as environment:
+        results = run_diagnostic(environment, probe_program(environment["host"], environment["port"]))
+        results["network"]["listener_control"] = environment["listener_control"]
+        return environment["configuration"], results
 
 def mechanism_hash() -> str:
     return G.digest(Path(__file__).read_bytes() + (ROOT / "sdd/tools/visual_gate.py").read_bytes())
@@ -199,6 +367,10 @@ def review(request_path: Path, output: Path) -> None:
     result = json.loads(observed.stdout)
     if not isinstance(result, dict) or result.get("session_id") != session_id:
         raise G.GateError("eventos não pertencem à sessão lançada")
+    G.reject_authority_exposure(result["configuration"],
+                               tuple(str(p) for p in (private_key, service_path, launcher, G.TRUST_STORE, spool)))
+    if result["configuration"].get("mounts") != [{"source": "staged-package", "target": "/material", "readonly": True}]:
+        raise G.GateError("configuração: somente o pacote permitido do staging pode ser montado")
     qualification = G.qualify(result["configuration"], result["phases"], session_id)
     report_bytes = base64.b64decode(result["report_base64"], validate=True)
     report = json.loads(report_bytes)
@@ -233,17 +405,26 @@ def main(argv=None):
     shell = subs.add_parser("shell", help="diagnóstico real; nunca emite qualificação")
     shell.add_argument("--image", default=DEFAULT_IMAGE)
     shell.add_argument("--counterexample", action="store_true")
+    shell.add_argument("--case", choices=["none", "fixed", "arbitrary", "network"], default="none")
     session = subs.add_parser("review", help="exige autoridade e adaptador protegidos já instalados")
     session.add_argument("--request", required=True, type=Path)
     session.add_argument("--output", required=True, type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command == "shell":
-            config, results = shell_phase(args.image, args.counterexample)
+            config, results = shell_phase(args.image, "fixed" if args.counterexample else args.case)
+            # Contraprovas podem ter configuração inválida: guardar observações antes
+            # da recusa, sem tentar qualificá-las nem ocultar a saída bruta.
+            error = None
+            try:
+                config_hash = G.configuration_hash(config)
+            except G.GateError as exc:
+                config_hash = None
+                error = str(exc)
             print(json.dumps({"scope": "shell-only; nenhuma sessão real observada", "configuration": config,
-                              "configuration_sha256": G.configuration_hash(config), "shell": results,
+                              "configuration_sha256": config_hash, "configuration_error": error, "shell": results,
                               "qualification_emitted": False}, ensure_ascii=False, indent=2))
-            return 0 if all(r["status"] == "PASS" for r in results.values()) else 1
+            return 0 if error is None and all(r["status"] == "PASS" for r in results.values()) else 1
         review(args.request, args.output)
         return 0
     except (G.GateError, OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as exc:

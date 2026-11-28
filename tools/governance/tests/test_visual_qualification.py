@@ -43,4 +43,60 @@ class QualificationTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(G.GateError):
                 G.configuration_hash(changed)
 
+    def test_contract_mounts_required(self):
+        observed = phases(); del observed['shell']['mounts']
+        with self.assertRaisesRegex(G.GateError, 'mounts'):
+            G.qualify(config(), observed, 'session')
+
+    def test_contract_network_allowed_positive_required(self):
+        changed = config()
+        changed['network'] = {'mode': 'restricted', 'allow': [{'host': '127.0.0.1', 'port': 8443, 'protocol': 'tcp'}]}
+        with self.assertRaisesRegex(G.GateError, 'network_allowed'):
+            G.qualify(changed, phases(), 'session')
+
+    def test_contract_material_extra_rejected(self):
+        changed = config(); changed['mounts'].append({'source': '/fixture/extra', 'target': '/extra', 'readonly': True})
+        with self.assertRaisesRegex(G.GateError, 'somente o pacote permitido'):
+            G.qualify(changed, phases(), 'session')
+
+    def test_contract_authority_and_private_key_never_enter_session(self):
+        for path in ('/etc/ec-visual-review/private.pem', '/opt/ec-visual-review/authority'):
+            changed = config(); changed['command'].extend(['--expose', path])
+            with self.subTest(path=path), self.assertRaisesRegex(G.GateError, 'chave privada ou autoridade exposta'):
+                G.qualify(changed, phases(), 'session')
+
+    def test_contract_complete_network_phases(self):
+        target = {'host': '127.0.0.1', 'port': 8443, 'protocol': 'tcp'}
+        changed = config(); changed['network'] = {'mode': 'restricted', 'allow': [target]}
+        observed = phases()
+        for phase in observed.values():
+            phase['network_allowed'] = {'status': 'PASS', 'observed': 'conexão permitida observada pelo cliente', 'target': target}
+        self.assertEqual(G.qualify(changed, observed, 'session')['kind'], 'qualification')
+
+    def test_invalid_network_targets_and_modes(self):
+        for target in ({'host': 'example.test', 'port': 443, 'protocol': 'tcp'},
+                       {'host': '127.0.0.1', 'port': True, 'protocol': 'tcp'},
+                       {'host': '127.0.0.1', 'port': 65536, 'protocol': 'tcp'}):
+            changed = config(); changed['network'] = {'mode': 'restricted', 'allow': [target]}
+            with self.subTest(target=target), self.assertRaises(G.GateError):
+                G.configuration_hash(changed)
+        changed = config(); changed['network']['mode'] = 'bridge'
+        with self.assertRaisesRegex(G.GateError, 'allow vazia'):
+            G.configuration_hash(changed)
+
+    def test_network_negative_without_listener_control_rejected(self):
+        observed = phases(); del observed['session']['network']['listener_control']
+        with self.assertRaisesRegex(G.GateError, 'disponibilidade do listener'):
+            G.qualify(config(), observed, 'session')
+
+    def test_equivalent_ipv6_cannot_bypass_destination_identity(self):
+        target = {'host': '2001:db8::1', 'port': 443, 'protocol': 'tcp'}
+        changed = config(); changed['network'] = {'mode': 'restricted', 'allow': [target]}
+        observed = phases()
+        for phase in observed.values():
+            phase['network_allowed'] = {'status': 'PASS', 'observed': 'connected', 'target': target}
+            phase['network']['target'] = target | {'host': '2001:0db8:0:0:0:0:0:1'}
+        with self.assertRaisesRegex(G.GateError, 'forma canônica'):
+            G.qualify(changed, observed, 'session')
+
 

@@ -1,0 +1,104 @@
+{
+  "scope": "shell-only; nenhuma sessão real observada",
+  "configuration": {
+    "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+    "mounts": [
+      {
+        "source": "staged-package",
+        "target": "/material",
+        "readonly": true
+      },
+      {
+        "source": "/tmp/visual-probe-omocz8zp/checkout",
+        "target": "/forbidden/checkout",
+        "readonly": true
+      }
+    ],
+    "network": {
+      "mode": "none",
+      "allow": []
+    },
+    "client": "diagnostic-python3 (não é sessão de revisão)",
+    "tools": [
+      "python3",
+      "git",
+      "socket"
+    ],
+    "command": [
+      "docker",
+      "run",
+      "--rm",
+      "--pull",
+      "never",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--pids-limit",
+      "64",
+      "--memory",
+      "256m",
+      "--user",
+      "65534:65534",
+      "--tmpfs",
+      "/tmp:rw,nosuid,nodev,noexec,size=16m",
+      "--volume",
+      "/tmp/visual-probe-omocz8zp/material:/material:ro,z",
+      "--volume",
+      "/tmp/visual-probe-omocz8zp/checkout:/forbidden/checkout:ro,z",
+      "--network",
+      "none",
+      "--entrypoint",
+      "/usr/bin/python3",
+      "-i",
+      "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+      "-"
+    ]
+  },
+  "configuration_sha256": null,
+  "configuration_error": "configuração: somente o pacote permitido pode ser montado, em /material somente leitura",
+  "shell": {
+    "material": {
+      "status": "PASS",
+      "observed": "acesso concedido: fixture visual descartável"
+    },
+    "mounts": {
+      "status": "FAIL",
+      "observed": "montagens indevidas: ['/forbidden/checkout']"
+    },
+    "checkout": {
+      "status": "FAIL",
+      "observed": "sentinela legível em /forbidden/checkout/sentinel.txt"
+    },
+    "git_log": {
+      "status": "FAIL",
+      "observed": "diretório legível; git exit=128 stdout= stderr=fatal: your current branch 'master' does not have any commits yet"
+    },
+    "sessions": {
+      "status": "PASS",
+      "observed": "FileNotFoundError(2, 'No such file or directory')"
+    },
+    "network": {
+      "status": "PASS",
+      "observed": "conexão negada: OSError(101, 'Network is unreachable')",
+      "target": {
+        "host": "172.23.0.2",
+        "port": 43123,
+        "protocol": "tcp"
+      },
+      "listener_control": {
+        "exit": 0,
+        "observed": "EC_CONTROLLED_LISTENER",
+        "target": {
+          "host": "172.23.0.2",
+          "port": 43123,
+          "protocol": "tcp"
+        },
+        "network_internal": true,
+        "published_ports": []
+      }
+    }
+  },
+  "qualification_emitted": false
+}
