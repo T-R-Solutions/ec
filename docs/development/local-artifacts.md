@@ -55,6 +55,15 @@ recusados. Saída igual mantém o AC atual mesmo que outra parte do arquivo mude
 A gravação dos hashes preenche a dependência e a saída e recusa preencher a derivada quando o
 sha256 já registrado da dependência difere dos bytes atuais.
 
+`evidence --write` prepara o candidato a partir de um único snapshot de bytes do registro,
+preserva finais de linha e modo de permissão e grava por temporário no mesmo diretório,
+seguido de troca atômica. Falha ou interrupção antes da troca preserva o original e remove o
+temporário criado pela operação. A comparação dos bytes imediatamente antes da troca recusa
+conflito detectável e conserva a edição concorrente. Existe uma janela entre essa comparação
+e `os.replace` contra escritores não cooperantes; não há lock global nem garantia de CAS.
+Conflito sai 1; erro de escrita sai 2, com diagnóstico no stderr. O procedimento de observação,
+gravação e conferência continua na [etapa 8 do workflow](../../sdd/workflow.md#8-validar).
+
 Uma linha "saída de `<comando>`" com digest nunca é conferida pela ferramenta. AC `APPROVED` ou
 `REJECTED` que só cita digests falha em `--require-all` e no `close` (`no-checked-input`); o caso
 acima de 1 MiB continua válido quando o AC cita também um input versionado, como o log da

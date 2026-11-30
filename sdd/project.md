@@ -22,6 +22,21 @@ limite de permissão.
 
 Kit do mantenedor fora deste checkout: `~/Projetos/ec-auditoria/` (uso, isolamento em Docker e
 limites no README do kit). Regra para o executor: [workflow](workflow.md#evidência-e-retomada).
+A rodada externa F2 r1 de [SDD-FECHAMENTO-20261128](tasks/SDD-FECHAMENTO-20261128.md)
+foi publicada em 2026-11-30 como **APROVADA COM RESSALVAS**, referente ao commit `8b5f0b5`;
+o [parecer publicado](tasks/SDD-FECHAMENTO-20261128.review.md) delimita cobertura e ressalvas.
+A revisão r4 corrige C1 (inventário dos marcadores do template) e C2 (escrita atômica dos
+hashes), com verificação local. A reauditoria independente dessas correções permanece pendente
+da rodada do mantenedor. O percurso da rodada e o requisito de publicação da cópia estão em
+[AUDITORIA-KIT-20261128](tasks/AUDITORIA-KIT-20261128.md).
+
+## Adoção do fluxo SDD
+
+A decisão do mantenedor após o [piloto](tasks/PILOTO-FLUXO-SDD-20261128.md) adota o fluxo
+nas tasks sem layout e mantém a auditoria da rota Local. A execução de uma mudança representativa
+com o orquestrador normal segue pendente no piloto. O
+[plano original](../docs/development/plano-correcao-fluxo-sdd.md) preserva a linha de base e a divisão
+do trabalho.
 
 ## Stack e organização
 
@@ -49,8 +64,10 @@ Caminhos a partir da raiz. Versões e comandos vivem nos manifests (`Cargo.toml`
   condicional e pacote único; método de revisão migrado à `design-review`.
   A r3 parametriza o positivo binário de material e admite marcador público sem
   autoridade sob as condições do procedimento, incluído em `client` e no hash.
-  Porteiro, autenticação real e prazo de 600 s aguardam ensaios do kit. AC-06 continua
-  UNVERIFIED; instalação exige commit novo identificado contendo a r3.
+  E1 e a parte offline de E3 estão preparadas no kit. E0 requer autorização de rede/API
+  e chave dedicada. Autenticação real, prazo de 600 s, revisão do adaptador e instalação
+  protegida aguardam a sequência E0–E8. O [AC-06](tasks/REVISOR-VISUAL-20261127.md) permanece
+  UNVERIFIED até a sessão real e a aceitação do recibo pelos validadores.
 - Artefatos locais, logs e retenção: [artefatos locais](../docs/development/local-artifacts.md).
 
 ## Estado das capacidades

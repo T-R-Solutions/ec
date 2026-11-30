@@ -35,6 +35,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sddtask as T  # noqa: E402
 import validate as V  # noqa: E402
+import governance_inventory as G  # noqa: E402
 
 BLOCKS = ("estrutura", "observação", "veredito", "outra task")
 ACCEPTED = ("APPROVED", "NOT APPLICABLE")
@@ -278,11 +279,15 @@ def _verdict(task: T.Task) -> list[Finding]:
     return out
 
 
-def governance_paths(task: T.Task) -> list[str]:
+def governance_paths(task: T.Task, *, active: bool = False) -> list[str]:
     """Caminhos entre crases da coluna `Arquivos alterados` (seção 7 e revisões) em superfície de
     governança, fora de sdd/tasks/."""
     found = []
-    for table in task.stage_tables(7):
+    tables = task.stage_tables(7)
+    if active:
+        lines = task.revisions[-1].stages.get(7, []) if task.revisions else task.sections.get(7, [])
+        tables = T.parse_tables(lines)
+    for table in tables:
         if not table.header or table.header[0] != "Item" or "Arquivos alterados" not in table.header:
             continue
         for row in table.rows:
@@ -291,6 +296,43 @@ def governance_paths(task: T.Task) -> list[str]:
                 if rel.startswith(GOVERNANCE_SURFACES) and not rel.startswith("sdd/tasks/") and rel not in found:
                     found.append(rel)
     return found
+
+
+def _inventory_findings(root: Path, path: Path, raw: str, *, rereading: bool):
+    """Confronta a árvore observada com a base, ou com o final de uma declaração anterior."""
+    out = []
+    try:
+        # O candidato muda apenas o estado; a dispensa histórica julga os bytes persistidos.
+        source = path.read_text(encoding="utf-8")
+        try:
+            revision, base, final = G.current(root, path.stem, raw)
+        except G.InventoryError:
+            if not G.refs(G.layers(raw)[-1][1], "Base") and G.legacy(source, path.stem):
+                return [], [], None
+            raise
+        if base is None:
+            return [], [], None
+        current = G.capture(root, path.stem, revision)
+        changed = G.delta(base, final if rereading and final is not None else current)
+        if rereading:
+            if final is None:
+                raise G.InventoryError("snapshot final ausente na declaração persistida")
+            after = G.delta(final, current)
+            for rel in after:
+                own = rel in changed
+                out.append(Finding("observação", "FAIL" if own else "INFO", rel,
+                                   "norma alterada após o fechamento" if own else "norma de outro intervalo alterada após o fechamento",
+                                   "reobservar a task em nova revisão antes de reutilizar o aceite" if own else "conferir os ACs dependentes na task responsável"))
+        else:
+            declared = set(governance_paths(T.parse(path, text=raw), active=True))
+            for rel in changed:
+                if not any(rel == item.rstrip("/") or rel.startswith(item.rstrip("/") + "/") for item in declared):
+                    out.append(Finding("estrutura", "FAIL", rel, "mudança normativa omitida da seção 7",
+                                       "reconciliar a mudança observada e registrar o caminho exato; declarar com --governance"))
+        return out, changed, current
+    except (OSError, ValueError, UnicodeDecodeError) as exc:
+        return [Finding("estrutura", "FAIL", "inventário", str(exc),
+                        "restaurar a base registrada ou iniciar revisão antes de editar; não recapturar para absorver alterações")], [], None
 
 
 def _other_tasks(root: Path, path: Path, governance: bool, pattern) -> list[Finding]:
@@ -408,10 +450,14 @@ def evaluate(root: Path, path: Path, *, text: str | None = None, governance: boo
     if candidate_text(raw) is None:
         findings.append(Finding("estrutura", "FAIL", "registro", "sem linha '- Estado:' no cabeçalho ou "
                                 "'- Estado final:' na etapa 9", "restaurar as linhas do template"))
-    paths = governance_paths(task)
+    modern = bool(G.refs(G.layers(raw)[-1][1], "Base"))
+    paths = governance_paths(task, active=modern)
     # A guarda vale para declarar (candidato ou registro ainda não `concluída`); a releitura de
     # registro já `concluída` confere o persistido sem repetir os checks da declaração.
     rereading = text is None and persisted.startswith("concluída")
+    inventory_findings, observed_paths, _ = _inventory_findings(root, path, raw, rereading=rereading)
+    findings += inventory_findings
+    paths = sorted(set(paths) | set(observed_paths))
     if paths and not governance and not rereading:
         findings.append(Finding("estrutura", "FAIL", "governança", "seção 7 altera " + ", ".join(paths[:5])
                                 + (" …" if len(paths) > 5 else ""),
@@ -497,6 +543,13 @@ def declare(root: Path, path: Path, *, governance: bool = False, runner=run_comm
         return 2
     try:
         candidate = candidate_text(text)
+        inventory_start = None
+        try:
+            revision, base, _ = G.current(root, tid, text)
+            if base is not None:
+                inventory_start = G.capture(root, tid, revision)
+        except (OSError, ValueError, UnicodeDecodeError):
+            pass  # evaluate devolve o diagnóstico do inventário junto das demais falhas
         persisted = T.parse(path, text=text).meta.get("Estado", "")
         if candidate is None:
             findings = [Finding("estrutura", "FAIL", "registro", "sem linha '- Estado:' no cabeçalho ou "
@@ -509,8 +562,16 @@ def declare(root: Path, path: Path, *, governance: bool = False, runner=run_comm
             ran, codes = _commands(root, runner)
             if not _failed(ran):
                 candidate = with_receipt(candidate, codes, today())
+        if inventory_start is not None:
+            if G.capture(root, tid, revision) != inventory_start:
+                ran.append(Finding("estrutura", "FAIL", "inventário", "árvore normativa mudou durante os checks; nada escrito",
+                                   "reconciliar a mudança concorrente e repetir a declaração"))
         # Também com o registro já `concluída` (candidato igual ao texto): a guarda de governança vale.
         findings = ran + evaluate(root, path, text=candidate, governance=governance, runner=runner, commands=False)
+        if inventory_start is not None and not _failed(findings):
+            final_ref = G.save(root, inventory_start, "final")
+            candidate = G.with_final(candidate, final_ref)
+            print(f"snapshot final preservado: {final_ref[0]} (a gravação do registro confirma o vínculo)")
     except (OSError, UnicodeDecodeError) as exc:
         print(f"erro de leitura: {exc}; nada escrito", file=sys.stderr)
         return 2
@@ -525,6 +586,17 @@ def declare(root: Path, path: Path, *, governance: bool = False, runner=run_comm
         report(tid, [Finding("estrutura", "FAIL", "registro", "registro alterado durante o fechamento; nada escrito",
                              "reler o registro e repetir `close --declare`")], persisted, 1)
         return 1
+    if inventory_start is not None:
+        try:
+            stable = G.capture(root, tid, revision) == inventory_start
+        except (OSError, ValueError, UnicodeDecodeError) as exc:
+            report(tid, [Finding("estrutura", "FAIL", "inventário", f"captura antes da gravação falhou: {exc}; nada escrito",
+                                 "restabelecer uma leitura estável e repetir")], persisted, 1)
+            return 1
+        if not stable:
+            report(tid, [Finding("estrutura", "FAIL", "inventário", "árvore normativa mudou antes da gravação; nada escrito",
+                                 "reconciliar a mudança e repetir a declaração")], persisted, 1)
+            return 1
     if candidate == text:
         report(tid, findings + [Finding("estrutura", "INFO", "registro", "registro já declarado; nada a gravar")],
                persisted, 0)
@@ -538,6 +610,9 @@ def declare(root: Path, path: Path, *, governance: bool = False, runner=run_comm
     interrupted: BaseException | None = None
     try:
         recheck = evaluate(root, path, governance=governance, runner=runner, commands=False)
+        if inventory_start is not None and G.capture(root, tid, revision) != inventory_start:
+            recheck.append(Finding("estrutura", "FAIL", "inventário", "árvore normativa mudou durante a persistência",
+                                   "reconciliar a mudança concorrente e repetir a declaração"))
     except BaseException as exc:  # noqa: BLE001 — qualquer exceção na releitura a reprova (REQ-09, REQ-14)
         if not isinstance(exc, Exception):
             interrupted = exc  # KeyboardInterrupt, SystemExit: propaga depois da reversão

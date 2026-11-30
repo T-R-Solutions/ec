@@ -342,6 +342,218 @@ class EvidenceCommandTests(unittest.TestCase):
         self.assertEqual(self.run_cmd("--check", "--require-all"), 1, "AC-02 sem observação")
 
 
+class EvidenceAtomicWriteTests(unittest.TestCase):
+    """AC-17: snapshot único, falhas antes da troca e conflito detectável preservam o disco."""
+
+    setUp = EvidenceCommandTests.setUp
+    tearDown = EvidenceCommandTests.tearDown
+    run_cmd = EvidenceCommandTests.run_cmd
+    write_record = EvidenceCommandTests.write_record
+
+    def prepared(self, mode: int = 0o640) -> tuple[sddtask.Task, bytes]:
+        self.write_record()
+        self.path.chmod(mode)
+        return sddtask.parse(self.path), self.path.read_bytes()
+
+    def assert_preserved(self, before: bytes, mode: int = 0o640) -> None:
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(stat.S_IMODE(self.path.stat().st_mode), mode)
+        self.assertEqual(sorted(p.name for p in self.path.parent.iterdir()), [self.path.name],
+                         "nenhum temporário deve sobrar")
+
+    def cli(self) -> tuple[int, str]:
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            code = self.run_cmd("--write")
+        return code, output.getvalue()
+
+    def test_success_preserves_exact_bytes_eol_and_mode_at_swap(self) -> None:
+        real_replace = sddtask.os.replace
+        for eol, ending, mode in ((b"\n", True, 0o600), (b"\r\n", True, 0o640),
+                                  (b"\r\n", False, 0o600)):
+            with self.subTest(eol=eol, ending=ending, mode=oct(mode)):
+                self.prepared(mode)
+                before = self.path.read_bytes().replace(b"\n", eol)
+                if not ending:
+                    before = before.rstrip(b"\r\n")
+                self.path.write_bytes(before)
+                task = sddtask.parse(self.path)
+                expected = before.replace(
+                    b"| I-01 | `src/a.py` | material | `<64 hex>` |",
+                    f"| I-01 | `src/a.py` | material | `{sha('a = 2' + chr(10))}` |".encode(),
+                ).replace(b"| AC-01 | `<64 hex>` |", f"| AC-01 | `{sha(AC1)}` |".encode())
+                seen = []
+
+                def replace(src, dst):
+                    self.assertEqual(Path(src).parent, self.path.parent)
+                    self.assertEqual(Path(dst), self.path)
+                    self.assertEqual(self.path.read_bytes(), before, "original intacto até a troca")
+                    self.assertEqual(Path(src).read_bytes(), expected, "candidato inteiro antes da troca")
+                    seen.append(stat.S_IMODE(Path(src).stat().st_mode))
+                    return real_replace(src, dst)
+
+                with patch.object(sddtask.os, "replace", side_effect=replace):
+                    self.assertEqual(sddtask.write_hashes(task, self.root), 2)
+                self.assertEqual(seen, [mode])
+                self.assert_preserved(expected, mode)
+
+    def test_faults_before_swap_preserve_bytes_mode_and_clean_temporary(self) -> None:
+        real_open = Path.open
+        for stage in ("partial", "short", "flush", "fsync", "replace", "interrupt-fsync", "interrupt-replace"):
+            for mode in (0o600, 0o640):
+                with self.subTest(stage=stage, mode=oct(mode)):
+                    task, before = self.prepared(mode)
+                    reached = []
+
+                    @contextlib.contextmanager
+                    def failing_file(path, *args, **kwargs):
+                        with real_open(path, *args, **kwargs) as fh:
+                            real_write = fh.write
+
+                            def partial(data):
+                                reached.append(stage)
+                                written = real_write(data[:19])
+                                if stage == "partial":
+                                    raise OSError("falha após escrita parcial")
+                                return written
+
+                            if stage == "flush":
+                                with patch.object(fh, "flush", side_effect=OSError("falha flush")):
+                                    reached.append(stage)
+                                    yield fh
+                            else:
+                                with patch.object(fh, "write", side_effect=partial):
+                                    yield fh
+
+                    def open_path(path, *args, **kwargs):
+                        if ".hashes-" in path.name:
+                            return failing_file(path, *args, **kwargs)
+                        return real_open(path, *args, **kwargs)
+
+                    with contextlib.ExitStack() as stack:
+                        if stage in ("partial", "short", "flush"):
+                            stack.enter_context(patch.object(Path, "open", new=open_path))
+                        else:
+                            operation = "fsync" if stage.endswith("fsync") else "replace"
+
+                            def fail(*args):
+                                reached.append(stage)
+                                if stage.startswith("interrupt"):
+                                    raise KeyboardInterrupt()
+                                raise OSError(f"falha {stage}")
+
+                            stack.enter_context(patch.object(sddtask.os, operation, side_effect=fail))
+                        exception = KeyboardInterrupt if stage.startswith("interrupt") else OSError
+                        with self.assertRaises(exception):
+                            sddtask.write_hashes(task, self.root)
+                    self.assertEqual(reached, [stage])
+                    self.assert_preserved(before, mode)
+
+    def test_snapshot_reparses_indices_and_criteria_instead_of_using_old_task(self) -> None:
+        task, before = self.prepared()
+        updated_ac = AC1.replace("retorna 2", "retorna 3")
+        updated = before.decode().replace(AC1, updated_ac).replace("## 8. Validação", "linha nova\n\n## 8. Validação")
+        self.path.write_bytes(updated.encode())
+        self.assertEqual(sddtask.write_hashes(task, self.root), 2)
+        expected = updated.replace("| AC-01 | `<64 hex>` |", f"| AC-01 | `{sha(updated_ac)}` |")
+        expected = expected.replace("| I-01 | `src/a.py` | material | `<64 hex>` |",
+                                    f"| I-01 | `src/a.py` | material | `{sha('a = 2' + chr(10))}` |")
+        self.assert_preserved(expected.encode())
+
+    def test_concurrent_edit_during_calculation_or_preparation_is_preserved(self) -> None:
+        real_digest, real_fsync = sddtask.sha256_bytes, sddtask.os.fsync
+        real_replace = sddtask.os.replace
+        for stage in ("calculation", "preparation"):
+            with self.subTest(stage=stage):
+                task, before = self.prepared()
+                external = before + b"\nEdicao concorrente\n"
+                reached = []
+
+                def digest(data):
+                    if data == b"a = 2\n":
+                        reached.append(stage)
+                        self.path.write_bytes(external)
+                    return real_digest(data)
+
+                def sync(fd):
+                    real_fsync(fd)
+                    reached.append(stage)
+                    self.path.write_bytes(external)
+
+                operation, side_effect = ("sha256_bytes", digest) if stage == "calculation" else ("fsync", sync)
+                target = sddtask if stage == "calculation" else sddtask.os
+                with patch.object(target, operation, side_effect=side_effect), \
+                        patch.object(sddtask.os, "replace", wraps=real_replace) as swap:
+                    with self.assertRaisesRegex(sddtask.WriteConflictError, "bytes alterados"):
+                        sddtask.write_hashes(task, self.root)
+                    swap.assert_not_called()
+                self.assertEqual(reached, [stage])
+                self.assert_preserved(external)
+
+    def test_disappeared_destination_is_conflict_and_is_not_recreated(self) -> None:
+        task, _ = self.prepared()
+        real_fsync = sddtask.os.fsync
+
+        def remove_after_sync(fd):
+            real_fsync(fd)
+            self.path.unlink()
+
+        with patch.object(sddtask.os, "fsync", side_effect=remove_after_sync):
+            with self.assertRaisesRegex(sddtask.WriteConflictError, "destino ausente"):
+                sddtask.write_hashes(task, self.root)
+        self.assertEqual(list(self.path.parent.iterdir()), [])
+
+    def test_existing_temporary_is_not_removed_or_overwritten(self) -> None:
+        task, before = self.prepared()
+        tmp = self.path.with_name(f".{self.path.name}.hashes-{os.getpid()}")
+        tmp.write_bytes(b"outro autor")
+        with self.assertRaises(FileExistsError):
+            sddtask.write_hashes(task, self.root)
+        self.assertEqual(tmp.read_bytes(), b"outro autor")
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_cli_success_and_stale_hash_stays_unchanged_when_other_cells_fill(self) -> None:
+        _, before = self.prepared()
+        stale = "0" * 64
+        text = before.decode().replace("| I-01 | `src/a.py` | material | `<64 hex>` |",
+                                      f"| I-01 | `src/a.py` | material | `{stale}` |")
+        self.path.write_bytes(text.encode())
+        code, output = self.cli()
+        self.assertEqual(code, 1, output)
+        self.assertIn("1 célula(s)", output)
+        self.assertIn("stale", output)
+        expected = text.replace("| AC-01 | `<64 hex>` |", f"| AC-01 | `{sha(AC1)}` |")
+        self.assert_preserved(expected.encode())
+        self.prepared()
+        code, output = self.cli()
+        self.assertEqual(code, 0, output)
+        self.assertIn("2 célula(s)", output)
+        self.assertIn("0 problema(s)", output)
+
+    def test_cli_write_error_and_conflict_have_pertinent_diagnostics(self) -> None:
+        _, before = self.prepared()
+        with patch.object(sddtask.os, "replace", side_effect=OSError("disco indisponível")):
+            code, output = self.cli()
+        self.assertEqual(code, 2, output)
+        self.assertIn("erro ao gravar hashes", output)
+        self.assertNotIn("erro de leitura", output)
+        self.assertNotIn("célula(s) SHA-256 preenchida(s)", output)
+        self.assert_preserved(before)
+        external = before + b"\nOutro autor\n"
+        real_fsync = sddtask.os.fsync
+
+        def edit_after_sync(fd):
+            real_fsync(fd)
+            self.path.write_bytes(external)
+
+        with patch.object(sddtask.os, "fsync", side_effect=edit_after_sync):
+            code, output = self.cli()
+        self.assertEqual(code, 1, output)
+        self.assertIn("conflito de escrita de hashes", output)
+        self.assertNotIn("erro de leitura", output)
+        self.assert_preserved(external)
+
+
 class NewCommandTests(unittest.TestCase):
     """`new`: registro inicial a partir do template real; nunca sobrescreve."""
 
@@ -491,6 +703,7 @@ class ElevateCommandTests(unittest.TestCase):
     def local_record(self, legacy: bool) -> None:
         """Local nova (formato atual) ou antiga (seções 3, 5 e 6 em NOT APPLICABLE), com
         observação e hashes gravados por `evidence`."""
+        shutil.rmtree(self.root / "sdd/tasks/FIX-20261124", ignore_errors=True)
         self.assertEqual(self.run_cmd("new", "--task", "FIX-20261124", "--route", "Local", "--title", "Ajuste"), 0)
         text = self.path.read_text()
         text = text.replace("- AC-01: <condição> | método: <…> | esperado: <…>", f"{AC1}\n{AC2}")

@@ -2,7 +2,7 @@
 
 - Data de abertura: 2026-11-28
 - Rota: Completa — altera o gate de fechamento, o template e o parser dos registros; risco material de evidência/gates e compatibilidade
-- Revisão atual: r3
+- Revisão atual: r4
 - Impacto de layout: não — ferramentas, regras e testes de governança, sem superfície renderizada
 - ACs visuais: nenhum
 - Spec(s): NOT APPLICABLE — governança do processo, sem capacidade do produto
@@ -627,3 +627,210 @@ Contexto do validador: independente — subagente Claude em contexto novo, sem p
 - Declaração: close --declare --governance em 2026-11-28; validate.py exit 0; check-ox.py exit 0; run-tests.py exit 0
 - Estado final: concluída
 
+
+## Revisão r4 — 2026-11-30
+
+Motivo: Correção dos achados C1 e C2 do parecer externo r1 e reobservação no checkout atual
+
+- Base de governança: `sdd/tasks/SDD-FECHAMENTO-20261128/base-r4.json` | SHA-256: `cbfb4e6afebbc845d8078095d86568228329ffca2782877fce6efe4be9a1506d`
+
+
+### 1. Prompt
+
+#### 1 - Objetivos
+
+Atender o pedido “faça a correção de tudo” no escopo do parecer externo F2 r1 e da análise apresentada ao mantenedor. Corrigir C1 e C2 e reobservar os critérios no checkout atual.
+
+#### 2 - Requisitos
+
+- C1 ACEITA. Comparar os marcadores do template Local por identidade e multiplicidade. Uma substituição com a mesma contagem deve reprovar.
+- C2 ACEITA. Gravar hashes por troca atômica a partir dos bytes observados, preservando o original em falha anterior à troca e recusando conflito detectável.
+- Reexecutar os métodos dos critérios afetados, conferir os registros reais e o caminho de governança e atualizar o estado da auditoria em `sdd/project.md`.
+
+#### 3 - Restrições
+
+- Preservar as alterações preexistentes capturadas na base r4, as observações históricas e o parecer publicado.
+- Não realizar downloads, commits, push, publicação, reauditoria, verificação completa ou alteração do kit externo.
+- Não renovar hashes antigos para aparentar observação nova, reduzir critérios nem tratar testes locais como parecer externo.
+
+#### 4 - Critérios de Aceitação
+
+- AC-10: os checks de governança rodam uma vez na declaração e a releitura confere o persistido da versão observada | método: fixture contando execuções e rejeitando declaração sem governança; releitura das três tasks GOV-CONTRATO, SKILLS-TRIAGEM e SDD-EVIDENCIA no commit auditado `8b5f0b5` e no checkout atual | esperado: 1 execução de cada check na declaração da fixture e 0 na releitura; declaração sem governança recusada; as três tasks saem 0 no commit auditado; no checkout atual divergências posteriores exigem retomada, com 0 subprocessos na releitura; a confirmação real desta revisão ocorre no passo 4 da etapa 9
+- AC-16: C1 compara identidade e multiplicidade dos marcadores do template Local | método: teste nominativo e contraprova que substitui um marcador mantendo a contagem | esperado: template vigente passa e substituição reprova
+- AC-17: C2 preserva o registro durante escrita de hashes com falha ou conflito detectável | método: testes de escrita parcial, erro de troca, interrupção, edição concorrente, modo e finais de linha, mais CLI de sucesso e erro | esperado: sucesso preenche só células elegíveis; falha antes da troca preserva bytes e modo; conflito preserva edição concorrente; temporário removido; erro CLI com exit não zero e diagnóstico pertinente
+- AC-18: resposta ao parecer e documentação correspondem às correções e à versão julgada | método: inspeção do parecer, código, testes e documentos; conferência dos métodos e resultados reobservados dos critérios dependentes | esperado: C1/C2 ACEITA com correção e regressão observadas, estado da auditoria vinculado ao parecer e sua versão, documentação coerente com a implementação e novas observações com seus materiais e oráculos
+
+#### 5 - Entrega
+
+Código, testes, documentação afetada e esta revisão com anexos em `sdd/tasks/SDD-FECHAMENTO-20261128/r4/`. Regra de conclusão permanece a da tarefa, com os ACs obrigatórios APPROVED ou NOT APPLICABLE justificado e fechamento canônico com exit 0.
+
+### 2. Esclarecimentos
+
+SUPOSIÇÃO: “tudo” abrange os achados e lacunas da análise do parecer F2, incluindo a vigência no checkout atual. AC-10 explicita a versão julgada para preservar o diagnóstico de drift posterior em outras tasks. Nova auditoria independente depende da rodada do mantenedor. Checks reais da declaração e sua releitura são gates da etapa 9, após observações da etapa 8, conforme a divisão já adotada em Q-5.
+
+### 3. Especificação
+
+- REQ-16: O teste do template Local verifica a identidade e multiplicidade dos marcadores e detecta substituição de mesma contagem.
+- REQ-17: A escrita de hashes usa bytes de uma base observada, troca atômica, preservação de modo e recusa de conflito detectável antes da troca.
+- REQ-18: A resposta a C1/C2, a documentação e as observações atuais sustentam o fechamento por versão e os checks reais de governança.
+- AC-16 → REQ-16
+- AC-17 → REQ-17
+- AC-18 → REQ-18
+
+Cenários rejeitados incluem marcador trocado, escrita parcial, troca que falha, interrupção e registro editado entre leitura e troca. Limite de concorrência é a janela entre a última comparação e `os.replace` contra escritor não cooperante.
+
+### 4. Plano
+
+| Decisão | REQ | Escolha | Alternativa descartada e motivo |
+|---|---|---|---|
+| D-18 | REQ-16, REQ-04 | Inventário literal com multiplicidade e contraprova de mesma contagem | Limite numérico conserva a lacuna C1 |
+| D-19 | REQ-17, REQ-03, REQ-11, REQ-14 | Uma leitura de bytes alimenta parser e candidato; helper de troca atômica com comparação de base perto da troca | Escrita direta pode truncar; lock global amplia o contrato sem resolver escritor não cooperante |
+| D-20 | REQ-18, REQ-08, REQ-10, REQ-13 | Reobservação por versão e novos inputs; atualização documental; fechamento canônico real | Recarimbar hashes antigos elimina a distinção entre histórico e observação atual |
+
+Skills lidas:
+
+| SKILL.md | Motivo | Contribuição |
+|---|---|---|
+| `.codex/skills/prompt/SKILL.md` | pedido e escopo r4 | critérios observáveis e conclusão |
+| `.codex/skills/autonomous-verification-engineering/SKILL.md` | aceite e reobservação | critérios ligados a material e oráculo atual |
+| `.codex/skills/workspace-integrity-engineering/SKILL.md` | escrita atômica e concorrente | base de bytes, preservação e limites |
+| `.codex/skills/software-testing/SKILL.md` | testes e contraprovas pelo planejador e especialistas | falhas injetadas e detecção de regressão |
+| `.codex/skills/technical-documentation/SKILL.md` | estado do parecer e documentação pelo responsável | alinhamento entre código e referências |
+
+ADR: NOT APPLICABLE — implementação das políticas vigentes POL-05 e POL-06.
+
+### 5. Itens de trabalho
+
+| Item | D | Arquivos (dono) | Depende de | Teste | Pronto quando | Skill |
+|---|---|---|---|---|---|---|
+| T-24 | D-18 | `sdd/tools/tests/test_closure.py` (implementador) | — | AC-16, AC-04 com inventário e troca de mesmo tamanho | original passa e contraprova reprova | `software-testing` |
+| T-25 | D-19 | `sdd/tools/sddtask.py`, `sdd/tools/tests/test_sddtask.py` (implementador) | — | AC-17, AC-03, AC-11, AC-14 com falhas de escrita, interrupção e concorrência | bytes e modo preservados; CLI diagnostica; casos passam | `workspace-integrity-engineering` |
+| T-26 | D-20 | `sdd/project.md`, documentação afetada e anexos r4 (implementador e verificador em arquivos disjuntos); registro (orquestrador) | T-24, T-25 | AC-18, AC-08, AC-10, AC-13 com inspeção, reobservação e fechamento | estado documentado e comandos exit 0 | `autonomous-verification-engineering` |
+
+### 6. Coerência
+
+Matriz `python3 -B sdd/tools/validate.py --root . --task SDD-FECHAMENTO-20261128 --matrix` executada antes da implementação, exit 0 com REQ-01 a REQ-18. Na primeira execução o cabeçalho ainda dizia concluída e gerou falhas de estado; corrigido para incompleta nesta revisão. A reobservação está UNVERIFIED até retorno do verificador.
+
+Conflitos com POL/GOV/RQ: nenhum.
+
+### 7. Execução
+
+| Item | Arquivos alterados | Teste executado | Exit | Observação |
+|---|---|---|---|---|
+| T-24 | `sdd/tools/tests/test_closure.py` | 47 testes closure; contraprova limite de 23 marcadores | 0 no controle; 1 no mutante | C1 ACEITA. Inventário literal com multiplicidade detecta marcador inesperado e repetição de marcador existente com mesma contagem total |
+| T-25 | `sdd/tools/sddtask.py`, `sdd/tools/tests/test_sddtask.py` | 47 testes sddtask; contraprovas write_text, sem precondição e sem reparse; suíte SDD 195 testes | 0 controles; 1 em cada mutante; 0 suíte | C2 ACEITA. Snapshot único, troca atômica, comparação imediata antes da troca, modo e EOL preservados; conflito exit 1 e falha de gravação exit 2 |
+| T-26 | `sdd/project.md`, `docs/development/local-artifacts.md`, `sdd/tasks/SDD-FECHAMENTO-20261128.md`, `sdd/tasks/SDD-FECHAMENTO-20261128/r4/` | inspeção de documentação e verificação independente registrada abaixo | 0 | Estado do parecer r1 e alcance por versão atualizados; guia descreve atomicidade e janela residual; registro integra respostas e novos inputs |
+
+Implementador em contexto novo `/root/f2/implementacao`. Logs e script de contraprovas em `r4/execucao/`. Planejador em contexto novo `/root/f2/planejamento` examinou responsabilidades, precondição e oráculos antes da implementação. `git diff --check` focado exit 0. Alterações preexistentes permanecem identificadas pela base r4, inclusive inventário de governança e layout de registros de outras tasks.
+
+Falhas e tentativas abandonadas: a primeira matriz acusou cabeçalho concluída com observações UNVERIFIED, corrigido para incompleta antes da implementação. A primeira execução do harness de mutações encontrou temporário retido por mock de `os.replace`; o teste foi corrigido para encaminhar a chamada ao filesystem real. Harness e suíte foram repetidos com exit 0. Os quatro mutantes foram rejeitados por asserções, conforme logs. As cópias mutadas foram descartadas após a coleta.
+
+### 8. Validação
+
+Conferência de impacto de layout pelo verificador independente. Superfícies examinadas são CLI Python, testes e documentação de governança. Nenhum componente, estilo, token ou superfície renderizada foi criado ou alterado. Os casos visuais exercitam o gate em fixtures assinadas. Impacto de layout permanece não.
+
+A observação provisória de triagem UNVERIFIED foi substituída após execução independente. As observações r1–r3 permanecem em suas camadas. Todos os critérios são reobservados nesta revisão com novos inputs. Ambiente e comandos estão no input de configuração; as sondas usam falhas injetadas em cópias descartáveis e a versão histórica identificada.
+
+#### Triagem (obsoletas)
+
+Motivo: observações provisórias substituídas pela execução independente registrada abaixo.
+
+| AC | Critério (SHA-256) | Método executado | Inputs | Resultado observado | Estado |
+|---|---|---|---|---|---|
+| AC-01 | <64 hex> | Triagem da revisão r4 | — | Reobservação pendente da implementação e verificação independente | UNVERIFIED |
+| AC-02 | <64 hex> | Triagem da revisão r4 | — | Reobservação pendente da implementação e verificação independente | UNVERIFIED |
+| AC-03 | <64 hex> | Triagem da revisão r4 | — | Reobservação pendente da implementação e verificação independente | UNVERIFIED |
+| AC-04 | <64 hex> | Triagem da revisão r4 | — | Reobservação pendente da implementação e verificação independente | UNVERIFIED |
+| AC-05 | <64 hex> | Triagem da revisão r4 | — | Reobservação pendente da implementação e verificação independente | UNVERIFIED |
+| AC-06 | <64 hex> | Triagem da revisão r4 | — | Reobservação pendente da implementação e verificação independente | UNVERIFIED |
+| AC-07 | <64 hex> | Triagem da revisão r4 | — | Reobservação pendente da implementação e verificação independente | UNVERIFIED |
+| AC-08 | <64 hex> | Triagem da revisão r4 | — | Reobservação pendente da implementação e verificação independente | UNVERIFIED |
+| AC-09 | <64 hex> | Triagem da revisão r4 | — | Reobservação pendente da implementação e verificação independente | UNVERIFIED |
+| AC-10 | <64 hex> | Triagem da revisão r4 | — | Reobservação pendente da implementação e verificação independente | UNVERIFIED |
+| AC-11 | <64 hex> | Triagem da revisão r4 | — | Reobservação pendente da implementação e verificação independente | UNVERIFIED |
+| AC-12 | <64 hex> | Triagem da revisão r4 | — | Reobservação pendente da implementação e verificação independente | UNVERIFIED |
+| AC-13 | <64 hex> | Triagem da revisão r4 | — | Reobservação pendente da implementação e verificação independente | UNVERIFIED |
+| AC-14 | <64 hex> | Triagem da revisão r4 | — | Reobservação pendente da implementação e verificação independente | UNVERIFIED |
+| AC-15 | <64 hex> | Triagem da revisão r4 | — | Reobservação pendente da implementação e verificação independente | UNVERIFIED |
+| AC-16 | <64 hex> | Triagem da revisão r4 | — | Reobservação pendente da implementação e verificação independente | UNVERIFIED |
+| AC-17 | <64 hex> | Triagem da revisão r4 | — | Reobservação pendente da implementação e verificação independente | UNVERIFIED |
+| AC-18 | <64 hex> | Triagem da revisão r4 | — | Reobservação pendente da implementação e verificação independente | UNVERIFIED |
+
+#### Observações atuais
+
+| Input | Caminho ou saída | Papel | SHA-256 |
+|---|---|---|---|
+| I-108 | `sdd/tools/closure.py` | material | `105f636c1a33adde5326353dbd1cafd191465cdb96c53fcbf1a9f9c435940920` |
+| I-109 | `sdd/tools/sddtask.py` | material | `2cf4cc0e67e50f596bf68b832150434540f2db05b69280c4b7e9fc1a75b2e4b7` |
+| I-110 | `sdd/tools/validate.py` | material | `3befb79fc4fd1d2379548ea6467dbbfab9a9cc6e7a3bf5f1036e682e0b5c082d` |
+| I-111 | `sdd/tools/visual_gate.py` | material | `370ffeaae8e5f13baebe2532b213772fb61d20400fa37d0baa7e094964dc062c` |
+| I-112 | `sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py` | oráculo | `404c22a23021209324800fad7700b9e06d628ae9c4efe6077bada28a4829bf79` |
+| I-113 | `sdd/tools/tests/test_closure.py` | oráculo | `9e399f3546e0112f06ebd4e8e2fa5897a033ed67ce279edf85c6ac4aee7cb515` |
+| I-114 | `sdd/workflow.md` | oráculo | `fe1ab72093952b2684531002c8469a0411358f8442152ad7354880b6451c6d83` |
+| I-115 | `sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.json` | material | `5777ef317380cbba7fd3bf60b1ea295f29214b3e979d76c4912e262a2999847e` |
+| I-116 | `sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-closure.log` | material | `8b8441f54428afdbbac6e38256b9dc989d6abf68f1e3c1de493569ed49e7b88f` |
+| I-117 | `sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/execucao.json` | configuração | `2f8826d6f99ace59fe7e7fe7b60850f81e9d599f0e8cb68be31e20795ca41297` |
+| I-118 | `sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/parecer.md` | oráculo | `dfa9435a37313a96106aa4c9f4a2e1e838e3ea1f6a7b787b38fbdc7d48866800` |
+| I-119 | `sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/releitura.py` | oráculo | `304fbf1d0d11a7427236863acd22381448c98b57a94d09a5bd916902e343ad72` |
+| I-120 | `sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/releitura-atual.json` | material | `68ed5d5285c1d28ae5f2b017d9151a18f2a6954afd2561c860adc34086b333b2` |
+| I-121 | `sdd/templates/task.md` | material | `d6439af7180b18a95cb31133c20255cd4868290a8dddb5ef75cc90bbb0a9503b` |
+| I-122 | `sdd/tools/tests/test_sddtask.py` | oráculo | `6da9957bb02955405c23434f749baf8f14d915abe1a1e2aeacb3910b41d0d3fc` |
+| I-123 | `sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-sddtask.log` | material | `c0db9104a38dc9327b387c0f4db7be983bdfd121689f73c7bb1881ef74fe6519` |
+| I-124 | `sdd/tasks/SDD-FECHAMENTO-20261128/r4/evidencias-entrada.json` | material | `d9be0115a84fdc7868685acb6a4d0183f295cda7d10b29abeedd895964325171` |
+| I-125 | `sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/evidencias.py` | oráculo | `73f737ea928ef4d86ffcafec5b603c14227f8d872366d019c981843a70b64382` |
+| I-126 | `sdd/tools/tests/test_validate.py` | oráculo | `91117fcfa626be21e1dbbf0748799e2c23636758603acf7a796a47896ffccac8` |
+| I-127 | `sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/evidencias-pos.json` | material | `51e272f5d416453ac1c7ce4fb04eb1b798825883377d527d921b9a45ab193274` |
+| I-128 | `sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-validate.log` | material | `8563662bce9201b67e263d12a069cce7c53c6d55ab79eb016c4015420fc9a8a4` |
+| I-129 | `sdd/tools/tests/test_visual_gate.py` | oráculo | `5407d60c75000934c434f6ff0cf77ef434a1fe0e24a2257cb8e6a537530b3368` |
+| I-130 | `sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-visual-gate.log` | material | `5f9c3ee2197c7d53d2330e2238bda07c58db3e17aeca222f95b64dbd6dd26b61` |
+| I-131 | `sdd/workflow.md` | material | `fe1ab72093952b2684531002c8469a0411358f8442152ad7354880b6451c6d83` |
+| I-132 | `docs/development/local-artifacts.md` | material | `2457c0123fb4abe58fda43d34feba89d19e8a858eb2f3b831868440a754889ee` |
+| I-133 | `tools/governance/tests/test_check_ox.py` | oráculo | `7e3751cd43921dac79b80225a6a750eb7730972037da38139714fc44743ac275` |
+| I-134 | `tools/governance/scripts/check-ox.py` | oráculo | `21341c6e519f575f58ee0f807eb5a18de0239bc12b641abc1a843a1e95465124` |
+| I-135 | `sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-check-ox.log` | material | `b13d0ad3211ed9bd8f471f4bc64abdcacbb9e72fa927c5d651f29a4c8bda64eb` |
+| I-136 | `sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/releitura-8b5f0b5.json` | material | `8d93a5399b932f4a0de23b744d16cf83779d7ec8c7591f7cf6bcf91f2c02dead` |
+| I-137 | `sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/mutacoes.json` | material | `7f29cfed53505a064b9b2dbd92c662f62d92b6cdf793ff10023ace3b89f603ef` |
+| I-138 | `sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/mutacoes.py` | oráculo | `7de485cad386d09dc8a36dc89e206dbc93e6d66277c9e18fedfa85e4710271c7` |
+| I-139 | `sdd/tools/tests/test_evidence_diagnostics.py` | oráculo | `cc3aa5e90d8f250473f58d077bfb8c7abecae950423732304480402564092a85` |
+| I-140 | `sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-evidence.log` | material | `e76d9f475212bab53ed7ac37bbea32c6a581ff2b4ff26069140590b70d3d332f` |
+| I-141 | `sdd/tools/tests/test_closure.py` | material | `9e399f3546e0112f06ebd4e8e2fa5897a033ed67ce279edf85c6ac4aee7cb515` |
+| I-142 | `docs/development/local-artifacts.md` | oráculo | `2457c0123fb4abe58fda43d34feba89d19e8a858eb2f3b831868440a754889ee` |
+| I-143 | `sdd/tools/tests/test_sddtask.py` | material | `6da9957bb02955405c23434f749baf8f14d915abe1a1e2aeacb3910b41d0d3fc` |
+| I-144 | `sdd/project.md` | material | `41a0e692715ab528febf57c7d6e6abb2425b91c40be4130f9c80880bbdd55457` |
+| I-145 | `sdd/tasks/SDD-FECHAMENTO-20261128.review.md` | oráculo | `a127818b29c8cc5b155aafc09e32aeeaa59b33f552ccba86e7cc4ea3e947021c` |
+
+| AC | Critério (SHA-256) | Método executado | Inputs | Resultado observado | Estado |
+|---|---|---|---|---|---|
+| AC-01 | `d250c0c296c1472cfc9c47b7974fd6687441776b4f8e348cdc2bd419bd3de837` | probes.py verdicts: 10 partições pela entrada de declaração, releitura dos aceitos; suite test_closure.VerdictTests | I-108, I-109, I-110, I-111, I-112, I-113, I-114, I-115, I-116, I-117, I-118 | APPROVED e NOT APPLICABLE com motivo declararam e releram com exit 0. Ausência de observação, NA sem motivo, UNVERIFIED, REJECTED, INCONCLUSIVE, pendência, input stale e layout sem prova deram exit 1, alvo AC indicado e bytes originais intactos. | APPROVED |
+| AC-02 | `968cf1c9f55b8210005792354e19f3dc34a9012b28372ccf5b6d7ca8c3f9d44d` | suite test_closure.DiagnosticTests e UnreadableInputTests; releitura de tasks atuais com Popen interditado | I-108, I-109, I-110, I-113, I-119, I-114, I-116, I-120, I-117, I-118 | 47 testes closure exit 0. Diagnósticos separam estrutura/observação/veredito; input alterado em outra task fechada aparece como outra task INFO sem mudar exit da corrente. Na própria task stale impede fechamento. | APPROVED |
+| AC-03 | `6e5abdebb743aeae3928d0a836ac941ccc3c1835af9c454c858a1096f7f1c5ad` | suite PersistenceTests e RecheckExceptionTests; probes hashes com fsync/replace e interrupção injetados | I-109, I-108, I-113, I-112, I-114, I-116, I-115, I-117, I-118 | Falha até a troca mantém bytes originais e estado; releitura reprovada com candidato intacto reverte. Check lê o persistido. Conflito ou reversão falha têm a exceção expressa no workflow (exit 1/2 e concluída pode permanecer), sem alegação de transação global. | APPROVED |
+| AC-04 | `2d869d4bcf5cfd521b4280e187486b3a895cb897b5cb585fb1a37f42b72cb841` | suite LocalEndToEndTests.test_new_local_end_to_end e NewCommandTests | I-109, I-110, I-121, I-113, I-122, I-114, I-116, I-123, I-117, I-118 | Local gerada tem somente seções 1,2,4,7,8,9 e não contém seção vazia NA de rota. Fluxo preenche, valida, escreve/confere hashes, declara e relê com exit 0. Suites closure47 e sddtask47 exit0. | APPROVED |
+| AC-05 | `f6cd9ddd5c0f391594f0ca08cbf94f3e02b48dea00f152e05f9afb6f955333a3` | suite ElevateCommandTests, incluindo preservação de IDs/hashes/observações e recusa de fechada/Completa | I-109, I-110, I-121, I-122, I-114, I-123, I-117, I-118 | ACs, I-n, hashes e observações preservados; inserções de Completa validadas; conflito recusado sem sobrescrita e rota/estado inelegíveis recusados. Suite sddtask47 exit0. | APPROVED |
+| AC-06 | `a9503ec0d9987d70c2d267d6272b6951fcb316782d6334a8d8c291d3d118def7` | evidencias.py chama evidence --check por cada task da entrada r4 e V.task_errors; suite test_validate | I-109, I-108, I-110, I-124, I-125, I-126, I-114, I-127, I-128, I-117, I-118 | 13 registros comparados. Todas as avaliações estruturais por task sem erro; 44 testes validate exit0. Diferenças de evidence justificadas em parecer.md: sddtask/testes/project/local-artifacts mudaram. Na própria task a camada r4 ainda UNVERIFIED tem 18 hashes ausentes antes da integração, substituindo o diagnóstico stale r3; o escritor deve registrar as novas observações, gravar os novos hashes e conferir --require-all. Não foram renovados hashes históricos. | APPROVED |
+| AC-07 | `02fbb1057897b243200075977a59cbce18cdbd6d343071e3c5205f5c70193831` | suite LocalLayoutTests, SignedLocalLayoutTests e test_visual_gate | I-108, I-110, I-111, I-113, I-129, I-114, I-116, I-130, I-117, I-118 | Local sem recibo/vínculo assinado, UNVERIFIED e NOT APPLICABLE visual rejeitam. Fixture Local com prova assinada válida declara/relê exit0; remoção do vínculo rejeita exit1. Closure47 e visual_gate10 exit0. Trata-se de teste do gate, sem nova superfície visual nesta revisão. | APPROVED |
+| AC-08 | `176ff317b1a39d0be508fde359d4f75f69eeaecae23775f28808e0bb13b614f0` | inspeção das seções Identificação/Rotas/etapas8–9/Evidência do workflow e docs; suite check_ox | I-131, I-132, I-133, I-134, I-135, I-117, I-118 | Abrir, elevar, observar, declarar e retomar apontam ao workflow; local-artifacts descreve a escrita e remete à etapa8. Os 22 testes check_ox passaram; test_real_repository_passes executou check-ox.py real uma vez e confirmou exit0/PASS, cobrindo links/âncoras. | APPROVED |
+| AC-09 | `fd016c0755914e86cf3fa4df53a60c00de1756e6854b9f0dfeb4d5e39a445e28` | suite RecheckExceptionTests e PersistenceTests | I-108, I-109, I-113, I-114, I-116, I-117, I-118 | OSError/decodificação/parser depois da troca revertem se o candidato ainda está no disco, exit1. Removido/ilegível/alterado é conflito sem recriação/sobrescrita, exit1. Reversão que falha sai2 com diagnóstico. Nenhum caso executado teve aceitação indevida; suite47 exit0. | APPROVED |
+| AC-10 | `824a369951cd46c377dadd00f86a1770719429d3d8f5ab859e3b4f7fe4441be1` | probes.py governance fixture; releitura.py atual e extração integral git archive 8b5f0b5 | I-108, I-109, I-112, I-119, I-113, I-114, I-115, I-136, I-120, I-117, I-118 | Fixture: declaração sem governance recusada exit1 sem subprocesso; com governance exit0 e 1 execução de validate/check-ox/run-tests cada; releitura exit0 e zero subprocessos. GOV-CONTRATO, SKILLS-TRIAGEM e SDD-EVIDENCIA: exit0/0/0 no archive histórico; exit1/1/1 por drift atual; em ambas versões zero tentativas Popen. Declaração real r4 reservada à etapa9. | APPROVED |
+| AC-11 | `cb0c4aefa55d504453644e24bacfeda02d36c4213aca97202235c8202a2f0dad` | suite ModeTests e ElevateCommandTests; probes de hashes LF/CRLF × quatro modos | I-109, I-108, I-113, I-122, I-112, I-114, I-116, I-123, I-115, I-137, I-117, I-118 | Declaração, reversão e elevação preservam 0600/0640; testes também observaram modo no instante da troca. Hashes preservaram 0600/0640/0444/0755 com bytes exatos e LF/CRLF. Mutação que aplica modo só depois de replace foi rejeitada exit1 por dois subcasos. | APPROVED |
+| AC-12 | `ece0400b81d9db613e322dfaa508a5416a74b04c8b2dda8b55d9b60f7921bdda` | suite ReceiptTests; leitura do passo4 workflow; fluxo próprio de governance | I-108, I-131, I-113, I-112, I-116, I-115, I-117, I-118 | Recibo ausente, não zero, malformado ou presente só em bloco anterior rejeita; normal grava no último bloco e relê sem checks. Workflow explicita que recibo é texto e não prova execução. Não se afirma autenticação nem detecção de recibo manual com formato válido. Suite closure47 exit0. | APPROVED |
+| AC-13 | `69f33b66e97584965a1df45a7dc0918fdde5a4f4857992ad30913e385981bad5` | confronto estático workflow etapa9 passos2–4 com código e casos de GovernanceOnce/Receipt/RecheckException/UnreadableInput | I-131, I-108, I-109, I-113, I-112, I-116, I-115, I-117, I-118 | Não identifiquei contradição nas afirmações examinadas: check não zero impede declarar, erros próprios bloqueiam, outras tasks são informativas na releitura; conflito não restaura sobre autor concorrente, reversão falha sai2 e pode manter concluída; passo4 não repete checks. Suite closure47 exit0 e probes governance passaram. | APPROVED |
+| AC-14 | `3897fc79aca8e7cceda47b2669e24f831b80207a78b04d497a6d9361e585594c` | suite InterruptAndParserTests; mutação isolada do modo no instante de replace | I-108, I-109, I-113, I-122, I-138, I-114, I-116, I-137, I-117, I-118 | KeyboardInterrupt na releitura reverte antes de propagar; erro parser nos passos3/4 sai2 com erro inesperado sem traceback; modo tardio rejeitado por 2 falhas. Não houve ensaio novo de SIGINT real nem queda do host; contrato deste AC exige injeção. | APPROVED |
+| AC-15 | `e1b30bf58b962f06fc41608c0a97c78e24bcbc5bda43838f5653adcc49ac7fd8` | suite UnreadableInputTests e test_evidence_diagnostics.UnreadableInputTests sob uid1000 | I-108, I-109, I-110, I-113, I-139, I-114, I-116, I-140, I-117, I-118 | Permissão000 em input de outra task fechada vira outra task INFO e não muda exit; input da própria task gera falha observação/AC/input e exit1 sem traceback. Falhas de leitura do registro alheio viram findings. Suites closure47/evidence26 exit0; processo uid1000. | APPROVED |
+| AC-16 | `ae03007bc956d4a10260faa5a5186dfa236ea923cc6c0e9d4b26b0673c58314e` | teste nominativo do inventário e mutacoes.py em cópia descartável | I-141, I-109, I-121, I-138, I-114, I-116, I-137, I-117, I-118 | Inventário literal com Counter passa. Trocar motivo por marcador desconhecido ou uma ocorrência <…> por <condição> conserva contagem e reprova por identidade/multiplicidade. Repor assertLessEqual(23) faz a contraprova falhar por ausência da rejeição. Original restaurado passa. C1 ACEITA com correção e regressão observadas. | APPROVED |
+| AC-17 | `5a1d8af4b3116f76cfe49554a4ddce5dedf9faedd8501f0bf0f75b2d25a93666` | probes.py hashes/CLI; suite EvidenceAtomicWriteTests; mutações isoladas direct-write/expected=None | I-109, I-112, I-138, I-122, I-142, I-115, I-123, I-137, I-117, I-118 | Só duas células elegíveis preenchidas; hash anterior e input não referenciado mantidos. LF/CRLF e modos600/640/444/755 preservados. Escrita curta/parcial/fsync/replace/KeyboardInterrupt preservam bytes/modo e removem temporário. Edição concorrente preservada; removido não recriado. CLI real sucesso0; CLI OSError2/conflito1 com stderr pertinente. Mutações de escrita direta (modo444) e precondição ausente (edição concorrente) rejeitadas; restauração passa. C2 ACEITA. | APPROVED |
+| AC-18 | `e0c4512b47a50bf930daafb9fdbf56ea0d0db387e4fd4000059ff5c438596c12` | inspeção do parecer externo publicado, diff de project/local-artifacts, código/testes e observações r4 | I-109, I-141, I-143, I-132, I-144, I-145, I-112, I-138, I-114, I-115, I-137, I-135, I-117, I-118 | Parecer externo r1 APROVADA COM RESSALVAS preservado; project distingue a versão8b5f0b5 e as correções locais da reauditoria pendente. C1/C2 corrigidos e contraprovas executadas; docs refletem snapshot/troca/limiteTOCTOU/exits. Novas observações têm material e oráculo. Aceite restrito à prova pré-declaração; evidence final e close real ainda são gate da etapa9 do orquestrador. | APPROVED |
+
+Contexto do validador: independente — `/root/f2/verificacao`, perfil `ec_verificador`, contexto novo sem histórico de implementação. Planejador e implementador usaram contextos distintos. A escrita desta tabela e o cálculo dos hashes são do orquestrador.
+
+Limites observados são a janela entre comparação e troca contra escritor não cooperante, ausência de promessa de durabilidade do diretório e ACL/xattr, e recibos locais sem autenticação do executor. A auditoria externa das correções depende da rodada do mantenedor.
+
+### 9. Fechamento
+
+- Documentação: `docs/development/local-artifacts.md` descreve snapshot, troca, precondição, códigos de saída e janela residual.
+- `sdd/project.md`: atualizado com parecer r1 APROVADA COM RESSALVAS, versão auditada e correções r4 com reauditoria pendente.
+- Inputs da seção 8 alterados no fechamento: nenhum depois da observação independente; hashes calculados e conferidos pela ferramenta.
+- Checks de governança: execução pelo comando canônico `close --declare --governance`, com saída em `sdd/tasks/SDD-FECHAMENTO-20261128/r4/fechamento-governanca.log`; releitura em `sdd/tasks/SDD-FECHAMENTO-20261128/r4/fechamento-releitura.log`.
+- Pendências: auditoria independente posterior das correções pelo mantenedor. Avisos de outras tasks fechadas identificam seus inputs alterados posteriormente e sua retomada por revisão; preservados os registros históricos.
+- Final de governança: `sdd/tasks/SDD-FECHAMENTO-20261128/final-r4-03272020e5d94834a6aced55b0886ad8.json` | SHA-256: `a45d13a12bc03532005e242195acd6af6b1f19f3e192ede72ff2b03738884e26`
+- Declaração: close --declare --governance em 2026-11-30; validate.py exit 0; check-ox.py exit 0; run-tests.py exit 0
+- Estado final: concluída

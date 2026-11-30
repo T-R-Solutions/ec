@@ -8,7 +8,9 @@
 - Spec(s): <`sdd/specs/<capacidade>.md` | NOT APPLICABLE — motivo>
 - Estado: <aberta | concluída | incompleta | bloqueada>
 
-<!-- Gerado por `sddtask.py new`; regras em sdd/workflow.md. -->
+<!-- Gerado por `sddtask.py new`, que captura e vincula a Base de governança antes da edição.
+Nova revisão: usar `sddtask.py begin-revision` antes de editar; não refazer a base.
+Regras em sdd/workflow.md. -->
 
 ## 1. Prompt
 

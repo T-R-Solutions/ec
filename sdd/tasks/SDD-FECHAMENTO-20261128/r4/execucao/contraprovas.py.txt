@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Contraprovas de C1/C2 em cópias descartáveis; não modifica fontes do checkout.
+
+Da raiz: python3 -B sdd/tasks/SDD-FECHAMENTO-20261128/r4/execucao/contraprovas.py.txt
+"""
+from __future__ import annotations
+
+import hashlib
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[5]
+WRITER = "sdd/tools/sddtask.py"
+TEST_CLOSURE = "sdd/tools/tests/test_closure.py"
+INVENTORY = "test_closure.LocalEndToEndTests.test_placeholder_inventory_rejects_same_count_substitution"
+ATOMIC = "test_sddtask.EvidenceAtomicWriteTests."
+CASES = (
+    INVENTORY,
+    ATOMIC + "test_faults_before_swap_preserve_bytes_mode_and_clean_temporary",
+    ATOMIC + "test_concurrent_edit_during_calculation_or_preparation_is_preserved",
+    ATOMIC + "test_snapshot_reparses_indices_and_criteria_instead_of_using_old_task",
+    ATOMIC + "test_success_preserves_exact_bytes_eol_and_mode_at_swap",
+    ATOMIC + "test_cli_write_error_and_conflict_have_pertinent_diagnostics",
+)
+
+
+def replace_once(text: str, old: str, new: str) -> str:
+    if text.count(old) != 1:
+        raise ValueError(f"alvo de mutação não é único: {old!r}")
+    return text.replace(old, new, 1)
+
+
+def old_inventory(text: str) -> str:
+    start = text.index("    def assert_local_placeholders(")
+    end = text.index("    def test_placeholder_inventory_rejects_same_count_substitution", start)
+    return text[:start] + (
+        "    def assert_local_placeholders(self, text: str) -> None:\n"
+        "        self.assertLessEqual(len(PLACEHOLDER_RE.findall(text)), 23)\n\n"
+    ) + text[end:]
+
+
+def run(copy: Path, tests: tuple[str, ...], expected: int) -> None:
+    argv = [sys.executable, "-B", "-m", "unittest", *tests, "-v"]
+    print("COMANDO:", " ".join(argv), flush=True)
+    result = subprocess.run(argv, cwd=copy / "sdd/tools/tests", text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30)
+    print(result.stdout, end="", flush=True)
+    print(f"EXIT OBSERVADO: {result.returncode}; ESPERADO: {expected}", flush=True)
+    if result.returncode != expected:
+        raise AssertionError("contraprova com exit inesperado")
+    if expected and ("AssertionError" not in result.stdout or "FAILED" not in result.stdout
+                     or "ERROR:" in result.stdout):
+        raise AssertionError("mutante não foi rejeitado por uma asserção de contrato")
+
+
+def main() -> int:
+    paths = (WRITER, TEST_CLOSURE, "sdd/tools/tests/test_sddtask.py")
+    before = {rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() for rel in paths}
+    mutations = (
+        ("C1-limite-antigo", TEST_CLOSURE, old_inventory, (INVENTORY,)),
+        ("C2-escrita-direta", WRITER, lambda text: replace_once(
+            text,
+            '        atomic_replace(task.path, "".join(lines).encode("utf-8"), "hashes", expected=snapshot)',
+            '        task.path.write_text("".join(lines), encoding="utf-8")',
+        ), (CASES[1], CASES[4], CASES[5])),
+        ("C2-sem-comparacao", WRITER, lambda text: replace_once(
+            text, '"hashes", expected=snapshot)', '"hashes", expected=None)',
+        ), (CASES[2],)),
+        ("C2-indices-antigos", WRITER, lambda text: replace_once(
+            text, '    task = parse(task.path, text=text)  # índices e candidato vêm dos mesmos bytes observados\n',
+            '',
+        ), (CASES[3],)),
+    )
+    with tempfile.TemporaryDirectory(prefix="ec-f2-r4-mutacoes-") as directory:
+        for label, rel, transform, tests in (("controle", None, None, CASES), *mutations):
+            copy = Path(directory) / label
+            shutil.copytree(ROOT / "sdd/tools", copy / "sdd/tools",
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+            (copy / "sdd/templates").mkdir()
+            shutil.copyfile(ROOT / "sdd/templates/task.md", copy / "sdd/templates/task.md")
+            shutil.copyfile(ROOT / "sdd/workflow.md", copy / "sdd/workflow.md")
+            if rel:
+                path = copy / rel
+                path.write_text(transform(path.read_text(encoding="utf-8")), encoding="utf-8")
+            print(f"\nCENÁRIO: {label}", flush=True)
+            run(copy, tests, 1 if rel else 0)
+    after = {rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() for rel in paths}
+    if before != after:
+        raise AssertionError("fontes do checkout mudaram durante a contraprova")
+    print("\n4 mutantes rejeitados por asserções; controle passou; fontes do checkout preservadas.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

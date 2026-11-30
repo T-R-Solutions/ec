@@ -32,6 +32,25 @@ mesmo arquivo. Escopo novo (objetivo ou requisito novo) é task nova, que cita a
 `python3 sdd/tools/sddtask.py new --task <ID> --route <Local|Completa> --title "<título>"` cria o
 registro da rota a partir do [template](templates/task.md) e nunca sobrescreve um existente.
 
+Antes da primeira edição, `new` também captura a base normativa da árvore real e a vincula
+ao registro por caminho e SHA-256. São cobertos `AGENTS.md`, `sdd/`, `.codex/` e
+`tools/governance/`, exceto `sdd/tasks/` e caches explicitamente excluídos pelo módulo
+`sdd/tools/governance_inventory.py`. A captura inclui arquivos não rastreados, tipo, modo e
+conteúdo; links são identificados sem seguir seus destinos. Mudanças preexistentes ficam na
+base. A comparação posterior identifica o intervalo da mudança, sem atribuir autoria.
+
+Para iniciar uma revisão, antes de editar, usar
+`python3 sdd/tools/sddtask.py begin-revision --task <ID> --reason "<motivo>"`.
+A camada ativa deve ter fechamento registrado (`concluída`, `incompleta` ou `bloqueada`);
+não se abre nova base para absorver mudanças de uma revisão ainda aberta. Registros da
+identidade legada congelada aceitam o fechamento histórico em prosa na seção 9. O comando
+atualiza `Revisão atual` na mesma gravação, preserva o estado até o novo fechamento e mantém
+as seções e observações anteriores.
+A base de cada revisão é preservada. Manifesto gravado sem registro após uma falha é órfão
+identificado no diagnóstico; a repetição não o sobrescreve. Inspecionar os bytes e a origem
+antes de recuperar a abertura. Registros anteriores têm dispensa limitada à identidade
+congelada no corte de migração; data retroativa ou ausência de marcador não cria isenção.
+
 ## Etapas
 
 Cada etapa preenche a seção de mesmo número do registro; não avance sem o gate. Os blocos agrupam
@@ -163,6 +182,10 @@ atualiza a documentação afetada e `sdd/project.md`, ou registra o motivo de n�
 ### 9. Fechar
 
 1. Registrar a documentação e o `sdd/project.md` atualizados na etapa 7.
+   O fechamento compara a árvore normativa com a base da revisão. Cada caminho alterado
+   precisa constar em `Arquivos alterados`, na seção 7 vigente; diretório declarado cobre seus
+   descendentes por limite de caminho. Omissão exige reconciliação e recusa a declaração,
+   inclusive com `--governance`. Adição, remoção e alteração observadas exigem os checks abaixo.
 2. Se a task mudou autoridades (`AGENTS.md`, `sdd/`), perfis e skills (`.codex/`), templates
    (`sdd/templates/`) ou checks (`sdd/tools/`, `tools/governance/`), três checks rodam uma única
    vez, por `close --declare --governance` (passo 3), na raiz do checkout efetivo (a árvore com a
@@ -199,6 +222,17 @@ atualiza a documentação afetada e `sdd/project.md`, ou registra o motivo de n�
 **Regra de conclusão:** a da divisão `5 - Entrega`, verificada pelo passo 4 com exit 0. Se um AC
 obrigatório não está APPROVED/NOT APPLICABLE, a task é reportada como **incompleta** ou
 **bloqueada**, com a condição que falta e o passo de retomada.
+
+A declaração captura a árvore normativa antes e depois dos checks e da gravação para detectar
+instabilidade, incluindo mudanças nas próprias ferramentas executadas. Divergência recusa o
+fechamento e preserva conteúdo concorrente. O snapshot final fica em manifesto imutável por
+conteúdo, vinculado ao último fechamento. Falha após gravar esse manifesto pode deixá-lo órfão;
+o comando conserva o arquivo para inspeção. Na releitura, mudanças posteriores em caminhos
+alterados por essa revisão pedem retomada; caminhos alheios são informativos. O frescor dos
+inputs de cada AC continua sendo conferido pela etapa 8. Inventários e recibos locais não
+autenticam o executor, e capturas entre etapas não oferecem uma transação global contra
+escritores não cooperantes. O validador estrutural confere referências presentes; a exigência
+de base fora do legado é também gate obrigatório de `close`.
 
 ## Evidência e retomada
 

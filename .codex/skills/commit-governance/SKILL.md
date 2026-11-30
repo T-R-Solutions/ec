@@ -9,7 +9,7 @@ description: Classify and govern authorized Ec commits with Conventional Commits
 
 Use this skill when the user explicitly asks to create, organize, verify, or inspect **commits or version tags** in the Ec Git repository. Do not infer permission to commit from an instruction to implement, test, review, or document a change.
 
-Ec is a **single Git repository** containing `application/` (Rust workspaces `application/agents/` and `application/server/backend/`, the Vue 3 frontend `application/server/frontend/`, contracts and integration tests), `.codex/`, `docs/`, `sdd/`, `scripts/`, `tools/` and `reverse_engineering_teamcity/`. The Cargo and npm projects are **not** independent Git roots unless the actual repository inspection proves otherwise. The Git root must always be established dynamically with `git rev-parse --show-toplevel`.
+Use the [current project structure](../../../sdd/project.md#stack-e-organização) to identify component paths. Establish the actual Git root with `git rev-parse --show-toplevel` before interpreting a component directory as a repository.
 
 Read applicable `AGENTS.md`, project policy, and SDD instructions. This skill governs Git operations only; it does not change authorization, requirements, validation states, or SDD evidence.
 

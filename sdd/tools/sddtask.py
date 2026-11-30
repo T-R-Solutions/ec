@@ -895,19 +895,79 @@ def create(root: Path, tid: str, route: str, title: str) -> int:
         print("sdd/tasks/ ausente, symlink ou fora da raiz", file=sys.stderr)
         return 2
     path = tasks / f"{tid}.md"
+    manifest = None
     try:
         text = new_record((root / "sdd" / "templates" / "task.md").read_text(encoding="utf-8"),
                           tid, route, title, opened)
-        data = text.encode("utf-8")  # antes de abrir: falha de codificação não deixa arquivo vazio
+        text.encode("utf-8")  # valida título/template antes de criar artefatos
+        if path.exists() or path.is_symlink():
+            raise FileExistsError(path)
+        inventory = _tool_module("governance_inventory")
+        snapshot = inventory.capture(root, tid, "r1")
+        manifest = inventory.save(root, snapshot, "base")
+        text = text.replace("- Estado: aberta\n", "- Estado: aberta\n" + inventory.line("Base", manifest) + "\n", 1)
         with path.open("xb") as fh:
-            fh.write(data)
+            fh.write(text.encode("utf-8"))
     except FileExistsError:
-        print(f"registro já existe: sdd/tasks/{tid}.md (não sobrescrito)", file=sys.stderr)
+        print(f"registro ou base já existe: sdd/tasks/{tid} (não sobrescrito)", file=sys.stderr)
         return 2
     except (OSError, UnicodeDecodeError, ValueError) as exc:
         print(f"erro: {exc}", file=sys.stderr)
+        if manifest:
+            print(f"base preservada sem registro confirmado: {manifest[0]}; conferir antes de retomar", file=sys.stderr)
         return 2
     print(f"criado: sdd/tasks/{tid}.md (rota {route})")
+    return 0
+
+
+def begin_revision(root: Path, path: Path, reason: str) -> int:
+    """Captura base antes de acrescentar revisão, preservando todos os bytes anteriores."""
+    inventory = _tool_module("governance_inventory")
+    manifest = None
+    try:
+        before = path.read_bytes()
+        raw = before.decode("utf-8")
+        if not reason.strip() or len(reason.splitlines()) != 1:
+            raise ValueError("motivo vazio ou com quebra de linha")
+        task = parse(path, text=raw)
+        latest = task.revisions[-1].stages.get(9, []) if task.revisions else task.sections.get(9, [])
+        finals = [row.partition(": ")[2] for _, row in latest if row.startswith("- Estado final:")]
+        closed = task.meta.get("Estado", "").startswith(CLOSED_STATES)
+        legacy_closed = closed and bool(latest) and inventory.legacy(raw, path.stem)
+        if not closed or (not legacy_closed and (not finals or not finals[-1].startswith(CLOSED_STATES))):
+            raise ValueError("revisão ativa ainda não fechada; conservar a base atual e continuar nela")
+        number = max([1, *(int(r.rev[1:]) for r in task.revisions)]) + 1
+        revision = f"r{number}"
+        snapshot = inventory.capture(root, path.stem, revision)
+        manifest = inventory.save(root, snapshot, "base")
+        suffix = (f"\n## Revisão {revision} — {date.today().isoformat()}\n\nMotivo: {reason.strip()}\n\n"
+                  + inventory.line("Base", manifest) + "\n")
+        rows = raw.splitlines(keepends=True)
+        header_revision = None
+        header_state = None
+        for number, row in unfenced(raw.splitlines()):
+            if SECTION_RE.match(row) or REVISION_RE.match(row):
+                break
+            if row.startswith("- Revisão atual:"):
+                header_revision = number - 1
+            if row.startswith("- Estado:"):
+                header_state = number - 1
+        if header_revision is not None:
+            old = rows[header_revision]
+            rows[header_revision] = f"- Revisão atual: {revision}" + old[len(old.rstrip("\r\n")):]
+        elif header_state is not None:
+            rows.insert(header_state, f"- Revisão atual: {revision}\n")
+        else:
+            raise ValueError("cabeçalho sem Estado para registrar a revisão atual")
+        if path.read_bytes() != before:
+            raise ValueError("registro alterado durante abertura da revisão")
+        atomic_replace(path, ("".join(rows) + suffix).encode("utf-8"), "revision")
+    except (OSError, ValueError, UnicodeDecodeError) as exc:
+        print(f"erro: {exc}", file=sys.stderr)
+        if manifest:
+            print(f"base preservada: {manifest[0]}; conferir revisão antes de retomar", file=sys.stderr)
+        return 2
+    print(f"revisão {revision} aberta: {path.relative_to(root)}")
     return 0
 
 
@@ -938,10 +998,14 @@ def write_hashes(task: Task, root: Path, warnings: list[str] | None = None) -> i
     sha256 da saída da extração repetida sobre a dependência, que também é preenchida se vazia;
     se o sha256 registrado da dependência difere dos bytes atuais, nada é preenchido e um aviso
     entra em `warnings`. Observações obsoletas, inputs não referenciados e hashes já registrados
-    não são tocados.
+    não são tocados. Parser e candidato usam o mesmo snapshot UTF-8, preservando finais de
+    linha; a troca atômica recusa divergência detectável dessa base antes de substituir.
     """
     warn = warnings if warnings is not None else []
-    lines = task.path.read_text(encoding="utf-8").splitlines(keepends=True)
+    snapshot = task.path.read_bytes()
+    text = snapshot.decode("utf-8")
+    task = parse(task.path, text=text)  # índices e candidato vêm dos mesmos bytes observados
+    lines = text.splitlines(keepends=True)
     by_id = {c.id: c for c in task.criteria}
     observations, _ = effective_observations(task)
     inputs, _ = recorded_inputs(task)
@@ -981,7 +1045,7 @@ def write_hashes(task: Task, root: Path, warnings: list[str] | None = None) -> i
         digest = sha256_bytes(target.read_bytes())
         changed += _replace_cell(lines, int(inp["line"]), int(inp["column"]), f"`{digest}`")
     if changed:
-        task.path.write_text("".join(lines), encoding="utf-8")
+        atomic_replace(task.path, "".join(lines).encode("utf-8"), "hashes", expected=snapshot)
     return changed
 
 
@@ -1007,26 +1071,44 @@ def task_path(root: Path, tid: str) -> Path | None:
     return path
 
 
-def atomic_replace(path: Path, data: bytes, tag: str) -> None:
+class WriteConflictError(RuntimeError):
+    """O destino deixou de corresponder aos bytes usados para preparar a escrita."""
+
+
+def atomic_replace(path: Path, data: bytes, tag: str, *, expected: bytes | None = None) -> None:
     """Troca atômica de um arquivo: temporário oculto no mesmo diretório (nome sem `.md`, fora de
     find_tasks), com o modo de permissão do arquivo substituído, fsync e os.replace. Com falha,
-    remove o temporário e propaga; o original fica intacto."""
+    remove o temporário e propaga; o original fica intacto. Com `expected`, compara os bytes
+    imediatamente antes da troca e recusa conflito detectável. A comparação não é CAS contra
+    um escritor não cooperante na janela final até `os.replace`. Não faz transação global nem
+    garante durabilidade do diretório após queda do host."""
     tmp = path.with_name(f".{path.name}.{tag}-{os.getpid()}")
     try:
         mode = stat.S_IMODE(os.stat(path).st_mode)
     except FileNotFoundError:
         mode = None  # arquivo novo: modo padrão do temporário (umask)
+    created = False
     try:
         with tmp.open("xb") as fh:
+            created = True
             if mode is not None:
                 os.fchmod(fh.fileno(), mode)  # antes da troca: o nome nunca aponta para o modo errado
-            fh.write(data)
+            if fh.write(data) != len(data):
+                raise OSError("escrita incompleta do temporário")
             fh.flush()
             os.fsync(fh.fileno())
+        if expected is not None:
+            try:
+                current = path.read_bytes()
+            except OSError as exc:
+                raise WriteConflictError(f"{path}: destino ausente ou ilegível antes da troca: {exc}") from exc
+            if current != expected:
+                raise WriteConflictError(f"{path}: bytes alterados antes da troca; edição concorrente preservada")
         os.replace(tmp, path)
     except BaseException:
-        with contextlib.suppress(OSError):
-            tmp.unlink()
+        if created:
+            with contextlib.suppress(OSError):
+                tmp.unlink()
         raise
 
 
@@ -1174,6 +1256,10 @@ def main(argv: list[str] | None = None) -> int:
     el.add_argument("--root", default=".", type=Path)
     el.add_argument("--task", required=True, help="ID da task")
     el.add_argument("--reason", required=True, help="motivo da reclassificação, uma linha")
+    br = sub.add_parser("begin-revision", help="captura base normativa antes de acrescentar revisão")
+    br.add_argument("--root", default=".", type=Path)
+    br.add_argument("--task", required=True, help="ID da task")
+    br.add_argument("--reason", required=True, help="motivo em uma linha")
     args = ap.parse_args(argv)
     root = args.root.resolve()
     if args.command == "new":
@@ -1181,6 +1267,8 @@ def main(argv: list[str] | None = None) -> int:
     path = task_path(root, args.task)
     if path is None:
         return 2
+    if args.command == "begin-revision":
+        return begin_revision(root, path, args.reason)
     if args.command == "close":
         closure = _tool_module("closure")
         return closure.main_close(root, path, mode="declare" if args.declare else "check",
@@ -1188,9 +1276,17 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "elevate":
         return elevate(root, path, args.reason)
     warnings: list[str] = []
+    if args.write:
+        try:
+            changed = write_hashes(parse(path), root, warnings)
+        except WriteConflictError as exc:
+            print(f"conflito de escrita de hashes: {exc}", file=sys.stderr)
+            return 1
+        except (OSError, UnicodeDecodeError) as exc:
+            print(f"erro ao gravar hashes: {exc}", file=sys.stderr)
+            return 2
+        print(f"{changed} célula(s) SHA-256 preenchida(s).")
     try:
-        if args.write:
-            print(f"{write_hashes(parse(path), root, warnings)} célula(s) SHA-256 preenchida(s).")
         task = parse(path)
         rows = freshness(task, root)
         free = next_input_id(path)

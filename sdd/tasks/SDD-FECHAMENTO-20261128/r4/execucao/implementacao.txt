@@ -1,0 +1,60 @@
+SDD-FECHAMENTO-20261128 r4 — execução T-24, T-25 e parte documental de T-26
+
+Skills lidas pelo implementador:
+- .codex/skills/workspace-integrity-engineering/SKILL.md
+  e references/file-operations.md: snapshot, conflito, troca e limites.
+- .codex/skills/software-testing/SKILL.md
+  e references/case-design.md: partições de falha, oráculo de bytes/modo e mutações.
+- .codex/skills/technical-documentation/SKILL.md: estado por versão e guia do operador.
+
+Arquivos alterados pelo implementador:
+- sdd/tools/tests/test_closure.py: inventário literal Counter, incluindo multiplicidade;
+  duas trocas mantendo a contagem (nome novo e repetição de nome existente) reprovam.
+- sdd/tools/sddtask.py: write_hashes lê bytes, decodifica UTF-8, refaz o parser desse
+  snapshot e prepara as linhas preservando EOL. atomic_replace aceita expected
+  opcional, prepara e sincroniza o candidato completo, compara bytes imediatamente
+  antes de os.replace e preserva modo. Escrita curta é erro. Limpeza só remove
+  temporário criado pela própria chamada. Conflito sai 1; erro de escrita sai 2.
+- sdd/tools/tests/test_sddtask.py: escrita parcial com exceção, retorno curto, flush,
+  fsync, troca, KeyboardInterrupt em fsync/troca; modo 0600/0640; edição durante
+  cálculo/preparação e remoção durante preparação; parser antigo e snapshot novo;
+  sucesso com LF/CRLF, com/sem terminador final; CLI de sucesso, erro e conflito;
+  hash stale preservado quando outra célula é preenchida; temporário preexistente.
+- sdd/project.md: parecer externo r1 publicado, APROVADA COM RESSALVAS, referente
+  ao commit 8b5f0b5; correções/verificação local r4 e reauditoria ainda pendente.
+- docs/development/local-artifacts.md: contrato de escrita e limite de concorrência,
+  com remissão ao procedimento canônico da etapa 8 do workflow.
+- Anexos próprios neste diretório: contraprovas.py.txt, contraprovas.log,
+  unittest-sdd.log e este relato.
+
+Comandos executados da raiz:
+1. python3 -B -m unittest discover -s sdd/tools/tests -p test_sddtask.py -v
+   Exit 0; 47 testes.
+2. python3 -B -m unittest discover -s sdd/tools/tests -p test_closure.py -v
+   Exit 0; 47 testes.
+3. python3 -B sdd/tasks/SDD-FECHAMENTO-20261128/r4/execucao/contraprovas.py.txt
+   Exit final 0. Log: contraprovas.log. Controle: 6 testes, exit 0.
+   Quatro mutantes em cópias temporárias foram rejeitados por asserções, exit 1:
+   C1 limite 23 (duas falhas); C2 escrita direta write_text (18 falhas em três
+   testes); C2 comparação omitida (duas falhas); C2 índices antigos (uma falha).
+   As fontes do checkout mantiveram os mesmos hashes antes/depois das mutações.
+4. python3 -B -m unittest discover -s sdd/tools/tests -v
+   Exit 0; 195 testes. Log: unittest-sdd.log. Executado após o ajuste do teste
+   de concorrência para delegar os.replace ao filesystem real, caso seja chamado.
+5. git diff --check -- sdd/tools/sddtask.py sdd/tools/tests/test_sddtask.py sdd/tools/tests/test_closure.py sdd/project.md docs/development/local-artifacts.md
+   Exit 0.
+
+Tentativa corrigida: a primeira execução do harness de mutações saiu 1 porque
+o mutante sem comparação encontrou um temporário que o mock de os.replace da
+primeira partição não havia removido. O teste passou a observar os.replace
+encaminhando ao filesystem real: o mutante é rejeitado por asserção nas duas
+partições, sem erro de infraestrutura. O harness e a suíte foram reexecutados.
+
+Limites: testes de falha usam injeção controlada em fixtures temporárias. A
+comparação final não é CAS e mantém a janela até os.replace contra escritores
+não cooperantes. Sem lock global, transação multi-arquivo ou promessa de
+durabilidade do diretório após queda do host. Este retorno não é aceite
+independente nem parecer externo. Verificador, integração da evidência e
+fechamento canônico cabem à coordenação. Não houve alteração do registro,
+critérios, observações ou parecer pelo implementador; nem downloads, commits,
+publicação, execução do kit externo ou verificação completa do produto.

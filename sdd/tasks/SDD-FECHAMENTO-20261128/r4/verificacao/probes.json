@@ -1,0 +1,227 @@
+[
+  {
+    "probe": "hashes sucesso",
+    "ending": "'\\n'",
+    "mode": "0o600",
+    "cells": 2,
+    "exact_bytes": true
+  },
+  {
+    "probe": "hashes sucesso",
+    "ending": "'\\n'",
+    "mode": "0o640",
+    "cells": 2,
+    "exact_bytes": true
+  },
+  {
+    "probe": "hashes sucesso",
+    "ending": "'\\n'",
+    "mode": "0o444",
+    "cells": 2,
+    "exact_bytes": true
+  },
+  {
+    "probe": "hashes sucesso",
+    "ending": "'\\n'",
+    "mode": "0o755",
+    "cells": 2,
+    "exact_bytes": true
+  },
+  {
+    "probe": "hashes sucesso",
+    "ending": "'\\r\\n'",
+    "mode": "0o600",
+    "cells": 2,
+    "exact_bytes": true
+  },
+  {
+    "probe": "hashes sucesso",
+    "ending": "'\\r\\n'",
+    "mode": "0o640",
+    "cells": 2,
+    "exact_bytes": true
+  },
+  {
+    "probe": "hashes sucesso",
+    "ending": "'\\r\\n'",
+    "mode": "0o444",
+    "cells": 2,
+    "exact_bytes": true
+  },
+  {
+    "probe": "hashes sucesso",
+    "ending": "'\\r\\n'",
+    "mode": "0o755",
+    "cells": 2,
+    "exact_bytes": true
+  },
+  {
+    "probe": "hashes falha",
+    "failure": "partial",
+    "caught": "OSError",
+    "original_or_concurrent_preserved": true,
+    "no_temp": true
+  },
+  {
+    "probe": "hashes falha",
+    "failure": "write-error",
+    "caught": "OSError",
+    "original_or_concurrent_preserved": true,
+    "no_temp": true
+  },
+  {
+    "probe": "hashes falha",
+    "failure": "fsync",
+    "caught": "OSError",
+    "original_or_concurrent_preserved": true,
+    "no_temp": true
+  },
+  {
+    "probe": "hashes falha",
+    "failure": "replace",
+    "caught": "OSError",
+    "original_or_concurrent_preserved": true,
+    "no_temp": true
+  },
+  {
+    "probe": "hashes falha",
+    "failure": "interrupt",
+    "caught": "KeyboardInterrupt",
+    "original_or_concurrent_preserved": true,
+    "no_temp": true
+  },
+  {
+    "probe": "hashes falha",
+    "failure": "concurrent",
+    "caught": "WriteConflictError",
+    "original_or_concurrent_preserved": true,
+    "no_temp": true
+  },
+  {
+    "probe": "hashes falha",
+    "failure": "removed",
+    "caught": "WriteConflictError",
+    "original_or_concurrent_preserved": true,
+    "no_temp": true
+  },
+  {
+    "probe": "CLI real sucesso",
+    "command": [
+      "/usr/bin/python3",
+      "-B",
+      "/home/rodrigo/Projetos/ec/sdd/tools/sddtask.py",
+      "evidence",
+      "--root",
+      "/tmp/f2-cli-nd435mck",
+      "--task",
+      "FIX-20261124",
+      "--write"
+    ],
+    "exit": 0,
+    "output": "2 célula(s) SHA-256 preenchida(s).\nfresh              criterion  AC-01        registrado=78d862384219 atual=78d862384219 — critério atual\nfresh              input      I-01         registrado=d4e4877bac97 atual=d4e4877bac97 — bytes conferidos\nfresh              input      I-02         registrado=d4e4877bac97 atual=d4e4877bac97 — bytes conferidos\nunreferenced       input      I-03         registrado=<não referen atual=— — sem observação vigente (histórico)\nACs a reobservar: nenhum\nclasses: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0\npróximo input livre: I-04\n0 problema(s) em 4 verificação(ões).\n"
+  },
+  {
+    "probe": "CLI erro injetado",
+    "kind": "oserror",
+    "exit": 2,
+    "output": "erro ao gravar hashes: probe CLI replace\n"
+  },
+  {
+    "probe": "CLI erro injetado",
+    "kind": "conflict",
+    "exit": 1,
+    "output": "conflito de escrita de hashes: probe CLI concurrent\n"
+  },
+  {
+    "probe": "governança sem flag",
+    "exit": 1,
+    "calls": [],
+    "output": "estrutura   FAIL governança     seção 7 altera sdd/tools/validate.py → retomada: declarar com `close --task FIX-20261124 --declare --governance`\nveredito    OK   AC-01          APPROVED\nveredito    OK   AC-02          APPROVED\nestrutura   INFO registro       declaração recusada; nada escrito\nfechamento FIX-20261124: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1\n"
+  },
+  {
+    "probe": "governança declaração fixture",
+    "exit": 0,
+    "calls": [
+      "validate.py",
+      "check-ox.py",
+      "run-tests.py"
+    ],
+    "output": "snapshot final preservado: sdd/tasks/FIX-20261124/final-r1-7e8a9d7e99be453aab2af22804601642.json (a gravação do registro confirma o vínculo)\nestrutura   INFO validate.py    exit 0: /usr/bin/python3 -B /tmp/tmppwhvh_0b/sdd/tools/validate.py --root /tmp/tmppwhvh_0b\nestrutura   INFO check-ox.py    exit 0: /usr/bin/python3 -B /tmp/tmppwhvh_0b/tools/governance/scripts/check-ox.py --root /tmp/tmppwhvh_0b\nestrutura   INFO run-tests.py   exit 0: /usr/bin/python3 -B /tmp/tmppwhvh_0b/tools/governance/scripts/run-tests.py\nveredito    OK   AC-01          APPROVED\nveredito    OK   AC-02          APPROVED\nfechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0\n"
+  },
+  {
+    "probe": "governança releitura fixture",
+    "exit": 0,
+    "subprocessos": 0,
+    "output": "veredito    OK   AC-01          APPROVED\nveredito    OK   AC-02          APPROVED\nfechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0\n"
+  },
+  {
+    "probe": "partição fechamento",
+    "case": "APPROVED",
+    "exit": 0,
+    "output": "snapshot final preservado: sdd/tasks/FIX-20261124/final-r1-1bb35f74e3d64ae688ffebbfda6f5276.json (a gravação do registro confirma o vínculo)\nveredito    OK   AC-01          APPROVED\nveredito    OK   AC-02          APPROVED\nfechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0\n",
+    "failure_preserves_bytes": false
+  },
+  {
+    "probe": "partição fechamento",
+    "case": "NOT APPLICABLE justificado",
+    "exit": 0,
+    "output": "snapshot final preservado: sdd/tasks/FIX-20261124/final-r1-1934e5974dbe48b7ab94285d7cf21633.json (a gravação do registro confirma o vínculo)\nveredito    OK   AC-01          APPROVED\nveredito    OK   AC-02          NOT APPLICABLE com motivo\nfechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0\n",
+    "failure_preserves_bytes": false
+  },
+  {
+    "probe": "partição fechamento",
+    "case": "NOT APPLICABLE sem motivo",
+    "exit": 1,
+    "output": "observação  FAIL AC-02          etapa 8: AC-02 NOT APPLICABLE sem motivo → retomada: corrigir a observação na seção 8 (workflow, etapa 8)\nveredito    OK   AC-01          APPROVED\nveredito    FAIL AC-02          NOT APPLICABLE sem motivo → retomada: registrar o motivo em 'Resultado observado'\nestrutura   INFO registro       declaração recusada; nada escrito\nfechamento FIX-20261124: estrutura 0 falha(s); observação 1; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1\n",
+    "failure_preserves_bytes": true
+  },
+  {
+    "probe": "partição fechamento",
+    "case": "observação ausente",
+    "exit": 1,
+    "output": "veredito    OK   AC-01          APPROVED\nveredito    FAIL AC-02          sem observação vigente → retomada: observar o AC (workflow, etapa 8, passo 1)\nestrutura   INFO registro       declaração recusada; nada escrito\nfechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1\n",
+    "failure_preserves_bytes": true
+  },
+  {
+    "probe": "partição fechamento",
+    "case": "UNVERIFIED",
+    "exit": 1,
+    "output": "veredito    OK   AC-01          APPROVED\nveredito    FAIL AC-02          UNVERIFIED → retomada: executar o método e registrar a observação\nestrutura   INFO registro       declaração recusada; nada escrito\nfechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1\n",
+    "failure_preserves_bytes": true
+  },
+  {
+    "probe": "partição fechamento",
+    "case": "REJECTED",
+    "exit": 1,
+    "output": "veredito    OK   AC-01          APPROVED\nveredito    FAIL AC-02          REJECTED → retomada: corrigir na etapa 7 e reobservar\nestrutura   INFO registro       declaração recusada; nada escrito\nfechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1\n",
+    "failure_preserves_bytes": true
+  },
+  {
+    "probe": "partição fechamento",
+    "case": "INCONCLUSIVE",
+    "exit": 1,
+    "output": "veredito    OK   AC-01          APPROVED\nveredito    FAIL AC-02          INCONCLUSIVE → retomada: obter evidência suficiente e reobservar\nestrutura   INFO registro       declaração recusada; nada escrito\nfechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1\n",
+    "failure_preserves_bytes": true
+  },
+  {
+    "probe": "partição fechamento",
+    "case": "input stale",
+    "exit": 1,
+    "output": "observação  FAIL AC-01→I-01     input I-01 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)\nobservação  FAIL AC-02→I-01     input I-01 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)\nveredito    OK   AC-01          APPROVED\nveredito    OK   AC-02          APPROVED\nestrutura   INFO registro       declaração recusada; nada escrito\nfechamento FIX-20261124: estrutura 0 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1\n",
+    "failure_preserves_bytes": true
+  },
+  {
+    "probe": "partição fechamento",
+    "case": "critério pendente",
+    "exit": 1,
+    "output": "estrutura   FAIL AC-02          etapa 2: AC-02 pendente de Q-1, que não está registrada na seção 2 → retomada: corrigir a seção 2 (workflow, etapa 2)\nobservação  FAIL AC-02          etapa 8: AC-02 observado enquanto PENDENTE → retomada: corrigir a observação na seção 8 (workflow, etapa 8)\nobservação  FAIL AC-02          criterion AC-02 stale (critério alterado) → retomada: reobservar AC-02 em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)\nveredito    OK   AC-01          APPROVED\nveredito    FAIL AC-02          pendente de Q-1 → retomada: responder Q-1 na seção 2 e reescrever o AC (workflow, etapa 2)\nestrutura   INFO registro       declaração recusada; nada escrito\nfechamento FIX-20261124: estrutura 1 falha(s); observação 2; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1\n",
+    "failure_preserves_bytes": true
+  },
+  {
+    "probe": "partição fechamento",
+    "case": "layout sem prova",
+    "exit": 1,
+    "output": "observação  FAIL AC-02          gate visual: AC-02: sem input de qualificação/vínculo visual → retomada: obter recibo e parecer assinados do revisor visual e reobservar AC-02\nveredito    OK   AC-01          APPROVED\nveredito    OK   AC-02          APPROVED\nestrutura   INFO registro       declaração recusada; nada escrito\nfechamento FIX-20261124: estrutura 0 falha(s); observação 1; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1\n",
+    "failure_preserves_bytes": true
+  }
+]

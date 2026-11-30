@@ -1,0 +1,79 @@
+{
+  "date": "2026-11-30",
+  "root": "/home/rodrigo/Projetos/ec",
+  "python": "3.13.18",
+  "kernel": "Linux 7.3.5-2-default",
+  "uid": 1000,
+  "head": "8b5f0b5",
+  "worktree": "sujo, com alterações concorrentes preexistentes; preservado; código/documentos estáveis conforme aviso e observação final",
+  "commands": [
+    {
+      "command": "python3 -B -m unittest discover -s sdd/tools/tests -p 'test_closure.py' -v",
+      "exit": 0,
+      "tests": 47,
+      "log": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-closure.log"
+    },
+    {
+      "command": "python3 -B -m unittest discover -s sdd/tools/tests -p 'test_sddtask.py' -v",
+      "exit": 0,
+      "tests": 47,
+      "log": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-sddtask.log"
+    },
+    {
+      "command": "python3 -B -m unittest discover -s sdd/tools/tests -p 'test_evidence_diagnostics.py' -v",
+      "exit": 0,
+      "tests": 26,
+      "log": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-evidence.log"
+    },
+    {
+      "command": "python3 -B -m unittest discover -s sdd/tools/tests -p 'test_visual_gate.py' -v",
+      "exit": 0,
+      "tests": 10,
+      "log": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-visual-gate.log"
+    },
+    {
+      "command": "python3 -B -m unittest discover -s tools/governance/tests -p 'test_check_ox.py' -v",
+      "exit": 0,
+      "tests": 22,
+      "log": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-check-ox.log"
+    },
+    {
+      "command": "python3 -B -m unittest discover -s sdd/tools/tests -p 'test_validate.py' -v",
+      "exit": 0,
+      "tests": 44,
+      "log": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-validate.log"
+    }
+  ],
+  "independent_commands": [
+    {
+      "command": "python3 -B sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py .",
+      "exit": 0
+    },
+    {
+      "command": "python3 -B sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/mutacoes.py .",
+      "exit": 0
+    },
+    {
+      "command": "python3 -B sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/evidencias.py .",
+      "exit": 0
+    },
+    {
+      "command": "python3 -B sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/releitura.py .",
+      "exit": 0
+    },
+    {
+      "command": "python3 -B sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/releitura.py /tmp/ec-f2-8b5f0b5-tq7yu639",
+      "exit": 0
+    }
+  ],
+  "preparation_errors": [
+    "Primeira execução própria não interceptou escrita porque harness procurava tag hashing em vez de hashes; corrigido no probe, sem mudança no material.",
+    "Segunda execução própria encontrou gate visual na fixture CLI mínima sem declaração de impacto; acrescentado cabeçalho não visual; execução final passou."
+  ],
+  "limitations": [
+    "Falhas de I/O e KeyboardInterrupt injetados; sem queda física do host, disco cheio real ou corrida probabilística.",
+    "Troca não autentica executor nem preserva ACL/xattr; janela TOCTOU final contra escritor não cooperante permanece documentada.",
+    "Não executados validate.py --root . nem run-tests.py reais pelo verificador. check-ox.py real executado uma vez pelo teste autorizado test_real_repository_passes.",
+    "Não executada declaração real r4, evidence --write no registro real, verificação completa, downloads, commits ou reauditoria externa."
+  ]
+}

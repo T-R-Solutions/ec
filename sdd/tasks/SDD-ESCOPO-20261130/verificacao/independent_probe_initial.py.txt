@@ -1,0 +1,362 @@
+#!/usr/bin/env python3
+"""Contraprovas independentes AC-01..07; somente fixtures /tmp, stdlib offline."""
+import contextlib
+import hashlib
+import importlib
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import traceback
+from unittest.mock import patch
+
+sys.dont_write_bytecode = True
+REPO = Path(sys.argv[1] if len(sys.argv) > 1 else '/home/rodrigo/Projetos/ec').resolve()
+sys.path[:0] = [str(REPO/'sdd/tools'), str(REPO/'sdd/tools/tests')]
+G = importlib.import_module('governance_inventory')
+T = importlib.import_module('sddtask')
+TV = importlib.import_module('test_validate')
+ID = 'FIX-20261124'
+RESULTS = []
+
+
+def require(ok, message):
+    if not ok:
+        raise AssertionError(message)
+
+
+def cli(root, *args, expect=None):
+    argv = [sys.executable, '-B', str(REPO/'sdd/tools/sddtask.py'), args[0], '--root', str(root), *args[1:]]
+    p = subprocess.run(argv, capture_output=True, text=True, timeout=15)
+    print('CMD', ' '.join(argv), 'EXIT', p.returncode)
+    print(p.stdout + p.stderr, end='')
+    if expect is not None:
+        require(p.returncode == expect, f'exit esperado {expect}, observado {p.returncode}')
+    return p
+
+
+@contextlib.contextmanager
+def fixture(pre=None, checks=None):
+    case = TV.ValidatorTests()
+    case.setUp()
+    root = case.root
+    shutil.copyfile(REPO/'sdd/templates/task.md', root/'sdd/templates/task.md')
+    scripts = {
+        'sdd/tools/validate.py': 'print("PASS fixture validate")\n',
+        'tools/governance/scripts/check-ox.py': 'print("PASS fixture check-ox")\n',
+        'tools/governance/scripts/run-tests.py': 'print("PASS fixture run-tests")\n',
+    }
+    scripts.update(checks or {})
+    for name, source in scripts.items():
+        p = root/name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(source)
+    (root/'sdd/norma.md').write_text('entrada\n')
+    (root/'sdd/alheio.md').write_text('alheio entrada\n')
+    if pre:
+        pre(root)
+    try:
+        yield root, case
+    finally:
+        case.tearDown()
+
+
+def create(root):
+    cli(root, 'new', '--task', ID, '--route', 'Completa', '--title', 'Contraprova independente', expect=0)
+    path = root/f'sdd/tasks/{ID}.md'
+    raw = path.read_text()
+    return path, G.refs(raw, 'Base')[0]
+
+
+def record(root, case, declarations=()):
+    path = root/f'sdd/tasks/{ID}.md'
+    ref = G.refs(path.read_text(), 'Base')[0]
+    obs = '\n'.join(f'| {ac[2:7]} | `{TV.sha(ac)}` | contraprova | I-01, I-02 | exit 0 | APPROVED |' for ac in (TV.AC1, TV.AC2))
+    text = TV.task(case.src_sha, oracle_sha=case.t_sha, obs=obs,
+                   section9=TV.ValidatorTests.FULL9.replace('- Estado final: concluída', '- Estado final: incompleta'))
+    text = text.replace('- Estado: aberta', G.line('Base', ref)+'\n- Estado: aberta', 1)
+    if declarations:
+        table = '| Item | Arquivos alterados | Teste executado | Exit | Observação |\n|---|---|---|---|---|\n'
+        table += '| T-01 | '+', '.join(f'`{p}`' for p in declarations)+' | contraprova | 0 | árvore real |'
+        text = text.replace('## 7. Execução\n\nnada', '## 7. Execução\n\n'+table)
+    path.write_text(text)
+    return path
+
+
+def case(name, ac, fn):
+    print('\nCASE', name, ac)
+    try:
+        fn()
+    except Exception as exc:
+        print('REJECTED', name, type(exc).__name__, str(exc))
+        traceback.print_exc()
+        RESULTS.append((name, ac, 'REJECTED'))
+    else:
+        print('APPROVED', name)
+        RESULTS.append((name, ac, 'APPROVED'))
+
+
+def opening():
+    def pre(root):
+        p=root/'sdd/untracked.txt'; p.write_bytes(b'bytes nao rastreados\x00\xff'); p.chmod(0o640)
+        (root/'sdd/link').symlink_to('/tmp/fora-do-inventario')
+        (root/'sdd/__pycache__').mkdir(); (root/'sdd/__pycache__/x.pyc').write_bytes(b'excluido')
+    with fixture(pre) as (root, _):
+        path, ref = create(root)
+        inv = G.load(root, ref, ID, 'r1')
+        e=inv['entries']
+        require(e['sdd/untracked.txt']=={'type':'file','mode':0o640,'sha256':hashlib.sha256(b'bytes nao rastreados\x00\xff').hexdigest()}, 'captura bytes/modo nao rastreados')
+        require(e['sdd/link']['type']=='symlink' and e['sdd/link']['target']=='/tmp/fora-do-inventario', 'link identificado')
+        require(not any(p.startswith('sdd/tasks') or '__pycache__' in p for p in e), 'exclusoes')
+        before=path.read_bytes(); manifest=(root/ref[0]).read_bytes()
+        cli(root,'new','--task',ID,'--route','Completa','--title','Repeticao',expect=2)
+        require(path.read_bytes()==before and (root/ref[0]).read_bytes()==manifest, 'repeticao preserva bytes')
+
+
+def orphan():
+    with fixture() as (root, _):
+        original=Path.open
+        def fail_record(path,*args,**kw):
+            if str(path).endswith(ID+'.md') and args and args[0]=='xb':
+                raise PermissionError('falha injetada depois da base')
+            return original(path,*args,**kw)
+        out=io.StringIO()
+        with patch.object(Path,'open',fail_record), contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code=T.create(root,ID,'Completa','Contraprova')
+        print('INJECT create EXIT',code,out.getvalue())
+        base=root/f'sdd/tasks/{ID}/base-r1.json'
+        require(code==2 and base.is_file() and not (root/f'sdd/tasks/{ID}.md').exists(), 'orphan reconhecido')
+        before=base.read_bytes()
+        cli(root,'new','--task',ID,'--route','Completa','--title','Repeticao',expect=2)
+        require(base.read_bytes()==before,'base orphan preservada')
+
+
+def omissions():
+    for op in ('add','remove','modify'):
+        for governance in (False,True):
+            with fixture() as (root, c):
+                create(root); path=record(root,c)
+                rel='sdd/nova.md' if op=='add' else 'sdd/norma.md'
+                target=root/rel
+                target.unlink() if op=='remove' else target.write_text('posterior\n')
+                before=path.read_bytes()
+                p=cli(root,'close','--task',ID,'--declare',*(['--governance'] if governance else []),expect=1)
+                require(rel in p.stdout and 'omitida' in p.stdout,'omissao deve apontar caminho '+op)
+                require(path.read_bytes()==before,'falha nao altera registro')
+    with fixture() as (root,c):
+        create(root); path=record(root,c,['sdd/norma.md']); (root/'sdd/norma.md').write_text('nova\n')
+        cli(root,'close','--task',ID,'--declare',expect=1)
+        cli(root,'close','--task',ID,'--declare','--governance',expect=0)
+
+
+def directory_declaration():
+    with fixture() as (root,c):
+        create(root); record(root,c,['sdd/']); (root/'sdd/norma.md').write_text('nova\n')
+        cli(root,'close','--task',ID,'--declare','--governance',expect=0)
+    with fixture(lambda r:(r/'sdd/norma.md.extra').write_text('antes\n')) as (root,c):
+        create(root); record(root,c,['sdd/norma.md']); (root/'sdd/norma.md.extra').write_text('nova\n')
+        p=cli(root,'close','--task',ID,'--declare','--governance',expect=1)
+        require('omitida' in p.stdout,'limite por componente')
+
+
+def preexisting():
+    def pre(root):
+        (root/'sdd/pre').mkdir()
+        for n in range(141): (root/f'sdd/pre/item-{n}.md').write_text(f'preexistente {n}\n')
+    with fixture(pre) as (root,c):
+        _,ref=create(root); base=G.load(root,ref,ID,'r1')
+        require(sum(p.startswith('sdd/pre/item-') for p in base['entries'])==141,'141 entradas anteriores')
+        path=record(root,c,['sdd/norma.md']); (root/'sdd/norma.md').write_text('posterior\n')
+        require(G.delta(base,G.capture(root,ID,'r1'))==['sdd/norma.md'],'delta exclui 141 anteriores')
+        cli(root,'close','--task',ID,'--declare','--governance',expect=0)
+        require(all((root/f'sdd/pre/item-{n}.md').read_text()==f'preexistente {n}\n' for n in range(141)),'141 bytes preservados')
+
+
+def concurrent_check():
+    source='from pathlib import Path\nPath("sdd/norma.md").write_text("terceiro durante check\\n")\nprint("PASS")\n'
+    with fixture(checks={'sdd/tools/validate.py':source}) as (root,c):
+        create(root); path=record(root,c,['sdd/norma.md']); (root/'sdd/norma.md').write_text('meu antes check\n')
+        before=path.read_bytes()
+        p=cli(root,'close','--task',ID,'--declare','--governance',expect=1)
+        require('mudou durante' in p.stdout,'corrida diagnosticada')
+        require(path.read_bytes()==before and (root/'sdd/norma.md').read_text()=='terceiro durante check\n','terceiro preservado')
+
+
+def invalid_manifests():
+    for mutation in ('digest','schema','traversal','duplicate','link','fifo'):
+        with fixture() as (root,c):
+            _,ref=create(root); path=record(root,c); base=root/ref[0]; raw=path.read_text()
+            if mutation=='digest': base.write_bytes(base.read_bytes()+b' ')
+            elif mutation in ('schema','traversal','duplicate'):
+                value=json.loads(base.read_bytes())
+                if mutation=='schema': value['version']=99
+                elif mutation=='traversal': value['entries']['sdd/../../outside']={'type':'directory','mode':0o755}
+                data=G.encode(value)
+                if mutation=='duplicate': data=data.replace(b'"version": 1', b'"version": 1, "version": 1')
+                base.write_bytes(data); path.write_text(raw.replace(ref[1],G.digest(data)))
+            elif mutation=='link':
+                outside=root/'outside.json'; shutil.copyfile(base,outside); base.unlink(); base.symlink_to(outside)
+            else: base.unlink(); os.mkfifo(base)
+            p=cli(root,'close','--task',ID,'--declare',expect=1)
+            require('inventário' in p.stdout,'manifesto invalido diagnosticado '+mutation)
+
+
+def races():
+    for kind in ('fifo','directory_symlink'):
+        with fixture() as (root,_):
+            external=root/'outside'; external.mkdir(); (external/'secret').write_text('nao ler\n')
+            target=root/'sdd/guard'
+            if kind=='fifo': target.write_text('regular\n')
+            else: target.mkdir(); (target/'inside').write_text('antes\n')
+            original=os.open; triggered=[]
+            def racing_open(name, flags, *args, **kw):
+                if name=='guard' and 'dir_fd' in kw and not triggered:
+                    triggered.append(True)
+                    if kind=='fifo': target.unlink(); os.mkfifo(target)
+                    else: target.rename(root/'old-guard'); target.symlink_to(external,target_is_directory=True)
+                return original(name,flags,*args,**kw)
+            try:
+                with patch.object(os,'open',racing_open): G.capture(root,ID,'r1')
+            except (OSError,G.InventoryError) as exc:
+                print('INJECT scan',kind,'REJECTED',type(exc).__name__,str(exc))
+            else: raise AssertionError('captura aceitou troca '+kind)
+            require(triggered,'injecao atingiu fronteira open '+kind)
+    with fixture() as (root,_):
+        first=G._scan(root); original=G._scan; calls=[]
+        def changing(r):
+            calls.append(1)
+            if len(calls)==2: (root/'sdd/norma.md').write_text('entre capturas\n')
+            return original(r)
+        try:
+            with patch.object(G,'_scan',changing): G.capture(root,ID,'r1')
+        except G.InventoryError: print('INJECT entre scans REJECTED')
+        else: raise AssertionError('captura aceitou instabilidade')
+
+
+def legacy_revision():
+    records=json.loads((REPO/'sdd/tools/governance_legacy.json').read_bytes())['records']
+    for tid in records:
+        raw=(REPO/f'sdd/tasks/{tid}.md').read_text()
+        require(G.legacy(raw,tid), 'legado original '+tid)
+        require(not G.legacy(raw+'\n',tid), 'identidade legado alterada '+tid)
+    print('LEGACY',len(records),'identidades originais e alteradas verificadas')
+    with fixture() as (root,c):
+        path,ref=create(root); record(root,c)
+        before_open=path.read_bytes()
+        cli(root,'begin-revision','--task',ID,'--reason','base nao pode absorver trabalho aberto',expect=2)
+        require(path.read_bytes()==before_open and not (root/f'sdd/tasks/{ID}/base-r2.json').exists(),'revisao aberta nao permite recaptura')
+        path.write_text(path.read_text().replace('- Estado: aberta','- Estado: incompleta',1))
+        before=path.read_bytes(); old=(root/ref[0]).read_bytes()
+        cli(root,'begin-revision','--task',ID,'--reason','contraprova nova revisao',expect=0)
+        require(path.read_bytes().startswith(before.replace(b'- Revis\xc3\xa3o atual: r1',b'- Revis\xc3\xa3o atual: r2',1)),'historico preservado exceto metadado Revisao atual')
+        require(T.parse(path).meta.get('Revisão atual')=='r2','metadado da nova revisao atualizado')
+        require((root/ref[0]).read_bytes()==old,'base r1 preservada')
+        rev,base,final=G.current(root,ID,path.read_text())
+        require(rev=='r2' and base['revision']=='r2','base nova revisao')
+        path.write_text(path.read_text()+'\n## Revisão r3 — 2026-11-30\n\nMotivo: sem base\n')
+        p=cli(root,'close','--task',ID,'--declare',expect=1)
+        require('base normativa ausente' in p.stdout,'revisao sem base falha')
+
+
+def legacy_prose_migration():
+    tid='REVISOR-VISUAL-20261127'
+    raw=(REPO/f'sdd/tasks/{tid}.md').read_bytes()
+    require(G.legacy(raw.decode(),tid),'material e identidade legada exata')
+    for altered in (False,True):
+        with fixture() as (root,_):
+            path=root/f'sdd/tasks/{tid}.md'
+            before=raw+(b'\n' if altered else b'')
+            path.write_bytes(before)
+            cli(root,'begin-revision','--task',tid,'--reason','migrar fechamento legado em prosa',expect=2 if altered else 0)
+            if altered:
+                require(path.read_bytes()==before and not (root/f'sdd/tasks/{tid}/base-r4.json').exists(),'byte alterado nao concede excecao legada')
+            else:
+                require(path.read_bytes().startswith(before.replace(b'- Revis\xc3\xa3o atual: r3',b'- Revis\xc3\xa3o atual: r4',1)),'historico legado preservado exceto revisao atual')
+                require(T.parse(path).meta.get('Revisão atual')=='r4','metadado visual aponta r4')
+                revision,base,_=G.current(root,tid,path.read_text())
+                require(revision=='r4' and base['revision']=='r4','nova base r4 na migracao legada')
+
+
+def revision_omission():
+    with fixture() as (root,c):
+        create(root); path=record(root,c,['sdd/norma.md']); (root/'sdd/norma.md').write_text('r1\n')
+        cli(root,'close','--task',ID,'--declare','--governance',expect=0)
+        cli(root,'begin-revision','--task',ID,'--reason','intervalo r2',expect=0)
+        text=path.read_text(); text += '\n### 7. Execução\n\nNenhuma norma declarada nesta revisão.\n\n### 9. Fechamento\n\n'+TV.ValidatorTests.FULL9.replace('- Estado final: concluída','- Estado final: incompleta')+'\n'
+        path.write_text(text); (root/'sdd/norma.md').write_text('r2 omitido\n')
+        p=cli(root,'close','--task',ID,'--declare','--governance',expect=1)
+        require('sdd/norma.md' in p.stdout and 'omitida' in p.stdout,'declaracao r1 nao cobre r2')
+
+
+def final_snapshot():
+    with fixture() as (root,c):
+        create(root); path=record(root,c,['sdd/norma.md']); (root/'sdd/norma.md').write_text('meu fechado\n')
+        cli(root,'close','--task',ID,'--declare','--governance',expect=0)
+        finals=G.refs(path.read_text(),'Final'); require(len(finals)==1,'referencia final unica')
+        stored=(root/finals[0][0]).read_bytes()
+        cli(root,'close','--task',ID,expect=0)
+        (root/'sdd/norma.md').write_text('meu drift\n')
+        p=cli(root,'close','--task',ID,expect=1)
+        require('sdd/norma.md' in p.stdout and 'norma alterada após' in p.stdout,'drift proprio invalida')
+        (root/'sdd/norma.md').write_text('meu fechado\n'); (root/'sdd/alheio.md').write_text('drift alheio\n')
+        p=cli(root,'close','--task',ID,expect=0)
+        require('sdd/alheio.md' in p.stdout and 'INFO' in p.stdout,'drift alheio informa')
+        require((root/finals[0][0]).read_bytes()==stored,'snapshot preservado')
+        (root/'src/f.py').write_text('f = 4\n')
+        p=cli(root,'close','--task',ID,expect=1)
+        require('I-01 stale' in p.stdout,'mecanismo frescor independente permanece')
+
+
+def raw_exit():
+    checks={
+        'sdd/tools/validate.py':'print("FAIL: sdd/tasks/OUTRA-20261130.md: etapa em andamento")\nraise SystemExit(7)\n',
+        'tools/governance/scripts/check-ox.py':'print("FAIL: SDD: sdd/tasks/OUTRA-20261130.md: etapa em andamento")\nraise SystemExit(9)\n',
+        'tools/governance/scripts/run-tests.py':'print("Falha: contraprova raw")\nraise SystemExit(11)\n',
+    }
+    with fixture(checks=checks) as (root,c):
+        create(root); path=record(root,c,['sdd/norma.md']); (root/'sdd/norma.md').write_text('novo\n'); before=path.read_bytes()
+        p=cli(root,'close','--task',ID,'--declare','--governance',expect=1)
+        for code in (7,9,11): require(f'exit {code}' in p.stdout,'exit bruto '+str(code))
+        require('diagnóstico de OUTRA-20261130' in p.stdout,'origem outra task')
+        require(path.read_bytes()==before and '- Declaração:' not in path.read_text(),'falha bruta nao declara')
+
+
+def oracle_sensitivity():
+    """Controle negativo: mascarar exits numa copia descartavel precisa falhar o oraculo."""
+    global REPO
+    source_repo=REPO
+    with tempfile.TemporaryDirectory() as directory:
+        mutant=Path(directory)
+        shutil.copytree(source_repo/'sdd/tools',mutant/'sdd/tools',ignore=shutil.ignore_patterns('__pycache__','tests'))
+        shutil.copytree(source_repo/'sdd/templates',mutant/'sdd/templates')
+        file=mutant/'sdd/tools/closure.py'
+        text=file.read_text()
+        marker='        code, output = runner(argv, root)\n'
+        require(text.count(marker)==1,'alvo unico do controle negativo')
+        file.write_text(text.replace(marker,marker+'        code = 0  # defeito deliberado somente na copia\n'))
+        REPO=mutant
+        try:
+            raw_exit()
+        except AssertionError as exc:
+            require('exit esperado 1, observado 0' in str(exc),'controle atingiu outro erro: '+str(exc))
+            print('CONTROLE NEGATIVO detectado: mascarar os exits faria a declaracao passar e o oraculo falhou')
+        else:
+            raise AssertionError('oraculo insensivel a mascaramento de exit bruto')
+        finally:
+            REPO=source_repo
+
+
+if __name__=='__main__':
+    cases=[('opening','AC-01',opening),('orphan','AC-01',orphan),('omissions','AC-02',omissions),
+           ('directory_declaration','AC-02',directory_declaration),('preexisting141','AC-03',preexisting),
+           ('concurrent_check','AC-03',concurrent_check),('invalid_manifests','AC-04',invalid_manifests),
+           ('races','AC-04',races),('legacy_revision','AC-05',legacy_revision),('legacy_prose_migration','AC-05',legacy_prose_migration),
+           ('revision_omission','AC-05',revision_omission),('final_snapshot','AC-06',final_snapshot),
+           ('raw_exit','AC-07',raw_exit),('oracle_sensitivity','AC-07',oracle_sensitivity)]
+    for name,ac,fn in cases: case(name,ac,fn)
+    print('\nRESULTS',json.dumps(RESULTS,ensure_ascii=False))
+    raise SystemExit(any(state!='APPROVED' for _,_,state in RESULTS))

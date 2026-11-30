@@ -18,6 +18,7 @@ import stat
 import subprocess
 import sys
 import unittest
+from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
@@ -50,6 +51,8 @@ class Base(TV.ValidatorTests):
     def setUp(self) -> None:
         super().setUp()
         self.path = self.root / f"sdd/tasks/{ID}.md"
+        self.inventory_base = C.G.capture(self.root, ID, "r1")
+        self.inventory_ref = None
 
     def record(self, *, obs2: str | None = None, **kw) -> str:
         obs = approved(TV.AC1) + "\n" + (approved(TV.AC2) if obs2 is None else obs2)
@@ -58,6 +61,10 @@ class Base(TV.ValidatorTests):
         return TV.task(self.src_sha, oracle_sha=self.t_sha, **kw)
 
     def write(self, text: str) -> bytes:
+        if not C.G.refs(text, "Base"):
+            if self.inventory_ref is None:
+                self.inventory_ref = C.G.save(self.root, self.inventory_base, "base")
+            text = text.replace("- Estado:", C.G.line("Base", self.inventory_ref) + "\n- Estado:", 1)
         self.path.write_text(text)
         return self.path.read_bytes()
 
@@ -604,7 +611,10 @@ class ReceiptTests(Base):
         self.assertEqual(C._receipt(out, "X"), [])
         self.assertTrue(C._receipt(head, "X"), "recibo só em bloco anterior não conta")
 
-    REVISION = "\n## Revisão r2 — 2026-11-28\n\nMotivo: m\n\n### 9. Fechamento\n\n- Pendências: nenhuma\n{}- Estado final: concluída\n"
+    REVISION = ("\n## Revisão r2 — 2026-11-28\n\nMotivo: m\n\n### 7. Execução\n\n"
+                "| Item | Arquivos alterados | Teste executado | Exit | Observação |\n|---|---|---|---|---|\n"
+                "| T-01 | `sdd/tools/validate.py` | teste | 0 | revisão normativa |\n\n"
+                "### 9. Fechamento\n\n- Pendências: nenhuma\n{}- Estado final: concluída\n")
 
     def test_valid_receipt_only_in_previous_block_fails_reread(self) -> None:
         """AC-12 (r3, D-17): recibo válido (três exits 0) só num bloco anterior ao último bloco de
@@ -614,7 +624,12 @@ class ReceiptTests(Base):
         self.assertEqual(self.close("--declare", "--governance")[0], 0)
         declared = self.path.read_text()
         self.assertEqual(declared.count(self.receipt()), 1)
-        self.path.write_text(declared + self.REVISION.format(""))
+        snapshot = C.G.capture(self.root, ID, "r2")
+        base = C.G.save(self.root, snapshot, "base")
+        final = C.G.save(self.root, snapshot, "final")
+        revision = self.REVISION.replace("Motivo: m\n", "Motivo: m\n" + C.G.line("Base", base) + "\n")
+        revision = C.G.with_final(revision.format(""), final)
+        self.path.write_text(declared + revision)
         code, out = self.close()
         self.assertEqual(code, 1, out)
         self.assertFail(out, "estrutura", "governança", "sem recibo `- Declaração:` no último bloco")
@@ -625,7 +640,7 @@ class ReceiptTests(Base):
         self.assertEqual(code, 1, out)
         # Controle: recibo no último bloco (e só nele) é aceito.
         self.path.write_text(declared.replace(self.receipt() + "\n", "")
-                             + self.REVISION.format(self.receipt() + "\n"))
+                             + C.G.with_final(self.REVISION.replace("Motivo: m\n", "Motivo: m\n" + C.G.line("Base", base) + "\n").format(self.receipt() + "\n"), final))
         code, out = self.close()
         self.assertEqual(code, 0, out)
 
@@ -942,6 +957,38 @@ class ModeTests(Base):
 class LocalEndToEndTests(Base):
     """AC-04: Local nova gerada, preenchida, validada e fechada sem seções vazias."""
 
+    def assert_local_placeholders(self, text: str) -> None:
+        """AC-16: inventário literal; a multiplicidade faz parte do contrato do template."""
+        self.assertEqual(Counter(PLACEHOLDER_RE.findall(text)), Counter({
+            "<…>": 8,
+            "<motivo em uma linha>": 1,
+            "<sim — superfícies afetadas | não — motivo>": 1,
+            "<AC-n | nenhum>": 1,
+            "<capacidade>": 1,
+            "<texto do usuário>": 1,
+            "<condição>": 1,
+            "<`SUPOSIÇÃO: …` | nenhuma>": 1,
+            "<… | nenhuma>": 1,
+            "<superfícies consideradas, mudança efetiva e fundamento; extensão é sinal de inspeção, não decisão>": 1,
+            "<caminhos | sem impacto: motivo>": 1,
+            "<atualizado | sem mudança>": 1,
+            "<nenhum | ACs reobservados>": 1,
+            "<comandos e exits | NOT APPLICABLE — motivo>": 1,
+            "<item → motivo → retomada | nenhuma>": 1,
+            "<concluída | incompleta | bloqueada>": 1,
+        }))
+
+    def test_placeholder_inventory_rejects_same_count_substitution(self) -> None:
+        text = T.new_record((REPO / "sdd/templates/task.md").read_text(), ID, "Local", "Corrigir f", "2026-11-24")
+        self.assert_local_placeholders(text)
+        for old, new in (("<motivo em uma linha>", "<marcador inesperado>"),
+                         ("<…>", "<condição>")):
+            with self.subTest(troca=(old, new)):
+                mutated = text.replace(old, new, 1)
+                self.assertEqual(len(PLACEHOLDER_RE.findall(text)), len(PLACEHOLDER_RE.findall(mutated)))
+                with self.assertRaises(AssertionError):
+                    self.assert_local_placeholders(mutated)
+
     def test_new_local_end_to_end(self) -> None:
         shutil.copyfile(REPO / "sdd/templates/task.md", self.root / "sdd/templates/task.md")
         self.assertEqual(self.cli("new", "--task", ID, "--route", "Local", "--title", "Corrigir f")[0], 0)
@@ -949,8 +996,8 @@ class LocalEndToEndTests(Base):
         task = T.parse(self.path)
         self.assertEqual(sorted(task.sections), [1, 2, 4, 7, 8, 9])
         self.assertNotIn(T.LOCAL_NA, text)
-        self.assertLessEqual(len(text.splitlines()), 80)
-        self.assertLessEqual(len(PLACEHOLDER_RE.findall(text)), 23)
+        self.assertLessEqual(len(text.splitlines()), 81)
+        self.assert_local_placeholders(text)
         fills = [
             ("- Rota: Local — <motivo em uma linha>", "- Rota: Local — reparo reversível de f"),
             ("- Impacto de layout: <sim — superfícies afetadas | não — motivo>",
@@ -1025,6 +1072,8 @@ class SignedLocalLayoutTests(TG.VisualGateTests):
         row = approved(TV.AC2)
         text = re.sub(r"(\| observação simulada \| APPROVED \|\n)", lambda m: m.group(1) + row + "\n", text, count=1)
         text = text.replace("- Estado final: aberta", OPEN9)
+        base = C.G.save(self.root, C.G.capture(self.root, self.path.stem, "r1"), "base")
+        text = text.replace("- Estado:", C.G.line("Base", base) + "\n- Estado:", 1)
         self.path.write_text(text)
         out = io.StringIO()
         with contextlib.redirect_stdout(out):

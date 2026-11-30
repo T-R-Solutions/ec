@@ -1,0 +1,316 @@
+
+CENÁRIO: controle
+COMANDO: /usr/bin/python3 -B -m unittest test_closure.LocalEndToEndTests.test_placeholder_inventory_rejects_same_count_substitution test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary test_sddtask.EvidenceAtomicWriteTests.test_concurrent_edit_during_calculation_or_preparation_is_preserved test_sddtask.EvidenceAtomicWriteTests.test_snapshot_reparses_indices_and_criteria_instead_of_using_old_task test_sddtask.EvidenceAtomicWriteTests.test_success_preserves_exact_bytes_eol_and_mode_at_swap test_sddtask.EvidenceAtomicWriteTests.test_cli_write_error_and_conflict_have_pertinent_diagnostics -v
+test_placeholder_inventory_rejects_same_count_substitution (test_closure.LocalEndToEndTests.test_placeholder_inventory_rejects_same_count_substitution) ... ok
+test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) ... ok
+test_concurrent_edit_during_calculation_or_preparation_is_preserved (test_sddtask.EvidenceAtomicWriteTests.test_concurrent_edit_during_calculation_or_preparation_is_preserved) ... ok
+test_snapshot_reparses_indices_and_criteria_instead_of_using_old_task (test_sddtask.EvidenceAtomicWriteTests.test_snapshot_reparses_indices_and_criteria_instead_of_using_old_task) ... ok
+test_success_preserves_exact_bytes_eol_and_mode_at_swap (test_sddtask.EvidenceAtomicWriteTests.test_success_preserves_exact_bytes_eol_and_mode_at_swap) ... ok
+test_cli_write_error_and_conflict_have_pertinent_diagnostics (test_sddtask.EvidenceAtomicWriteTests.test_cli_write_error_and_conflict_have_pertinent_diagnostics) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.018s
+
+OK
+EXIT OBSERVADO: 0; ESPERADO: 0
+
+CENÁRIO: C1-limite-antigo
+COMANDO: /usr/bin/python3 -B -m unittest test_closure.LocalEndToEndTests.test_placeholder_inventory_rejects_same_count_substitution -v
+test_placeholder_inventory_rejects_same_count_substitution (test_closure.LocalEndToEndTests.test_placeholder_inventory_rejects_same_count_substitution) ... 
+  test_placeholder_inventory_rejects_same_count_substitution (test_closure.LocalEndToEndTests.test_placeholder_inventory_rejects_same_count_substitution) (troca=('<motivo em uma linha>', '<marcador inesperado>')) ... FAIL
+  test_placeholder_inventory_rejects_same_count_substitution (test_closure.LocalEndToEndTests.test_placeholder_inventory_rejects_same_count_substitution) (troca=('<…>', '<condição>')) ... FAIL
+
+======================================================================
+FAIL: test_placeholder_inventory_rejects_same_count_substitution (test_closure.LocalEndToEndTests.test_placeholder_inventory_rejects_same_count_substitution) (troca=('<motivo em uma linha>', '<marcador inesperado>'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C1-limite-antigo/sdd/tools/tests/test_closure.py", line 971, in test_placeholder_inventory_rejects_same_count_substitution
+    with self.assertRaises(AssertionError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+======================================================================
+FAIL: test_placeholder_inventory_rejects_same_count_substitution (test_closure.LocalEndToEndTests.test_placeholder_inventory_rejects_same_count_substitution) (troca=('<…>', '<condição>'))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C1-limite-antigo/sdd/tools/tests/test_closure.py", line 971, in test_placeholder_inventory_rejects_same_count_substitution
+    with self.assertRaises(AssertionError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (failures=2)
+EXIT OBSERVADO: 1; ESPERADO: 1
+
+CENÁRIO: C2-escrita-direta
+COMANDO: /usr/bin/python3 -B -m unittest test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary test_sddtask.EvidenceAtomicWriteTests.test_success_preserves_exact_bytes_eol_and_mode_at_swap test_sddtask.EvidenceAtomicWriteTests.test_cli_write_error_and_conflict_have_pertinent_diagnostics -v
+test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) ... 
+  test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='partial', mode='0o600') ... FAIL
+  test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='partial', mode='0o640') ... FAIL
+  test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='short', mode='0o600') ... FAIL
+  test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='short', mode='0o640') ... FAIL
+  test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='flush', mode='0o600') ... FAIL
+  test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='flush', mode='0o640') ... FAIL
+  test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='fsync', mode='0o600') ... FAIL
+  test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='fsync', mode='0o640') ... FAIL
+  test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='replace', mode='0o600') ... FAIL
+  test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='replace', mode='0o640') ... FAIL
+  test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='interrupt-fsync', mode='0o600') ... FAIL
+  test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='interrupt-fsync', mode='0o640') ... FAIL
+  test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='interrupt-replace', mode='0o600') ... FAIL
+  test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='interrupt-replace', mode='0o640') ... FAIL
+test_success_preserves_exact_bytes_eol_and_mode_at_swap (test_sddtask.EvidenceAtomicWriteTests.test_success_preserves_exact_bytes_eol_and_mode_at_swap) ... 
+  test_success_preserves_exact_bytes_eol_and_mode_at_swap (test_sddtask.EvidenceAtomicWriteTests.test_success_preserves_exact_bytes_eol_and_mode_at_swap) (eol=b'\n', ending=True, mode='0o600') ... FAIL
+  test_success_preserves_exact_bytes_eol_and_mode_at_swap (test_sddtask.EvidenceAtomicWriteTests.test_success_preserves_exact_bytes_eol_and_mode_at_swap) (eol=b'\r\n', ending=True, mode='0o640') ... FAIL
+  test_success_preserves_exact_bytes_eol_and_mode_at_swap (test_sddtask.EvidenceAtomicWriteTests.test_success_preserves_exact_bytes_eol_and_mode_at_swap) (eol=b'\r\n', ending=False, mode='0o600') ... FAIL
+test_cli_write_error_and_conflict_have_pertinent_diagnostics (test_sddtask.EvidenceAtomicWriteTests.test_cli_write_error_and_conflict_have_pertinent_diagnostics) ... FAIL
+
+======================================================================
+FAIL: test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='partial', mode='0o600')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-escrita-direta/sdd/tools/tests/test_sddtask.py", line 447, in test_faults_before_swap_preserve_bytes_mode_and_clean_temporary
+    with self.assertRaises(exception):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: OSError not raised
+
+======================================================================
+FAIL: test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='partial', mode='0o640')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-escrita-direta/sdd/tools/tests/test_sddtask.py", line 447, in test_faults_before_swap_preserve_bytes_mode_and_clean_temporary
+    with self.assertRaises(exception):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: OSError not raised
+
+======================================================================
+FAIL: test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='short', mode='0o600')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-escrita-direta/sdd/tools/tests/test_sddtask.py", line 447, in test_faults_before_swap_preserve_bytes_mode_and_clean_temporary
+    with self.assertRaises(exception):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: OSError not raised
+
+======================================================================
+FAIL: test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='short', mode='0o640')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-escrita-direta/sdd/tools/tests/test_sddtask.py", line 447, in test_faults_before_swap_preserve_bytes_mode_and_clean_temporary
+    with self.assertRaises(exception):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: OSError not raised
+
+======================================================================
+FAIL: test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='flush', mode='0o600')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-escrita-direta/sdd/tools/tests/test_sddtask.py", line 447, in test_faults_before_swap_preserve_bytes_mode_and_clean_temporary
+    with self.assertRaises(exception):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: OSError not raised
+
+======================================================================
+FAIL: test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='flush', mode='0o640')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-escrita-direta/sdd/tools/tests/test_sddtask.py", line 447, in test_faults_before_swap_preserve_bytes_mode_and_clean_temporary
+    with self.assertRaises(exception):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: OSError not raised
+
+======================================================================
+FAIL: test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='fsync', mode='0o600')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-escrita-direta/sdd/tools/tests/test_sddtask.py", line 447, in test_faults_before_swap_preserve_bytes_mode_and_clean_temporary
+    with self.assertRaises(exception):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: OSError not raised
+
+======================================================================
+FAIL: test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='fsync', mode='0o640')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-escrita-direta/sdd/tools/tests/test_sddtask.py", line 447, in test_faults_before_swap_preserve_bytes_mode_and_clean_temporary
+    with self.assertRaises(exception):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: OSError not raised
+
+======================================================================
+FAIL: test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='replace', mode='0o600')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-escrita-direta/sdd/tools/tests/test_sddtask.py", line 447, in test_faults_before_swap_preserve_bytes_mode_and_clean_temporary
+    with self.assertRaises(exception):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: OSError not raised
+
+======================================================================
+FAIL: test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='replace', mode='0o640')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-escrita-direta/sdd/tools/tests/test_sddtask.py", line 447, in test_faults_before_swap_preserve_bytes_mode_and_clean_temporary
+    with self.assertRaises(exception):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: OSError not raised
+
+======================================================================
+FAIL: test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='interrupt-fsync', mode='0o600')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-escrita-direta/sdd/tools/tests/test_sddtask.py", line 447, in test_faults_before_swap_preserve_bytes_mode_and_clean_temporary
+    with self.assertRaises(exception):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: KeyboardInterrupt not raised
+
+======================================================================
+FAIL: test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='interrupt-fsync', mode='0o640')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-escrita-direta/sdd/tools/tests/test_sddtask.py", line 447, in test_faults_before_swap_preserve_bytes_mode_and_clean_temporary
+    with self.assertRaises(exception):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: KeyboardInterrupt not raised
+
+======================================================================
+FAIL: test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='interrupt-replace', mode='0o600')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-escrita-direta/sdd/tools/tests/test_sddtask.py", line 447, in test_faults_before_swap_preserve_bytes_mode_and_clean_temporary
+    with self.assertRaises(exception):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: KeyboardInterrupt not raised
+
+======================================================================
+FAIL: test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) (stage='interrupt-replace', mode='0o640')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-escrita-direta/sdd/tools/tests/test_sddtask.py", line 447, in test_faults_before_swap_preserve_bytes_mode_and_clean_temporary
+    with self.assertRaises(exception):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: KeyboardInterrupt not raised
+
+======================================================================
+FAIL: test_success_preserves_exact_bytes_eol_and_mode_at_swap (test_sddtask.EvidenceAtomicWriteTests.test_success_preserves_exact_bytes_eol_and_mode_at_swap) (eol=b'\n', ending=True, mode='0o600')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-escrita-direta/sdd/tools/tests/test_sddtask.py", line 397, in test_success_preserves_exact_bytes_eol_and_mode_at_swap
+    self.assertEqual(seen, [mode])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [384]
+
+Second list contains 1 additional elements.
+First extra element 0:
+384
+
+- []
++ [384]
+
+======================================================================
+FAIL: test_success_preserves_exact_bytes_eol_and_mode_at_swap (test_sddtask.EvidenceAtomicWriteTests.test_success_preserves_exact_bytes_eol_and_mode_at_swap) (eol=b'\r\n', ending=True, mode='0o640')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-escrita-direta/sdd/tools/tests/test_sddtask.py", line 397, in test_success_preserves_exact_bytes_eol_and_mode_at_swap
+    self.assertEqual(seen, [mode])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [416]
+
+Second list contains 1 additional elements.
+First extra element 0:
+416
+
+- []
++ [416]
+
+======================================================================
+FAIL: test_success_preserves_exact_bytes_eol_and_mode_at_swap (test_sddtask.EvidenceAtomicWriteTests.test_success_preserves_exact_bytes_eol_and_mode_at_swap) (eol=b'\r\n', ending=False, mode='0o600')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-escrita-direta/sdd/tools/tests/test_sddtask.py", line 397, in test_success_preserves_exact_bytes_eol_and_mode_at_swap
+    self.assertEqual(seen, [mode])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [384]
+
+Second list contains 1 additional elements.
+First extra element 0:
+384
+
+- []
++ [384]
+
+======================================================================
+FAIL: test_cli_write_error_and_conflict_have_pertinent_diagnostics (test_sddtask.EvidenceAtomicWriteTests.test_cli_write_error_and_conflict_have_pertinent_diagnostics)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-escrita-direta/sdd/tools/tests/test_sddtask.py", line 537, in test_cli_write_error_and_conflict_have_pertinent_diagnostics
+    self.assertEqual(code, 2, output)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2 : 2 célula(s) SHA-256 preenchida(s).
+fresh              criterion  AC-01        registrado=00652b81e746 atual=00652b81e746 — critério atual
+fresh              input      I-01         registrado=1382c01db535 atual=1382c01db535 — bytes conferidos
+unreferenced       input      I-02         registrado=<64 hex> atual=— — sem observação vigente (histórico)
+ACs a reobservar: nenhum
+classes: bytes conferidos 1; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+0 problema(s) em 3 verificação(ões).
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.016s
+
+FAILED (failures=18)
+EXIT OBSERVADO: 1; ESPERADO: 1
+
+CENÁRIO: C2-sem-comparacao
+COMANDO: /usr/bin/python3 -B -m unittest test_sddtask.EvidenceAtomicWriteTests.test_concurrent_edit_during_calculation_or_preparation_is_preserved -v
+test_concurrent_edit_during_calculation_or_preparation_is_preserved (test_sddtask.EvidenceAtomicWriteTests.test_concurrent_edit_during_calculation_or_preparation_is_preserved) ... 
+  test_concurrent_edit_during_calculation_or_preparation_is_preserved (test_sddtask.EvidenceAtomicWriteTests.test_concurrent_edit_during_calculation_or_preparation_is_preserved) (stage='calculation') ... FAIL
+  test_concurrent_edit_during_calculation_or_preparation_is_preserved (test_sddtask.EvidenceAtomicWriteTests.test_concurrent_edit_during_calculation_or_preparation_is_preserved) (stage='preparation') ... FAIL
+
+======================================================================
+FAIL: test_concurrent_edit_during_calculation_or_preparation_is_preserved (test_sddtask.EvidenceAtomicWriteTests.test_concurrent_edit_during_calculation_or_preparation_is_preserved) (stage='calculation')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-sem-comparacao/sdd/tools/tests/test_sddtask.py", line 487, in test_concurrent_edit_during_calculation_or_preparation_is_preserved
+    with self.assertRaisesRegex(sddtask.WriteConflictError, "bytes alterados"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: WriteConflictError not raised
+
+======================================================================
+FAIL: test_concurrent_edit_during_calculation_or_preparation_is_preserved (test_sddtask.EvidenceAtomicWriteTests.test_concurrent_edit_during_calculation_or_preparation_is_preserved) (stage='preparation')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-sem-comparacao/sdd/tools/tests/test_sddtask.py", line 487, in test_concurrent_edit_during_calculation_or_preparation_is_preserved
+    with self.assertRaisesRegex(sddtask.WriteConflictError, "bytes alterados"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: WriteConflictError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=2)
+EXIT OBSERVADO: 1; ESPERADO: 1
+
+CENÁRIO: C2-indices-antigos
+COMANDO: /usr/bin/python3 -B -m unittest test_sddtask.EvidenceAtomicWriteTests.test_snapshot_reparses_indices_and_criteria_instead_of_using_old_task -v
+test_snapshot_reparses_indices_and_criteria_instead_of_using_old_task (test_sddtask.EvidenceAtomicWriteTests.test_snapshot_reparses_indices_and_criteria_instead_of_using_old_task) ... FAIL
+
+======================================================================
+FAIL: test_snapshot_reparses_indices_and_criteria_instead_of_using_old_task (test_sddtask.EvidenceAtomicWriteTests.test_snapshot_reparses_indices_and_criteria_instead_of_using_old_task)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-f2-r4-mutacoes-9h6r7c39/C2-indices-antigos/sdd/tools/tests/test_sddtask.py", line 457, in test_snapshot_reparses_indices_and_criteria_instead_of_using_old_task
+    self.assertEqual(sddtask.write_hashes(task, self.root), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+EXIT OBSERVADO: 1; ESPERADO: 1
+
+4 mutantes rejeitados por asserções; controle passou; fontes do checkout preservadas.

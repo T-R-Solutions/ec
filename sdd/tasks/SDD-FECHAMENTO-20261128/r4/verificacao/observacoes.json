@@ -1,0 +1,378 @@
+[
+  {
+    "ac": "AC-01",
+    "metodo": "probes.py verdicts: 10 partições pela entrada de declaração, releitura dos aceitos; suite test_closure.VerdictTests",
+    "material": [
+      "sdd/tools/closure.py",
+      "sdd/tools/sddtask.py",
+      "sdd/tools/validate.py",
+      "sdd/tools/visual_gate.py"
+    ],
+    "oraculo": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+      "sdd/tools/tests/test_closure.py",
+      "sdd/workflow.md"
+    ],
+    "configuracao": [],
+    "resultado": "APPROVED e NOT APPLICABLE com motivo declararam e releram com exit 0. Ausência de observação, NA sem motivo, UNVERIFIED, REJECTED, INCONCLUSIVE, pendência, input stale e layout sem prova deram exit 1, alvo AC indicado e bytes originais intactos.",
+    "estado": "APPROVED",
+    "saidas": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.json",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-closure.log"
+    ]
+  },
+  {
+    "ac": "AC-02",
+    "metodo": "suite test_closure.DiagnosticTests e UnreadableInputTests; releitura de tasks atuais com Popen interditado",
+    "material": [
+      "sdd/tools/closure.py",
+      "sdd/tools/sddtask.py",
+      "sdd/tools/validate.py"
+    ],
+    "oraculo": [
+      "sdd/tools/tests/test_closure.py",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/releitura.py",
+      "sdd/workflow.md"
+    ],
+    "configuracao": [],
+    "resultado": "47 testes closure exit 0. Diagnósticos separam estrutura/observação/veredito; input alterado em outra task fechada aparece como outra task INFO sem mudar exit da corrente. Na própria task stale impede fechamento.",
+    "estado": "APPROVED",
+    "saidas": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-closure.log",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/releitura-atual.json"
+    ]
+  },
+  {
+    "ac": "AC-03",
+    "metodo": "suite PersistenceTests e RecheckExceptionTests; probes hashes com fsync/replace e interrupção injetados",
+    "material": [
+      "sdd/tools/sddtask.py",
+      "sdd/tools/closure.py"
+    ],
+    "oraculo": [
+      "sdd/tools/tests/test_closure.py",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+      "sdd/workflow.md"
+    ],
+    "configuracao": [],
+    "resultado": "Falha até a troca mantém bytes originais e estado; releitura reprovada com candidato intacto reverte. Check lê o persistido. Conflito ou reversão falha têm a exceção expressa no workflow (exit 1/2 e concluída pode permanecer), sem alegação de transação global.",
+    "estado": "APPROVED",
+    "saidas": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-closure.log",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.json"
+    ]
+  },
+  {
+    "ac": "AC-04",
+    "metodo": "suite LocalEndToEndTests.test_new_local_end_to_end e NewCommandTests",
+    "material": [
+      "sdd/tools/sddtask.py",
+      "sdd/tools/validate.py",
+      "sdd/templates/task.md"
+    ],
+    "oraculo": [
+      "sdd/tools/tests/test_closure.py",
+      "sdd/tools/tests/test_sddtask.py",
+      "sdd/workflow.md"
+    ],
+    "configuracao": [],
+    "resultado": "Local gerada tem somente seções 1,2,4,7,8,9 e não contém seção vazia NA de rota. Fluxo preenche, valida, escreve/confere hashes, declara e relê com exit 0. Suites closure47 e sddtask47 exit0.",
+    "estado": "APPROVED",
+    "saidas": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-closure.log",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-sddtask.log"
+    ]
+  },
+  {
+    "ac": "AC-05",
+    "metodo": "suite ElevateCommandTests, incluindo preservação de IDs/hashes/observações e recusa de fechada/Completa",
+    "material": [
+      "sdd/tools/sddtask.py",
+      "sdd/tools/validate.py",
+      "sdd/templates/task.md"
+    ],
+    "oraculo": [
+      "sdd/tools/tests/test_sddtask.py",
+      "sdd/workflow.md"
+    ],
+    "configuracao": [],
+    "resultado": "ACs, I-n, hashes e observações preservados; inserções de Completa validadas; conflito recusado sem sobrescrita e rota/estado inelegíveis recusados. Suite sddtask47 exit0.",
+    "estado": "APPROVED",
+    "saidas": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-sddtask.log"
+    ]
+  },
+  {
+    "ac": "AC-06",
+    "metodo": "evidencias.py chama evidence --check por cada task da entrada r4 e V.task_errors; suite test_validate",
+    "material": [
+      "sdd/tools/sddtask.py",
+      "sdd/tools/closure.py",
+      "sdd/tools/validate.py",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/evidencias-entrada.json"
+    ],
+    "oraculo": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/evidencias.py",
+      "sdd/tools/tests/test_validate.py",
+      "sdd/workflow.md"
+    ],
+    "configuracao": [],
+    "resultado": "13 registros comparados. Todas as avaliações estruturais por task sem erro; 44 testes validate exit0. Diferenças de evidence justificadas em parecer.md: sddtask/testes/project/local-artifacts mudaram. Na própria task a camada r4 ainda UNVERIFIED tem 18 hashes ausentes antes da integração, substituindo o diagnóstico stale r3; o escritor deve registrar as novas observações, gravar os novos hashes e conferir --require-all. Não foram renovados hashes históricos.",
+    "estado": "APPROVED",
+    "saidas": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/evidencias-pos.json",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-validate.log"
+    ]
+  },
+  {
+    "ac": "AC-07",
+    "metodo": "suite LocalLayoutTests, SignedLocalLayoutTests e test_visual_gate",
+    "material": [
+      "sdd/tools/closure.py",
+      "sdd/tools/validate.py",
+      "sdd/tools/visual_gate.py"
+    ],
+    "oraculo": [
+      "sdd/tools/tests/test_closure.py",
+      "sdd/tools/tests/test_visual_gate.py",
+      "sdd/workflow.md"
+    ],
+    "configuracao": [],
+    "resultado": "Local sem recibo/vínculo assinado, UNVERIFIED e NOT APPLICABLE visual rejeitam. Fixture Local com prova assinada válida declara/relê exit0; remoção do vínculo rejeita exit1. Closure47 e visual_gate10 exit0. Trata-se de teste do gate, sem nova superfície visual nesta revisão.",
+    "estado": "APPROVED",
+    "saidas": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-closure.log",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-visual-gate.log"
+    ]
+  },
+  {
+    "ac": "AC-08",
+    "metodo": "inspeção das seções Identificação/Rotas/etapas8–9/Evidência do workflow e docs; suite check_ox",
+    "material": [
+      "sdd/workflow.md",
+      "docs/development/local-artifacts.md"
+    ],
+    "oraculo": [
+      "tools/governance/tests/test_check_ox.py",
+      "tools/governance/scripts/check-ox.py"
+    ],
+    "configuracao": [],
+    "resultado": "Abrir, elevar, observar, declarar e retomar apontam ao workflow; local-artifacts descreve a escrita e remete à etapa8. Os 22 testes check_ox passaram; test_real_repository_passes executou check-ox.py real uma vez e confirmou exit0/PASS, cobrindo links/âncoras.",
+    "estado": "APPROVED",
+    "saidas": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-check-ox.log"
+    ]
+  },
+  {
+    "ac": "AC-09",
+    "metodo": "suite RecheckExceptionTests e PersistenceTests",
+    "material": [
+      "sdd/tools/closure.py",
+      "sdd/tools/sddtask.py"
+    ],
+    "oraculo": [
+      "sdd/tools/tests/test_closure.py",
+      "sdd/workflow.md"
+    ],
+    "configuracao": [],
+    "resultado": "OSError/decodificação/parser depois da troca revertem se o candidato ainda está no disco, exit1. Removido/ilegível/alterado é conflito sem recriação/sobrescrita, exit1. Reversão que falha sai2 com diagnóstico. Nenhum caso executado teve aceitação indevida; suite47 exit0.",
+    "estado": "APPROVED",
+    "saidas": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-closure.log"
+    ]
+  },
+  {
+    "ac": "AC-10",
+    "metodo": "probes.py governance fixture; releitura.py atual e extração integral git archive 8b5f0b5",
+    "material": [
+      "sdd/tools/closure.py",
+      "sdd/tools/sddtask.py"
+    ],
+    "oraculo": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/releitura.py",
+      "sdd/tools/tests/test_closure.py",
+      "sdd/workflow.md"
+    ],
+    "configuracao": [
+      "git archive 8b5f0b5 completo, sem remoção de sdd/tasks; Popen interditado somente durante T.main close; Python -B"
+    ],
+    "resultado": "Fixture: declaração sem governance recusada exit1 sem subprocesso; com governance exit0 e 1 execução de validate/check-ox/run-tests cada; releitura exit0 e zero subprocessos. GOV-CONTRATO, SKILLS-TRIAGEM e SDD-EVIDENCIA: exit0/0/0 no archive histórico; exit1/1/1 por drift atual; em ambas versões zero tentativas Popen. Declaração real r4 reservada à etapa9.",
+    "estado": "APPROVED",
+    "saidas": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.json",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/releitura-8b5f0b5.json",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/releitura-atual.json"
+    ]
+  },
+  {
+    "ac": "AC-11",
+    "metodo": "suite ModeTests e ElevateCommandTests; probes de hashes LF/CRLF × quatro modos",
+    "material": [
+      "sdd/tools/sddtask.py",
+      "sdd/tools/closure.py"
+    ],
+    "oraculo": [
+      "sdd/tools/tests/test_closure.py",
+      "sdd/tools/tests/test_sddtask.py",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+      "sdd/workflow.md"
+    ],
+    "configuracao": [],
+    "resultado": "Declaração, reversão e elevação preservam 0600/0640; testes também observaram modo no instante da troca. Hashes preservaram 0600/0640/0444/0755 com bytes exatos e LF/CRLF. Mutação que aplica modo só depois de replace foi rejeitada exit1 por dois subcasos.",
+    "estado": "APPROVED",
+    "saidas": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-closure.log",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-sddtask.log",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.json",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/mutacoes.json"
+    ]
+  },
+  {
+    "ac": "AC-12",
+    "metodo": "suite ReceiptTests; leitura do passo4 workflow; fluxo próprio de governance",
+    "material": [
+      "sdd/tools/closure.py",
+      "sdd/workflow.md"
+    ],
+    "oraculo": [
+      "sdd/tools/tests/test_closure.py",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py"
+    ],
+    "configuracao": [],
+    "resultado": "Recibo ausente, não zero, malformado ou presente só em bloco anterior rejeita; normal grava no último bloco e relê sem checks. Workflow explicita que recibo é texto e não prova execução. Não se afirma autenticação nem detecção de recibo manual com formato válido. Suite closure47 exit0.",
+    "estado": "APPROVED",
+    "saidas": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-closure.log",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.json"
+    ]
+  },
+  {
+    "ac": "AC-13",
+    "metodo": "confronto estático workflow etapa9 passos2–4 com código e casos de GovernanceOnce/Receipt/RecheckException/UnreadableInput",
+    "material": [
+      "sdd/workflow.md",
+      "sdd/tools/closure.py",
+      "sdd/tools/sddtask.py"
+    ],
+    "oraculo": [
+      "sdd/tools/tests/test_closure.py",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py"
+    ],
+    "configuracao": [],
+    "resultado": "Não identifiquei contradição nas afirmações examinadas: check não zero impede declarar, erros próprios bloqueiam, outras tasks são informativas na releitura; conflito não restaura sobre autor concorrente, reversão falha sai2 e pode manter concluída; passo4 não repete checks. Suite closure47 exit0 e probes governance passaram.",
+    "estado": "APPROVED",
+    "saidas": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-closure.log",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.json"
+    ]
+  },
+  {
+    "ac": "AC-14",
+    "metodo": "suite InterruptAndParserTests; mutação isolada do modo no instante de replace",
+    "material": [
+      "sdd/tools/closure.py",
+      "sdd/tools/sddtask.py"
+    ],
+    "oraculo": [
+      "sdd/tools/tests/test_closure.py",
+      "sdd/tools/tests/test_sddtask.py",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/mutacoes.py",
+      "sdd/workflow.md"
+    ],
+    "configuracao": [],
+    "resultado": "KeyboardInterrupt na releitura reverte antes de propagar; erro parser nos passos3/4 sai2 com erro inesperado sem traceback; modo tardio rejeitado por 2 falhas. Não houve ensaio novo de SIGINT real nem queda do host; contrato deste AC exige injeção.",
+    "estado": "APPROVED",
+    "saidas": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-closure.log",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/mutacoes.json"
+    ]
+  },
+  {
+    "ac": "AC-15",
+    "metodo": "suite UnreadableInputTests e test_evidence_diagnostics.UnreadableInputTests sob uid1000",
+    "material": [
+      "sdd/tools/closure.py",
+      "sdd/tools/sddtask.py",
+      "sdd/tools/validate.py"
+    ],
+    "oraculo": [
+      "sdd/tools/tests/test_closure.py",
+      "sdd/tools/tests/test_evidence_diagnostics.py",
+      "sdd/workflow.md"
+    ],
+    "configuracao": [],
+    "resultado": "Permissão000 em input de outra task fechada vira outra task INFO e não muda exit; input da própria task gera falha observação/AC/input e exit1 sem traceback. Falhas de leitura do registro alheio viram findings. Suites closure47/evidence26 exit0; processo uid1000.",
+    "estado": "APPROVED",
+    "saidas": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-closure.log",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-evidence.log"
+    ]
+  },
+  {
+    "ac": "AC-16",
+    "metodo": "teste nominativo do inventário e mutacoes.py em cópia descartável",
+    "material": [
+      "sdd/tools/tests/test_closure.py",
+      "sdd/tools/sddtask.py",
+      "sdd/templates/task.md"
+    ],
+    "oraculo": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/mutacoes.py",
+      "sdd/workflow.md"
+    ],
+    "configuracao": [],
+    "resultado": "Inventário literal com Counter passa. Trocar motivo por marcador desconhecido ou uma ocorrência <…> por <condição> conserva contagem e reprova por identidade/multiplicidade. Repor assertLessEqual(23) faz a contraprova falhar por ausência da rejeição. Original restaurado passa. C1 ACEITA com correção e regressão observadas.",
+    "estado": "APPROVED",
+    "saidas": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-closure.log",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/mutacoes.json"
+    ]
+  },
+  {
+    "ac": "AC-17",
+    "metodo": "probes.py hashes/CLI; suite EvidenceAtomicWriteTests; mutações isoladas direct-write/expected=None",
+    "material": [
+      "sdd/tools/sddtask.py"
+    ],
+    "oraculo": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/mutacoes.py",
+      "sdd/tools/tests/test_sddtask.py",
+      "docs/development/local-artifacts.md"
+    ],
+    "configuracao": [],
+    "resultado": "Só duas células elegíveis preenchidas; hash anterior e input não referenciado mantidos. LF/CRLF e modos600/640/444/755 preservados. Escrita curta/parcial/fsync/replace/KeyboardInterrupt preservam bytes/modo e removem temporário. Edição concorrente preservada; removido não recriado. CLI real sucesso0; CLI OSError2/conflito1 com stderr pertinente. Mutações de escrita direta (modo444) e precondição ausente (edição concorrente) rejeitadas; restauração passa. C2 ACEITA.",
+    "estado": "APPROVED",
+    "saidas": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.json",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-sddtask.log",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/mutacoes.json"
+    ]
+  },
+  {
+    "ac": "AC-18",
+    "metodo": "inspeção do parecer externo publicado, diff de project/local-artifacts, código/testes e observações r4",
+    "material": [
+      "sdd/tools/sddtask.py",
+      "sdd/tools/tests/test_closure.py",
+      "sdd/tools/tests/test_sddtask.py",
+      "docs/development/local-artifacts.md",
+      "sdd/project.md"
+    ],
+    "oraculo": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128.review.md",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/mutacoes.py",
+      "sdd/workflow.md"
+    ],
+    "configuracao": [],
+    "resultado": "Parecer externo r1 APROVADA COM RESSALVAS preservado; project distingue a versão8b5f0b5 e as correções locais da reauditoria pendente. C1/C2 corrigidos e contraprovas executadas; docs refletem snapshot/troca/limiteTOCTOU/exits. Novas observações têm material e oráculo. Aceite restrito à prova pré-declaração; evidence final e close real ainda são gate da etapa9 do orquestrador.",
+    "estado": "APPROVED",
+    "saidas": [
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.json",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/mutacoes.json",
+      "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/suite-check-ox.log"
+    ]
+  }
+]

@@ -1,0 +1,325 @@
+
+CASE opening AC-01
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmpopu6b8wa --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmpopu6b8wa --task FIX-20261124 --route Completa --title Repeticao EXIT 2
+registro ou base já existe: sdd/tasks/FIX-20261124 (não sobrescrito)
+APPROVED opening
+
+CASE orphan AC-01
+INJECT create EXIT 2 erro: falha injetada depois da base
+base preservada sem registro confirmado: sdd/tasks/FIX-20261124/base-r1.json; conferir antes de retomar
+
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmpyb7gt7l1 --task FIX-20261124 --route Completa --title Repeticao EXIT 2
+registro ou base já existe: sdd/tasks/FIX-20261124 (não sobrescrito)
+APPROVED orphan
+
+CASE omissions AC-02
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmp1etcbgvo --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmp1etcbgvo --task FIX-20261124 --declare EXIT 1
+estrutura   FAIL sdd/nova.md    mudança normativa omitida da seção 7 → retomada: reconciliar a mudança observada e registrar o caminho exato; declarar com --governance
+estrutura   FAIL governança     seção 7 altera sdd/nova.md → retomada: declarar com `close --task FIX-20261124 --declare --governance`
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 2 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmp3n1kv9oc --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmp3n1kv9oc --task FIX-20261124 --declare --governance EXIT 1
+estrutura   INFO validate.py    exit 0: /usr/bin/python3 -B /tmp/tmp3n1kv9oc/sdd/tools/validate.py --root /tmp/tmp3n1kv9oc
+estrutura   INFO check-ox.py    exit 0: /usr/bin/python3 -B /tmp/tmp3n1kv9oc/tools/governance/scripts/check-ox.py --root /tmp/tmp3n1kv9oc
+estrutura   INFO run-tests.py   exit 0: /usr/bin/python3 -B /tmp/tmp3n1kv9oc/tools/governance/scripts/run-tests.py
+estrutura   FAIL sdd/nova.md    mudança normativa omitida da seção 7 → retomada: reconciliar a mudança observada e registrar o caminho exato; declarar com --governance
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmpilrwrdsc --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmpilrwrdsc --task FIX-20261124 --declare EXIT 1
+estrutura   FAIL sdd/norma.md   mudança normativa omitida da seção 7 → retomada: reconciliar a mudança observada e registrar o caminho exato; declarar com --governance
+estrutura   FAIL governança     seção 7 altera sdd/norma.md → retomada: declarar com `close --task FIX-20261124 --declare --governance`
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 2 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmp95tgtzgs --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmp95tgtzgs --task FIX-20261124 --declare --governance EXIT 1
+estrutura   INFO validate.py    exit 0: /usr/bin/python3 -B /tmp/tmp95tgtzgs/sdd/tools/validate.py --root /tmp/tmp95tgtzgs
+estrutura   INFO check-ox.py    exit 0: /usr/bin/python3 -B /tmp/tmp95tgtzgs/tools/governance/scripts/check-ox.py --root /tmp/tmp95tgtzgs
+estrutura   INFO run-tests.py   exit 0: /usr/bin/python3 -B /tmp/tmp95tgtzgs/tools/governance/scripts/run-tests.py
+estrutura   FAIL sdd/norma.md   mudança normativa omitida da seção 7 → retomada: reconciliar a mudança observada e registrar o caminho exato; declarar com --governance
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmp4wqk4axt --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmp4wqk4axt --task FIX-20261124 --declare EXIT 1
+estrutura   FAIL sdd/norma.md   mudança normativa omitida da seção 7 → retomada: reconciliar a mudança observada e registrar o caminho exato; declarar com --governance
+estrutura   FAIL governança     seção 7 altera sdd/norma.md → retomada: declarar com `close --task FIX-20261124 --declare --governance`
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 2 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmpwca2xz4s --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmpwca2xz4s --task FIX-20261124 --declare --governance EXIT 1
+estrutura   INFO validate.py    exit 0: /usr/bin/python3 -B /tmp/tmpwca2xz4s/sdd/tools/validate.py --root /tmp/tmpwca2xz4s
+estrutura   INFO check-ox.py    exit 0: /usr/bin/python3 -B /tmp/tmpwca2xz4s/tools/governance/scripts/check-ox.py --root /tmp/tmpwca2xz4s
+estrutura   INFO run-tests.py   exit 0: /usr/bin/python3 -B /tmp/tmpwca2xz4s/tools/governance/scripts/run-tests.py
+estrutura   FAIL sdd/norma.md   mudança normativa omitida da seção 7 → retomada: reconciliar a mudança observada e registrar o caminho exato; declarar com --governance
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmp4e4h4vaa --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmp4e4h4vaa --task FIX-20261124 --declare EXIT 1
+estrutura   FAIL governança     seção 7 altera sdd/norma.md → retomada: declarar com `close --task FIX-20261124 --declare --governance`
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmp4e4h4vaa --task FIX-20261124 --declare --governance EXIT 0
+snapshot final preservado: sdd/tasks/FIX-20261124/final-r1-7cdc66c703174274a7c6921a75dea9b0.json (a gravação do registro confirma o vínculo)
+estrutura   INFO validate.py    exit 0: /usr/bin/python3 -B /tmp/tmp4e4h4vaa/sdd/tools/validate.py --root /tmp/tmp4e4h4vaa
+estrutura   INFO check-ox.py    exit 0: /usr/bin/python3 -B /tmp/tmp4e4h4vaa/tools/governance/scripts/check-ox.py --root /tmp/tmp4e4h4vaa
+estrutura   INFO run-tests.py   exit 0: /usr/bin/python3 -B /tmp/tmp4e4h4vaa/tools/governance/scripts/run-tests.py
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+APPROVED omissions
+
+CASE directory_declaration AC-02
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmp6b_8oykv --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmp6b_8oykv --task FIX-20261124 --declare --governance EXIT 0
+snapshot final preservado: sdd/tasks/FIX-20261124/final-r1-0d4074b1b96046138642e34944d46281.json (a gravação do registro confirma o vínculo)
+estrutura   INFO validate.py    exit 0: /usr/bin/python3 -B /tmp/tmp6b_8oykv/sdd/tools/validate.py --root /tmp/tmp6b_8oykv
+estrutura   INFO check-ox.py    exit 0: /usr/bin/python3 -B /tmp/tmp6b_8oykv/tools/governance/scripts/check-ox.py --root /tmp/tmp6b_8oykv
+estrutura   INFO run-tests.py   exit 0: /usr/bin/python3 -B /tmp/tmp6b_8oykv/tools/governance/scripts/run-tests.py
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmpxnyfn7xh --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmpxnyfn7xh --task FIX-20261124 --declare --governance EXIT 1
+estrutura   INFO validate.py    exit 0: /usr/bin/python3 -B /tmp/tmpxnyfn7xh/sdd/tools/validate.py --root /tmp/tmpxnyfn7xh
+estrutura   INFO check-ox.py    exit 0: /usr/bin/python3 -B /tmp/tmpxnyfn7xh/tools/governance/scripts/check-ox.py --root /tmp/tmpxnyfn7xh
+estrutura   INFO run-tests.py   exit 0: /usr/bin/python3 -B /tmp/tmpxnyfn7xh/tools/governance/scripts/run-tests.py
+estrutura   FAIL sdd/norma.md.extra mudança normativa omitida da seção 7 → retomada: reconciliar a mudança observada e registrar o caminho exato; declarar com --governance
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+APPROVED directory_declaration
+
+CASE preexisting141 AC-03
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmpjdzhdo0d --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmpjdzhdo0d --task FIX-20261124 --declare --governance EXIT 0
+snapshot final preservado: sdd/tasks/FIX-20261124/final-r1-0a7337a9b787409fa9bf86eab5d0947e.json (a gravação do registro confirma o vínculo)
+estrutura   INFO validate.py    exit 0: /usr/bin/python3 -B /tmp/tmpjdzhdo0d/sdd/tools/validate.py --root /tmp/tmpjdzhdo0d
+estrutura   INFO check-ox.py    exit 0: /usr/bin/python3 -B /tmp/tmpjdzhdo0d/tools/governance/scripts/check-ox.py --root /tmp/tmpjdzhdo0d
+estrutura   INFO run-tests.py   exit 0: /usr/bin/python3 -B /tmp/tmpjdzhdo0d/tools/governance/scripts/run-tests.py
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+APPROVED preexisting141
+
+CASE concurrent_check AC-03
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmpcwd3yfxz --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmpcwd3yfxz --task FIX-20261124 --declare --governance EXIT 1
+estrutura   INFO validate.py    exit 0: /usr/bin/python3 -B /tmp/tmpcwd3yfxz/sdd/tools/validate.py --root /tmp/tmpcwd3yfxz
+estrutura   INFO check-ox.py    exit 0: /usr/bin/python3 -B /tmp/tmpcwd3yfxz/tools/governance/scripts/check-ox.py --root /tmp/tmpcwd3yfxz
+estrutura   INFO run-tests.py   exit 0: /usr/bin/python3 -B /tmp/tmpcwd3yfxz/tools/governance/scripts/run-tests.py
+estrutura   FAIL inventário     árvore normativa mudou durante os checks; nada escrito → retomada: reconciliar a mudança concorrente e repetir a declaração
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+APPROVED concurrent_check
+
+CASE invalid_manifests AC-04
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmp2h4sn1ul --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmp2h4sn1ul --task FIX-20261124 --declare EXIT 1
+estrutura   FAIL registro       inventário: r1 Base: digest divergente do manifesto sdd/tasks/FIX-20261124/base-r1.json → retomada: corrigir o cabeçalho ou as seções do registro
+estrutura   FAIL inventário     digest divergente do manifesto sdd/tasks/FIX-20261124/base-r1.json → retomada: restaurar a base registrada ou iniciar revisão antes de editar; não recapturar para absorver alterações
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 2 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmp2u2e81d0 --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmp2u2e81d0 --task FIX-20261124 --declare EXIT 1
+estrutura   FAIL registro       inventário: r1 Base: versão, task ou revisão do inventário incompatível → retomada: corrigir o cabeçalho ou as seções do registro
+estrutura   FAIL inventário     versão, task ou revisão do inventário incompatível → retomada: restaurar a base registrada ou iniciar revisão antes de editar; não recapturar para absorver alterações
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 2 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmp45jmf24q --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmp45jmf24q --task FIX-20261124 --declare EXIT 1
+estrutura   FAIL registro       inventário: r1 Base: entrada inválida no inventário: 'sdd/../../outside' → retomada: corrigir o cabeçalho ou as seções do registro
+estrutura   FAIL inventário     entrada inválida no inventário: 'sdd/../../outside' → retomada: restaurar a base registrada ou iniciar revisão antes de editar; não recapturar para absorver alterações
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 2 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmpibi_u8lt --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmpibi_u8lt --task FIX-20261124 --declare EXIT 1
+estrutura   FAIL registro       inventário: r1 Base: chave JSON repetida: version → retomada: corrigir o cabeçalho ou as seções do registro
+estrutura   FAIL inventário     chave JSON repetida: version → retomada: restaurar a base registrada ou iniciar revisão antes de editar; não recapturar para absorver alterações
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 2 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmpjyty6j1b --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmpjyty6j1b --task FIX-20261124 --declare EXIT 1
+estrutura   FAIL registro       inventário: r1 Base: [Errno 40] Too many levels of symbolic links: 'base-r1.json' → retomada: corrigir o cabeçalho ou as seções do registro
+estrutura   FAIL inventário     [Errno 40] Too many levels of symbolic links: 'base-r1.json' → retomada: restaurar a base registrada ou iniciar revisão antes de editar; não recapturar para absorver alterações
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 2 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmp5u3lh4u9 --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmp5u3lh4u9 --task FIX-20261124 --declare EXIT 1
+estrutura   FAIL registro       inventário: r1 Base: manifesto não é arquivo regular → retomada: corrigir o cabeçalho ou as seções do registro
+estrutura   FAIL inventário     manifesto não é arquivo regular → retomada: restaurar a base registrada ou iniciar revisão antes de editar; não recapturar para absorver alterações
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 2 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+APPROVED invalid_manifests
+
+CASE races AC-04
+INJECT scan fifo REJECTED InventoryError arquivo mudou durante leitura: sdd/guard
+INJECT scan directory_symlink REJECTED NotADirectoryError [Errno 20] Not a directory: 'guard'
+INJECT entre scans REJECTED
+APPROVED races
+
+CASE legacy_revision AC-05
+LEGACY 10 identidades originais e alteradas verificadas
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmpeil2isa9 --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py begin-revision --root /tmp/tmpeil2isa9 --task FIX-20261124 --reason base nao pode absorver trabalho aberto EXIT 2
+erro: revisão ativa ainda não fechada; conservar a base atual e continuar nela
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py begin-revision --root /tmp/tmpeil2isa9 --task FIX-20261124 --reason contraprova nova revisao EXIT 0
+revisão r2 aberta: sdd/tasks/FIX-20261124.md
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmpeil2isa9 --task FIX-20261124 --declare EXIT 1
+estrutura   FAIL inventário     base normativa ausente ou repetida em r3; iniciar revisão antes de editar → retomada: restaurar a base registrada ou iniciar revisão antes de editar; não recapturar para absorver alterações
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: incompleta → exit 1
+APPROVED legacy_revision
+
+CASE legacy_prose_migration AC-05
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py begin-revision --root /tmp/tmpxzkgv5hh --task REVISOR-VISUAL-20261127 --reason migrar fechamento legado em prosa EXIT 0
+revisão r4 aberta: sdd/tasks/REVISOR-VISUAL-20261127.md
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py begin-revision --root /tmp/tmpdrafprkz --task REVISOR-VISUAL-20261127 --reason migrar fechamento legado em prosa EXIT 2
+erro: revisão ativa ainda não fechada; conservar a base atual e continuar nela
+APPROVED legacy_prose_migration
+
+CASE revision_omission AC-05
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmp_3rzvg1j --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmp_3rzvg1j --task FIX-20261124 --declare --governance EXIT 0
+snapshot final preservado: sdd/tasks/FIX-20261124/final-r1-d0ffb46a6a844467bcfd76c45cb5d10f.json (a gravação do registro confirma o vínculo)
+estrutura   INFO validate.py    exit 0: /usr/bin/python3 -B /tmp/tmp_3rzvg1j/sdd/tools/validate.py --root /tmp/tmp_3rzvg1j
+estrutura   INFO check-ox.py    exit 0: /usr/bin/python3 -B /tmp/tmp_3rzvg1j/tools/governance/scripts/check-ox.py --root /tmp/tmp_3rzvg1j
+estrutura   INFO run-tests.py   exit 0: /usr/bin/python3 -B /tmp/tmp_3rzvg1j/tools/governance/scripts/run-tests.py
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py begin-revision --root /tmp/tmp_3rzvg1j --task FIX-20261124 --reason intervalo r2 EXIT 0
+revisão r2 aberta: sdd/tasks/FIX-20261124.md
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmp_3rzvg1j --task FIX-20261124 --declare --governance EXIT 1
+estrutura   INFO validate.py    exit 0: /usr/bin/python3 -B /tmp/tmp_3rzvg1j/sdd/tools/validate.py --root /tmp/tmp_3rzvg1j
+estrutura   INFO check-ox.py    exit 0: /usr/bin/python3 -B /tmp/tmp_3rzvg1j/tools/governance/scripts/check-ox.py --root /tmp/tmp_3rzvg1j
+estrutura   INFO run-tests.py   exit 0: /usr/bin/python3 -B /tmp/tmp_3rzvg1j/tools/governance/scripts/run-tests.py
+estrutura   FAIL sdd/norma.md   mudança normativa omitida da seção 7 → retomada: reconciliar a mudança observada e registrar o caminho exato; declarar com --governance
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 1
+APPROVED revision_omission
+
+CASE final_snapshot AC-06
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmpg6m7xeot --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmpg6m7xeot --task FIX-20261124 --declare --governance EXIT 0
+snapshot final preservado: sdd/tasks/FIX-20261124/final-r1-4fc09fd08951484abdf659152fe1ffa3.json (a gravação do registro confirma o vínculo)
+estrutura   INFO validate.py    exit 0: /usr/bin/python3 -B /tmp/tmpg6m7xeot/sdd/tools/validate.py --root /tmp/tmpg6m7xeot
+estrutura   INFO check-ox.py    exit 0: /usr/bin/python3 -B /tmp/tmpg6m7xeot/tools/governance/scripts/check-ox.py --root /tmp/tmpg6m7xeot
+estrutura   INFO run-tests.py   exit 0: /usr/bin/python3 -B /tmp/tmpg6m7xeot/tools/governance/scripts/run-tests.py
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmpg6m7xeot --task FIX-20261124 EXIT 0
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmpg6m7xeot --task FIX-20261124 EXIT 1
+observação  FAIL sdd/norma.md   norma alterada após o fechamento → retomada: reobservar a task em nova revisão antes de reutilizar o aceite
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261124: estrutura 0 falha(s); observação 1; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 1
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmpg6m7xeot --task FIX-20261124 EXIT 0
+observação  INFO sdd/alheio.md  norma de outro intervalo alterada após o fechamento → retomada: conferir os ACs dependentes na task responsável
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmpg6m7xeot --task FIX-20261124 EXIT 1
+observação  INFO sdd/alheio.md  norma de outro intervalo alterada após o fechamento → retomada: conferir os ACs dependentes na task responsável
+observação  FAIL AC-01→I-01     input I-01 stale (alterado após o fechamento (bytes divergentes)) → retomada: reobservar o AC numa nova `## Revisão rN — <data>`, com novos I-n; as linhas antigas ficam como estão (Evidência e retomada)
+observação  FAIL AC-02→I-01     input I-01 stale (alterado após o fechamento (bytes divergentes)) → retomada: reobservar o AC numa nova `## Revisão rN — <data>`, com novos I-n; as linhas antigas ficam como estão (Evidência e retomada)
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261124: estrutura 0 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 1
+APPROVED final_snapshot
+
+CASE raw_exit AC-07
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmpeql_m5y8 --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmpeql_m5y8 --task FIX-20261124 --declare --governance EXIT 1
+estrutura   INFO validate.py    exit 7: /usr/bin/python3 -B /tmp/tmpeql_m5y8/sdd/tools/validate.py --root /tmp/tmpeql_m5y8
+estrutura   INFO validate.py    sdd/tasks/OUTRA-20261130.md: etapa em andamento → retomada: diagnóstico de OUTRA-20261130; `close --task OUTRA-20261130` julga o registro
+estrutura   FAIL validate.py    exit 7: só linhas de registros de task (INFO acima) → retomada: corrigir cada registro indicado (`close --task <ID>` de cada um) e repetir `close --declare --governance`
+estrutura   INFO check-ox.py    exit 9: /usr/bin/python3 -B /tmp/tmpeql_m5y8/tools/governance/scripts/check-ox.py --root /tmp/tmpeql_m5y8
+estrutura   INFO check-ox.py    SDD: sdd/tasks/OUTRA-20261130.md: etapa em andamento → retomada: diagnóstico de OUTRA-20261130; `close --task OUTRA-20261130` julga o registro
+estrutura   FAIL check-ox.py    exit 9: só linhas de registros de task (INFO acima) → retomada: corrigir cada registro indicado (`close --task <ID>` de cada um) e repetir `close --declare --governance`
+estrutura   INFO run-tests.py   exit 11: /usr/bin/python3 -B /tmp/tmpeql_m5y8/tools/governance/scripts/run-tests.py
+estrutura   FAIL run-tests.py   exit 11: Falha: contraprova raw → retomada: corrigir os testes indicados e repetir `close --declare --governance`
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 3 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+APPROVED raw_exit
+
+CASE oracle_sensitivity AC-07
+CMD /usr/bin/python3 -B /tmp/tmp0zur7dlk/sdd/tools/sddtask.py new --root /tmp/tmpqb4diqol --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /tmp/tmp0zur7dlk/sdd/tools/sddtask.py close --root /tmp/tmpqb4diqol --task FIX-20261124 --declare --governance EXIT 0
+snapshot final preservado: sdd/tasks/FIX-20261124/final-r1-4e207f81a32d4a05bd94b70f71a7f7ba.json (a gravação do registro confirma o vínculo)
+estrutura   INFO validate.py    exit 0: /usr/bin/python3 -B /tmp/tmpqb4diqol/sdd/tools/validate.py --root /tmp/tmpqb4diqol
+estrutura   INFO validate.py    sdd/tasks/OUTRA-20261130.md: etapa em andamento → retomada: diagnóstico de OUTRA-20261130; `close --task OUTRA-20261130` julga o registro
+estrutura   INFO check-ox.py    exit 0: /usr/bin/python3 -B /tmp/tmpqb4diqol/tools/governance/scripts/check-ox.py --root /tmp/tmpqb4diqol
+estrutura   INFO check-ox.py    SDD: sdd/tasks/OUTRA-20261130.md: etapa em andamento → retomada: diagnóstico de OUTRA-20261130; `close --task OUTRA-20261130` julga o registro
+estrutura   INFO run-tests.py   exit 0: /usr/bin/python3 -B /tmp/tmpqb4diqol/tools/governance/scripts/run-tests.py
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+CONTROLE NEGATIVO detectado: mascarar os exits faria a declaracao passar e o oraculo falhou
+APPROVED oracle_sensitivity
+
+RESULTS [["opening", "AC-01", "APPROVED"], ["orphan", "AC-01", "APPROVED"], ["omissions", "AC-02", "APPROVED"], ["directory_declaration", "AC-02", "APPROVED"], ["preexisting141", "AC-03", "APPROVED"], ["concurrent_check", "AC-03", "APPROVED"], ["invalid_manifests", "AC-04", "APPROVED"], ["races", "AC-04", "APPROVED"], ["legacy_revision", "AC-05", "APPROVED"], ["legacy_prose_migration", "AC-05", "APPROVED"], ["revision_omission", "AC-05", "APPROVED"], ["final_snapshot", "AC-06", "APPROVED"], ["raw_exit", "AC-07", "APPROVED"], ["oracle_sensitivity", "AC-07", "APPROVED"]]

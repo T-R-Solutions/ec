@@ -1,0 +1,25 @@
+
+CASE legacy_revision AC-05
+LEGACY 10 identidades originais e alteradas verificadas
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py new --root /tmp/tmp5nv5_2gs --task FIX-20261124 --route Completa --title Contraprova independente EXIT 0
+criado: sdd/tasks/FIX-20261124.md (rota Completa)
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py begin-revision --root /tmp/tmp5nv5_2gs --task FIX-20261124 --reason base nao pode absorver trabalho aberto EXIT 2
+erro: revisão ativa ainda não fechada; conservar a base atual e continuar nela
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py begin-revision --root /tmp/tmp5nv5_2gs --task FIX-20261124 --reason contraprova nova revisao EXIT 0
+revisão r2 aberta: sdd/tasks/FIX-20261124.md
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py close --root /tmp/tmp5nv5_2gs --task FIX-20261124 --declare EXIT 1
+estrutura   FAIL inventário     base normativa ausente ou repetida em r3; iniciar revisão antes de editar → retomada: restaurar a base registrada ou iniciar revisão antes de editar; não recapturar para absorver alterações
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261124: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: incompleta → exit 1
+APPROVED legacy_revision
+
+CASE legacy_prose_migration AC-05
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py begin-revision --root /tmp/tmpuhy3thc_ --task REVISOR-VISUAL-20261127 --reason migrar fechamento legado em prosa EXIT 0
+revisão r4 aberta: sdd/tasks/REVISOR-VISUAL-20261127.md
+CMD /usr/bin/python3 -B /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py begin-revision --root /tmp/tmpj9d26m89 --task REVISOR-VISUAL-20261127 --reason migrar fechamento legado em prosa EXIT 2
+erro: revisão ativa ainda não fechada; conservar a base atual e continuar nela
+APPROVED legacy_prose_migration
+
+RESULTS [["legacy_revision", "AC-05", "APPROVED"], ["legacy_prose_migration", "AC-05", "APPROVED"]]
