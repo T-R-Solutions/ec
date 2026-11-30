@@ -1,0 +1,71 @@
+"""Verificações offline para a retomada visual; não escreve no checkout."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+root = Path.cwd()
+out = Path(sys.argv[1])
+out.mkdir(parents=True, exist_ok=True)
+task_dir = root / "sdd/tasks/REVISOR-VISUAL-20261127"
+env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+env["PYTHONPATH"] = "tools/governance/tests:sdd/tools/tests:sdd/tools"
+summary = {}
+errors = []
+
+
+def run(label, args, expected=0):
+    command = [sys.executable, "-B", *args]
+    result = subprocess.run(command, cwd=root, env=env, capture_output=True, text=True)
+    log = f"$ {' '.join(command)}\nexit={result.returncode}\n{result.stdout}{result.stderr}"
+    (out / f"{label}.log").write_text(log, encoding="utf-8")
+    summary[label] = {"exit": result.returncode, "expected": expected}
+    if result.returncode != expected:
+        errors.append(label)
+    return log
+
+
+run("gate", ["-m", "unittest", "-v", "test_visual_gate"])
+run("support", ["-m", "unittest", "-v", "test_visual_qualification", "test_visual_intake"])
+for task in ("ADOCAO-SDD-20261126", "SKILLS-CATALOGO-20261127"):
+    run(f"{task}-estrutura", ["sdd/tools/validate.py", "--root", ".", "--task", task])
+    log = run(f"{task}-evidencia", ["sdd/tools/sddtask.py", "evidence", "--task", task, "--check"], 1)
+    # A baseline legada já tinha drift. Nesta retomada, não pode surgir falha de layout.
+    if "impacto de layout ausente" in log.lower() or "ac visual" in log.lower():
+        errors.append(f"{task}-layout")
+
+run("estrutura", ["sdd/tools/validate.py", "--root", "."])
+run("links", ["tools/governance/scripts/check-ox.py"])
+if len(sys.argv) > 2:
+    arg = sys.argv[2]
+    if arg == "--governanca":
+        log = run("governanca", ["tools/governance/scripts/run-tests.py"])
+    else:
+        source = Path(arg)
+        log = source.read_text(encoding="utf-8")
+        passed = re.search(r"^Resultado: .*falhas=0, erros=0, pulados=\d+; exit=0$", log, re.M)
+        summary["governanca"] = {"exit": 0 if passed else 1, "expected": 0, "log_origem": str(source)}
+        (out / "governanca.log").write_bytes(source.read_bytes())
+        if not passed:
+            errors.append("runner compartilhado sem resultado zero")
+    count = re.search(r"Ran (\d+) tests?", log)
+    skips = re.findall(r"^Pulado: (.*)", log, re.M)
+    if count is None or int(count[1]) < 341:
+        errors.append("contagem de testes menor que a referência r3")
+    summary["governanca"]["selecionados"] = int(count[1]) if count else None
+    summary["governanca"]["pulados"] = skips
+
+baseline = (task_dir / "secao-antes.md.txt").read_bytes()
+rename = json.loads((task_dir / "r2-rename.json").read_text(encoding="utf-8"))
+sha = hashlib.sha256(baseline).hexdigest()
+assert sha in json.dumps(rename, ensure_ascii=False)
+assert not (task_dir / "secao-antes.md").exists()
+summary["renomeacao"] = {"sha256": sha, "arquivo_anterior": "ausente"}
+summary["erros"] = errors
+(out / "resultados.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
+                                   encoding="utf-8")
+print(json.dumps(summary, ensure_ascii=False))
+raise SystemExit(bool(errors))

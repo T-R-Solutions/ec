@@ -1,0 +1,29 @@
+"""Confere o delta posterior a r4 pelo fechamento do catálogo e a correção do gate."""
+from pathlib import Path
+import json
+import sys
+root = Path.cwd()
+sys.path.insert(0, str(root / "sdd/tools"))
+import governance_inventory as G
+visual = "REVISOR-VISUAL-20261127"
+catalog = "SDD-CATALOGO-20261130"
+tasks = root / "sdd/tasks"
+visual_raw = (tasks / f"{visual}.md").read_text(encoding="utf-8")
+catalog_raw = (tasks / f"{catalog}.md").read_text(encoding="utf-8")
+assert "- Estado: concluída\n" in catalog_raw
+visual_rev, visual_base, _ = G.current(root, visual, visual_raw)
+catalog_rev, catalog_base, catalog_final = G.current(root, catalog, catalog_raw)
+assert (visual_rev, catalog_rev) == ("r4", "r1") and catalog_final is not None
+assert visual_base["entries"] == catalog_base["entries"]
+live = G.capture(root, catalog, "r1")
+assert live["entries"] == catalog_final["entries"]
+delta = G.delta(visual_base, live)
+assert delta == G.delta(catalog_base, catalog_final) == [
+    ".codex/skills/commit-governance/SKILL.md",
+    "sdd/tools/tests/test_governance_inventory.py",
+    "tools/governance/scripts/skills-view.py",
+]
+print(json.dumps({"base_visual": "r4", "intervalo_reconciliado": catalog,
+                  "correcao_de_fixture": "SDD-ESCOPO-20261130 r2",
+                  "base_igual_na_abertura": True, "catalogo_final_igual_a_arvore_atual": True,
+                  "delta_normativo": delta}, ensure_ascii=False, indent=2))

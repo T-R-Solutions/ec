@@ -2,10 +2,10 @@
 
 - Data de abertura: 2026-11-28
 - Rota: Completa — altera evidência e gates de aceite; perfil alta
-- Revisão atual: r3
+- Revisão atual: r5
 - Spec(s): NOT APPLICABLE — processo operacional de governança, sem capacidade de produto; ADR-004 e workflow são autoridades.
 - Impacto de layout: não — altera governança e fixtures de qualificação, sem alterar superfícies do produto.
-- Estado: bloqueada — r3 técnica verificada; 25 ACs APPROVED e AC-06 UNVERIFIED por ausência de qualificação real
+- Estado: bloqueada — AC-06 aguarda qualificação e sessão real
 
 ## 1. Prompt
 
@@ -784,3 +784,125 @@ Verificação independente executou 33 testes focados, 10 gate e runner com 341 
 Os inventários capturaram 2980→2981 caminhos e oito diferenças permitidas. Depois da captura foram acrescentados exclusivamente os artefatos `r3-*` deste diretório, sua cópia de inventário final, esta integração do registro e os logs finais. Nenhuma mudança concorrente fora do escopo foi encontrada. Os77 inputs históricos e 23 textos anteriores de AC preservam bytes, além das 37 observações anteriores, conforme conferência independente.
 
 A sequência canônica do escritor foi repetida após esta integração com exits 0/0; `r3-final-checks.json` preserva comandos e exits do fechamento. Nenhum hash histórico foi renovado. Retomada requer autorização explícita para E0 real e chave dedicada provisionada pelo mantenedor, construção/ensaio/revisão do kit e instalação protegida antes de AC-06. Planejador, implementador e verificador encerraram suas tarefas.
+
+## Revisão r4 — 2026-11-30
+
+Motivo: Reobservar critérios técnicos afetados sem alterar o gate visual ou a aplicação.
+
+- Base de governança: `sdd/tasks/REVISOR-VISUAL-20261127/base-r4.json` | SHA-256: `cfd55bf7eca00d344781071f07ee8bc1635084711f4cd8e6461de209839dd8a1`
+
+### 7. Execução
+
+Retomada exclusivamente documental e de verificação. Sem alterações no frontend, na
+composição renderizada ou no código do mecanismo visual. O usuário autorizou retomar sem
+aguardar o parecer de F2; a auditoria externa permanece pendente.
+
+| Item | Arquivos alterados | Teste executado | Exit | Observação |
+|---|---|---|---|---|
+| T-07 | registro e logs desta revisão | gate visual com fixtures, contraprova dos validadores antigos e leitura dos dois registros legados | 0 nos testes e na estrutura | a evidência legada continua a indicar drift, sem nova falha de declaração de layout |
+| T-11 | registro e logs desta revisão | validate; check-ox; runner de governança | 0/0/0 | 492 selecionados, 1 pulado(s), sem falhas ou erros; skips descritos no log |
+| T-10 | registro e logs desta revisão | inspeção dos caminhos protegidos | 0 na inspeção | autoridade e adaptador ausentes; AC-06 UNVERIFIED |
+
+O primeiro check de evidência da r4 identificou AC-26 ainda dependente de I-84.
+A nova observação vincula o estado do projeto à seção pertinente e conserva os replays da r3.
+
+### 8. Validação
+
+Observação independente preliminar por `/root/visual_frescor` na árvore de entrada.
+A coordenação repetiu os testes afetados na árvore da retomada. Os estados abaixo
+descrevem evidência técnica e fixtures. Nenhuma delas é um parecer visual ou o recibo E8.
+
+| Input | Caminho ou saída | Papel | SHA-256 |
+|---|---|---|---|
+| I-106 | `sdd/workflow.md` | material | `fe1ab72093952b2684531002c8469a0411358f8442152ad7354880b6451c6d83` |
+| I-107 | derivado `secao:Papel revisor visual` de I-106 | material | `d3f5d9f6a2940c5e77550cdfb9c25f790c185e3deaf6e307ac89675005f442d1` |
+| I-108 | derivado `secao:Triagem` de I-106 | material | `194798c397313a0c97c1f90b2bad02eeab5133293f914845b8f7f2c43793687c` |
+| I-109 | derivado `secao:8. Validar` de I-106 | material | `44b3f93e91fc34865542054ea14c142829faff6fa832756d7aa52c2b898166d0` |
+| I-110 | derivado `secao:Evidência e retomada` de I-106 | material | `6cec4127df5c28ccb54780855ce3a4a0df297a07ef62ad2c7b0693ee8fdb871b` |
+| I-111 | `sdd/project.md` | material | `76a31e8f28ea948c827e249fd73aec8921c159f72d5ae5efc1bdf675fa9bdfaa` |
+| I-112 | derivado `secao:Stack e organização` de I-111 | material | `d48d63a970c0101727a09fb5fa1753cb9390ae9bbba1823ef5e750968eeb990a` |
+| I-113 | `sdd/tools/validate.py` | material | `3befb79fc4fd1d2379548ea6467dbbfab9a9cc6e7a3bf5f1036e682e0b5c082d` |
+| I-114 | `sdd/tools/sddtask.py` | material | `7c67cf6852d593379b4a5de9c581c08d07212321f7bd2c28e1200313ad5a5677` |
+| I-115 | `tools/governance/scripts/run-tests.py` | oráculo | `614ff9470c1fe02ee23147cc287c113b5344bc27376f17c2b387687f711789c4` |
+| I-116 | `sdd/tasks/REVISOR-VISUAL-20261127/r4/gate.log` | oráculo | `85a4110bbeda753b6758f5dfef66df592680afa7beb8a5170bde418e7831b844` |
+| I-117 | `sdd/tasks/REVISOR-VISUAL-20261127/r4/resultados.json` | oráculo | `6c64c5b05a4e7b86eba620bf34e6dabe4db88c6d2518ee8cfc41d7bf328b4a4f` |
+| I-118 | `sdd/tasks/REVISOR-VISUAL-20261127/r4/governanca.log` | oráculo | `7a0963173101d5cb8bbf19308b893bec49654d67301af3bd0c53d4c30a55658d` |
+| I-119 | `sdd/tasks/REVISOR-VISUAL-20261127/r4/preflight.json` | oráculo | `4022e3a7af084e803e34dc0d8f6c2b2aae6a21dfc50b69836532db0f4e6c86ab` |
+| I-120 | `sdd/tasks/REVISOR-VISUAL-20261127/r4/historico.json` | oráculo | `52e435082f92d332042a48172062c8ee5f85db0bea44d6bd4a59f762c7e7d62c` |
+| I-121 | `sdd/tasks/REVISOR-VISUAL-20261127/r4/support.log` | oráculo | `122610f4df45ed90d9839a58912613dd1861deccea764abfb57807ac8b0e7435` |
+| I-122 | `sdd/templates/task.md` | material | `d6439af7180b18a95cb31133c20255cd4868290a8dddb5ef75cc90bbb0a9503b` |
+
+| AC | Critério (SHA-256) | Método executado | Inputs | Resultado observado | Estado |
+|---|---|---|---|---|---|
+| AC-02 | `24d8ee08c8698c1e088f0670689f1fd7cfcbcea0368294c4d407c55573447071` | confrontar o mapa de destinos e a baseline com o papel, triagem, etapa 8 e referência da skill | I-33, I-36, I-38, I-107, I-108, I-109; sem oráculo separado: a baseline e o mapa são o confronto | requisitos e método continuam em seus destinos, com os 15 segmentos identificados | APPROVED |
+| AC-04 | `8353de3e95a1c3d864483b1e1b46bc12389e296cc2887ee1d769d72792f81707` | comparar limiar e estados com baseline e rubrica | I-33, I-38, I-107; sem oráculo separado: confronto textual | Média, Alta e Crítica e violação obrigatória continuam a rejeitar; as quatro definições visuais mantêm o efeito | APPROVED |
+| AC-06 | `b7a6c974fb1d40ac170d9d03cdb95d65f362830844238aba392c810e1bf5c73a` | conferir presença dos caminhos protegidos sem abrir credenciais | I-82, I-119 | nenhuma sessão ou recibo real; instalação e E0 pendentes | UNVERIFIED |
+| AC-08 | `331aa2974e18c2b6aaaab5dd2e7443bc043daa1a1dd13d8b4ad00fc524d4aa35` | testar os dois CLIs com os 12 cenários e conferir os registros legados | I-113, I-114, I-44, I-116, I-117 | fixture íntegra aceita e contraprovas rejeitadas; legado mantém estrutura exit 0 e evidencia somente drift conhecido | APPROVED |
+| AC-09 | `01dd39c46697cf2e45e975edda138150b27ab8d7fc9701ba8818ba92a83e6be9` | repetir a contraprova preservada contra as cópias antigas dos validadores | I-113, I-114, I-44, I-116 | os seis casos de ausência de regras ainda passam nos validadores antigos e são rejeitados nos atuais conforme o teste | APPROVED |
+| AC-10 | `418ab5f7b840255c04b7bd48fd0dbe22259a9bb177397f5fe9d04ecbd8fbea14` | ler triagem e executar fixture com layout e qualificação ausente | I-108, I-116, I-122 | aviso antes da etapa 1, tarefa independente continua; fixture aprovada estruturalmente | APPROVED |
+| AC-11 | `390630af4b0bacd6b8bb23782ede9459b7e988dbe0cea5a6df3b4e5322eace1d` | validar raiz e executar a suíte local de governança | I-113, I-115, I-117, I-118 | 492 selecionados, 1 pulado(s), sem falhas ou erros; skips descritos no log | APPROVED |
+| AC-13 | `a70db283742543165375a417622f2fd9d1fb64eb0b85a523eb90ac76a67e79d5` | aplicar a etapa 8 aos dois diffs de layout | I-109, I-51; sem oráculo separado: os diffs são o confronto | refatoração Vue conserva não; token muda resultado e exige sim, AC e conferência de qualificação | APPROVED |
+| AC-14 | `a6aa5fcbaf03f82830f579ed81ec496d35c69959391ce9c2a305d38a93540f7d` | conferir ADR e contrato atual do kit | I-83, I-82, I-112; sem oráculo separado: o critério pede confronto das fontes | quatro elementos do ADR preservados; D-1 e pré-requisitos reais apontados | APPROVED |
+| AC-22 | `03cd82849b42c4b8fac73c7fefd8cf2850d0077e5d0f1f2d5e36971cc20a17bb` | repetir sha256 da cópia, conferência de nome e checker | I-33, I-57, I-110, I-117 | sha256 igual ao registro de renomeação, nome anterior ausente, convenção .txt vigente e checker exit 0 | APPROVED |
+| AC-23 | `da6c3dbd010854f969561c1808c246315a9b0f42de55b1bac9a19381695781e8` | preservar histórico e repetir evidence --write e --check --require-all | I-114, I-120 | write e check require-all saíram zero; observações antigas preservadas e identificadas como obsoletas na r4 | APPROVED |
+| AC-25 | `8759912427af55369ede1faa35d9dbcaefd4fe9eb1489919aafb982c50576f1e` | conferir D-1 e executar teste de hash contendo o marcador | I-40, I-82, I-83, I-112, I-121 | client string preservada; seu literal afeta o hash; contrato mantém ausência e descarte de credencial da sala | APPROVED |
+| AC-26 | `30ab02e48766fe52245feeefc400d2e0d771c5489c04081319ac63035bbc21b1` | repetir gates focados, confrontar o estado do projeto e verificar os inputs do replay da r3 | I-79, I-82, I-83, I-85, I-87, I-88, I-91, I-104, I-112, I-116, I-117, I-118 | checks atuais saíram zero e hashes da sonda, replay Docker e mutações permanecem iguais; AC-06 continua UNVERIFIED | APPROVED |
+
+#### Observações substituídas (obsoletas)
+
+As linhas abaixo pertencem às revisões anteriores e permanecem nas posições originais.
+São identificadas aqui por perda de frescor dos inputs ou pela reobservação de AC-06.
+| AC | Critério (SHA-256) | Método executado | Inputs | Resultado observado | Estado |
+|---|---|---|---|---|---|
+| AC-02 | `24d8ee08c8698c1e088f0670689f1fd7cfcbcea0368294c4d407c55573447071` | Inspeção de cada bloco B01–B10 do mapa contra baseline e destinos efetivos | I-33, I-35, I-36, I-38, I-67 | Todos os parágrafos, itens e tabela mapeados; metadados/sanitização/rubrica/relato na referência genérica; contrato e limiar no workflow; nenhuma remoção sem destino/motivo | APPROVED |
+| AC-04 | `8353de3e95a1c3d864483b1e1b46bc12389e296cc2887ee1d769d72792f81707` | Comparação da seção atual com baseline e rubrica migrada | I-33, I-35, I-38, I-67 | Média/Alta/Crítica ou regra obrigatória rejeitam; quatro estados e condição de aceite mantêm efeitos anteriores | APPROVED |
+| AC-06 | `b7a6c974fb1d40ac170d9d03cdb95d65f362830844238aba392c810e1bf5c73a` | Inspeção dos quatro caminhos protegidos | I-79, I-82, I-90, I-94 | Autoridade/adaptador ausentes; nenhuma sessão ou recibo real emitidos | UNVERIFIED |
+| AC-08 | `331aa2974e18c2b6aaaab5dd2e7443bc043daa1a1dd13d8b4ad00fc524d4aa35` | Dez testes do harness dos dois CLIs, incluindo 12 casos; reobservação separada dos dois legados | I-40, I-48, I-49, I-44, I-66, I-58, I-72, I-67, I-73 | Caso2 aceito; 1,3–8,10–12 rejeitados pelos motivos previstos. Legados: estrutura 0→0 ambos; evidence 1→1 ambos, mesmos cinco/três inputs stale; alteração do digest de workflow explicada pela r2; registros intactos ao HEAD | APPROVED |
+| AC-09 | `01dd39c46697cf2e45e975edda138150b27ab8d7fc9701ba8818ba92a83e6be9` | Teste old_validators_accept_absent_rules_contraproof contra cópias antigas dos CLIs | I-40, I-48, I-49, I-44, I-72, I-67 | Casos1,4,5,6,7,8 aceitos pelos dois CLIs antigos; atuais os rejeitam | APPROVED |
+| AC-10 | `418ab5f7b840255c04b7bd48fd0dbe22259a9bb177397f5fe9d04ecbd8fbea14` | Inspeção Triagem e teste triage_with_no_qualification_records_block_before_prompt | I-35, I-50, I-44, I-72, I-67 | Regra antes da etapa1, retomada explícita, trabalho independente permitido; fixture UNVERIFIED passa ambos CLIs | APPROVED |
+| AC-11 | `390630af4b0bacd6b8bb23782ede9459b7e988dbe0cea5a6df3b4e5322eace1d` | Runner governança, validate e comparação de IDs | I-79, I-48, I-64, I-97, I-98, I-99, I-100, I-101, I-105 | 341 testes, zero falhas/erros/skips, todos os 335 IDs anteriores preservados e seis novos; runner/validate exit0 | APPROVED |
+| AC-13 | `a70db283742543165375a417622f2fd9d1fb64eb0b85a523eb90ac76a67e79d5` | Aplicação por inspeção da regra da etapa8 a dois diffs sintéticos abaixo | I-35, I-51, I-67 | D1 mantém não porque só renomeia binding interno; D2 muda largura renderizada por token TypeScript e exige sim, AC visual, qualificação e parecer antes de aceite | APPROVED |
+| AC-14 | `a6aa5fcbaf03f82830f579ed81ec496d35c69959391ce9c2a305d38a93540f7d` | Inspeção ADR e contrato vigente | I-83, I-84, I-68, I-94 | ADR006 mantém motivo, alternativas, consequências, gatilho e vínculo; D-1 registrada com limites reais | APPROVED |
+| AC-22 | `03cd82849b42c4b8fac73c7fefd8cf2850d0077e5d0f1f2d5e36971cc20a17bb` | Comparação do rename e convenção; check-ox após arquivamento r1 | I-33, I-57, I-35, I-69, I-58, I-67 | Bytes iguais; nome antigo ausente; AC01/I01 apontam nome novo; convenção presente; check-ox integrado exit0 | APPROVED |
+| AC-23 | `da6c3dbd010854f969561c1808c246315a9b0f42de55b1bac9a19381695781e8` | Sequência canônica, check independente e comparação histórica | I-49, I-96, I-97, I-102, I-103 | write/check exits0/0; check independente exit0; 77 inputs, 23 critérios e 37 observações históricos preservados literalmente | APPROVED |
+| AC-25 | `8759912427af55369ede1faa35d9dbcaefd4fe9eb1489919aafb982c50576f1e` | Inspeção contrato, hash independente e mutação | I-40, I-82, I-83, I-84, I-81, I-89, I-91, I-94 | client string com versão/literal participa integralmente do hash; contrato exige marcador/recusa/descarte/injeção e novos E0-1/E5-4; porteiro futuro sem comprovação | APPROVED |
+
+| AC-26 | `30ab02e48766fe52245feeefc400d2e0d771c5489c04081319ac63035bbc21b1` | Focados, replay, integração binária, mutações e gates finais | I-79, I-82, I-83, I-84, I-85, I-86, I-87, I-88, I-91, I-94, I-97, I-104 | Checks exit0; quatro mutações detectadas; seis arquivos congelados intactos; AC06 UNVERIFIED | APPROVED |
+
+### 9. Fechamento
+
+- Documentação: evidência de retomada acrescentada ao registro existente.
+- `sdd/project.md`: a revisão visual não edita superfícies normativas.
+- Inputs da seção 8 alterados no fechamento: nenhum.
+- Checks de governança: verificação local realizada conforme AC-11; esta revisão altera somente o registro e suas evidências.
+- Pendências: AC-06 → E0/E5, revisão independente do adaptador, instalação protegida e recibo E8 → retomar a sessão real com autorização de rede/API e chave dedicada. Auditoria de F2 permanece pendente.
+- Estado final: bloqueada
+
+## Revisão r5 — 2026-11-30
+
+Motivo: Delimitar as alterações posteriores à r4 sem atribuir o trabalho de catálogo e fixture à revisão visual.
+
+- Base de governança: `sdd/tasks/REVISOR-VISUAL-20261127/base-r5.json` | SHA-256: `9fe888ec90cb0ba233864404d9564cde93e57885506c26c2fa87cdca436f13cd`
+
+### 7. Execução
+
+Os inventários de entrada da r4 e do catálogo são iguais. A árvore atual coincide
+com o snapshot final do catálogo; o delta tem a skill e a consulta do catálogo, mais a
+fixture legada corrigida em SDD-ESCOPO-20261130 r2. A configuração do mecanismo visual
+fica fora dessas três alterações. A base e as observações da r4 permanecem intactas.
+
+### 8. Validação
+
+O relatório `sdd/tasks/REVISOR-VISUAL-20261127/r5/intervalo.json` registra a comparação de
+snapshots. As observações técnicas da r4 continuam vigentes, sem redecidir AC-06.
+A r5 inicia a partir da árvore após a inclusão das duas mudanças, para separar o
+intervalo verificado de uma futura retomada.
+
+### 9. Fechamento
+
+- Documentação: vinculado o intervalo posterior à retomada técnica da r4.
+- `sdd/project.md`: sem mudança.
+- Inputs da seção 8 alterados no fechamento: nenhum.
+- Checks de governança: nenhum arquivo normativo alterado nesta revisão.
+- Pendências: AC-06 UNVERIFIED → autorização de rede/API e chave dedicada para E0, adaptador revisado e sessão real com recibo E8. Parecer externo permanece pendente.
+- Estado final: bloqueada
