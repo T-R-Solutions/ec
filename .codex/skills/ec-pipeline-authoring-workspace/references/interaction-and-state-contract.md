@@ -1,6 +1,6 @@
 # Pipeline Authoring Workspace — Interaction and State Contract
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill. Commands, fixture paths and historical execution claims from the source package are illustrative or imported evidence unless the corresponding files are present and independently checked; they are not current test results or bundled executable tools.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task. Commands, fixture paths and historical execution claims from the source package are illustrative or imported evidence unless the corresponding files are present and independently checked; they are not current test results or bundled executable tools.
 
 **Status:** an engineering pattern and test fixture, **not** an approved Ec feature specification. Field names and policies below are abstract examples. Confirm exact resource kinds, operations and requirements with project workflow and code.
 

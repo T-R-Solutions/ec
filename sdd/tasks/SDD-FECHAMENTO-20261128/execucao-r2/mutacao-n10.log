@@ -1,0 +1,15 @@
+# mutação N10 (mutar-r2.py.txt): fchmod removido, os.chmod depois de os.replace; suíte atual
+1013c1013
+<                 os.fchmod(fh.fileno(), mode)  # antes da troca: o nome nunca aponta para o modo errado
+---
+>                 pass
+1017a1018,1019
+>         if mode is not None:
+>             os.chmod(path, mode)
+FAIL: test_mode_at_replace_instant (test_closure.ModeTests.test_mode_at_replace_instant) (modo='0o600')
+FAIL: test_mode_at_replace_instant (test_closure.ModeTests.test_mode_at_replace_instant) (modo='0o640')
+FAIL: test_atomic_replace_mode_at_replace_instant (test_sddtask.ElevateCommandTests.test_atomic_replace_mode_at_replace_instant) (modo='0o600')
+FAIL: test_atomic_replace_mode_at_replace_instant (test_sddtask.ElevateCommandTests.test_atomic_replace_mode_at_replace_instant) (modo='0o640')
+Ran 157 tests in 7.218s
+FAILED (failures=4)
+exit=1

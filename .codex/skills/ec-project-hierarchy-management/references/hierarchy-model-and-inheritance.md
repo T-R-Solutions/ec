@@ -1,6 +1,6 @@
 # Hierarchy Model, Inheritance and Mutation Design Notes
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task.
 
 This is an **engineering reference**, not a new Ec schema. Names and examples below are abstract. The Ec YAML schema and access policies must be approved in project workflow and resolved in the actual product contract before dependent application code is generated.
 

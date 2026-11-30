@@ -47,6 +47,6 @@ Deliver the schema/query/migration change, rationale, invariant-to-mechanism map
 observed checks, recovery path and unverified assumptions. Keep a small change small.
 PostgreSQL specifics, release orchestration, domain semantics and distributed
 coordination may warrant available specialists only for unresolved questions.
-No other skill or SDD is required. This does not authorize production mutation or
+No other skill is required; the project's workflow and records still govern the task. This does not authorize production mutation or
 create an analytics/data-lake/training pipeline mandate. Local tests establish only
 the tested engine, schedules and data, not universal integrity or performance.

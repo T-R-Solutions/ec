@@ -1,0 +1,38 @@
+mutação a2-derived-dep-oserror aplicada em sdd/tools/sddtask.py:
+--- '    except OSError as exc:  # permissão, E/S: diagnóstico com o erro, não exceção (D-16)\n        return fail("unreadable", f"dependência {spec.dep} ilegível: {type(exc).__name__}: {exc}")\n'
++++ '    except OSError as exc:  # MUTAÇÃO a2: OSError propaga\n        raise\n'
+......................................................................E............task inexistente: sdd/tasks/NOPE-20261124.md
+ID de task inválido: ../../x
+ID de task inválido: FIX-20261124
+
+..................................................................................
+======================================================================
+ERROR: test_derived_dependency (test_evidence_diagnostics.UnreadableInputTests.test_derived_dependency)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a2-derived-dep-oserror/sdd/tools/tests/test_evidence_diagnostics.py", line 563, in test_derived_dependency
+    r = self.row("I-02")
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a2-derived-dep-oserror/sdd/tools/tests/test_evidence_diagnostics.py", line 89, in row
+    return next(r for r in self.rows() if r["kind"] == kind and r["id"] == iid)
+                           ~~~~~~~~~^^
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a2-derived-dep-oserror/sdd/tools/tests/test_evidence_diagnostics.py", line 86, in rows
+    return T.freshness(T.parse(self.path), self.root)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a2-derived-dep-oserror/sdd/tools/sddtask.py", line 687, in freshness
+    d = derived_output(task, root, inp, inputs)
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a2-derived-dep-oserror/sdd/tools/sddtask.py", line 590, in derived_output
+    data = target.read_bytes()
+  File "/usr/lib64/python3.13/pathlib/_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "/usr/lib64/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/home/rodrigo/.cache/claude-ec-r3-fim/tmpbdbnhxrm/doc.md'
+
+----------------------------------------------------------------------
+Ran 165 tests in 7.842s
+
+FAILED (errors=1)
+
+exit da suíte: 1

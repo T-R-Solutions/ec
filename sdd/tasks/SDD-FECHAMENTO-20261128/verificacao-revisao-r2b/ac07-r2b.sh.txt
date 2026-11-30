@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# AC-07: Local com `Impacto de layout: sim` sem parecer assinado. uso: ac07-r2b.sh <dir-trabalho>
+W=$1; ID=FIX-20261128
+for v in APPROVED UNVERIFIED NA sim-nenhum; do
+  R="$W/c7-$v"; rm -rf "$R"; cp -a "$W/base-root" "$R"; cd "$R" || exit 9
+  python3 -B "$W/gen.py" . $ID layout >/dev/null
+  F=sdd/tasks/$ID.md
+  case $v in
+    UNVERIFIED) sed -i 's/| docstring presente | APPROVED |/| docstring presente | UNVERIFIED |/' $F;;
+    NA) sed -i 's/| docstring presente | APPROVED |/| docstring presente | NOT APPLICABLE |/' $F;;
+    sim-nenhum) sed -i 's/^- ACs visuais: AC-02$/- ACs visuais: nenhum/' $F;;
+  esac
+  echo "=== layout sim, variante $v: $(grep -m1 '^- Rota:' $F | cut -c1-20); $(grep -m1 '^- Impacto' $F); $(grep -m1 '^- ACs visuais' $F); AC-02: $(grep -m1 '^| AC-02 |' $F | awk -F'|' '{print $(NF-1)}')"
+  b=$(sha256sum $F | cut -c1-16)
+  python3 -B sdd/tools/sddtask.py close --root . --task $ID --declare > out.txt 2>&1; e=$?
+  grep -E '^(estrutura|observação|veredito) +FAIL' out.txt | cut -c1-220; echo "declare exit=$e; bytes intactos: $([ "$(sha256sum $F | cut -c1-16)" = "$b" ] && echo sim || echo NÃO); disco: $(grep -m1 '^- Estado:' $F)"
+  python3 -B sdd/tools/sddtask.py close --root . --task $ID | tail -1; echo "close exit=${PIPESTATUS[0]}"
+done

@@ -1,0 +1,57 @@
+=== layout sim: variante APPROVED
+- Impacto de layout: sim — página de login
+- ACs visuais: AC-02
+| AC-02 | `06b85e895326db81a269bd3f46cb7cf28489dc4a1426141d87dfdcfdba61e104` | leitura do código | I-01, I-02 | docstrin
+observação  FAIL AC-02          gate visual: AC-02: sem input de qualificação/vínculo visual → retomada: obter recibo e parecer assinados do revisor visual e reobservar AC-02
+fechamento FIX-20261128: estrutura 0 falha(s); observação 1; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+declare exit=1
+bytes intactos; - Estado: aberta
+=== layout sim: variante UNVERIFIED
+- Impacto de layout: sim — página de login
+- ACs visuais: AC-02
+| AC-02 | `06b85e895326db81a269bd3f46cb7cf28489dc4a1426141d87dfdcfdba61e104` | leitura do código | I-01, I-02 | docstrin
+veredito    FAIL AC-02          UNVERIFIED → retomada: executar o método e registrar a observação
+fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+declare exit=1
+bytes intactos; - Estado: aberta
+=== layout sim: variante NA
+- Impacto de layout: sim — página de login
+- ACs visuais: AC-02
+| AC-02 | `06b85e895326db81a269bd3f46cb7cf28489dc4a1426141d87dfdcfdba61e104` | leitura do código | I-01, I-02 | sem supe
+observação  FAIL AC-02          gate visual: AC-02: AC visual aplicável não pode virar NOT APPLICABLE para dispensar parecer → retomada: obter recibo e parecer assinados do revisor visual e reobservar AC-02
+veredito    FAIL AC-02          AC visual em NOT APPLICABLE → retomada: obter o parecer do revisor visual (workflow, Papel revisor visual)
+fechamento FIX-20261128: estrutura 0 falha(s); observação 1; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+declare exit=1
+bytes intactos; - Estado: aberta
+=== layout sim: variante nenhum
+- Impacto de layout: sim — página de login
+- ACs visuais: nenhum
+| AC-02 | `06b85e895326db81a269bd3f46cb7cf28489dc4a1426141d87dfdcfdba61e104` | leitura do código | I-01, I-02 | docstrin
+estrutura   FAIL cabeçalho      gate visual: impacto de layout sim sem AC visual → retomada: corrigir a declaração de impacto de layout (workflow, etapa 0)
+fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+declare exit=1
+bytes intactos; - Estado: aberta
+=== testes da suíte com fixture assinada e Local com layout
+FAILED (errors=1)
+test_local_layout_requires_signed_review (test_closure.LocalLayoutTests.test_local_layout_requires_signed_review) ... ok
+test_close_signed_local_fixture (unittest.loader._FailedTest.test_close_signed_local_fixture) ... ERROR
+test_case_02_signed_simulation_accepted_by_both_clis (test_visual_gate.VisualGateTests.test_case_02_signed_simulation_accepted_by_both_clis) ... ok
+test_cases_01_03_to_08_10_to_12_rejected_by_both_clis (test_visual_gate.VisualGateTests.test_cases_01_03_to_08_10_to_12_rejected_by_both_clis) ... ok
+test_cases_legacy_allowlist_closed_not_dates (test_visual_gate.VisualGateTests.test_cases_legacy_allowlist_closed_not_dates) ... ok
+test_configuration_input_requires_configuration_role (test_visual_gate.VisualGateTests.test_configuration_input_requires_configuration_role) ... ok
+test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof) ... ok
+test_other_ac_revision_task_and_criterion_text_rejected (test_visual_gate.VisualGateTests.test_other_ac_revision_task_and_criterion_text_rejected) ... ok
+test_path_spoof_cannot_replace_openssl (test_visual_gate.VisualGateTests.test_path_spoof_cannot_replace_openssl) ... ok
+test_signed_malformed_acs_and_report_fail_controlled (test_visual_gate.VisualGateTests.test_signed_malformed_acs_and_report_fail_controlled) ... ok
+test_simulated_trust_never_configurable_by_environment (test_visual_gate.VisualGateTests.test_simulated_trust_never_configurable_by_environment) ... ok
+test_triage_with_no_qualification_records_block_before_prompt (test_visual_gate.VisualGateTests.test_triage_with_no_qualification_records_block_before_prompt) ... ok
+ERROR: test_close_signed_local_fixture (unittest.loader._FailedTest.test_close_signed_local_fixture)
+Ran 12 tests in 5.629s
+FAILED (errors=1)
+=== reexecução com os nomes de classe corretos
+test_layout_without_proof_is_rejected (test_closure.VerdictTests.test_layout_without_proof_is_rejected) ... ok
+test_local_layout_requires_signed_review (test_closure.LocalLayoutTests.test_local_layout_requires_signed_review) ... ok
+test_close_signed_local_fixture (test_closure.SignedLocalLayoutTests.test_close_signed_local_fixture) ... ok
+Ran 3 tests in 0.250s
+OK
+exit=0

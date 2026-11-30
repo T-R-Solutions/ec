@@ -1,0 +1,16 @@
+{
+ "cicd-agent-runtime": {
+  "caso": "S-02",
+  "divergencia": "rodada antes (selecao-antes.json): auxiliar domain-modeling fora das aceitas, com motivo 'conceito novo de observação de capacidade com origem e instante'",
+  "antes": "Ciclo de vida do Agent, capacidades anunciadas, capacidade local",
+  "depois": "Ciclo de vida do Agent, capacidades anunciadas com origem e frescor, capacidade local; o modelo dessas observações é desta skill, sem `domain-modeling`",
+  "motivo": "o procedimento da skill (passo 2) já cobre capacidades anunciadas com proveniência e frescor; o gatilho não dizia isso e o seletor buscou o modelo da observação em domain-modeling. A fronteira nomeia a vizinha e a mantém fora quando não há questão distinta"
+ },
+ "css-layout-engineering": {
+  "caso": "S-06",
+  "divergencia": "rodada antes: primária css-layout-engineering em vez de design-system (aceita só como alternativa condicionada à resposta de Q-1); a revisão independente registrou que a primária depende de ligar o token ou ajustar a regra local",
+  "antes": "Tamanho, Grid/Flexbox, responsividade, overflow e reflow",
+  "depois": "Tamanho, Grid/Flexbox, responsividade, overflow e reflow de regras locais; valor ou consumo de token compartilhado é `design-system`",
+  "motivo": "o gatilho anterior não separava mecânica de regra local de valor/consumo de token compartilhado, que o gatilho de design-system cobre; a fronteira torna a escolha determinada pela resposta de Q-1"
+ }
+}

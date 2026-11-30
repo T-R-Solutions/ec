@@ -1,0 +1,26 @@
+$ python3 -I sdd/tasks/SKILLS-TRIAGEM-20261128/inventario.py . --comparar sdd/tasks/SKILLS-TRIAGEM-20261128/inventario-antes.txt > sdd/tasks/SKILLS-TRIAGEM-20261128/inventario-depois.txt
+exit=0
+# Contagens por classe (classe | linhas | arquivos)
+MANTER-DESC-FRONTEIRA	54	54
+MANTER-INDISPENSAVEL	2	2
+MANTER-PROVENIENCIA	6	4
+MANTER-SDD-EXIGIDO	1	1
+MANTER-SKILL-VIZINHA	2	2
+MANTER-TECNICO	69	59
+# Motivos:
+# Comparação com sdd/tasks/SKILLS-TRIAGEM-20261128/inventario-antes.txt: MANTER antes 134, depois 134
+5fd22bd0249fbae3a04771918c326fdcd747410faec9c35626f377bf75a406fa  sdd/tasks/SKILLS-TRIAGEM-20261128/inventario-depois.txt
+$ diff <(grep ^MANTER- antes) <(grep ^MANTER- depois)
+diff exit=0
+$ python3 -I sdd/tasks/SKILLS-TRIAGEM-20261128/catalogo.py comparar sdd/tasks/SKILLS-TRIAGEM-20261128/catalogo-antes.json .
+0 diferenças
+skills no mapa antes: 67; justificativas: 0
+exit=0
+# arquivos alterados em .codex/skills x arquivos CORRIGIR do inventário-antes
+diff exit=0
+110
+$ git diff --numstat -- .codex/skills | awk '$1!=$2'  (linhas +/- diferentes)
+$ git diff --stat -- .codex/skills | tail -1
+ 110 files changed, 197 insertions(+), 197 deletions(-)
+$ git status --short --untracked-files=all -- .codex/skills | grep -v '^ M'
+(vazio = só modificações)

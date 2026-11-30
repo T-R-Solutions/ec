@@ -1,0 +1,48 @@
+$ grep -c de cada comando em sdd/workflow.md
+## 'sddtask.py new': 1
+32:`python3 sdd/tools/sddtask.py new --task <ID> --route <Local|Completa> --title "<título>"` cria o
+## 'sddtask.py elevate': 2
+22:`python3 sdd/tools/sddtask.py elevate --task <ID> --reason "<motivo>"` troca a rota e insere, do
+325:   `sddtask.py elevate --task <ID> --reason "compatibilidade do recibo"`, e a raiz delega a
+## 'close --task <ID> --declare': 1
+175:   passo 2), `python3 sdd/tools/sddtask.py close --task <ID> --declare` avalia o registro como
+## 'close --task <ID>`': 2
+183:4. `python3 sdd/tools/sddtask.py close --task <ID>` relê o registro gravado sem repetir os checks
+209:- Retomada (GOV-03, GOV-05): `close --task <ID>` e `evidence --check` listam os ACs e inputs a
+## '--governance': 3
+168:   pelo passo 3 com `--governance`, na raiz do checkout efetivo (a árvore com a mudança, não
+177:   governança (passo 2), acrescentar `--governance`, sem o qual a declaração é recusada; a opção
+187:   `outra task` aponta retomada de outro registro e só falha, com `--governance`, em regressão de
+## 'marcar à mão': 1
+188:   leitura de registro fechado. Sem exit 0, marcar à mão `incompleta` ou `bloqueada`. Em
+## 'Revisão rN': 1
+205:- Após o fechamento, correções entram ao final como `## Revisão rN — <data>`, com uma linha
+
+$ python3 tools/governance/scripts/check-ox.py (cópia idêntica à árvore real)
+FAIL: SDD: sdd/tasks/GOV-CONTRATO-20261128.md: etapa 8: AC-02 APPROVED com input I-24 stale
+FAIL: SDD: sdd/tasks/GOV-CONTRATO-20261128.md: etapa 8: AC-03 APPROVED com input I-24 stale
+FAIL: SDD: sdd/tasks/SDD-EVIDENCIA-20261128.md: etapa 8: AC-01 APPROVED com input I-20 stale
+FAIL: SDD: sdd/tasks/SDD-EVIDENCIA-20261128.md: etapa 8: AC-01 APPROVED com input I-21 stale
+FAIL: SDD: sdd/tasks/SDD-EVIDENCIA-20261128.md: etapa 8: AC-02 APPROVED com input I-20 stale
+FAIL: SDD: sdd/tasks/SDD-EVIDENCIA-20261128.md: etapa 8: AC-03 APPROVED com input I-20 stale
+FAIL: SDD: sdd/tasks/SDD-EVIDENCIA-20261128.md: etapa 8: AC-03 APPROVED com input I-21 stale
+FAIL: SDD: sdd/tasks/SDD-EVIDENCIA-20261128.md: etapa 8: AC-05 APPROVED com input I-22 stale
+FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-01 APPROVED com input I-23 stale
+FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-01 APPROVED com input I-24 stale
+FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-02 APPROVED com input I-23 stale
+FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-03 APPROVED com input I-23 stale
+FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-03 APPROVED com input I-24 stale
+FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-03 APPROVED com input I-25 stale
+FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-04 APPROVED com input I-24 stale
+FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-05 APPROVED com input I-24 stale
+FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-07 APPROVED com input I-23 stale
+FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-08 APPROVED com input I-25 stale
+FAIL: SDD: sdd/tasks/SKILLS-TRIAGEM-20261128.md: etapa 8: AC-02 APPROVED com input I-19 stale
+FAIL: SDD: sdd/tasks/SKILLS-TRIAGEM-20261128.md: etapa 8: AC-03 APPROVED com input I-19 stale
+FAIL: SDD: sdd/tasks/SKILLS-TRIAGEM-20261128.md: etapa 8: AC-04 APPROVED com input I-19 stale
+exit=1
+FAIL fora de sdd/tasks: 0
+
+$ python3 sdd/tools/validate.py --root .
+21 falha(s).
+exit=1

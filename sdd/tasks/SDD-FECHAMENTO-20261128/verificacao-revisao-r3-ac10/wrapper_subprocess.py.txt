@@ -1,0 +1,20 @@
+import os, sys, subprocess, runpy
+calls = []
+def boom(*a, **k):
+    calls.append(repr(a[0] if a else k.get("args")))
+    raise RuntimeError("subprocess proibido na releitura: %r" % (a[0] if a else k,))
+subprocess.run = boom; subprocess.Popen = boom; subprocess.call = boom; subprocess.check_call = boom; subprocess.check_output = boom
+os.system = boom
+for n in ("execv","execve","execvp","execvpe","spawnv","spawnve","posix_spawn","posix_spawnp"):
+    if hasattr(os, n): setattr(os, n, boom)
+task = sys.argv[1]
+sys.argv = ["sdd/tools/sddtask.py", "close", "--task", task]
+sys.path.insert(0, "sdd/tools")
+rc = 0
+try:
+    runpy.run_path("sdd/tools/sddtask.py", run_name="__main__")
+except SystemExit as e:
+    rc = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+sys.stdout.flush()
+print(f"WRAPPER task={task} exit={rc} subprocess_calls={len(calls)} {calls}", file=sys.stderr)
+sys.exit(rc)

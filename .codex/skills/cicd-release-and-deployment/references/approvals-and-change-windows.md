@@ -1,6 +1,6 @@
 # Approvals, least privilege and change windows
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task.
 
 Approval is scoped to exact `{tenant, environment, deployment_id, artifact_digest, config_revision, policy_revision}` and time validity. Authenticate approver and require role/permission; avoid self-approval when policy prohibits it. Protect against captured, stale and replayed approvals. A policy change must explicitly invalidate or re-evaluate pending authorizations.
 

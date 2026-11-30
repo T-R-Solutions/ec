@@ -1,0 +1,44 @@
+=== layout sim, AC-02 visual: variante UNVERIFIED
+- Impacto de layout: sim — página de login
+- ACs visuais: AC-02
+| AC-02 | `06b85e895326db81a269bd3f46cb7cf28489dc4a1426141d87dfdcfdba61e104` | leitura do código | I-01, I-02 | docstring presente | UNVERIFIED |
+veredito    OK   AC-01          APPROVED
+veredito    FAIL AC-02          UNVERIFIED → retomada: executar o método e registrar a observação
+estrutura   INFO registro       declaração recusada; nada escrito → retomada: 
+fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+declare exit=1
+- Estado: aberta
+=== layout sim, AC-02 visual: variante NA
+- Impacto de layout: sim — página de login
+- ACs visuais: AC-02
+| AC-02 | `06b85e895326db81a269bd3f46cb7cf28489dc4a1426141d87dfdcfdba61e104` | leitura | — | revisor indisponível | NOT APPLICABLE |
+observação  FAIL AC-02          gate visual: AC-02: AC visual aplicável não pode virar NOT APPLICABLE para dispensar parecer → retomada: obter recibo e parecer assinados do revisor visual e reobservar AC-02
+veredito    OK   AC-01          APPROVED
+veredito    FAIL AC-02          AC visual em NOT APPLICABLE → retomada: obter o parecer do revisor visual (workflow, Papel revisor visual)
+estrutura   INFO registro       declaração recusada; nada escrito → retomada: 
+fechamento FIX-20261128: estrutura 0 falha(s); observação 1; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+declare exit=1
+- Estado: aberta
+=== layout sim, AC-02 visual: variante nenhum
+- Impacto de layout: sim — página de login
+- ACs visuais: nenhum
+| AC-02 | `06b85e895326db81a269bd3f46cb7cf28489dc4a1426141d87dfdcfdba61e104` | leitura do código | I-01, I-02 | docstring presente | APPROVED |
+estrutura   FAIL cabeçalho      gate visual: impacto de layout sim sem AC visual → retomada: corrigir a declaração de impacto de layout (workflow, etapa 0)
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito → retomada: 
+fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+declare exit=1
+- Estado: aberta
+=== layout sim, AC-02 visual: variante semvisual-sim
+- Impacto de layout: sim
+- ACs visuais: AC-02
+| AC-02 | `06b85e895326db81a269bd3f46cb7cf28489dc4a1426141d87dfdcfdba61e104` | leitura do código | I-01, I-02 | docstring presente | APPROVED |
+estrutura   FAIL cabeçalho      gate visual: declaração de impacto de layout ausente ou inválida (sim/não — superfícies/motivo) → retomada: corrigir a declaração de impacto de layout (workflow, etapa 0)
+observação  FAIL AC-02          gate visual: AC-02: sem input de qualificação/vínculo visual → retomada: obter recibo e parecer assinados do revisor visual e reobservar AC-02
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito → retomada: 
+fechamento FIX-20261128: estrutura 1 falha(s); observação 1; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+declare exit=1
+- Estado: aberta

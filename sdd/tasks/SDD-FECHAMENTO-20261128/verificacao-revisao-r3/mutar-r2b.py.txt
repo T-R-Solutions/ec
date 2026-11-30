@@ -1,0 +1,54 @@
+"""Mutações próprias do verificador F2 (r2, 2ª rodada) sobre closure.py/sddtask.py atuais; cada uma
+deve derrubar ao menos um teste da suíte sdd/tools/tests. uso: mutar-r2b.py <base-root> <dir-raizes>"""
+import shutil, subprocess, sys
+from pathlib import Path
+BASE = Path(sys.argv[1]).resolve(); ROOTS = Path(sys.argv[2]).resolve()
+MUTS = {
+ "D1a exit≠0 só por linhas de task aceito": ("closure.py",
+   '            if code != 0 and fails and all(TASK_LINE_RE.match(line) for line in fails):\n'
+   '                out.append(Finding("estrutura", "FAIL", name, f"exit {code}: só linhas de registros de task (INFO acima)",',
+   '            if code != 0 and fails and all(TASK_LINE_RE.match(line) for line in fails):\n'
+   '                out.append(Finding("estrutura", "INFO", name, f"exit {code}: só linhas de registros de task (INFO acima)",'),
+ "D1b run-tests exit≠0 ignorado": ("closure.py", "        elif code != 0:\n            failed = [line", "        elif False:\n            failed = [line"),
+ "D2a releitura não exige recibo": ("closure.py", "    if paths and rereading:\n        findings += _receipt(raw, tid)\n", ""),
+ "D2b declaração em registro já concluída dispensa --governance": ("closure.py",
+   '    rereading = text is None and persisted.startswith("concluída")', '    rereading = persisted.startswith("concluída") or T.parse(path, text=raw).meta.get("Estado", "").startswith("concluída")'),
+ "D2c recibo com exit≠0 aceito": ("closure.py", '    if m and all(m.group(k) == "0" for k in ("v", "o", "r")):', "    if m:"),
+ "D2d recibo em qualquer bloco (não só o último)": ("closure.py",
+   '    hits = [line for _, line in _final_layer(text) if line.startswith(RECEIPT_PREFIX)]',
+   '    hits = [line for line in text.splitlines() if line.startswith(RECEIPT_PREFIX)]'),
+ "D2e recibo gravado mesmo com check falho": ("closure.py", "            if not _failed(ran):\n                candidate = with_receipt", "            if True:\n                candidate = with_receipt"),
+ "A14a except Exception na releitura (Ctrl-C sem reversão)": ("closure.py",
+   "    except BaseException as exc:  # noqa: BLE001 — qualquer exceção na releitura a reprova (REQ-09, REQ-14)",
+   "    except Exception as exc:  # noqa: BLE001"),
+ "A14b interrupção propaga antes da reversão": ("closure.py",
+   "    if _failed(recheck):\n        code = _undo(", "    if interrupted is not None:\n        raise interrupted\n    if _failed(recheck):\n        code = _undo("),
+ "A14c check sem except Exception (traceback no passo 4)": ("closure.py",
+   "    except Exception as exc:  # noqa: BLE001 — erro do parser ou da avaliação: diagnóstico sem traceback\n        print(f\"erro inesperado: {type(exc).__name__}: {exc}\", file=sys.stderr)\n        return 2\n", ""),
+ "A10a checks na releitura": ("closure.py", "        recheck = evaluate(root, path, governance=governance, runner=runner, commands=False)",
+   "        recheck = evaluate(root, path, governance=governance, runner=runner, commands=True)"),
+ "A10b checks duas vezes na declaração": ("closure.py", "runner=runner, commands=False)\n    except (OSError", "runner=runner, commands=True)\n    except (OSError"),
+ "A09a registro removido tratado como gravado": ("closure.py", "        current = None  # registro removido ou ilegível: não é o que foi gravado", "        current = data"),
+ "A11a modo depois da troca (N10)": ("sddtask.py",
+   "                os.fchmod(fh.fileno(), mode)  # antes da troca: o nome nunca aponta para o modo errado\n",
+   "                pass\n"),
+}
+N10_EXTRA = ("        os.replace(tmp, path)\n", "        os.replace(tmp, path)\n        if mode is not None:\n            os.chmod(path, mode)\n")
+for name, (fname, old, new) in MUTS.items():
+    root = ROOTS / ("mut-" + name.split()[0]); shutil.rmtree(root, ignore_errors=True); shutil.copytree(BASE, root, symlinks=True)
+    src = (BASE / "sdd/tools" / fname).read_text()
+    if src.count(old) != 1:
+        print(f"{name}: PADRÃO NÃO ENCONTRADO ({src.count(old)})"); continue
+    mutated = src.replace(old, new)
+    if name.startswith("A11a"):
+        assert mutated.count(N10_EXTRA[0]) == 1; mutated = mutated.replace(*N10_EXTRA)
+    (root / "sdd/tools" / fname).write_text(mutated)
+    r = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "sdd/tools/tests", "-t", "sdd/tools/tests"],
+                       cwd=root, capture_output=True, text=True)
+    failed = sorted({l.split()[1] for l in r.stderr.splitlines() if l.startswith(("FAIL:", "ERROR:"))})
+    tail = [l for l in r.stderr.splitlines() if l.startswith(("FAILED", "OK"))]
+    print(f"{name}: exit {r.returncode}; {' '.join(tail)}; testes que pegaram: {', '.join(failed) or 'NENHUM'}")
+    shutil.rmtree(root)
+r = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "sdd/tools/tests", "-t", "sdd/tools/tests"],
+                   cwd=BASE, capture_output=True, text=True)
+print("controle (sem mutação): exit", r.returncode, [l for l in r.stderr.splitlines() if l.startswith(("Ran", "OK", "FAILED"))])

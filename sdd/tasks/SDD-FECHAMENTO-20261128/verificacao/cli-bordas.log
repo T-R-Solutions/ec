@@ -1,0 +1,18 @@
+--- --check não escreve
+exit=1
+bytes iguais
+--- ID inválido
+ID de task inválido: ../x
+exit=2
+--- ID inexistente
+task inexistente: sdd/tasks/NADA-20261128.md
+exit=2
+--- --check com --declare
+sddtask.py close: error: argument --declare: not allowed with argument --check
+exit=2
+--- python3 -I
+fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- elevate em ID inexistente
+task inexistente: sdd/tasks/NADA-20261128.md
+exit=2

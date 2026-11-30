@@ -1,6 +1,6 @@
 # Integration evidence, delivery and project workflow fit
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task.
 
 Read approved project standards and the feature `spec.md` before the technical method. Deliver a table containing provider issuer, client type, trusted JWKS, exact callback registration, signed-token verification policy, browser flow, session expiry, refresh behavior, logout support and negative oracles. Include explicit version IDs for libraries and servers, never plaintext credentials.
 

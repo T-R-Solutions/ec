@@ -1,0 +1,30 @@
+$ sha256sum wf-base.md (git show 0d9faef) wf-anterior.md (reconstruído: atual sem a frase r3; sha = I-38) wf-atual.md
+9ef39601e26e8dc435d0a4163aeda4e2f7258ed0afee3f32f8d26e20dc2706c9  wf-base.md
+cea4cac116c8008352510bd6aa2b8dbe478a4be3e9875bea0a2992774ecd03a8  wf-anterior.md
+6b995a984f3ea90b8140ee0678d5a170ea5e3d58c0d0080aa8331751bd1a575a  wf-atual.md
+$ cmp skills-anterior.md skills-atual.md
+exit=0
+$ cmp triagem-anterior.md triagem-atual.md
+exit=0
+$ cmp revvis-anterior.md revvis-atual.md
+exit=0
+$ cmp revvis-base.md revvis-atual.md
+exit=0
+$ diff triagem-base.md triagem-atual.md > triagem.diff; cmp triagem.diff <Ec>/sdd/tasks/SKILLS-TRIAGEM-20261128/verificacao-revisao-r2/triagem.diff
+diff exit=1
+exit=0
+$ cmp skills-/triagem-/revvis-atual.md com os extraídos de verificacao (revvis-atual.md.txt)
+exit=0
+10086 skills-atual.md
+ 4156 triagem-atual.md
+ 4957 revvis-atual.md
+19199 total
+$ diff wf-anterior.md wf-atual.md | grep "^[0-9]"
+188,189c188,190
+$ grep -n "^## \|^### " wf-atual.md (posição)
+163:### 9. Fechar
+203:## Evidência e retomada
+233:## Skills
+272:## Agentes
+287:### Triagem
+386:### Papel revisor visual

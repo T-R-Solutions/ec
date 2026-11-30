@@ -1,0 +1,178 @@
+{
+  "experimento": {
+    "arquivos_fixture": 300,
+    "base": "22935f1ce23b4ace8e9a4e5ddb0bebfdb5a6d4af",
+    "casos": {
+      "ignorado-novo": {
+        "base_diferenca": {
+          "arquivos": 1,
+          "bytes": 111,
+          "detectada": false,
+          "violacoes": []
+        },
+        "integral": {
+          "arquivos": 2,
+          "bytes": 82116,
+          "detectada": true,
+          "violacoes": [
+            ".local/x.txt"
+          ]
+        }
+      },
+      "modo-alterado": {
+        "base_diferenca": {
+          "arquivos": 1,
+          "bytes": 127,
+          "detectada": true,
+          "violacoes": [
+            "src/f0005.txt"
+          ]
+        },
+        "integral": {
+          "arquivos": 2,
+          "bytes": 81982,
+          "detectada": true,
+          "violacoes": [
+            "src/f0005.txt"
+          ]
+        }
+      },
+      "nao-rastreado-novo": {
+        "base_diferenca": {
+          "arquivos": 1,
+          "bytes": 127,
+          "detectada": true,
+          "violacoes": [
+            "docs/novo.txt"
+          ]
+        },
+        "integral": {
+          "arquivos": 2,
+          "bytes": 82117,
+          "detectada": true,
+          "violacoes": [
+            "docs/novo.txt"
+          ]
+        }
+      },
+      "nenhuma": {
+        "base_diferenca": {
+          "arquivos": 1,
+          "bytes": 111,
+          "detectada": null,
+          "violacoes": []
+        },
+        "integral": {
+          "arquivos": 2,
+          "bytes": 81982,
+          "detectada": null,
+          "violacoes": []
+        }
+      },
+      "rastreado-alterado": {
+        "base_diferenca": {
+          "arquivos": 1,
+          "bytes": 127,
+          "detectada": true,
+          "violacoes": [
+            "src/f0003.txt"
+          ]
+        },
+        "integral": {
+          "arquivos": 2,
+          "bytes": 81982,
+          "detectada": true,
+          "violacoes": [
+            "src/f0003.txt"
+          ]
+        }
+      },
+      "rastreado-removido": {
+        "base_diferenca": {
+          "arquivos": 1,
+          "bytes": 127,
+          "detectada": true,
+          "violacoes": [
+            "src/f0004.txt"
+          ]
+        },
+        "integral": {
+          "arquivos": 2,
+          "bytes": 81847,
+          "detectada": true,
+          "violacoes": [
+            "src/f0004.txt"
+          ]
+        }
+      }
+    },
+    "conferencia": {
+      "detectada_nas_duas": [
+        "modo-alterado",
+        "nao-rastreado-novo",
+        "rastreado-alterado",
+        "rastreado-removido"
+      ],
+      "detectada_so_na_integral": [
+        "ignorado-novo"
+      ],
+      "limite_declarado": "base e diferença não veem arquivo novo em caminho ignorado pelo Git; inventário integral quando o critério cobre o que o Git não registra",
+      "nenhuma_sem_violacao_nas_duas": true,
+      "reduzida_com_menos_bytes_em_todos": true
+    },
+    "nota_fnmatch": "fnmatch.fnmatchcase: '*' também casa '/'",
+    "permitidos": [
+      "sdd/tools/*",
+      "sdd/tasks/FIX-20261128.md",
+      "sdd/tasks/FIX-20261128/*"
+    ]
+  },
+  "retrospectiva": {
+    "inventarios_lidos_de": "0d9faef",
+    "limite": "diferença entre commits, não entre capturas; inclui tudo o que entrou no commit",
+    "rodadas": {
+      "r1": {
+        "bytes_diferenca": 3117,
+        "bytes_integral": 1248848,
+        "commits": [
+          "5a5475a",
+          "46ffede"
+        ],
+        "inventarios": {
+          "arvore-antes.txt": 621439,
+          "arvore-depois.txt": 627409
+        },
+        "linhas_diferenca": 57,
+        "nota": ""
+      },
+      "r2": {
+        "bytes_diferenca": 3013,
+        "bytes_integral": 1266567,
+        "commits": [
+          "46ffede",
+          "9f1c3c0"
+        ],
+        "inventarios": {
+          "r2-arvore-antes.txt": 630331,
+          "r2-arvore-depois.txt": 636236
+        },
+        "linhas_diferenca": 55,
+        "nota": ""
+      },
+      "r3": {
+        "bytes_diferenca": 1594,
+        "bytes_integral": 1460390,
+        "commits": [
+          "9f1c3c0",
+          "0d9faef"
+        ],
+        "inventarios": {
+          "r3-arvore-depois.json": 730233,
+          "r3-entrada.json": 730157
+        },
+        "linhas_diferenca": 29,
+        "nota": "r3-entrada.json inclui a checagem dos caminhos protegidos"
+      }
+    }
+  }
+}

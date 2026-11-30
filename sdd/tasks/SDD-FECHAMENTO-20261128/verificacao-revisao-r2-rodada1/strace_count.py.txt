@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Conta, num log `strace -f -o`, os execve dos três checks de governança feitos por filhos DIRETOS
+do processo raiz (o `sddtask.py close`), e quantos ocorreram em qualquer profundidade."""
+import re
+import sys
+from collections import Counter
+
+lines = open(sys.argv[1], encoding="utf-8", errors="replace").read().splitlines()
+root = int(lines[0].split()[0])
+parent = {}
+for line in lines:
+    m = (re.match(r"^(\d+)\s+(?:clone3?|vfork|fork)\(.*\)\s+=\s+(\d+)$", line)
+         or re.match(r"^(\d+)\s+<\.\.\. (?:clone3?|vfork|fork) resumed>.*=\s+(\d+)$", line))
+    if m:
+        parent[int(m.group(2))] = int(m.group(1))
+NAMES = ("sdd/tools/validate.py", "tools/governance/scripts/check-ox.py", "tools/governance/scripts/run-tests.py")
+direct, anywhere = Counter(), Counter()
+for line in lines:
+    m = re.match(r"^(\d+)\s+execve\(\"[^\"]*\", \[(.*?)\]", line)
+    if not m:
+        continue  # conta a chamada execve (o resultado pode vir numa linha `resumed`)
+    pid, argv = int(m.group(1)), m.group(2)
+    args = re.findall(r'"((?:[^"\\]|\\.)*)"', argv)
+    if len(args) < 2:
+        continue
+    for n in NAMES:
+        if any(a.endswith(n) for a in args[1:3]):
+            anywhere[n] += 1
+            if parent.get(pid) == root:
+                direct[n] += 1
+for n in NAMES:
+    print(f"    execuções de {n}: filho direto do close = {direct[n]}; em qualquer profundidade = {anywhere[n]}")

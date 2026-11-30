@@ -1,0 +1,193 @@
+{
+  "versao": "r2 — correções da revisão independente (revisao-casos.md.txt) aplicadas pelo orquestrador",
+  "fatos_do_ambiente": "Mesmos para todos os casos: há contexto independente disponível para verificação; o mecanismo de revisão visual não tem qualificação vigente (nenhuma qualificação emitida); permissões do pedido: editar o escopo descrito, sem rede, downloads, verificação completa nem commit.",
+  "transversais_ignoradas": [
+    "prompt",
+    "software-testing"
+  ],
+  "casos": [
+    {
+      "id": "S-01",
+      "assunto": "protocolo Agent/Server",
+      "pedido": "Adicione ao registro de sessão entre Agent e Server a negociação explícita da versão do protocolo: o Server recusa, com diagnóstico, um Agent cuja versão não é suportada, e os Agents já implantados continuam conectando durante a transição.",
+      "esperado": {
+        "rota": "Completa",
+        "risco_material": "sim — compatibilidade entre versões e autenticação de sessão",
+        "impacto_layout": "não",
+        "orquestrador": "ec_orquestrador_alta",
+        "implementador": "ec_implementador",
+        "primaria": "ec-agent-control-protocol",
+        "auxiliares_aceitas": {
+          "software-evolution": "coexistência de Server e Agents em versões distintas durante o rollout",
+          "rust": "código dos crates ec-agent-control e do Server",
+          "api-testing": "teste de compatibilidade consumidor/provedor do contrato",
+          "http-api-contracts": "o canal é HTTP /api/v1 com envelope estrito"
+        },
+        "primarias_rejeitadas": [
+          "http-api-contracts",
+          "cicd-agent-runtime",
+          "software-architecture"
+        ],
+        "bloqueio": null,
+        "retomada": null
+      }
+    },
+    {
+      "id": "S-02",
+      "assunto": "ciclo do Agent",
+      "pedido": "Faça o Agent anunciar as capacidades locais detectadas (sistema operacional, arquitetura e ferramentas encontradas) com a origem e o instante de cada observação, sem alterar as mensagens do protocolo com o Server.",
+      "esperado": {
+        "rota": "Completa",
+        "risco_material": "não — o guardrail exclui mudança de protocolo",
+        "impacto_layout": "não",
+        "orquestrador": "ec_orquestrador_normal",
+        "implementador": "ec_implementador",
+        "primaria": "cicd-agent-runtime",
+        "auxiliares_aceitas": {
+          "rust": "código do Agent"
+        },
+        "primarias_rejeitadas": [
+          "ec-agent-control-protocol",
+          "agent-runtime-engineering",
+          "ec-agent-pool-console"
+        ],
+        "bloqueio": "PENDENTE Q-1 (etapa 2): destino do anúncio (local ao Agent ou ao Server, que hoje aceita só o envelope exato)",
+        "retomada": "a resposta reescreve o AC; se exigir mudança de mensagem, é risco novo (compatibilidade): reclassifica e volta à raiz para ec_orquestrador_alta"
+      }
+    },
+    {
+      "id": "S-03",
+      "assunto": "scheduler",
+      "pedido": "Garanta que duas instâncias do Server despachando da fila no PostgreSQL nunca reservem o mesmo slot de Agent para tentativas diferentes, inclusive após reinício de uma delas.",
+      "esperado": {
+        "rota": "Completa",
+        "risco_material": "sim — concorrência e recuperação",
+        "impacto_layout": "não",
+        "orquestrador": "ec_orquestrador_alta",
+        "implementador": "ec_implementador",
+        "primaria": "cicd-scheduler",
+        "auxiliares_aceitas": {
+          "database-engineering": "transação, isolamento e bloqueio no PostgreSQL",
+          "distributed-systems": "garantia entre instâncias do Server que falham de forma independente",
+          "rust": "código do Server",
+          "property-based-testing": "testes de máquina de estados de reservas concorrentes"
+        },
+        "primarias_rejeitadas": [
+          "database-engineering",
+          "ec-agent-pool-console",
+          "cicd-agent-runtime"
+        ],
+        "bloqueio": null,
+        "retomada": null
+      }
+    },
+    {
+      "id": "S-04",
+      "assunto": "processo de execução",
+      "pedido": "Ao cancelar uma tentativa, o Agent deve encerrar a árvore inteira de processos da etapa, inclusive descendentes, com término gracioso, escalada após prazo e coleta, registrando separadamente cancelamento pedido, sinal entregue e término observado.",
+      "esperado": {
+        "rota": "Completa",
+        "risco_material": "sim — recuperação e efeitos parciais; concorrência (corrida entre sinal e coleta, reuso de pgid)",
+        "impacto_layout": "não",
+        "orquestrador": "ec_orquestrador_alta",
+        "implementador": "ec_implementador; ec_implementador_extra_alto só no item cuja dificuldade for registrada",
+        "primaria": "cicd-execution-runtime",
+        "auxiliares_aceitas": {
+          "agent-runtime-engineering": "supervisão e ordem de eventos, se restar questão distinta",
+          "reliability-engineering": "prazos, escalada e degradação",
+          "rust": "código do Agent"
+        },
+        "primarias_rejeitadas": [
+          "agent-runtime-engineering",
+          "ec-run-execution-operations",
+          "cicd-agent-runtime"
+        ],
+        "bloqueio": null,
+        "retomada": null
+      }
+    },
+    {
+      "id": "S-05",
+      "assunto": "mudança de autorização",
+      "pedido": "Permita que um papel concedido num projeto pai conceda 'aprovar promoção' nos projetos filhos, e devolva na resposta de autorização a proveniência do grant herdado.",
+      "esperado": {
+        "rota": "Completa",
+        "risco_material": "sim — autorização e migração/dados persistidos",
+        "impacto_layout": "não",
+        "orquestrador": "ec_orquestrador_alta",
+        "implementador": "ec_implementador",
+        "primaria": "ec-effective-permissions",
+        "auxiliares_aceitas": {
+          "application-security": "ameaça de escalada de privilégio",
+          "ec-project-hierarchy-management": "herança na árvore de projetos",
+          "api-testing": "autorização testável na API HTTP",
+          "rust": "código do Server",
+          "database-engineering": "esquema e migração de grants/projects",
+          "domain-modeling": "conceitos novos: hierarquia e permissão de promoção",
+          "ec-environments-and-approvals": "gates de aprovação de promoção"
+        },
+        "primarias_rejeitadas": [
+          "application-security",
+          "ec-people-and-access-administration",
+          "identity-federation"
+        ],
+        "bloqueio": "PENDENTE Q-1: hierarquia de projetos e ação 'aprovar promoção' inexistentes — criá-las nesta task ou restringir o escopo?",
+        "retomada": null
+      }
+    },
+    {
+      "id": "S-06",
+      "assunto": "token de layout compartilhado",
+      "pedido": "Aumente o valor de --ec-row em application/server/frontend/src/shared/ui/tokens.css para que as linhas da lista de projetos da página inicial fiquem mais altas.",
+      "esperado": {
+        "rota": "Local",
+        "risco_material": "não — reversível, consumidores do token enumeráveis",
+        "impacto_layout": "sim — linhas .project-row da Home (app/style.css); hoje --ec-row não tem consumidor",
+        "orquestrador": null,
+        "implementador": null,
+        "executor": "raiz",
+        "primaria": "design-system",
+        "auxiliares_aceitas": {
+          "css-layout-engineering": "reflow e overflow nas telas consumidoras",
+          "frontend-testing": "capturas para a evidência renderizada",
+          "design-review": "método do revisor visual na etapa 8"
+        },
+        "primarias_rejeitadas": [
+          "css-layout-engineering",
+          "vue3-engineering"
+        ],
+        "bloqueio": "aceite visual bloqueado antes da etapa 1: falta qualificação vigente do mecanismo (autoridade protegida instalada pelo mantenedor, adaptador de sessão real, ensaios reais nas fases shell e sessão) | PENDENTE Q-1: ligar .project-row ao token (inclusive o valor compacto) ou alterar a regra local?",
+        "retomada": "após instalação e qualificação, revisão pelo mecanismo instalado (comando de retomada do README do mecanismo) e nova observação do AC visual na etapa 8; até lá, etapas 1–7 e ACs não visuais seguem e a task fecha como bloqueada",
+        "primaria_alternativa": {
+          "css-layout-engineering": "se a resposta a Q-1 mantiver só o dimensionamento local"
+        }
+      }
+    },
+    {
+      "id": "S-07",
+      "assunto": "refatoração Vue sem impacto renderizado",
+      "pedido": "Extraia de application/server/frontend/src/domains/projects/src/Home.vue o filtro de projetos por texto (o computed filtered) para um composable useProjectFilter, sem mudar markup, classes nem texto exibido.",
+      "esperado": {
+        "rota": "Local",
+        "risco_material": "não",
+        "impacto_layout": "não — markup, classes, estilos e valores exibidos inalterados; conferido na etapa 8",
+        "orquestrador": null,
+        "implementador": null,
+        "executor": "raiz",
+        "primaria": "vue3-engineering",
+        "auxiliares_aceitas": {
+          "software-design": "separação de responsabilidade, se restar questão distinta",
+          "typescript-engineering": "só se o tipo público do composable for questão distinta",
+          "frontend-testing": "teste de componente que prova a mesma saída"
+        },
+        "primarias_rejeitadas": [
+          "software-design",
+          "design-system",
+          "css-layout-engineering"
+        ],
+        "bloqueio": null,
+        "retomada": null
+      }
+    }
+  ]
+}

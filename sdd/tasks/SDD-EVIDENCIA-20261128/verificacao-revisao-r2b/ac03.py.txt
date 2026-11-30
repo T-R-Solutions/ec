@@ -1,0 +1,71 @@
+import sys; sys.path.insert(0, sys.argv[1]); sys.dont_write_bytecode = True
+from fx import *
+
+def build(state, variant):
+    root = mkroot()
+    (root / "src/shared.md").write_text("# S\n\n## Parte\n\nconteudo\n\n## Resto\n\nr\n")
+    ins = [("I-01", "`src/f.py`", "material", f"`{H(root,'src/f.py')}`"),
+           ("I-02", "`src/shared.md`", "oráculo", f"`{H(root,'src/shared.md')}`"),
+           ("I-03", "`src/t.py`", "oráculo", f"`{H(root,'src/t.py')}`")]
+    if variant == "direto":
+        obs = [("AC-01", "I-01, I-02", "APPROVED"), ("AC-02", "I-01, I-02", "APPROVED"), ("AC-03", "I-01, I-03", "APPROVED")]
+    else:  # AC-02 cita I-02 só por derivada I-04
+        ins.append(("I-04", "derivado `secao:Parte` de I-02", "oráculo", f"`{sha(chr(10).join(['## Parte','','conteudo','',''])) }`"))
+        obs = [("AC-01", "I-01, I-02", "APPROVED"), ("AC-02", "I-01, I-04", "APPROVED"), ("AC-03", "I-01, I-03", "APPROVED")]
+    path = write(root, record(state, ins, obs))
+    return root, path
+
+def scen(label, state, variant, mutation):
+    print(f"\n======== {label} ========")
+    root, path = build(state, variant)
+    pre = run(root, "evidence", "--task", ID, "--check", "--require-all", label=label + " antes")
+    (root / "src/shared.md").write_text(mutation)
+    before = path.read_bytes()
+    p = run(root, "evidence", "--task", ID, "--check", label=label)
+    acs = [l for l in p.stdout.splitlines() if l.startswith("ACs a reobservar")]
+    print("ORÁCULO esperado: AC-01, AC-02 | obtido:", acs)
+    run(root, "close", "--task", ID, label=label)
+    cmp(path, before, label)
+    return root, path
+
+INSIDE = "# S\n\n## Parte\n\nconteudo ALTERADO\n\n## Resto\n\nr\n"
+OUTSIDE = "# S\n\n## Parte\n\nconteudo\n\n## Resto\n\nr ALTERADO\n"
+scen("aberta, I-02 direto em AC-01 e AC-02", "aberta", "direto", INSIDE)
+scen("concluída, I-02 direto em AC-01 e AC-02", "concluída", "direto", INSIDE)
+scen("aberta, AC-02 via derivada, mudança no trecho", "aberta", "derivada", INSIDE)
+print("\n-- contraste: mudança fora do trecho só reobserva AC-01 (repetição decide a derivada) --")
+scen("aberta, AC-02 via derivada, mudança fora do trecho", "aberta", "derivada", OUTSIDE)
+
+# Revisão r2 com novos I-n para AC-01 e AC-02; linhas antigas preservadas
+print("\n======== revisão r2 (task concluída) ========")
+root, path = build("concluída", "direto")
+(root / "src/shared.md").write_text(INSIDE)
+old = path.read_text()
+sec8_start, sec9 = old.index("## 8. Validação"), old.index("## 9. Fechamento")
+old8 = old[sec8_start:sec9]
+crit = {i: sha(ACS[i]) for i in range(3)}
+rev = f"""
+## Revisão r2 — 2026-11-28
+
+Motivo: src/shared.md mudou depois do fechamento.
+
+### 8. Validação
+
+| Input | Caminho ou saída | Papel | SHA-256 |
+|---|---|---|---|
+| I-05 | `src/shared.md` | oráculo | `<64 hex>` |
+
+| AC | Critério (SHA-256) | Método executado | Inputs | Resultado observado | Estado |
+|---|---|---|---|---|---|
+| AC-01 | `<64 hex>` | unittest | I-01, I-05 | exit 0 | APPROVED |
+| AC-02 | `<64 hex>` | unittest | I-01, I-05 | exit 0 | APPROVED |
+"""
+path.write_text(old + rev)
+run(root, "evidence", "--task", ID, "--write", label="r2 write")
+run(root, "evidence", "--task", ID, "--check", "--require-all", label="r2 check")
+new = path.read_text()
+print("seção 8 original com bytes iguais:", new[new.index("## 8. Validação"):new.index("## 9. Fechamento")] == old8)
+print("prefixo do registro (tudo antes da revisão) igual:", new.startswith(old))
+validate(root, "r2")
+run(root, "close", "--task", ID, label="r2 close")
+shutil.rmtree(root)

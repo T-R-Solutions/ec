@@ -1,6 +1,6 @@
 # Tests, concurrency schedules and evidence oracles
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill. Ec-specific rules below apply only to an Ec consumer whose current contract establishes them. Commands, fixture paths and historical execution claims from the source package are illustrative or imported evidence unless the corresponding files are present and independently checked; they are not current test results or bundled executable tools.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task. Ec-specific rules below apply only to an Ec consumer whose current contract establishes them. Commands, fixture paths and historical execution claims from the source package are illustrative or imported evidence unless the corresponding files are present and independently checked; they are not current test results or bundled executable tools.
 
 ## Coverage categories
 

@@ -1,0 +1,48 @@
+4 célula(s) SHA-256 preenchida(s).
+# input alterado com a task AINDA ABERTA (antes de qualquer fechamento)
+--- aberta: validate
+FAIL: sdd/tasks/FIX-20261128.md: etapa 8: AC-02 APPROVED com input I-01 stale
+2 falha(s).
+exit=1
+=== marcada 'incompleta' à mão, sem reobservar
+--- validate (ferramentas atuais)
+PASS: estrutura, 1 task(s), 2 spec(s). Formato e coerência declarada; não prova comportamento do produto.
+exit=0
+--- validate (ferramentas base 0d9faef, mesmos bytes)
+FAIL: sdd/tasks/FIX-20261128.md: etapa 8: AC-01 APPROVED com input I-01 stale
+FAIL: sdd/tasks/FIX-20261128.md: etapa 8: AC-02 APPROVED com input I-01 stale
+3 falha(s).
+exit=1
+--- evidence --check (atual)
+stale              input      I-01         registrado=1d00903a2901 atual=a06a78a14bc1 — alterado após o fechamento (bytes divergentes)
+1 problema(s) em 4 verificação(ões).
+exit=1
+--- close (atual)
+fechamento FIX-20261128: estrutura 1 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: incompleta — marcada à mão → exit 1
+exit=1
+=== marcada 'bloqueada' à mão, sem reobservar
+--- validate (ferramentas atuais)
+PASS: estrutura, 1 task(s), 2 spec(s). Formato e coerência declarada; não prova comportamento do produto.
+exit=0
+--- validate (ferramentas base 0d9faef, mesmos bytes)
+FAIL: sdd/tasks/FIX-20261128.md: etapa 8: AC-01 APPROVED com input I-01 stale
+FAIL: sdd/tasks/FIX-20261128.md: etapa 8: AC-02 APPROVED com input I-01 stale
+3 falha(s).
+exit=1
+--- evidence --check (atual)
+stale              input      I-01         registrado=1d00903a2901 atual=a06a78a14bc1 — alterado após o fechamento (bytes divergentes)
+1 problema(s) em 4 verificação(ões).
+exit=1
+--- close (atual)
+fechamento FIX-20261128: estrutura 1 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: bloqueada — marcada à mão → exit 1
+exit=1
+=== e com 'concluída' escrito à mão (sem close --declare)
+--- validate (atual)
+PASS: estrutura, 1 task(s), 2 spec(s). Formato e coerência declarada; não prova comportamento do produto.
+exit=0
+--- validate (base)
+1 falha(s).
+exit=1
+--- close (atual)
+fechamento FIX-20261128: estrutura 0 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 1
+exit=1

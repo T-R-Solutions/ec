@@ -1,6 +1,6 @@
 # Selection Cases and Planned Test Oracles
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task.
 
 **All scenarios in this document are PLANNED. NONE has been run against the Ec application, its UI, an LLM agent, or a reference implementation.** They are design-level acceptance candidates: verify names, schema fields, permitted operations and test tools against the actual code and approved specs before execution. Expected outcomes are **oracles to test**, not observed pass results.
 

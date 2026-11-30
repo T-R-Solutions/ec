@@ -1,0 +1,28 @@
+$ grep -nE "^\| (Risco|Complexidade|Capacidade)|^[0-9]+\. " triagem-atual.md
+9:| Risco da mudança | Ambiguidade, alcance, reversibilidade, dependências, verificabilidade; há risco material ([Rotas](#rotas))? | Rota; na Completa, o perfil do orquestrador |
+10:| Complexidade da execução | O item exige comparar alternativas, sustentar invariante difícil ou depurar falha intermitente? | Perfil do implementador, item a item |
+11:| Capacidade disponível | Há contexto independente, vaga, perfil carregável, ferramenta, skill e mecanismo visual qualificado? | Bloqueio do trabalho dependente e condição de retomada |
+18:| Risco material | `ec_orquestrador_alta` |
+34:1. **Consulta**: “quem é a autoridade da fila de tentativas?” A raiz responde com a POL-03 e
+36:2. **Local**: corrigir um link quebrado em `docs/development/publication.md`; objetivo e aceite
+38:3. **Completa sem risco material**: o Agent anuncia as capacidades locais detectadas, com origem
+41:4. **Completa de risco material**: negociação de versão no registro de sessão Agent/Server com
+43:5. **Elevação durante a execução**: uma Local que renomeia um campo interno do Agent descobre
+48:6. **Layout**: ligar `.project-row` da Home ao token `--ec-row` muda a altura renderizada;
+54:7. **Verificador indisponível**: o host não abre o contexto novo do verificador (sem vaga ou
+exit=0
+$ grep -nE "pré-requisito|retomada|bloquead" revvis-atual.md triagem-atual.md
+triagem-atual.md:11:| Capacidade disponível | Há contexto independente, vaga, perfil carregável, ferramenta, skill e mecanismo visual qualificado? | Bloqueio do trabalho dependente e condição de retomada |
+triagem-atual.md:20:| Contexto independente indisponível | Concluir análise e plano; bloquear a execução dependente e registrar a condição de retomada |
+triagem-atual.md:25:Sem qualificação, anotar no início do registro “aceite visual bloqueado” e avisar o usuário
+triagem-atual.md:26:na mesma resposta, antes da etapa 1, nomeando o pré-requisito ausente (autoridade protegida,
+triagem-atual.md:27:adaptador de sessão real ou ensaios reais) e a retomada
+triagem-atual.md:28:([procedimento](../tools/governance/visual-review/README.md#autoridade-e-retomada-real)).
+triagem-atual.md:50:   bloqueado” e informa o que falta (autoridade protegida instalada pelo mantenedor, adaptador
+triagem-atual.md:51:   de sessão real, qualificação com ensaios reais) e a retomada: o comando do procedimento
+triagem-atual.md:53:   **bloqueada**.
+triagem-atual.md:56:   UNVERIFIED e a task é reportada **bloqueada**, com a retomada “contexto novo do verificador
+revvis-atual.md:14:o aceite visual e registrar condição de retomada, prosseguindo trabalho independente.
+revvis-atual.md:27:[Evidência e retomada](#evidência-e-retomada): objetivo, ACs, superfícies/estados, regras aplicáveis,
+revvis-atual.md:43:aceite bloqueado e atribui a correção ao implementador responsável. O revisor observa e emite
+exit=0

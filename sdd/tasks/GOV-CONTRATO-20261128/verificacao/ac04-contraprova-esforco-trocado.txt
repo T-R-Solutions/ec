@@ -1,0 +1,18 @@
+$ EC_CODEX_BIN=fake/esforco-trocado.sh python3 -B -m unittest -v tools/governance/tests/test_codex_prompt_input.py
+test_rendered_prompt_loads_root_instructions_profiles_and_skills (tools.governance.tests.test_codex_prompt_input.CodexPromptInput.test_rendered_prompt_loads_root_instructions_profiles_and_skills) ... 
+  test_rendered_prompt_loads_root_instructions_profiles_and_skills (tools.governance.tests.test_codex_prompt_input.CodexPromptInput.test_rendered_prompt_loads_root_instructions_profiles_and_skills) (perfil='ec_implementador') ... FAIL
+
+======================================================================
+FAIL: test_rendered_prompt_loads_root_instructions_profiles_and_skills (tools.governance.tests.test_codex_prompt_input.CodexPromptInput.test_rendered_prompt_loads_root_instructions_profiles_and_skills) (perfil='ec_implementador')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/tools/governance/tests/test_codex_prompt_input.py", line 95, in test_rendered_prompt_loads_root_instructions_profiles_and_skills
+    self.assertIn(f"`{agent['model_reasoning_effort']}`", entry.group(1))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '`high`' not found in "\n- This role's model is set to `gpt-6.1-sol` and its reasoning effort is set to `low`. These settings cannot be changed.\n"
+
+----------------------------------------------------------------------
+Ran 1 test in 0.007s
+
+FAILED (failures=1)
+exit=1

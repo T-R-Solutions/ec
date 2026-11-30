@@ -9,11 +9,14 @@ import contextlib
 import hashlib
 import importlib
 import io
+import os
 import shutil
+import stat
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -367,10 +370,12 @@ class NewCommandTests(unittest.TestCase):
         self.assertEqual(task.meta["Estado"], "aberta")
         self.assertTrue(task.meta["Rota"].startswith("Local — "))
         self.assertNotIn("<!--", text)
-        self.assertEqual(sorted(task.sections), list(range(1, 10)))
-        for num in sddtask.LOCAL_NA_SECTIONS:
-            self.assertEqual(task.section_text(num).strip(), sddtask.LOCAL_NA, f"seção {num}")
+        self.assertEqual(sorted(task.sections), [1, 2, 4, 7, 8, 9], "etapas 3, 5 e 6 inferidas da rota")
+        self.assertNotIn(sddtask.LOCAL_NA, text)
+        self.assertNotIn("Contexto do validador:", text)
+        self.assertNotIn("\n\n\n", text, "seção omitida não deixa linhas em branco repetidas")
         self.assertEqual([t.header[0] for t in task.tables(4)], ["SKILL.md"])
+        self.assertEqual([t.header[0] for t in task.tables(8)], ["Input", "AC"])
         self.assertIn(validate.PROMPT_SKILL, task.section_text(4))
         self.assertNotIn("ADR:", task.section_text(4))
         self.assertTrue(any('impacto de layout' in e for e in validate.task_errors(self.root, path, None)))
@@ -453,6 +458,190 @@ class NewCommandTests(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             sddtask.main(["evidence", "--root", str(self.root), "--task", "FIX-20261124"])
         self.assertIn("próximo input livre: I-01", out.getvalue())
+
+
+class ElevateCommandTests(unittest.TestCase):
+    """`elevate`: Local aberta → Completa sem alterar IDs, critérios, observações nem hashes."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        sdd = self.root / "sdd"
+        for name in validate.REQUIRED_FILES:
+            (sdd / name).parent.mkdir(parents=True, exist_ok=True)
+            (sdd / name).write_text("# x\n")
+        shutil.copyfile(TEMPLATE, sdd / "templates/task.md")
+        shutil.copyfile(TEMPLATE.parents[1] / "workflow.md", sdd / "workflow.md")
+        for name in validate.REQUIRED_DIRS:
+            (sdd / name).mkdir(exist_ok=True)
+        for name in ("prompt", "software-testing"):
+            (self.root / ".codex/skills" / name).mkdir(parents=True)
+            (self.root / ".codex/skills" / name / "SKILL.md").write_text(f"# {name}\n")
+        (self.root / "src").mkdir()
+        (self.root / "src/a.py").write_text("a = 2\n")
+        self.path = sdd / "tasks/FIX-20261124.md"
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def run_cmd(self, *args: str) -> int:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return sddtask.main([args[0], "--root", str(self.root), *args[1:]])
+
+    def local_record(self, legacy: bool) -> None:
+        """Local nova (formato atual) ou antiga (seções 3, 5 e 6 em NOT APPLICABLE), com
+        observação e hashes gravados por `evidence`."""
+        self.assertEqual(self.run_cmd("new", "--task", "FIX-20261124", "--route", "Local", "--title", "Ajuste"), 0)
+        text = self.path.read_text()
+        text = text.replace("- AC-01: <condição> | método: <…> | esperado: <…>", f"{AC1}\n{AC2}")
+        text = text.replace("- Impacto de layout: <sim — superfícies afetadas | não — motivo>",
+                            "- Impacto de layout: não — fixture sem superfície renderizada")
+        text = text.replace("| Input | Caminho ou saída | Papel | SHA-256 |\n|---|---|---|---|\n",
+                            "| Input | Caminho ou saída | Papel | SHA-256 |\n|---|---|---|---|\n"
+                            "| I-01 | `src/a.py` | material | <64 hex> |\n")
+        text = text.replace("| Estado |\n|---|---|---|---|---|---|\n",
+                            "| Estado |\n|---|---|---|---|---|---|\n"
+                            "| AC-01 | <64 hex> | unittest | I-01; sem oráculo separado: exit no critério | exit 0 | APPROVED |\n"
+                            "| AC-02 | <64 hex> | leitura | I-01 | pendente de execução | UNVERIFIED |\n")
+        text += "\n## Revisão r2 — 2026-11-25 — ajuste\n\nMotivo: nova observação.\n\n### 8. Validação\n\nsem mudança\n"
+        if legacy:
+            na = f"\n\n{sddtask.LOCAL_NA}\n\n"
+            text = text.replace("## 4. Plano", f"## 3. Especificação{na}## 4. Plano")
+            text = text.replace("## 7. Execução", f"## 5. Itens de trabalho{na}## 6. Coerência{na}## 7. Execução")
+            text = text.replace("\n## 9. Fechamento", "Contexto do validador: raiz, rota Local\n\n## 9. Fechamento")
+        self.path.write_text(text)
+        self.assertEqual(self.run_cmd("evidence", "--task", "FIX-20261124", "--write"), 0)
+
+    def snapshot(self) -> dict:
+        task = sddtask.parse(self.path)
+        observations, _ = sddtask.effective_observations(task)
+        inputs, _ = sddtask.recorded_inputs(task)
+        keep = lambda row: {k: v for k, v in row.items() if k not in ("_line", "line")}
+        return {
+            "criteria": [(c.id, c.sha256) for c in task.criteria],
+            "inputs": {k: v["sha256"] for k, v in inputs.items()},
+            "observations": {k: keep(v) for k, v in observations.items()},
+            "freshness": [keep(r) for r in sddtask.freshness(task, self.root)],
+            "sections": {n: task.section_text(n) for n in (1, 2, 7, 8, 9) if n != 8}
+                        | {8: [line for _, line in task.sections[8]  # elevate só acrescenta o contexto do validador
+                             if line.strip() and not line.startswith("Contexto do validador")]},
+            "revisions": [(r.rev, r.stages) for r in task.revisions],
+            "meta": {k: v for k, v in task.meta.items() if k != "Rota"},
+        }
+
+    def test_elevate_preserves_ids_hashes_and_observations(self) -> None:
+        for legacy in (False, True):
+            with self.subTest(formato="Local antiga com NA" if legacy else "Local nova"):
+                self.path.unlink(missing_ok=True)
+                self.local_record(legacy)
+                before = self.snapshot()
+                raw_before = self.path.read_text()
+                self.assertEqual(self.run_cmd("elevate", "--task", "FIX-20261124", "--reason", "risco de migração"), 0)
+                after = self.snapshot()
+                raw = self.path.read_text()
+                for key in before:
+                    if key == "revisions":
+                        self.assertEqual([r for r, _ in after[key]], [r for r, _ in before[key]])
+                        self.assertEqual([[(n, [l for _, l in ls]) for n, ls in s.items()] for _, s in after[key]],
+                                         [[(n, [l for _, l in ls]) for n, ls in s.items()] for _, s in before[key]])
+                    else:
+                        self.assertEqual(after[key], before[key], key)
+                task = sddtask.parse(self.path)
+                self.assertEqual(task.meta["Rota"], "Completa — risco de migração")
+                self.assertEqual(sorted(task.sections), list(range(1, 10)))
+                self.assertNotIn(sddtask.LOCAL_NA, raw)
+                self.assertEqual([t.header[0] for t in task.tables(4)], ["Decisão", "SKILL.md"])
+                self.assertIn("ADR:", task.section_text(4))
+                self.assertLess(raw.index("## 3."), raw.index("## 4."))
+                self.assertLess(raw.index("## 6."), raw.index("## 7."))
+                kept = [line for line in raw_before.splitlines() if not line.startswith("- Rota:")
+                        and line != sddtask.LOCAL_NA]
+                self.assertTrue(all(line in raw.splitlines() for line in kept), "nenhuma linha removida")
+                errs = validate.task_errors(self.root, self.path, None)
+                self.assertTrue(any(e.startswith(("etapa 3", "etapa 4", "etapa 5", "etapa 6")) for e in errs), errs)
+                filled = (raw.replace("- REQ-01: <…>", "- REQ-01: a() retorna 2\n- AC-02 → REQ-01")
+                          .replace("| D-01 | REQ-01 | | |", "| D-01 | REQ-01 | ajuste | nenhuma: reparo |")
+                          .replace("| T-01 | D-01 | | — | | | |",
+                                   "| T-01 | D-01 | `src/a.py` (implementador) | — | AC-01, AC-02 | exit 0 | `software-testing` |")
+                          .replace("| `.codex/skills/prompt/SKILL.md` | etapas 1–2 | <…> |",
+                                   "| `.codex/skills/prompt/SKILL.md` | etapas 1–2 | ACs |\n"
+                                   "| `.codex/skills/software-testing/SKILL.md` | etapa 5 | casos |"))
+                self.path.write_text(filled)
+                self.assertEqual(self.validate_matrix(), 0, "seções 3–5 preenchidas: matriz exit 0")
+                self.path.unlink()
+
+    def validate_matrix(self) -> int:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = validate.main(["--root", str(self.root), "--task", "FIX-20261124", "--matrix"])
+        self.assertEqual(code, 0, out.getvalue())
+        return code
+
+    def test_elevate_refuses_closed_or_full(self) -> None:
+        self.local_record(legacy=False)
+        text = self.path.read_text()
+        for label, mutated in (("concluída", text.replace("- Estado: aberta", "- Estado: concluída")),
+                               ("bloqueada", text.replace("- Estado: aberta", "- Estado: bloqueada — x")),
+                               ("Completa", text.replace("- Rota: Local", "- Rota: Completa"))):
+            with self.subTest(label):
+                self.path.write_text(mutated)
+                before = self.path.read_bytes()
+                self.assertEqual(self.run_cmd("elevate", "--task", "FIX-20261124", "--reason", "x"), 2)
+                self.assertEqual(self.path.read_bytes(), before)
+        self.path.write_text(text)
+        self.assertEqual(self.run_cmd("elevate", "--task", "FIX-20261124", "--reason", "a\nb"), 2)
+        self.assertEqual(self.run_cmd("elevate", "--task", "../x", "--reason", "x"), 2)
+
+    def test_elevate_conflict(self) -> None:
+        self.local_record(legacy=False)
+        external = "# FIX-20261124 — edição de outro autor\n"
+        real = sddtask.new_record
+
+        def edit_then_build(*args):
+            self.path.write_text(external)
+            return real(*args)
+
+        with patch.object(sddtask, "new_record", side_effect=edit_then_build):
+            self.assertEqual(self.run_cmd("elevate", "--task", "FIX-20261124", "--reason", "x"), 1)
+        self.assertEqual(self.path.read_text(), external)
+        self.assertEqual([p.name for p in self.path.parent.iterdir() if ".elevating-" in p.name], [])
+
+    def test_elevate_preserves_mode(self) -> None:
+        """SDD-FECHAMENTO-20261128, AC-11: a troca atômica mantém o modo do registro (umask 022
+        fixado, para que o modo padrão do temporário seja 0644 e diferente do registro)."""
+        old_umask = os.umask(0o022)
+        self.addCleanup(os.umask, old_umask)
+        for mode in (0o600, 0o640):
+            with self.subTest(modo=oct(mode)):
+                self.path.unlink(missing_ok=True)
+                self.local_record(legacy=False)
+                os.chmod(self.path, mode)
+                before = self.path.read_bytes()
+                self.assertEqual(self.run_cmd("elevate", "--task", "FIX-20261124", "--reason", "risco"), 0)
+                self.assertNotEqual(self.path.read_bytes(), before, "o registro foi regravado")
+                self.assertEqual(stat.S_IMODE(os.stat(self.path).st_mode), mode)
+                self.assertEqual([p.name for p in self.path.parent.iterdir() if ".elevating-" in p.name], [])
+
+    def test_atomic_replace_mode_at_replace_instant(self) -> None:
+        """SDD-FECHAMENTO-20261128, AC-14: o modo é aplicado ao temporário antes de `os.replace`;
+        medir só depois da troca não distingue `chmod` posterior (janela com o modo errado)."""
+        old_umask = os.umask(0o022)
+        self.addCleanup(os.umask, old_umask)
+        real = sddtask.os.replace
+        for mode in (0o600, 0o640):
+            with self.subTest(modo=oct(mode)):
+                self.local_record(legacy=False)
+                os.chmod(self.path, mode)
+                seen: list[int] = []
+
+                def replace(src, dst):
+                    seen.append(stat.S_IMODE(os.stat(src).st_mode))
+                    return real(src, dst)
+
+                with patch.object(sddtask.os, "replace", side_effect=replace):
+                    self.assertEqual(self.run_cmd("elevate", "--task", "FIX-20261124", "--reason", "risco"), 0)
+                self.assertEqual(seen, [mode])
+                self.path.unlink()
 
 
 if __name__ == "__main__":

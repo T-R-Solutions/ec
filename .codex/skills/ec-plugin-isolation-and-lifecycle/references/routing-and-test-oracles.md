@@ -1,6 +1,6 @@
 # Skill Routing and Acceptance Evaluation Oracles
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task.
 
 **Status:** scenarios are **PLANNED**, not evaluated by an AI agent, and real Ec acceptance tests are **NOT EXECUTED**. Positive activation tests require `ec-plugin-isolation-and-lifecycle`; negative cases should route elsewhere or decline without inventing runtime support.
 

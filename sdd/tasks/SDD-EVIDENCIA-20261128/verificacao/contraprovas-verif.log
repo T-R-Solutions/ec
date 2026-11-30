@@ -1,0 +1,106 @@
+### mutante deps (dependents marca todos os ACs) em ac03
+ORÁCULO esperado: AC-01, AC-02 | obtido: ['ACs a reobservar: AC-01, AC-02, AC-03']
+ORÁCULO esperado: AC-01, AC-02 | obtido: ['ACs a reobservar: AC-01, AC-02, AC-03']
+ORÁCULO esperado: AC-01, AC-02 | obtido: ['ACs a reobservar: AC-01, AC-02, AC-03']
+ORÁCULO esperado: AC-01, AC-02 | obtido: ['ACs a reobservar: AC-01, AC-02, AC-03']
+### mutante phase (sem marca pós-fechamento) em ac01 (d)
+stale              input      I-01         registrado=70f5c7063574 atual=6413d96ad1a9 — bytes divergentes
+retomada  AC-01 ← I-01 (bytes divergentes)
+retomada  AC-02 ← I-01 (bytes divergentes)
+stale              input      I-01         registrado=70f5c7063574 atual=6413d96ad1a9 — bytes divergentes
+retomada  AC-01 ← I-01 (bytes divergentes)
+retomada  AC-02 ← I-01 (bytes divergentes)
+### ac01b real
+
+======== concluída: AC-03 só com digests material+oráculo (esperado: --require-all 1, close 1) ========
+$ sddtask.py evidence --task VERIF-20261128 --check --require-all   [concluída: AC-03 só com digests material+oráculo (esperado: --require-all 1, close 1)] exit=1
+no-checked-input   reference  AC-03        registrado=I-05, I-06 atual=— — AC decidido sem input conferido por bytes ou por repetição
+ACs a reobservar: nenhum
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 2; após o fechamento 0; divergentes 0
+próximo input livre: I-07
+1 problema(s) em 7 verificação(ões).
+$ sddtask.py close --task VERIF-20261128   [concluída: AC-03 só com digests material+oráculo (esperado: --require-all 1, close 1)] exit=1
+observação  FAIL AC-03          reference AC-03 no-checked-input (AC decidido sem input conferido por bytes ou por repetição) → retomada: citar input conferido (caminho versionado ou derivado) e reobservar AC-03
+observação  INFO AC-03→I-05     input I-05 unverifiable (digest sem conferência automática) → retomada: não conta como input conferido
+observação  INFO AC-03→I-06     input I-06 unverifiable (digest sem conferência automática) → retomada: não conta como input conferido
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+veredito    OK   AC-03          APPROVED
+fechamento VERIF-20261128: estrutura 0 falha(s); observação 1; veredito 3/3 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 1
+cmp registro antes/depois [concluída: AC-03 só com digests material+oráculo (esperado: --require-all 1, close 1)]: iguais
+
+======== concluída: AC-03 REJECTED só com digests (esperado: 1, 1) ========
+$ sddtask.py evidence --task VERIF-20261128 --check --require-all   [concluída: AC-03 REJECTED só com digests (esperado: 1, 1)] exit=1
+no-checked-input   reference  AC-03        registrado=I-05, I-06 atual=— — AC decidido sem input conferido por bytes ou por repetição
+ACs a reobservar: nenhum
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 2; após o fechamento 0; divergentes 0
+próximo input livre: I-07
+1 problema(s) em 7 verificação(ões).
+$ sddtask.py close --task VERIF-20261128   [concluída: AC-03 REJECTED só com digests (esperado: 1, 1)] exit=1
+observação  FAIL AC-03          reference AC-03 no-checked-input (AC decidido sem input conferido por bytes ou por repetição) → retomada: citar input conferido (caminho versionado ou derivado) e reobservar AC-03
+observação  INFO AC-03→I-05     input I-05 unverifiable (digest sem conferência automática) → retomada: não conta como input conferido
+observação  INFO AC-03→I-06     input I-06 unverifiable (digest sem conferência automática) → retomada: não conta como input conferido
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+veredito    FAIL AC-03          REJECTED → retomada: corrigir na etapa 7 e reobservar
+fechamento VERIF-20261128: estrutura 0 falha(s); observação 1; veredito 2/3 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 1
+cmp registro antes/depois [concluída: AC-03 REJECTED só com digests (esperado: 1, 1)]: iguais
+
+======== concluída: AC-03 digest + input por caminho (esperado: 0, 0) ========
+$ sddtask.py evidence --task VERIF-20261128 --check --require-all   [concluída: AC-03 digest + input por caminho (esperado: 0, 0)] exit=0
+ACs a reobservar: nenhum
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-07
+0 problema(s) em 7 verificação(ões).
+$ sddtask.py close --task VERIF-20261128   [concluída: AC-03 digest + input por caminho (esperado: 0, 0)] exit=0
+observação  INFO AC-03→I-05     input I-05 unverifiable (digest sem conferência automática) → retomada: não conta como input conferido
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+veredito    OK   AC-03          APPROVED
+fechamento VERIF-20261128: estrutura 0 falha(s); observação 0; veredito 3/3 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+cmp registro antes/depois [concluída: AC-03 digest + input por caminho (esperado: 0, 0)]: iguais
+### ac01b mutante checked
+
+======== concluída: AC-03 só com digests material+oráculo (esperado: --require-all 1, close 1) ========
+$ sddtask.py evidence --task VERIF-20261128 --check --require-all   [concluída: AC-03 só com digests material+oráculo (esperado: --require-all 1, close 1)] exit=0
+ACs a reobservar: nenhum
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 2; após o fechamento 0; divergentes 0
+próximo input livre: I-07
+0 problema(s) em 7 verificação(ões).
+$ sddtask.py close --task VERIF-20261128   [concluída: AC-03 só com digests material+oráculo (esperado: --require-all 1, close 1)] exit=0
+observação  INFO AC-03→I-05     input I-05 unverifiable (digest sem conferência automática) → retomada: não conta como input conferido
+observação  INFO AC-03→I-06     input I-06 unverifiable (digest sem conferência automática) → retomada: não conta como input conferido
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+veredito    OK   AC-03          APPROVED
+fechamento VERIF-20261128: estrutura 0 falha(s); observação 0; veredito 3/3 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+cmp registro antes/depois [concluída: AC-03 só com digests material+oráculo (esperado: --require-all 1, close 1)]: iguais
+
+======== concluída: AC-03 REJECTED só com digests (esperado: 1, 1) ========
+$ sddtask.py evidence --task VERIF-20261128 --check --require-all   [concluída: AC-03 REJECTED só com digests (esperado: 1, 1)] exit=0
+ACs a reobservar: nenhum
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 2; após o fechamento 0; divergentes 0
+próximo input livre: I-07
+0 problema(s) em 7 verificação(ões).
+$ sddtask.py close --task VERIF-20261128   [concluída: AC-03 REJECTED só com digests (esperado: 1, 1)] exit=1
+observação  INFO AC-03→I-05     input I-05 unverifiable (digest sem conferência automática) → retomada: não conta como input conferido
+observação  INFO AC-03→I-06     input I-06 unverifiable (digest sem conferência automática) → retomada: não conta como input conferido
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+veredito    FAIL AC-03          REJECTED → retomada: corrigir na etapa 7 e reobservar
+fechamento VERIF-20261128: estrutura 0 falha(s); observação 0; veredito 2/3 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 1
+cmp registro antes/depois [concluída: AC-03 REJECTED só com digests (esperado: 1, 1)]: iguais
+
+======== concluída: AC-03 digest + input por caminho (esperado: 0, 0) ========
+$ sddtask.py evidence --task VERIF-20261128 --check --require-all   [concluída: AC-03 digest + input por caminho (esperado: 0, 0)] exit=0
+ACs a reobservar: nenhum
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-07
+0 problema(s) em 7 verificação(ões).
+$ sddtask.py close --task VERIF-20261128   [concluída: AC-03 digest + input por caminho (esperado: 0, 0)] exit=0
+observação  INFO AC-03→I-05     input I-05 unverifiable (digest sem conferência automática) → retomada: não conta como input conferido
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+veredito    OK   AC-03          APPROVED
+fechamento VERIF-20261128: estrutura 0 falha(s); observação 0; veredito 3/3 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+cmp registro antes/depois [concluída: AC-03 digest + input por caminho (esperado: 0, 0)]: iguais

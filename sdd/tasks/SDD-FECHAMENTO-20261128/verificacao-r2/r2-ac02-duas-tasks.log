@@ -1,0 +1,51 @@
+$ bash ac02.sh <W> c-ac02
+4 célula(s) SHA-256 preenchida(s).
+4 célula(s) SHA-256 preenchida(s).
+4 célula(s) SHA-256 preenchida(s).
+4 célula(s) SHA-256 preenchida(s).
+fechamento HIST-20261127: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+fechamento BLOQ-20261127: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+# estados: - Estado: aberta;- Estado: bloqueada — aguardando Q externo;- Estado: aberta;- Estado: concluída;
+# drift depois do fechamento: src/HIST-20261127.py e src/BLOQ-20261127.py
+--- validate --root .
+PASS: estrutura, 4 task(s), 2 spec(s). Formato e coerência declarada; não prova comportamento do produto.
+exit=0
+--- close corrente --declare
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+outra task  INFO BLOQ-20261127  I-01 stale (AC-01, AC-02) → retomada: reobservar AC-01, AC-02 numa revisão rN de BLOQ-20261127 — alterado após o fechamento (bytes divergentes)
+outra task  INFO HIST-20261127  I-01 stale (AC-01, AC-02) → retomada: reobservar AC-01, AC-02 numa revisão rN de HIST-20261127 — alterado após o fechamento (bytes divergentes)
+fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 2 aviso(s), 0 falha(s); persistido: concluída → exit 0
+exit=0
+--- close corrente
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+outra task  INFO BLOQ-20261127  I-01 stale (AC-01, AC-02) → retomada: reobservar AC-01, AC-02 numa revisão rN de BLOQ-20261127 — alterado após o fechamento (bytes divergentes)
+outra task  INFO HIST-20261127  I-01 stale (AC-01, AC-02) → retomada: reobservar AC-01, AC-02 numa revisão rN de HIST-20261127 — alterado após o fechamento (bytes divergentes)
+fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 2 aviso(s), 0 falha(s); persistido: concluída → exit 0
+exit=0
+--- close HIST-20261127
+observação  FAIL AC-01→I-01     input I-01 stale (alterado após o fechamento (bytes divergentes)) → retomada: reobservar o AC numa nova `## Revisão rN — <data>`, com novos I-n; as linhas antigas ficam como estão (Evidência e retomada)
+observação  FAIL AC-02→I-01     input I-01 stale (alterado após o fechamento (bytes divergentes)) → retomada: reobservar o AC numa nova `## Revisão rN — <data>`, com novos I-n; as linhas antigas ficam como estão (Evidência e retomada)
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+outra task  INFO BLOQ-20261127  I-01 stale (AC-01, AC-02) → retomada: reobservar AC-01, AC-02 numa revisão rN de BLOQ-20261127 — alterado após o fechamento (bytes divergentes)
+fechamento HIST-20261127: estrutura 0 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 1 aviso(s), 0 falha(s); persistido: concluída → exit 1
+exit=1
+--- close BLOQ-20261127
+estrutura   FAIL registro       estado persistido 'bloqueada — aguardando Q externo' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task BLOQ-20261127 --declare`; só se a condição não puder ser satisfeita, marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)
+observação  FAIL AC-01→I-01     input I-01 stale (alterado após o fechamento (bytes divergentes)) → retomada: reobservar o AC numa nova `## Revisão rN — <data>`, com novos I-n; as linhas antigas ficam como estão (Evidência e retomada)
+observação  FAIL AC-02→I-01     input I-01 stale (alterado após o fechamento (bytes divergentes)) → retomada: reobservar o AC numa nova `## Revisão rN — <data>`, com novos I-n; as linhas antigas ficam como estão (Evidência e retomada)
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+outra task  INFO HIST-20261127  I-01 stale (AC-01, AC-02) → retomada: reobservar AC-01, AC-02 numa revisão rN de HIST-20261127 — alterado após o fechamento (bytes divergentes)
+fechamento BLOQ-20261127: estrutura 1 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 1 aviso(s), 0 falha(s); persistido: bloqueada — aguardando Q externo → exit 1
+exit=1
+--- close ABRT-20261127
+estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task ABRT-20261127 --declare`; só se a condição não puder ser satisfeita, marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)
+veredito    OK   AC-01          APPROVED
+veredito    FAIL AC-02          UNVERIFIED → retomada: executar o método e registrar a observação
+outra task  INFO BLOQ-20261127  I-01 stale (AC-01, AC-02) → retomada: reobservar AC-01, AC-02 numa revisão rN de BLOQ-20261127 — alterado após o fechamento (bytes divergentes)
+outra task  INFO HIST-20261127  I-01 stale (AC-01, AC-02) → retomada: reobservar AC-01, AC-02 numa revisão rN de HIST-20261127 — alterado após o fechamento (bytes divergentes)
+fechamento ABRT-20261127: estrutura 1 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 2 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1

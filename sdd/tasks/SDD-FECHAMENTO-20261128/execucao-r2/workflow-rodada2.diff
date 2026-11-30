@@ -1,0 +1,51 @@
+167,169c167,169
+<    (`sdd/templates/`) ou checks (`sdd/tools/`, `tools/governance/`), três checks rodam uma vez,
+<    pelo passo 3 com `--governance`, na raiz do checkout efetivo (a árvore com a mudança, não
+<    cópia nem fixture): `python3 sdd/tools/validate.py --root .`,
+---
+>    (`sdd/templates/`) ou checks (`sdd/tools/`, `tools/governance/`), três checks rodam uma única
+>    vez, por `close --declare --governance` (passo 3), na raiz do checkout efetivo (a árvore com a
+>    mudança, não cópia nem fixture): `python3 sdd/tools/validate.py --root .`,
+171,173c171,173
+<    A saída mostra a linha de comando e o exit bruto de cada um; exit diferente de 0 impede a
+<    conclusão, salvo quando vem só de linhas de registros de task, que contam pelo julgamento de
+<    cada registro (blocos `estrutura` e `outra task`, passo 4).
+---
+>    A saída mostra a linha de comando e o exit bruto de cada um. Exit diferente de 0 em qualquer
+>    deles impede a conclusão, também quando as linhas `FAIL:` vêm só de outros registros de task;
+>    essas linhas aparecem como `INFO`, com o registro de origem, para diagnóstico.
+177,182c177,185
+<    governança (passo 2), acrescentar `--governance`, sem o qual a declaração é recusada; a opção
+<    também valida os demais registros e separa na saída as falhas vindas de outras tasks. Falha
+<    até a troca ou na releitura, inclusive exceção ao reler o disco, deixa o arquivo como estava
+<    (a releitura reprovada desfaz a troca). Se outro autor alterou ou removeu o registro depois da
+<    troca, nada é revertido nem recriado (POL-05) e o exit é 1; se a reversão falhou, o exit é 2.
+<    Nesses casos o disco pode ficar com `concluída` não verificado, e o passo 4 não sai 0.
+---
+>    governança (passo 2), acrescentar `--governance`; sem a opção, a declaração é recusada, também
+>    em registro já `concluída`. Com os três exits 0, a declaração grava, logo antes da última
+>    `- Estado final:`, o recibo `- Declaração:` com a data e o exit de cada check. Falha até a
+>    troca não grava nada. Releitura reprovada, inclusive por exceção ou interrupção, com o disco
+>    ainda igual aos bytes gravados, volta aos bytes anteriores (exit 1; a interrupção propaga
+>    depois da reversão). Registro removido, ilegível ou alterado por outro autor depois da troca é
+>    conflito: nada é revertido nem recriado (POL-05), o exit é 1 e o disco pode ficar com
+>    `concluída`. Se a reversão falha, o exit é 2 e o disco pode ficar com `concluída` não
+>    verificada; conferir com o passo 4.
+184c187,188
+<    do passo 2, também em task de governança já `concluída`. A saída separa
+---
+>    do passo 2; em task de governança `concluída`, exige o recibo `- Declaração:` no último bloco
+>    de fechamento e, sem ele, sai 1 com retomada `close --declare --governance`. A saída separa
+187,191c191,196
+<    `outra task` aponta retomada de outro registro e só falha, com `--governance`, em regressão de
+<    leitura de registro fechado. Sem exit 0, marcar à mão `incompleta` ou `bloqueada`. Em
+<    seguida, responder ao usuário com o resultado, os checks realmente executados e as
+<    pendências, incluindo a auditoria independente ainda pendente
+<    ([Evidência e retomada](#evidência-e-retomada)).
+---
+>    `outra task` só aponta retomada de outros registros fechados e não muda o exit. Erro
+>    inesperado de leitura ou do parser sai 2 com diagnóstico. Sem exit 0, corrigir cada falha pela
+>    retomada dela e repetir o passo 3; só quando a condição não puder ser satisfeita, marcar à mão
+>    `incompleta` ou `bloqueada`, com condição e retomada. Em seguida, responder ao usuário com o
+>    resultado, os checks realmente executados e as pendências, incluindo a auditoria independente
+>    ainda pendente ([Evidência e retomada](#evidência-e-retomada)).

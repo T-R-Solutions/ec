@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""AC-10 (verificador F2, r2 2ª rodada): passos 3–4 literais nas quatro tasks de F1–F4.
+uso: ac10-quatro-r2b.py <cópia-renovada> <destino>
+(A) árvore atual (cópia com hashes stale renovados): `close --task <ID>` literal.
+(B) fechamento r1 reconstruído como estava gravado (registro cortado antes de `## Revisão r2`, `Estado: concluída`,
+    sem recibo, como na r1): `close --task <ID>` literal.
+(C) o mesmo corte, mas `Estado: aberta` (pronto para a etapa 9): passo 3 literal `close --task <ID> --declare --governance`
+    e passo 4 literal `close --task <ID>`, uma task por vez, na ordem F1–F4."""
+import re, shutil, subprocess, sys, time
+from pathlib import Path
+SRC = Path(sys.argv[1]).resolve(); DST = Path(sys.argv[2]).resolve()
+TASKS = ["GOV-CONTRATO-20261128", "SDD-FECHAMENTO-20261128", "SDD-EVIDENCIA-20261128", "SKILLS-TRIAGEM-20261128"]
+def sh(root, *args):
+    t0 = time.time(); r = subprocess.run([sys.executable, "sdd/tools/sddtask.py", *args], cwd=root, capture_output=True, text=True)
+    out = (r.stdout + r.stderr).strip().splitlines()
+    return r.returncode, out, time.time() - t0
+def fails(out): return [l[:200] for l in out if re.match(r"^(estrutura|observação|veredito|outra task) +FAIL", l)]
+def cut(root, state):
+    for tid in TASKS:
+        p = root / f"sdd/tasks/{tid}.md"; t = p.read_text(encoding="utf-8")
+        t = t[:t.index("\n## Revisão r2 — ") + 1]
+        t = re.sub(r"(?m)^- Estado: .*$", f"- Estado: {state}", t, count=1)
+        t = re.sub(r"(?m)^- Revisão atual: .*$", "- Revisão atual: r1", t, count=1)
+        p.write_text(t, encoding="utf-8")
+for d in (("C",) if "--so-C" in sys.argv else ("A", "B", "C")):
+    shutil.rmtree(DST / d, ignore_errors=True); shutil.copytree(SRC, DST / d, symlinks=True)
+SKIP = "--so-C" in sys.argv
+if SKIP: TASKS_A = []
+else: TASKS_A = TASKS
+print("## (A) árvore atual (cópia renovada): python3 sdd/tools/sddtask.py close --task <ID>")
+for tid in TASKS_A:
+    c, out, _ = sh(DST / "A", "close", "--task", tid); print(f"{tid}: exit {c}; {out[-1][:200]}")
+    for f in fails(out)[:3]: print("    " + f)
+print("\n## (B) fechamento r1 reconstruído, `concluída` sem recibo (como gravado na r1)")
+if not SKIP: cut(DST / "B", "concluída")
+for tid in TASKS_A:
+    c, out, _ = sh(DST / "B", "close", "--task", tid); print(f"{tid}: exit {c}; {fails(out)[:2]}")
+print("\n## (C) passos 3 e 4 literais sobre o corte r1 com `Estado: aberta`")
+cut(DST / "C", "aberta")
+r = subprocess.run([sys.executable, "-B", str(Path(__file__).resolve().parent / "renovar.py"), str(DST / "C"), *TASKS], capture_output=True, text=True)
+print("hashes stale do corte r1 renovados (só a célula SHA-256 do I-n):\n    " + r.stdout.strip().replace("\n", "\n    "))
+for tid in TASKS:
+    c, out, dt = sh(DST / "C", "close", "--task", tid, "--declare", "--governance")
+    print(f"$ python3 sdd/tools/sddtask.py close --task {tid} --declare --governance -> exit {c} ({dt:.0f}s); {out[-1][:200]}")
+    for l in out:
+        if re.match(r"^estrutura +INFO +(validate|check-ox|run-tests)\.py +exit", l): print("    " + l.split(" exit ")[0].split()[-1] + " exit " + l.split(" exit ")[1].split(":")[0])
+    for f in fails(out)[:6]: print("    " + f)
+    p = DST / "C" / f"sdd/tasks/{tid}.md"
+    print("    gravado: " + " | ".join(l for l in p.read_text().splitlines() if l.startswith(("- Estado: ", "- Declaração:")))[:300])
+    c, out, dt = sh(DST / "C", "close", "--task", tid)
+    print(f"$ python3 sdd/tools/sddtask.py close --task {tid} -> exit {c} ({dt:.1f}s); {out[-1][:200]}")
+    for f in fails(out)[:4]: print("    " + f)
+print("\n## (C') passo 4 de novo nas quatro, depois das quatro declarações")
+for tid in TASKS:
+    c, out, _ = sh(DST / "C", "close", "--task", tid); print(f"{tid}: exit {c}; {fails(out)[:2]}")

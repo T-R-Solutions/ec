@@ -1,0 +1,47 @@
+4 célula(s) SHA-256 preenchida(s).
+# registro: - Estado: aberta; seção 7: 2 linhas
+
+### oráculo: os três checks do passo 2 rodados à mão ANTES da declaração (exit bruto)
+$ python3 sdd/tools/validate.py --root . -> exit 1; linhas FAIL: 21; FAIL fora de sdd/tasks: 0
+$ python3 tools/governance/scripts/check-ox.py -> exit 1; linhas FAIL: 21; FAIL fora de sdd/tasks: 0
+$ python3 tools/governance/scripts/run-tests.py -> exit 1; linhas FAIL: 21; FAIL fora de sdd/tasks: 1
+    Escopo: grupo=all; tools/governance/tests=106; sdd/tools/tests=148; scripts/tests=200 (descobertos=454)
+    Resultado: executados=454, falhas=1, erros=0, pulados=1; exit=1
+
+### passo 3 SEM --governance (deve ser recusado, sem escrita)
+$ python3 sdd/tools/sddtask.py close --task GOVFIX-20261128 --declare
+estrutura   FAIL governança     seção 7 altera sdd/workflow.md → retomada: declarar com `close --task GOVFIX-20261128 --declare --governance`
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento GOVFIX-20261128: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 15 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1; bytes iguais: sim
+
+### passo 3 com --governance (strace: execve dos filhos diretos)
+$ python3 sdd/tools/sddtask.py close --task GOVFIX-20261128 --declare --governance
+estrutura   INFO validate.py    exit 1: /usr/bin/python3 -B /home/rodrigo/.cache/claude-ec-vr2-f2/ac10-lit1/sdd/tools/validate.py --root /home/rodrigo/.cache/claude-ec-vr2-f2/ac10-lit1
+estrutura   INFO check-ox.py    exit 1: /usr/bin/python3 -B /home/rodrigo/.cache/claude-ec-vr2-f2/ac10-lit1/tools/governance/scripts/check-ox.py --root /home/rodrigo/.cache/claude-ec-vr2-f2/ac10-lit1
+estrutura   INFO run-tests.py   exit 1: /usr/bin/python3 -B /home/rodrigo/.cache/claude-ec-vr2-f2/ac10-lit1/tools/governance/scripts/run-tests.py
+estrutura   FAIL run-tests.py   exit 1: Falha: test_check_ox.RealRepositoryTests.test_real_repository_passes → retomada: corrigir os testes indicados e repetir `close --declare --governance`
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento GOVFIX-20261128: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 19 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1; disco: - Estado: aberta
+    execuções de sdd/tools/validate.py: filho direto do close = 1; em qualquer profundidade = 9
+    execuções de tools/governance/scripts/check-ox.py: filho direto do close = 1; em qualquer profundidade = 5
+    execuções de tools/governance/scripts/run-tests.py: filho direto do close = 1; em qualquer profundidade = 1
+
+### passo 4 (strace)
+$ python3 sdd/tools/sddtask.py close --task GOVFIX-20261128
+estrutura   FAIL governança     seção 7 altera sdd/workflow.md → retomada: declarar com `close --task GOVFIX-20261128 --declare --governance`
+estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task GOVFIX-20261128 --declare`; só se a condição não puder ser satisfeita, marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)
+fechamento GOVFIX-20261128: estrutura 2 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 15 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+    execuções de sdd/tools/validate.py: filho direto do close = 0; em qualquer profundidade = 0
+    execuções de tools/governance/scripts/check-ox.py: filho direto do close = 0; em qualquer profundidade = 0
+    execuções de tools/governance/scripts/run-tests.py: filho direto do close = 0; em qualquer profundidade = 0
+
+### passo 4 com --governance (forma antiga; só para comparação de contagem)
+fechamento GOVFIX-20261128: estrutura 2 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 19 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+    execuções de sdd/tools/validate.py: filho direto do close = 1; em qualquer profundidade = 9
+    execuções de tools/governance/scripts/check-ox.py: filho direto do close = 1; em qualquer profundidade = 5
+    execuções de tools/governance/scripts/run-tests.py: filho direto do close = 1; em qualquer profundidade = 1
+exit=0

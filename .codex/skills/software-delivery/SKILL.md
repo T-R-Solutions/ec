@@ -38,4 +38,4 @@ or deploy from this skill; follow the user's actual scope.
 Language tools concretize this workflow; no Gradle, cloud, containers or orchestrator
 is required. Reliability owns broader recovery goals, security owns threat/control
 assessment and evolution owns long-lived coexistence. Use available specialists only
-for unresolved needs; this folder works independently without any skill or SDD.
+for unresolved needs; this folder needs no other skill, and the project's workflow and records still govern the task.

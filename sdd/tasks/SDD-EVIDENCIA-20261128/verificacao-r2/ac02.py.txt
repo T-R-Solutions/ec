@@ -1,0 +1,114 @@
+import sys; sys.path.insert(0, sys.argv[1]); sys.dont_write_bytecode = True
+from fx import *
+import io, contextlib, importlib
+
+# Execução in-process com audit hook que reprova qualquer criação de processo (POL-10).
+SPAWN = {"subprocess.Popen", "os.system", "os.exec", "os.posix_spawn", "os.spawn", "os.fork", "os.forkpty",
+         "pty.spawn", "ctypes.dlopen", "os.startfile"}
+spawned = []
+def hook(ev, args):
+    if ev in SPAWN or ev.startswith("os.exec") or ev.startswith("os.spawn"):
+        spawned.append((ev, str(args)[:120]))
+        raise RuntimeError(f"processo proibido: {ev}")
+sys.addaudithook(hook)
+sys.path.insert(0, str(REPO / "sdd/tools"))
+T = importlib.import_module("sddtask")
+
+def ev(root, *extra, label):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = T.main(["evidence", "--task", ID, "--root", str(root), *extra])
+    print(f"$ evidence {' '.join(extra)} [{label}] exit={code}")
+    for l in out.getvalue().splitlines():
+        if " input " in l or l.startswith(("retomada", "ACs a", "classes", "aviso")) or "problema" in l or "célula" in l:
+            print("  " + l)
+    if err.getvalue().strip():
+        print("  stderr: " + err.getvalue().strip())
+    return code
+
+ALVO = "## Alvo\n\nalvo 1\nalvo 2\n\n"
+L57 = "## Alvo\n\nalvo 1\n"        # linhas 5-7 de DOC, escrito à mão
+JSONA = '[{"b":1}]'                 # /a canônico
+
+def case(label, ins_extra, refs, mutate=None, files=None, write_first=False):
+    print(f"\n======== {label} ========")
+    root = mkroot()
+    for k, v in (files or {}).items():
+        p = root / k
+        if v == "SYMLINK":
+            os.symlink(root / "doc.md", p)
+        elif isinstance(v, int):
+            with open(p, "wb") as fh: fh.truncate(v)
+        else:
+            p.write_text(v)
+    ins = [("I-01", "`src/f.py`", "material", f"`{H(root,'src/f.py')}`"),
+           ("I-02", "`src/t.py`", "oráculo", f"`{H(root,'src/t.py')}`")] + ins_extra(root)
+    obs = [("AC-01", "I-01, I-02", "APPROVED"), ("AC-02", "I-01, I-02", "APPROVED"), ("AC-03", refs, "APPROVED")]
+    path = write(root, record("aberta", ins, obs))
+    if write_first:
+        before = path.read_bytes()
+        ev(root, "--write", label=label + " write")
+        print("  registro alterado pelo --write:", path.read_bytes() != before)
+        for line in path.read_text().splitlines():
+            if line.startswith("| I-0"):
+                print("  " + line)
+    if mutate:
+        mutate(root)
+    before = path.read_bytes()
+    ev(root, label=label)
+    ev(root, "--check", "--require-all", label=label)
+    print("  cmp registro:", "iguais" if path.read_bytes() == before else "DIFERENTES")
+    shutil.rmtree(root)
+
+D = lambda arg, dep="I-04", h=None: ("I-03", f"derivado `{arg}` de {dep}", "material", h or HOLE)
+HOLE = "`<64 hex>`"
+DEP = lambda r: ("I-04", "`doc.md`", "configuração", f"`{H(r,'doc.md')}`")
+
+# positivos: hash da extração calculado à mão
+case("secao repetida = conferida", lambda r: [D("secao:Alvo", h=f"`{sha(ALVO)}`"), DEP(r)], "I-03, I-01")
+case("linhas 5-7 = conferida", lambda r: [D("linhas:5-7", h=f"`{sha(L57)}`"), DEP(r)], "I-03, I-01")
+case("json /a = conferida", lambda r: [D("json:/a", h=f"`{sha(JSONA)}`"),
+                                        ("I-04", "`dados.json`", "configuração", f"`{H(r,'dados.json')}`")], "I-03, I-01")
+# --write grava a extração (comparar com o oráculo à mão)
+print("\noráculo secao:Alvo =", sha(ALVO), " linhas:5-7 =", sha(L57), " json:/a =", sha(JSONA))
+case("--write preenche secao", lambda r: [D("secao:Alvo"), ("I-04", "`doc.md`", "configuração", HOLE)],
+     "I-03, I-01", write_first=True)
+# dependência alterada dentro e fora do trecho
+case("alteração dentro do trecho", lambda r: [D("secao:Alvo", h=f"`{sha(ALVO)}`"), DEP(r)], "I-03, I-01",
+     mutate=lambda r: (r / "doc.md").write_text(DOC.replace("alvo 1", "alvo UM")))
+case("alteração fora do trecho", lambda r: [D("secao:Alvo", h=f"`{sha(ALVO)}`"), DEP(r)], "I-03, I-01",
+     mutate=lambda r: (r / "doc.md").write_text(DOC.replace("outra 1", "outra UM") + "\n## Nova\n\nx\n"))
+case("fora do trecho, dependência citada direto por AC-03", lambda r: [D("secao:Alvo", h=f"`{sha(ALVO)}`"), DEP(r)],
+     "I-03, I-04", mutate=lambda r: (r / "doc.md").write_text(DOC.replace("outra 1", "outra UM")))
+case("json fora do ponteiro", lambda r: [D("json:/a", h=f"`{sha(JSONA)}`"),
+                                          ("I-04", "`dados.json`", "configuração", f"`{H(r,'dados.json')}`")], "I-03, I-01",
+     mutate=lambda r: (r / "dados.json").write_text('{"z": 10,\n "a": [ {"b": 1} ]}'))
+case("json dentro do ponteiro", lambda r: [D("json:/a", h=f"`{sha(JSONA)}`"),
+                                            ("I-04", "`dados.json`", "configuração", f"`{H(r,'dados.json')}`")], "I-03, I-01",
+     mutate=lambda r: (r / "dados.json").write_text('{"z": 9, "a": [{"b": 2}]}'))
+# rejeições
+case("extrator sh:ls", lambda r: [D("sh:ls"), DEP(r)], "I-03, I-01")
+case("extrator com $(touch) no argumento", lambda r: [D("secao:$(touch PWNED)"), DEP(r)], "I-03, I-01")
+case("dependência inexistente I-09", lambda r: [D("secao:Alvo", dep="I-09", h=f"`{sha(ALVO)}`"), DEP(r)], "I-03, I-01")
+case("derivado de derivado", lambda r: [("I-03", "derivado `secao:Alvo` de I-05", "material", f"`{sha(ALVO)}`"), DEP(r),
+                                        ("I-05", "derivado `secao:Alvo` de I-04", "material", f"`{sha(ALVO)}`")], "I-03, I-01")
+case("próprio registro", lambda r: [D("secao:Fixture", h=f"`{sha('x')}`"),
+                                    ("I-04", f"`sdd/tasks/{ID}.md`", "configuração", f"`{sha('x')}`")], "I-03, I-01")
+case("dependência fora da raiz", lambda r: [D("secao:Alvo", h=f"`{sha(ALVO)}`"),
+                                            ("I-04", "`../fora.md`", "configuração", f"`{sha('x')}`")], "I-03, I-01")
+case("dependência symlink", lambda r: [D("secao:Alvo", h=f"`{sha(ALVO)}`"),
+                                       ("I-04", "`link.md`", "configuração", f"`{H(r,'doc.md')}`")], "I-03, I-01",
+     files={"link.md": "SYMLINK"})
+case("dependência > 8 MiB", lambda r: [D("linhas:1-1", h=f"`{sha('x')}`"),
+                                       ("I-04", "`big.bin`", "configuração", f"`{H(r,'big.bin')}`")], "I-03, I-01",
+     files={"big.bin": 8 * 1024 * 1024 + 1})
+case("secao ausente", lambda r: [D("secao:Inexistente", h=f"`{sha(ALVO)}`"), DEP(r)], "I-03, I-01")
+case("secao repetida no arquivo", lambda r: [D("secao:Alvo", h=f"`{sha(ALVO)}`"), DEP(r)], "I-03, I-01",
+     mutate=lambda r: (r / "doc.md").write_text(DOC + "\n## Alvo\n\nde novo\n"))
+case("linhas além do fim", lambda r: [D("linhas:5-99", h=f"`{sha(ALVO)}`"), DEP(r)], "I-03, I-01")
+case("json ponteiro inexistente", lambda r: [D("json:/nada", h=f"`{sha(JSONA)}`"),
+                                              ("I-04", "`dados.json`", "configuração", f"`{H(r,'dados.json')}`")], "I-03, I-01")
+case("--write com dependência divergente", lambda r: [D("secao:Alvo"), ("I-04", "`doc.md`", "configuração", f"`{sha('velho')}`")],
+     "I-03, I-01", write_first=True)
+print("\nprocessos tentados:", spawned or "nenhum")
+print("PWNED criado em algum lugar?", any(Path(p).exists() for p in ("PWNED",)))

@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Fixtures próprias do verificador (F2). Gera um registro Local preenchido numa raiz temporária.
+
+uso: gen.py <root> <ID> <caso>
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+root, tid, case = Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3]
+src = f"src/{tid}.py"
+(root / "src").mkdir(exist_ok=True)
+(root / src).write_text(f"def f():\n    return '{tid}'\n")
+(root / "src/oracle.txt").write_text("oráculo\n")
+
+layout = "não — fixture sem superfície renderizada"
+visual = "nenhum"
+ac2 = "- AC-02: f() documentada | método: leitura | esperado: docstring presente"
+questions = ""
+obs1 = "| AC-01 | — | unittest f() | I-01, I-02 | exit 0, f() devolve o ID | APPROVED |"
+obs2 = "| AC-02 | — | leitura do código | I-01, I-02 | docstring presente | APPROVED |"
+if case == "na-motivo":
+    obs2 = "| AC-02 | — | leitura do escopo | — | docstring removida do escopo pelo usuário | NOT APPLICABLE |"
+elif case == "na-sem-motivo":
+    obs2 = "| AC-02 | — | leitura do escopo | — | — | NOT APPLICABLE |"
+elif case == "ausente":
+    obs2 = ""
+elif case in ("UNVERIFIED", "REJECTED", "INCONCLUSIVE"):
+    obs2 = obs2.replace("| APPROVED |", f"| {case} |")
+elif case == "pendente":
+    ac2 = "- AC-02: limite de f() | PENDENTE: Q-1"
+    questions = "| Q-1 | Qual limite? | — | AC-02 |"
+    obs2 = ""
+elif case == "layout":
+    layout = "sim — página de login"
+    visual = "AC-02"
+
+text = f"""# {tid} — fixture {case}
+
+- Data de abertura: 2026-11-28
+- Rota: Local — fixture do verificador
+- Revisão atual: r1
+- Impacto de layout: {layout}
+- ACs visuais: {visual}
+- Spec(s): NOT APPLICABLE — fixture
+- Estado: aberta
+
+## 1. Prompt
+
+Pedido original (literal): "fixture {case}"
+
+### 1 - Objetivos
+
+Fixture de verificação.
+
+### 2 - Requisitos
+
+- f() devolve o ID.
+
+### 3 - Restrições
+
+- NÃO usar rede.
+- Permissões: editar `{src}`.
+
+### 4 - Critérios de Aceitação
+
+- AC-01: f() devolve o ID | método: unittest | esperado: exit 0
+{ac2}
+
+### 5 - Entrega
+
+- Arquivos/saídas: `{src}`.
+- Regra de conclusão: a task está concluída quando AC-01…AC-n estiverem APPROVED
+  ou NOT APPLICABLE e a seção 9 estiver preenchida.
+
+## 2. Esclarecimentos
+
+| Q | Pergunta | Resposta do usuário | AC/etapa afetados |
+|---|---|---|---|
+{questions}
+
+Suposições: nenhuma
+
+## 4. Plano
+
+Skills lidas:
+
+| SKILL.md | Motivo | Contribuição |
+|---|---|---|
+| `.codex/skills/prompt/SKILL.md` | etapas 1–2 | critérios observáveis |
+
+## 7. Execução
+
+| Item | Arquivos alterados | Teste executado | Exit | Observação |
+|---|---|---|---|---|
+| f | `{src}` | unittest | 0 | ok |
+
+Falhas e tentativas abandonadas: nenhuma
+
+## 8. Validação
+
+Conferência de impacto de layout: fixture; superfície considerada `{src}`, sem renderização.
+
+| Input | Caminho ou saída | Papel | SHA-256 |
+|---|---|---|---|
+| I-01 | `{src}` | material | — |
+| I-02 | `src/oracle.txt` | oráculo | — |
+
+| AC | Critério (SHA-256) | Método executado | Inputs | Resultado observado | Estado |
+|---|---|---|---|---|---|
+{obs1}
+{obs2}
+
+## 9. Fechamento
+
+- Documentação: sem impacto: fixture
+- `sdd/project.md`: sem mudança
+- Inputs da seção 8 alterados no fechamento: nenhum
+- Checks de governança: NOT APPLICABLE — fixture sem governança
+- Pendências: nenhuma
+- Estado final: <concluída | incompleta | bloqueada>
+"""
+text = text.replace("|---|---|---|---|\n\n\nSuposições", "|---|---|---|---|\n\nSuposições")
+text = text.replace("| APPROVED |\n\n\n## 9", "| APPROVED |\n\n## 9")
+(root / f"sdd/tasks/{tid}.md").write_text(text)
+r = subprocess.run([sys.executable, "-B", "sdd/tools/sddtask.py", "evidence", "--root", str(root), "--task", tid,
+                    "--write"], cwd=root, capture_output=True, text=True)
+print(r.stdout.splitlines()[0] if r.stdout else r.stderr)

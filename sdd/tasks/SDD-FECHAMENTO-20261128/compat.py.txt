@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Captura de compatibilidade de leitura (SDD-FECHAMENTO-20261128, AC-06, T-01 e T-09).
+
+Para cada task fechada, em ordem fixa, executa os validadores da própria raiz informada e
+imprime o exit e as linhas de problema de:
+  - `validate.py --root <raiz> --task <ID>` (linhas `FAIL:`);
+  - `sddtask.py evidence --root <raiz> --task <ID> --check`;
+  - `sddtask.py evidence --root <raiz> --task <ID> --check --require-all`.
+A linha "próximo input livre" é omitida (não é resultado). Nenhum arquivo é escrito.
+
+Uso: python3 -I -B compat.py.txt --root <raiz> --label <rótulo> [--task <ID> ...]
+A saída não cita o caminho absoluto da raiz, para que duas capturas sejam comparáveis por diff.
+"""
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+TASKS = ("ADOCAO-SDD-20261126", "SKILLS-CATALOGO-20261127", "REVISOR-VISUAL-20261127",
+         "PLANO-FLUXO-SDD-20261128", "AUDITORIA-KIT-20261128")
+
+
+def run(root: Path, script: str, args: list[str]) -> tuple[int, list[str]]:
+    # `-B` como no workflow; sem `-I`, que tira o diretório do script de sys.path e quebra o
+    # `import visual_gate` tardio de `sddtask.py evidence` (observado na linha de base).
+    proc = subprocess.run([sys.executable, "-B", str(root / "sdd/tools" / script), *args],
+                          cwd=root, capture_output=True, text=True, check=False)
+    text = (proc.stdout + proc.stderr).replace(str(root), "<raiz>")
+    return proc.returncode, [line for line in text.splitlines() if not line.startswith("próximo input livre")]
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--root", required=True, type=Path)
+    ap.add_argument("--label", required=True)
+    ap.add_argument("--task", action="append", default=[])
+    args = ap.parse_args(argv)
+    root = args.root.resolve()
+    print(f"# compat — {args.label}")
+    for tid in args.task or TASKS:
+        print(f"\n## {tid}")
+        if not (root / "sdd/tasks" / f"{tid}.md").is_file():
+            print("registro ausente nesta raiz")
+            continue
+        code, lines = run(root, "validate.py", ["--root", str(root), "--task", tid])
+        print(f"validate --task: exit {code}")
+        for line in lines:
+            if line.startswith("FAIL:"):
+                print(f"  {line}")
+        for extra in ([], ["--require-all"]):
+            code, lines = run(root, "sddtask.py", ["evidence", "--root", str(root), "--task", tid, "--check", *extra])
+            print(f"evidence --check{' ' + extra[0] if extra else ''}: exit {code}")
+            for line in lines:
+                print(f"  {line}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

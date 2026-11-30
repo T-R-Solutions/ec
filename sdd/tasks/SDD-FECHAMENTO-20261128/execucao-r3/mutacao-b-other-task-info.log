@@ -1,0 +1,23 @@
+mutação b-other-task-info aplicada em sdd/tools/closure.py:
+--- '            if r["status"] == "unreadable":\n'
++++ '            if False:  # MUTAÇÃO b: unreadable de outro registro sem INFO\n'
+..................................F................................................task inexistente: sdd/tasks/NOPE-20261124.md
+ID de task inválido: ../../x
+ID de task inválido: FIX-20261124
+
+..................................................................................
+======================================================================
+FAIL: test_other_closed_task_input_is_info_and_keeps_exit (test_closure.UnreadableInputTests.test_other_closed_task_input_is_info_and_keeps_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/b-other-task-info/sdd/tools/tests/test_closure.py", line 670, in test_other_closed_task_input_is_info_and_keeps_exit
+    self.assertRegex(out, info)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: Regex didn't match: 'outra task +INFO HIST-20261120 +I-01 unreadable \\(AC-01, AC-02\\) → retomada: restaurar a leitura do input ou reobservar AC-01, AC-02 numa revisão rN de HIST-20261120 — leitura falhou: PermissionError' not found in 'veredito    OK   AC-01          APPROVED\nveredito    OK   AC-02          APPROVED\nfechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0\n'
+
+----------------------------------------------------------------------
+Ran 165 tests in 7.633s
+
+FAILED (failures=1)
+
+exit da suíte: 1

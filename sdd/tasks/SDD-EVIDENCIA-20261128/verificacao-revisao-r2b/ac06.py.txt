@@ -1,0 +1,118 @@
+"""AC-06 (SDD-EVIDENCIA r2): caso próprio do verificador para `secao:`.
+
+Uso: python3 -B ac06.py <dir com fx.py> <sddtask.py a testar> <rótulo>
+Oráculos independentes da implementação:
+  (1) divisão dos bytes só em b"\n" e regex ATX própria sobre bytes;
+  (2) `grep -n` (linha = LF) rodado ANTES do audit hook, para os números de linha dos títulos.
+Depois do hook, qualquer criação de processo é registrada e reprovada.
+"""
+import contextlib, hashlib, importlib.util, io, os, re, shutil, subprocess, sys, tempfile
+from pathlib import Path
+sys.dont_write_bytecode = True
+FX, TOOL, LABEL = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+TMP = Path(os.environ["FXTMP"])
+
+SEPS = {"U+2028": " ", "U+2029": " ", "U+0085": "\x85", "\\f": "\f", "\\v": "\v",
+        "\\x1c": "\x1c", "\\x1d": "\x1d", "\\x1e": "\x1e", "\\r solto": "\r"}
+
+def doc(sep, dup=False):
+    # "# Título" e "## Falsa" no meio de linha física, depois do separador; CRLF numa linha do trecho.
+    # dup: "## Alvo" de novo no meio de linha física (não pode tornar a seção ambígua).
+    return (f"# Doc\n\nintro\n\n## Alvo\n\nconteudo{sep}# Título\nmeio{sep}## Falsa\r\nfim\n\n"
+            f"## Outra\n\nx" + (f"{sep}## Alvo" if dup else "") + "\n").encode("utf-8")
+
+ATX = re.compile(rb"^ {0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*\r?$")
+def oracle(data, title):
+    parts = data.split(b"\n")
+    lines = [p + b"\n" for p in parts[:-1]] + ([parts[-1]] if parts[-1] else [])
+    heads = []
+    for n, l in enumerate(lines, 1):
+        m = ATX.match(l.rstrip(b"\n"))
+        if m:
+            heads.append((n, len(m.group(1)), (m.group(2) or b"").strip(b" \t").decode()))
+    found = [(n, lv) for n, lv, t in heads if t == title]
+    if len(found) != 1:
+        return None, heads
+    s, lv = found[0]
+    e = next((n for n, l2, _ in heads if n > s and l2 <= lv), len(lines) + 1)
+    return b"".join(lines[s - 1:e - 1]), heads
+
+work = Path(tempfile.mkdtemp(prefix="ac06-", dir=TMP))
+grep = {}
+for name, sep in SEPS.items():
+    p = work / f"{abs(hash(name))}.md"; p.write_bytes(doc(sep))
+    grep[name] = subprocess.run(["grep", "-n", "^#", str(p)], capture_output=True).stdout
+
+spawned = []
+def hook(ev, args):
+    if ev in ("subprocess.Popen", "os.system", "os.posix_spawn", "os.fork", "os.forkpty", "pty.spawn") \
+            or ev.startswith(("os.exec", "os.spawn")):
+        spawned.append(ev); raise RuntimeError(f"processo proibido: {ev}")
+sys.addaudithook(hook)
+
+sys.path.insert(0, str(TOOL.parent))
+spec = importlib.util.spec_from_file_location("sddtask_alvo", TOOL)
+T = importlib.util.module_from_spec(spec); sys.modules["sddtask_alvo"] = T; spec.loader.exec_module(T)
+print(f"[{LABEL}] alvo: {TOOL} sha256={hashlib.sha256(TOOL.read_bytes()).hexdigest()[:12]}")
+
+ok_all = True
+for name, sep in SEPS.items():
+    data = doc(sep)
+    exp, heads = oracle(data, "Alvo")
+    try:
+        got = T._extract_section(data, "Alvo")
+    except T.ExtractionError as exc:
+        got = f"ExtractionError: {exc}"
+    try:
+        t2 = T._extract_section(data, "Título")
+        tit = f"ACHOU {len(t2)} bytes"
+    except T.ExtractionError as exc:
+        tit = f"ExtractionError: {exc}"
+    try:
+        lin = T._extract_lines(data, "5-10")
+    except T.ExtractionError as exc:
+        lin = f"ExtractionError: {exc}"
+    try:
+        dup = T._extract_section(doc(sep, True), "Alvo")
+        dup_ok = dup == oracle(doc(sep, True), "Alvo")[0]
+    except T.ExtractionError as exc:
+        dup_ok = f"ExtractionError: {exc}"
+    grep_lines = [int(l.split(b":", 1)[0]) for l in grep[name].splitlines()]
+    same = got == exp
+    ok = same and tit.startswith("ExtractionError: trecho ausente") and lin == exp \
+        and [n for n, _, _ in heads] == grep_lines and dup_ok is True
+    ok_all &= ok
+    print(f"{name:<9} secao:Alvo igual à divisão por LF={same} ({len(got) if isinstance(got, bytes) else got}) "
+          f"| linhas:5-10 == secao:Alvo: {lin == got} | secao:Título -> {tit} "
+          f"| '## Alvo' repetido no meio de linha -> {dup_ok} | títulos LF (oráculo)={[n for n, _, _ in heads]} grep -n={grep_lines} | {'OK' if ok else 'DIVERGE'}")
+    if not same:
+        print(f"          esperado={exp!r}\n          obtido  ={got!r}")
+
+# CLI em processo: derivada `secao:Alvo` com --write e --check --require-all sobre U+2028.
+sys.path.insert(0, str(FX)); import fx
+root = fx.mkroot(); data = doc(" "); (root / "dep.md").write_bytes(data)
+exp, _ = oracle(data, "Alvo")
+ins = [("I-01", "`src/f.py`", "material", f"`{fx.H(root, 'src/f.py')}`"),
+       ("I-02", "`src/t.py`", "oráculo", f"`{fx.H(root, 'src/t.py')}`"),
+       ("I-03", "derivado `secao:Alvo` de I-04", "material", "`<64 hex>`"),
+       ("I-04", "`dep.md`", "configuração", "`<64 hex>`")]
+obs = [("AC-01", "I-01, I-02", "APPROVED"), ("AC-02", "I-01, I-02", "APPROVED"), ("AC-03", "I-03, I-01", "APPROVED")]
+path = fx.write(root, fx.record("aberta", ins, obs))
+def main(*a):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        code = T.main(["evidence", "--task", fx.ID, "--root", str(root), *a])
+    return code, out.getvalue()
+code, out = main("--write")
+row = [l for l in path.read_text().splitlines() if l.startswith("| I-03")][0]
+print(f"evidence --write exit {code}; I-03 gravado = sha256(oráculo por LF)? {hashlib.sha256(exp).hexdigest() in row}")
+code, out = main("--check", "--require-all")
+print(f"evidence --check --require-all exit {code}: " + " | ".join(l.strip() for l in out.splitlines() if "I-03" in l or "problema" in l))
+# mudança depois do U+2028 da linha do trecho (dentro da linha física) -> divergente
+(root / "dep.md").write_bytes(data.replace(" # Título".encode(), " # TÍTULO".encode()))
+code, out = main("--check", "--require-all")
+print(f"mudança após U+2028 dentro do trecho: exit {code}: " + " | ".join(l.strip() for l in out.splitlines() if "I-03" in l))
+shutil.rmtree(root); shutil.rmtree(work)
+print(f"processos tentados depois do hook: {spawned or 'nenhum'}")
+print(f"RESULTADO [{LABEL}]: {'todos iguais à divisão por LF' if ok_all else 'há divergência'}")
+sys.exit(0 if ok_all and not spawned else 1)

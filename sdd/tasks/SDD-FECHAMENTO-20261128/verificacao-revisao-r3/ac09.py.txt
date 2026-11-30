@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""AC-09 (verificador F2, r2): exceções injetadas na releitura DEPOIS da troca de `close --declare`.
+
+uso: ac09.py <base-root> <dir-raizes>
+Cada cenário: cópia de base-root, fixture `gen.py ... aprovado` (hashes gravados), gancho em
+`sddtask.atomic_replace` que, depois da 1ª troca (a da declaração), injeta a condição. Mede:
+exit, traceback (exceção escapando de main_close), disco (Estado), bytes = antes / = gravados,
+temporários, e o passo 4 (`sddtask.py close --task`) em subprocesso, com a condição ainda
+presente e depois de removida.
+"""
+import contextlib
+import io
+import os
+import shutil
+import stat
+import subprocess
+import sys
+import traceback
+from pathlib import Path
+
+W = Path(__file__).resolve().parent
+BASE = Path(sys.argv[1]).resolve()
+ROOTS = Path(sys.argv[2]).resolve()
+ID = "FIX-20261128"
+
+
+def fresh(name):
+    root = ROOTS / f"a9-{name}"
+    if root.exists():
+        shutil.rmtree(root)
+    shutil.copytree(BASE, root, symlinks=True)
+    subprocess.run([sys.executable, "-B", str(W / "gen.py"), str(root), ID, "aprovado"], check=True,
+                   capture_output=True)
+    return root
+
+
+def load(root):
+    for m in ("closure", "sddtask", "validate", "visual_gate"):
+        sys.modules.pop(m, None)
+    sys.path.insert(0, str(root / "sdd/tools"))
+    import closure  # noqa
+    sys.path.pop(0)
+    return closure
+
+
+def estado(p):
+    try:
+        return [l for l in p.read_text(encoding="utf-8").splitlines() if l.startswith(("- Estado: ", "- Estado final: "))]
+    except Exception as exc:  # noqa
+        return f"ilegível ({type(exc).__name__})"
+
+
+def step4(root):
+    r = subprocess.run([sys.executable, "-B", "sdd/tools/sddtask.py", "close", "--root", ".", "--task", ID],
+                       cwd=root, capture_output=True, text=True)
+    tb = "Traceback" in r.stderr
+    last = (r.stdout + r.stderr).strip().splitlines()
+    return r.returncode, tb, (last[-1] if last else "")
+
+
+def scenario(name, inject, undo=None, patch=None):
+    root = fresh(name)
+    C = load(root)
+    p = root / f"sdd/tasks/{ID}.md"
+    before = p.read_bytes()
+    os.chmod(p, 0o644)
+    state = {"n": 0, "data": None}
+    orig = C.T.atomic_replace
+
+    def hook(path, data, tag):
+        orig(path, data, tag)
+        state["n"] += 1
+        if state["n"] == 1:
+            state["data"] = data
+            inject(root, p, C)
+
+    C.T.atomic_replace = hook
+    if patch:
+        patch(root, p, C, state)
+    out = io.StringIO()
+    tb = None
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = C.main_close(root, p, mode="declare")
+    except BaseException as exc:  # noqa
+        code = f"EXCEÇÃO {type(exc).__name__}"
+        tb = traceback.format_exc().strip().splitlines()[-1]
+    C.T.atomic_replace = orig
+    try:
+        now = p.read_bytes()
+        cmp = f"=antes:{now == before} =gravado:{now == state['data']}"
+    except FileNotFoundError:
+        cmp = "registro ausente"
+    except PermissionError:
+        cmp = "registro ilegível (permissão)"
+    temps = sorted(x.name for x in (root / "sdd/tasks").iterdir() if x.name.startswith("."))
+    print(f"=== {name}: declare exit={code} traceback={'SIM: ' + tb if tb else 'não'} trocas={state['n']} "
+          f"disco={estado(p)} {cmp} temporários={temps}")
+    for l in out.getvalue().strip().splitlines():
+        if l.startswith(("estrutura", "fechamento", "erro")) or "releitura" in l:
+            print("    " + l[:260])
+    c4, tb4, last4 = step4(root)
+    print(f"    passo 4 com a condição presente: exit {c4}; traceback={'SIM' if tb4 else 'não'}; {last4[:200]}")
+    if undo:
+        undo(root, p, C)
+        c4, tb4, last4 = step4(root)
+        print(f"    passo 4 depois de remover a condição: exit {c4}; traceback={'SIM' if tb4 else 'não'}; {last4[:200]}")
+    return root
+
+
+src = lambda root: root / f"src/{ID}.py"  # noqa: E731  (I-01 da fixture)
+
+# 1. input I-01 ilegível por permissão logo depois da troca
+scenario("input-0000", lambda r, p, C: os.chmod(src(r), 0), lambda r, p, C: os.chmod(src(r), 0o644))
+
+# 2. o próprio registro fica ilegível (chmod 000) depois da troca
+scenario("registro-0000", lambda r, p, C: os.chmod(p, 0), lambda r, p, C: os.chmod(p, 0o644))
+
+# 3. bytes inválidos em sdd/workflow.md (lido pela releitura: termos proibidos)
+WF = {}
+def wf_bad(r, p, C):
+    WF[r] = (r / "sdd/workflow.md").read_bytes()
+    (r / "sdd/workflow.md").write_bytes(b"\xff\xfe inv\xe1lido\n" + WF[r])
+scenario("workflow-bytes-invalidos", wf_bad, lambda r, p, C: (r / "sdd/workflow.md").write_bytes(WF[r]))
+
+# 4. bytes inválidos no próprio registro (outro autor grava bytes não UTF-8)
+scenario("registro-bytes-invalidos", lambda r, p, C: p.write_bytes(p.read_bytes() + b"\n\xff\xfe\n"))
+
+# 5. erro do parser via monkeypatch (T.parse lança depois da troca)
+def patch_parse(r, p, C, st):
+    real = C.T.parse
+    def parse(*a, **kw):
+        if st["n"] >= 1:
+            raise ValueError("parser injetado")
+        return real(*a, **kw)
+    C.T.parse = parse
+scenario("parser-ValueError", lambda r, p, C: None, patch=patch_parse)
+
+# 6. exceção em validate.task_errors depois da troca
+def patch_validate(r, p, C, st):
+    real = C.V.task_errors
+    def te(*a, **kw):
+        if st["n"] >= 1:
+            raise RuntimeError("validate injetado")
+        return real(*a, **kw)
+    C.V.task_errors = te
+scenario("validate-RuntimeError", lambda r, p, C: None, patch=patch_validate)
+
+# 7. exceção em sddtask.freshness depois da troca (KeyError, não OSError)
+def patch_fresh(r, p, C, st):
+    real = C.T.freshness
+    def fr(*a, **kw):
+        if st["n"] >= 1:
+            raise KeyError("freshness injetado")
+        return real(*a, **kw)
+    C.T.freshness = fr
+scenario("freshness-KeyError", lambda r, p, C: None, patch=patch_fresh)
+
+# 8. registro removido depois da troca
+scenario("registro-removido", lambda r, p, C: p.unlink())
+
+# 9. registro alterado por outro autor depois da troca (AC-01 → REJECTED): releitura reprova, disco alheio
+scenario("outro-autor-REJECTED", lambda r, p, C: p.write_text(p.read_text().replace(
+    "| exit 0, f() devolve o ID | APPROVED |", "| exit 0, f() devolve o ID | REJECTED |")))
+
+# 10. outro autor altera o registro E um input muda (releitura reprova por drift, versão alheia preservada)
+def benign_drift(r, p, C):
+    with src(r).open("a") as fh:
+        fh.write("# drift\n")
+    p.write_text(p.read_text() + "\n<!-- nota de outro autor -->\n")
+scenario("outro-autor-com-drift", benign_drift)
+
+# 11. controle: outro autor só acrescenta comentário válido (releitura verifica a versão alheia)
+scenario("outro-autor-benigno", lambda r, p, C: p.write_text(p.read_text() + "\n<!-- nota -->\n"))
+
+# 12. exceção na releitura e reversão impossível (diretório somente leitura)
+MODE = {}
+def ro(r, p, C):
+    d = r / "sdd/tasks"; MODE[r] = d.stat().st_mode
+    os.chmod(d, MODE[r] & ~(stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH))
+def patch_parse2(r, p, C, st):
+    patch_parse(r, p, C, st)
+scenario("parser-e-reversao-falha", ro, lambda r, p, C: os.chmod(r / "sdd/tasks", MODE[r]), patch=patch_parse2)
+
+# 13. BaseException fora de Exception (KeyboardInterrupt) na releitura — fora do escopo literal de REQ-09
+def patch_kbi(r, p, C, st):
+    real = C.T.freshness
+    def fr(*a, **kw):
+        if st["n"] >= 1:
+            raise KeyboardInterrupt()
+        return real(*a, **kw)
+    C.T.freshness = fr
+scenario("KeyboardInterrupt", lambda r, p, C: None, patch=patch_kbi)
+
+# 14. outro registro de task com bytes inválidos (lido no bloco `outra task`)
+scenario("outra-task-bytes-invalidos", lambda r, p, C: (r / "sdd/tasks/OUTRA-20261128.md").write_bytes(b"\xff\xfe\n"))

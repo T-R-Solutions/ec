@@ -1,0 +1,12 @@
+"""Renova, numa cópia, os SHA-256 de input `stale` dos registros dados (só a célula do hash da linha I-n)."""
+import re, sys
+from pathlib import Path
+root = Path(sys.argv[1]).resolve(); sys.path.insert(0, str(root / "sdd/tools")); import sddtask as T
+for tid in sys.argv[2:]:
+    p = root / f"sdd/tasks/{tid}.md"; lines = p.read_text().split("\n"); done = []
+    for r in T.freshness(T.parse(p), root):
+        if r["kind"] == "input" and r["status"] == "stale" and T.SHA_RE.match(r.get("current") or ""):
+            for i, l in enumerate(lines):
+                if re.match(rf"^\|\s*{re.escape(r['id'])}\s*\|", l) and r["recorded"] in l:
+                    lines[i] = l.replace(r["recorded"], r["current"]); done.append(r["id"])
+    p.write_text("\n".join(lines)); print(tid, "renovados:", done)

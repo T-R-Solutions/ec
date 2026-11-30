@@ -1,6 +1,6 @@
 # Effective Authorization Evaluation and Freshness — Engineering Reference
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task.
 
 This document supplies a **method and sample contract**, not a finalized Ec API or policy. The accompanying Python model uses invented example role/action names; these are **synthetic fixtures**, not product features.
 

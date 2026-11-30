@@ -1,0 +1,43 @@
+# cópia: git ls-files -co --exclude-standard da árvore atual (sem target/, node_modules) menos os registros/dirs não rastreados de sdd/tasks listados em r2-registros-removidos.txt; registros rastreados == 0d9faef (git diff --quiet HEAD -- sdd/tasks exit 0)
+cópia igual à real: sdd/workflow.md
+cópia igual à real: sdd/tools/sddtask.py
+cópia igual à real: sdd/tools/closure.py
+cópia igual à real: AGENTS.md
+cópia igual à real: tools/governance/scripts/check-ox.py
+$ python3 -B tools/governance/scripts/check-ox.py --root <cópia>
+FAIL: Broken/escaping link: docs/development/local-artifacts.md: ../../sdd/tasks/SDD-EVIDENCIA-20261128/escopo.json
+FAIL: Broken/escaping link: docs/development/local-artifacts.md: ../../sdd/tasks/SDD-EVIDENCIA-20261128/escopo.py.txt
+exit=1
+
+# variante (a2): mesma cópia + diretórios de evidência das tasks novas (sem os registros .md), para os links de docs/development/local-artifacts.md resolverem
+$ ls <cópia>/sdd/tasks/*.md
+sdd/tasks/ADOCAO-SDD-20261126.md
+sdd/tasks/REVISOR-VISUAL-20261127.md
+sdd/tasks/SKILLS-CATALOGO-20261127.md
+$ python3 -B tools/governance/scripts/check-ox.py --root <cópia>
+PASS: SDD, normative IDs, skill map, local links and external-content inspection. No product acceptance.
+exit=0
+
+# variante (b): + registros novos com só os hashes das linhas stale atualizados para os bytes atuais (refresh_hashes.py)
+sdd/tasks/AUDITORIA-KIT-20261128.md: copiado sem alteração
+sdd/tasks/GOV-CONTRATO-20261128.md I-06 sdd/workflow.md: 07e67a29bfbf… -> 1221b178d3af…
+sdd/tasks/PILOTO-FLUXO-SDD-20261128.md: copiado sem alteração
+sdd/tasks/PLANO-FLUXO-SDD-20261128.md: copiado sem alteração
+sdd/tasks/SDD-EVIDENCIA-20261128.md I-01 sdd/tools/sddtask.py: e6c6fbee0b31… -> 5bb22680053a…
+sdd/tasks/SDD-EVIDENCIA-20261128.md I-02 sdd/tools/closure.py: 4b337857a657… -> 018396885cbc…
+sdd/tasks/SDD-EVIDENCIA-20261128.md I-15 sdd/workflow.md: 07e67a29bfbf… -> 1221b178d3af…
+sdd/tasks/SDD-FECHAMENTO-20261128.md I-01 sdd/tools/closure.py: 4b337857a657… -> 018396885cbc…
+sdd/tasks/SDD-FECHAMENTO-20261128.md I-02 sdd/tools/sddtask.py: e6c6fbee0b31… -> 5bb22680053a…
+sdd/tasks/SDD-FECHAMENTO-20261128.md I-19 sdd/workflow.md: 07e67a29bfbf… -> 1221b178d3af…
+sdd/tasks/SKILLS-TRIAGEM-20261128.md I-08 sdd/workflow.md: 07e67a29bfbf… -> 1221b178d3af…
+$ diff -r (registros da cópia x reais): linhas alteradas
+sdd/tasks/AUDITORIA-KIT-20261128.md: 0
+sdd/tasks/GOV-CONTRATO-20261128.md: 1
+sdd/tasks/PILOTO-FLUXO-SDD-20261128.md: 0
+sdd/tasks/PLANO-FLUXO-SDD-20261128.md: 0
+sdd/tasks/SDD-EVIDENCIA-20261128.md: 3
+sdd/tasks/SDD-FECHAMENTO-20261128.md: 3
+sdd/tasks/SKILLS-TRIAGEM-20261128.md: 1
+$ python3 -B tools/governance/scripts/check-ox.py --root <cópia>
+PASS: SDD, normative IDs, skill map, local links and external-content inspection. No product acceptance.
+exit=0

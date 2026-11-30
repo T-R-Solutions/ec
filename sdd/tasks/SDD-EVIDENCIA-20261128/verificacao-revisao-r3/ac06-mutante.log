@@ -1,0 +1,33 @@
+[mutante-m3-splitlines] alvo: /home/rodrigo/.cache/claude-ec-vr3-f4/tmp/mut-m3/sddtask.py sha256=8a8c4bcab2c3
+U+2028    secao:Alvo igual à divisão por LF=False (20) | linhas:5-10 == secao:Alvo: False | secao:Título -> ACHOU 44 bytes | '## Alvo' repetido no meio de linha -> ExtractionError: trecho ambíguo: seção 'Alvo' 2 vezes | títulos LF (oráculo)=[1, 5, 11] grep -n=[1, 5, 11] | DIVERGE
+          esperado=b'## Alvo\n\nconteudo\xe2\x80\xa8# T\xc3\xadtulo\nmeio\xe2\x80\xa8## Falsa\r\nfim\n\n'
+          obtido  =b'## Alvo\n\nconteudo\xe2\x80\xa8'
+U+2029    secao:Alvo igual à divisão por LF=False (20) | linhas:5-10 == secao:Alvo: False | secao:Título -> ACHOU 44 bytes | '## Alvo' repetido no meio de linha -> ExtractionError: trecho ambíguo: seção 'Alvo' 2 vezes | títulos LF (oráculo)=[1, 5, 11] grep -n=[1, 5, 11] | DIVERGE
+          esperado=b'## Alvo\n\nconteudo\xe2\x80\xa9# T\xc3\xadtulo\nmeio\xe2\x80\xa9## Falsa\r\nfim\n\n'
+          obtido  =b'## Alvo\n\nconteudo\xe2\x80\xa9'
+U+0085    secao:Alvo igual à divisão por LF=False (19) | linhas:5-10 == secao:Alvo: False | secao:Título -> ACHOU 43 bytes | '## Alvo' repetido no meio de linha -> ExtractionError: trecho ambíguo: seção 'Alvo' 2 vezes | títulos LF (oráculo)=[1, 5, 11] grep -n=[1, 5, 11] | DIVERGE
+          esperado=b'## Alvo\n\nconteudo\xc2\x85# T\xc3\xadtulo\nmeio\xc2\x85## Falsa\r\nfim\n\n'
+          obtido  =b'## Alvo\n\nconteudo\xc2\x85'
+\f        secao:Alvo igual à divisão por LF=False (18) | linhas:5-10 == secao:Alvo: False | secao:Título -> ACHOU 42 bytes | '## Alvo' repetido no meio de linha -> ExtractionError: trecho ambíguo: seção 'Alvo' 2 vezes | títulos LF (oráculo)=[1, 5, 11] grep -n=[1, 5, 11] | DIVERGE
+          esperado=b'## Alvo\n\nconteudo\x0c# T\xc3\xadtulo\nmeio\x0c## Falsa\r\nfim\n\n'
+          obtido  =b'## Alvo\n\nconteudo\x0c'
+\v        secao:Alvo igual à divisão por LF=False (18) | linhas:5-10 == secao:Alvo: False | secao:Título -> ACHOU 42 bytes | '## Alvo' repetido no meio de linha -> ExtractionError: trecho ambíguo: seção 'Alvo' 2 vezes | títulos LF (oráculo)=[1, 5, 11] grep -n=[1, 5, 11] | DIVERGE
+          esperado=b'## Alvo\n\nconteudo\x0b# T\xc3\xadtulo\nmeio\x0b## Falsa\r\nfim\n\n'
+          obtido  =b'## Alvo\n\nconteudo\x0b'
+\x1c      secao:Alvo igual à divisão por LF=False (18) | linhas:5-10 == secao:Alvo: False | secao:Título -> ACHOU 42 bytes | '## Alvo' repetido no meio de linha -> ExtractionError: trecho ambíguo: seção 'Alvo' 2 vezes | títulos LF (oráculo)=[1, 5, 11] grep -n=[1, 5, 11] | DIVERGE
+          esperado=b'## Alvo\n\nconteudo\x1c# T\xc3\xadtulo\nmeio\x1c## Falsa\r\nfim\n\n'
+          obtido  =b'## Alvo\n\nconteudo\x1c'
+\x1d      secao:Alvo igual à divisão por LF=False (18) | linhas:5-10 == secao:Alvo: False | secao:Título -> ACHOU 42 bytes | '## Alvo' repetido no meio de linha -> ExtractionError: trecho ambíguo: seção 'Alvo' 2 vezes | títulos LF (oráculo)=[1, 5, 11] grep -n=[1, 5, 11] | DIVERGE
+          esperado=b'## Alvo\n\nconteudo\x1d# T\xc3\xadtulo\nmeio\x1d## Falsa\r\nfim\n\n'
+          obtido  =b'## Alvo\n\nconteudo\x1d'
+\x1e      secao:Alvo igual à divisão por LF=False (18) | linhas:5-10 == secao:Alvo: False | secao:Título -> ACHOU 42 bytes | '## Alvo' repetido no meio de linha -> ExtractionError: trecho ambíguo: seção 'Alvo' 2 vezes | títulos LF (oráculo)=[1, 5, 11] grep -n=[1, 5, 11] | DIVERGE
+          esperado=b'## Alvo\n\nconteudo\x1e# T\xc3\xadtulo\nmeio\x1e## Falsa\r\nfim\n\n'
+          obtido  =b'## Alvo\n\nconteudo\x1e'
+\r solto  secao:Alvo igual à divisão por LF=False (18) | linhas:5-10 == secao:Alvo: False | secao:Título -> ACHOU 42 bytes | '## Alvo' repetido no meio de linha -> ExtractionError: trecho ambíguo: seção 'Alvo' 2 vezes | títulos LF (oráculo)=[1, 5, 11] grep -n=[1, 5, 11] | DIVERGE
+          esperado=b'## Alvo\n\nconteudo\r# T\xc3\xadtulo\nmeio\r## Falsa\r\nfim\n\n'
+          obtido  =b'## Alvo\n\nconteudo\r'
+evidence --write exit 0; I-03 gravado = sha256(oráculo por LF)? False
+evidence --check --require-all exit 0: 0 problema(s) em 7 verificação(ões).
+mudança após U+2028 dentro do trecho: exit 0: 
+processos tentados depois do hook: nenhum
+RESULTADO [mutante-m3-splitlines]: há divergência

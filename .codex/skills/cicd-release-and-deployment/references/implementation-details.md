@@ -48,7 +48,7 @@ stack or product policy on a generic task.
 10. **Produce oracles and evidence.** Execute positive, negative, boundary, fault, concurrency,
     property and mutation cases. Distinguish synthetic Python/SQLite/TypeScript from real
     control-plane/provider/migration tests. Record exact host/tool versions and `PASS`, `FAIL`, `NOT
-    EXECUTED`, `SPEC GAP` against accepted AC. The project workflow bridge is optional.
+    EXECUTED`, `SPEC GAP` against accepted AC. The project's workflow governs how these results are recorded.
     [Verification](testing-and-test-oracles.md) [Evidence](evidence-and-reporting.md)
 
 

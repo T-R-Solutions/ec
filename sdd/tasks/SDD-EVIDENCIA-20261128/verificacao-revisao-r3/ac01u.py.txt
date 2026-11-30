@@ -1,0 +1,90 @@
+"""AC-01 r3 (SDD-EVIDENCIA): diagnósticos antigos continuam distintos com o status novo `unreadable`.
+
+Uso: python3 -B ac01u.py <dir com fx.py>
+Fixture única com cinco inputs, um por classe: I-01 bytes divergentes, I-02 conferido (arquivo alheio
+src/outro.py alterado), I-03 derivada com repetição divergente, I-05 digest sem conferência,
+I-06 permissão 000 (unreadable); variante concluída (pós-fechamento); dependência de derivada 000.
+Oráculo escrito aqui: status por input e ausência de traceback; cmp dos bytes do registro.
+"""
+import os, sys
+sys.path.insert(0, sys.argv[1]); sys.dont_write_bytecode = True
+from fx import *
+
+ALVO = "## Alvo\n\nalvo 1\nalvo 2\n\n"
+EXP_OPEN = {"I-01": ("stale", "bytes divergentes"), "I-02": ("fresh", "bytes conferidos"),
+            "I-03": ("stale", "repetição divergente"), "I-05": ("unverifiable", "digest sem conferência"),
+            "I-06": ("unreadable", "PermissionError")}
+
+def build(state, dep000=False):
+    root = mkroot()
+    (root / "src/u.py").write_text("u = 1\n")
+    ins = [("I-01", "`src/f.py`", "material", f"`{H(root,'src/f.py')}`"),
+           ("I-02", "`src/t.py`", "oráculo", f"`{H(root,'src/t.py')}`"),
+           ("I-03", "derivado `secao:Alvo` de I-04", "material", f"`{sha(ALVO)}`"),
+           ("I-04", "`doc.md`", "configuração", f"`{H(root,'doc.md')}`"),
+           ("I-05", "saída de `sha256sum ~/kit/a`", "oráculo", f"`{sha('a')}`"),
+           ("I-06", "`src/u.py`", "material", f"`{H(root,'src/u.py')}`")]
+    obs = [("AC-01", "I-01, I-02", "APPROVED"), ("AC-02", "I-02, I-06", "APPROVED"),
+           ("AC-03", "I-03, I-05", "APPROVED")]
+    path = write(root, record(state, ins, obs))
+    return root, path
+
+def statuses(out):
+    got = {}
+    for l in out.splitlines():
+        parts = l.split()
+        if len(parts) >= 3 and parts[1] == "input":
+            got[parts[2]] = (parts[0], l.split(" — ", 1)[-1])
+    return got
+
+ok_all = True
+for state in ("aberta", "concluída"):
+    print(f"\n======== {state}: cinco classes na mesma fixture ========")
+    root, path = build(state)
+    (root / "src/f.py").write_text("f = 3\n")
+    (root / "src/outro.py").write_text("outro = 2\n")
+    (root / "doc.md").write_text(DOC.replace("alvo 2", "alvo DOIS"))
+    os.chmod(root / "src/u.py", 0)
+    before = path.read_bytes()
+    p = run(root, "evidence", "--task", ID, label=state)
+    got = statuses(p.stdout)
+    for i, (st, frag) in EXP_OPEN.items():
+        g = got.get(i, ("?", "?"))
+        if state == "concluída" and i == "I-01":
+            frag = "alterado após o fechamento"
+        good = g[0] == st and frag in g[1]
+        ok_all &= good
+        print(f"  ORÁCULO {i}: esperado {st} / '{frag}' | obtido {g[0]} / '{g[1]}' | {'OK' if good else 'DIVERGE'}")
+    diag = {v[1].split(':')[0] for k, v in got.items() if k in EXP_OPEN}
+    print(f"  diagnósticos distintos entre os 5 inputs: {len(diag)} -> {sorted(diag)}")
+    ok_all &= len(diag) == 5
+    tb = "Traceback" in p.stdout + p.stderr
+    print(f"  traceback: {tb}; exit={p.returncode} (esperado 1)")
+    ok_all &= (not tb) and p.returncode == 1
+    for args in (["evidence", "--task", ID, "--check"], ["evidence", "--task", ID, "--check", "--require-all"]):
+        q = run(root, *args, label=state)
+        ok_all &= q.returncode == 1 and "Traceback" not in q.stdout + q.stderr
+    q = run(root, "close", "--task", ID, label=state + " close (própria task, I-06 ilegível)")
+    own = [l for l in q.stdout.splitlines() if "I-06" in l]
+    good = q.returncode == 1 and any(l.startswith("observação") and "FAIL" in l and "AC-02" in l for l in own) \
+        and "Traceback" not in q.stdout + q.stderr
+    print(f"  ORÁCULO close própria task: exit 1 e falha de observação AC-02→I-06 | {'OK' if good else 'DIVERGE'}")
+    ok_all &= good
+    ok_all &= cmp(path, before, state)
+    os.chmod(root / "src/u.py", 0o644)
+    shutil.rmtree(root)
+
+print("\n======== aberta: dependência I-04 da derivada com permissão 000 ========")
+root, path = build("aberta")
+os.chmod(root / "doc.md", 0)
+before = path.read_bytes()
+p = run(root, "evidence", "--task", ID, label="dep 000")
+g = statuses(p.stdout)
+good = g.get("I-03", ("?",))[0] == "unreadable" and "ilegível" in g["I-03"][1] and "Traceback" not in p.stdout + p.stderr
+print(f"  ORÁCULO I-03 unreadable com 'dependência I-04 ilegível': {g.get('I-03')} | I-04: {g.get('I-04')} | {'OK' if good else 'DIVERGE'}")
+ok_all &= good and p.returncode == 1
+ok_all &= cmp(path, before, "dep 000")
+os.chmod(root / "doc.md", 0o644)
+shutil.rmtree(root)
+print(f"\nRESULTADO: {'todos conforme o oráculo' if ok_all else 'há divergência'}")
+sys.exit(0 if ok_all else 1)

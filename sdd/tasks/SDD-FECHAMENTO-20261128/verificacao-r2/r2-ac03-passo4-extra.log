@@ -1,0 +1,30 @@
+--- passo 4 (close) em a3-conflito: - Estado: concluída
+veredito    FAIL AC-01          REJECTED → retomada: corrigir na etapa 7 e reobservar
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 1
+exit=1
+--- passo 4 (close) em a3-dupla: - Estado: concluída
+observação  FAIL AC-01→I-01     input I-01 stale (alterado após o fechamento (bytes divergentes)) → retomada: reobservar o AC numa nova `## Revisão rN — <data>`, com novos I-n; as linhas antigas ficam como estão (Evidência e retomada)
+observação  FAIL AC-02→I-01     input I-01 stale (alterado após o fechamento (bytes divergentes)) → retomada: reobservar o AC numa nova `## Revisão rN — <data>`, com novos I-n; as linhas antigas ficam como estão (Evidência e retomada)
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261128: estrutura 0 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 1
+exit=1
+--- passo 4 (close) em a3-releitura: - Estado: aberta
+estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task FIX-20261128 --declare`; só se a condição não puder ser satisfeita, marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)
+observação  FAIL AC-01→I-01     input I-01 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+observação  FAIL AC-02→I-01     input I-01 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261128: estrutura 1 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+$ python3 -B ac03extra.py
+=== removido: declare -> EXCEÇÃO FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/reverif/b/a3x-removido/sdd/tasks/FIX-20261128.md'; arquivo existe: False; disco: -
+
+    passo 4: exit 2; task inexistente: sdd/tasks/FIX-20261128.md
+=== benigno: declare -> 1; arquivo existe: True; disco: ['- Estado: concluída', '- Estado final: concluída']
+    veredito    OK   AC-02          APPROVED
+    estrutura   FAIL registro       conflito: registro alterado depois da declaração; não revertido (POL-05) → retomada: conferir a versão atual e repetir `close`
+    fechamento FIX-20261128: estrutura 1 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 1
+    passo 4: exit 1; fechamento FIX-20261128: estrutura 0 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 1
+exit=0

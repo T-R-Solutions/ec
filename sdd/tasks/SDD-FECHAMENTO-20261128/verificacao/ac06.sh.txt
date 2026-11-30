@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# AC-06: resultados por task em três árvores. uso: ac06.sh <raiz> (somente leitura)
+cd "$1" || exit 9
+echo "# raiz: $1"
+out=$(python3 -B sdd/tools/validate.py --root . 2>&1); c=$?; echo "validate --root .: $(tail -1 <<<"$out") (exit $c)"
+for t in ADOCAO-SDD-20261126 SKILLS-CATALOGO-20261127 REVISOR-VISUAL-20261127 PLANO-FLUXO-SDD-20261128; do
+  echo "## $t"
+  out=$(python3 -B sdd/tools/validate.py --root . --task $t 2>&1); c=$?
+  echo "validate --task: exit $c"; grep '^FAIL' <<<"$out" | sed 's/^/  /'
+  for flag in "" "--require-all"; do
+    out=$(python3 -B sdd/tools/sddtask.py evidence --root . --task $t --check $flag 2>&1); c=$?
+    echo "evidence --check $flag: exit $c"
+    grep -vE '^(classes|próximo|ACs a reobservar|retomada )' <<<"$out" | sed -E 's/atual=[0-9a-f]{12}/atual=…/; s/^/  /'
+  done
+done

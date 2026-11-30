@@ -1,0 +1,57 @@
+$ python3 -B -m unittest discover -s sdd/tools/tests -t sdd/tools/tests (raiz do Ec; stdout descartado)
+test_blocks_targets_and_resume (test_closure.DiagnosticTests.test_blocks_targets_and_resume) ... ok
+test_closed_task_resume_opens_revision (test_closure.DiagnosticTests.test_closed_task_resume_opens_revision)
+Task corrente já fechada: retomada em `## Revisão rN`, linhas antigas como estão. ... ok
+test_fixable_failure_suggests_fix_before_hand_mark (test_closure.DiagnosticTests.test_fixable_failure_suggests_fix_before_hand_mark)
+test_governance_classifies_other_tasks (test_closure.DiagnosticTests.test_governance_classifies_other_tasks) ... ok
+test_governance_guard_from_section_7 (test_closure.DiagnosticTests.test_governance_guard_from_section_7) ... ok
+test_historical_drift_is_not_current_failure (test_closure.DiagnosticTests.test_historical_drift_is_not_current_failure) ... ok
+test_open_task_resume_keeps_obsolete_subsection (test_closure.DiagnosticTests.test_open_task_resume_keeps_obsolete_subsection)
+test_new_local_end_to_end (test_closure.LocalEndToEndTests.test_new_local_end_to_end) ... ok
+test_local_layout_requires_signed_review (test_closure.LocalLayoutTests.test_local_layout_requires_signed_review) ... ok
+test_check_reads_persisted_state (test_closure.PersistenceTests.test_check_reads_persisted_state) ... ok
+test_cli_entry_and_usage_errors (test_closure.PersistenceTests.test_cli_entry_and_usage_errors) ... ok
+test_concurrent_edit_is_not_overwritten (test_closure.PersistenceTests.test_concurrent_edit_is_not_overwritten) ... ok
+test_failed_recheck_restores_original (test_closure.PersistenceTests.test_failed_recheck_restores_original) ... ok
+test_failure_on_replace_leaves_original (test_closure.PersistenceTests.test_failure_on_replace_leaves_original) ... ok
+test_close_signed_local_fixture (test_closure.SignedLocalLayoutTests.test_close_signed_local_fixture) ... ok
+test_all_accepted_closes (test_closure.VerdictTests.test_all_accepted_closes) ... ok
+test_layout_without_proof_is_rejected (test_closure.VerdictTests.test_layout_without_proof_is_rejected) ... ok
+test_missing_observation_is_rejected (test_closure.VerdictTests.test_missing_observation_is_rejected) ... ok
+test_not_applicable_with_reason_is_accepted (test_closure.VerdictTests.test_not_applicable_with_reason_is_accepted) ... ok
+test_not_applicable_without_reason_is_rejected (test_closure.VerdictTests.test_not_applicable_without_reason_is_rejected) ... ok
+test_pending_criterion_is_rejected (test_closure.VerdictTests.test_pending_criterion_is_rejected) ... ok
+test_stale_input_is_rejected_even_after_conclusion (test_closure.VerdictTests.test_stale_input_is_rejected_even_after_conclusion) ... ok
+test_unhashed_cells_point_to_evidence_and_are_not_written (test_closure.VerdictTests.test_unhashed_cells_point_to_evidence_and_are_not_written) ... ok
+test_unverified_rejected_inconclusive_are_rejected (test_closure.VerdictTests.test_unverified_rejected_inconclusive_are_rejected) ... ok
+test_single_definition (test_evidence_diagnostics.ClosedStatesTests.test_single_definition) ... ok
+test_dependency_changed_inside_excerpt_is_stale (test_evidence_diagnostics.DerivedOutputTests.test_dependency_changed_inside_excerpt_is_stale) ... ok
+test_dependency_changed_outside_excerpt (test_evidence_diagnostics.DerivedOutputTests.test_dependency_changed_outside_excerpt) ... ok
+test_extractors (test_evidence_diagnostics.DerivedOutputTests.test_extractors) ... ok
+test_lines_split_only_on_newline (test_evidence_diagnostics.DerivedOutputTests.test_lines_split_only_on_newline)
+`linhas:` conta linhas como editor e Git: só "\n" quebra; "\r\n" fica no fim da linha. ... ok
+test_no_process_is_started (test_evidence_diagnostics.DerivedOutputTests.test_no_process_is_started) ... ok
+test_rejected_declarations (test_evidence_diagnostics.DerivedOutputTests.test_rejected_declarations) ... ok
+test_repetition_without_change_is_checked (test_evidence_diagnostics.DerivedOutputTests.test_repetition_without_change_is_checked) ... ok
+test_validate_rejects_dependency_in_local (test_evidence_diagnostics.DerivedOutputTests.test_validate_rejects_dependency_in_local) ... ok
+test_validate_tolerates_derived_after_close (test_evidence_diagnostics.DerivedOutputTests.test_validate_tolerates_derived_after_close) ... ok
+test_write_refuses_with_divergent_dependency (test_evidence_diagnostics.DerivedOutputTests.test_write_refuses_with_divergent_dependency) ... ok
+test_derived_output_changed (test_evidence_diagnostics.InputDiagnosisTests.test_derived_output_changed) ... ok
+test_digest_alone_is_never_checked (test_evidence_diagnostics.InputDiagnosisTests.test_digest_alone_is_never_checked) ... ok
+test_digest_cell_is_reported_apart (test_evidence_diagnostics.InputDiagnosisTests.test_digest_cell_is_reported_apart) ... ok
+test_four_cases_have_distinct_diagnoses (test_evidence_diagnostics.InputDiagnosisTests.test_four_cases_have_distinct_diagnoses) ... ok
+test_historical_input_changed (test_evidence_diagnostics.InputDiagnosisTests.test_historical_input_changed) ... ok
+test_record_bytes_preserved (test_evidence_diagnostics.InputDiagnosisTests.test_record_bytes_preserved) ... ok
+test_relevant_input_changed (test_evidence_diagnostics.InputDiagnosisTests.test_relevant_input_changed) ... ok
+test_unrelated_file_changed (test_evidence_diagnostics.InputDiagnosisTests.test_unrelated_file_changed) ... ok
+test_close_targets_only_dependents (test_evidence_diagnostics.ResumeTests.test_close_targets_only_dependents) ... ok
+test_reobservation_preserves_previous_lines (test_evidence_diagnostics.ResumeTests.test_reobservation_preserves_previous_lines) ... ok
+test_resume_lists_only_dependents (test_evidence_diagnostics.ResumeTests.test_resume_lists_only_dependents) ... ok
+test_resume_through_derived (test_evidence_diagnostics.ResumeTests.test_resume_through_derived) ... ok
+test_concluded_task_passes_with_full_closure (test_validate.ValidatorTests.test_concluded_task_passes_with_full_closure) ... ok
+test_concluded_task_tolerates_input_drift_after_closure_only (test_validate.ValidatorTests.test_concluded_task_tolerates_input_drift_after_closure_only) ... ok
+test_latest_revision_closure_decides_final_state (test_validate.ValidatorTests.test_latest_revision_closure_decides_final_state) ... ok
+test_rejects_concluded_with_empty_closure (test_validate.ValidatorTests.test_rejects_concluded_with_empty_closure) ... ok
+Ran 138 tests in 7.072s
+OK
+exit=0

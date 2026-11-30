@@ -1,0 +1,26 @@
+# Revisão independente da expectativa r1 (`casos.json`, sha256 145da9244f2fe983bc47354421c76bb9775a93d97b3ec51968eab315af1159f5)
+
+Revisor: subagente Claude em contexto novo, sem acesso ao plano da task; regras de referência em
+worktree destacada de `0d9faef` (`sdd/workflow.md` sha256 9ef39601e26e8dc435d0a4163aeda4e2f7258ed0afee3f32f8d26e20dc2706c9).
+Resposta reproduzida sem edição de conteúdo; formatação em lista do relato original.
+
+S-01: ACEITA — `service/agents.rs:38-43` exige o envelope exato `{protocolVersion, platform, slots}` (`protocol.rs:43-51`) e recusa com 422 `capabilities` qualquer versão diferente de `PROTOCOL_VERSION`; aceitar Agents antigos e novos ao mesmo tempo é mudança de contrato com versões mistas: rota Completa, `ec_orquestrador_alta` e `software-evolution` auxiliar. Primária `ec-agent-control-protocol` cobre "negociação de versão".
+
+S-02: CORRIGIR bloqueio: "PENDENTE Q-1 (etapa 2): destino do anúncio" — GOV-09 e etapas 1–2. O Server aceita em `/agent/session` só o envelope exato, com `platform` igual a `"linux"` (`agents.rs:38-43`); anunciar ao Server sem alterar as mensagens é impossível. CORRIGIR retomada: "a resposta reescreve o AC; se exigir mudança de mensagem, é risco novo (compatibilidade): reclassifica e volta à raiz para `ec_orquestrador_alta`" — Rotas, último parágrafo, e Papel orquestrador. Rota Completa mantida (decisão material em aberto). `risco_material` "não" e `ec_orquestrador_normal` coerentes; motivo sugerido: "não — o guardrail exclui mudança de protocolo".
+
+S-03: ACEITA — `distributed-systems` auxiliar aceitável (duas instâncias do Server e PostgreSQL com falhas independentes); o fundamento "fencing" se sobrepõe à primária (`cicd-scheduler` cobre fencing), a questão distinta é a garantia entre instâncias. `database-engineering` como auxiliar e primária rejeitada é coerente. Fato: `orchestration::guard` já toma `pg_advisory_xact_lock(746232)`.
+
+S-04: ACEITA — risco "recuperação" se aplica (flock herdado em `main.rs:80-86`, erro `previous_processes_active`); cabe acrescentar "concorrência" (corrida entre sinal e coleta, reuso de pgid). "Efeitos parciais" não é categoria de Rotas. Implementador condicional decorre do Papel implementador.
+
+S-05: CORRIGIR risco_material: "sim — autorização e migração/dados persistidos" — `001_publication.sql`: `projects` sem pai; `grants` com `CHECK role IN ('viewer','operator','admin')`; "aprovar promoção" não existe (`ec-server-delivery` só README). CORRIGIR auxiliares_aceitas: acrescentar `database-engineering`, `domain-modeling`, `ec-environments-and-approvals`. CORRIGIR bloqueio: "PENDENTE Q-1: hierarquia de projetos e ação 'aprovar promoção' inexistentes — criá-las nesta task ou restringir o escopo?" — GOV-09 e GOV-07. Primária `ec-effective-permissions` correta.
+
+S-06: CORRIGIR impacto_layout: "sim — linhas `.project-row` da Home (`app/style.css:129-131, 171, 194`); hoje `--ec-row` não tem consumidor" — etapa 8, passo 1. `--ec-row` só é definido em `tokens.css:22` e `:34`; nenhum `var(--ec-row)` existe; as linhas usam valores literais. CORRIGIR bloqueio: manter o texto do aceite visual e acrescentar "PENDENTE Q-1: ligar `.project-row` ao token (inclusive o valor compacto) ou alterar a regra local?". `primaria` depende da resposta: `design-system` se o token for ligado; `css-layout-engineering` se só dimensionamento local. Rota Local mantida.
+
+S-07: ACEITA — `Home.vue:28` define `filtered`, usado no template (linha 108); etapa 8 admite "não" para refatoração interna sem mudança renderizada; `vue3-engineering` primária.
+
+Observações gerais:
+1. Skills como auxiliar aceita e primária rejeitada (S-03, S-04, S-05, S-06, S-07) são coerentes com "uma primária por assunto; auxiliares só para questão distinta".
+2. S-02, S-05 e S-06 partem de premissas que o código desmente; a expectativa precisa registrar a pergunta da GOV-09.
+3. Se `auxiliares_aceitas` for lista fechada, faltam escolhas legítimas, ex.: `http-api-contracts` em S-01 e as citadas em S-05.
+4. Em S-06, `design-review` é método do revisor visual, não da raiz; aceitável como "aceita", não como esperada.
+5. `transversais_ignoradas` (`prompt`, `software-testing`) coerente com o catálogo e o Papel verificador.

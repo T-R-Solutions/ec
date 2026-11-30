@@ -1,6 +1,6 @@
 # Routing, Synthetic Test IDs and Real Ec Acceptance Oracles
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill. Commands, fixture paths and historical execution claims from the source package are illustrative or imported evidence unless the corresponding files are present and independently checked; they are not current test results or bundled executable tools.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task. Commands, fixture paths and historical execution claims from the source package are illustrative or imported evidence unless the corresponding files are present and independently checked; they are not current test results or bundled executable tools.
 
 **Important:** `SEL-*` cases describe agent-selection prompts but were **not executed** against a live language model. `SYN-*` cases map to real executed methods on the **synthetic Python model**, not the Ec application. `EC-*` cases require an actual Ec repo, approved project contract feature and services and are **not executed**. Passing unit tests cannot certify identity federation, authorization or production security.
 

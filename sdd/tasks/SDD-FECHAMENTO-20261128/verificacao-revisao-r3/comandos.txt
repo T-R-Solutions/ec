@@ -1,0 +1,16 @@
+Comandos do verificador F2 (r3), exit do comando de topo (cada log termina com exit=):
+bash ac15.sh <base-root> <raizes>                                  → ac15-ilegivel.log            exit 0
+python3 -B ac12-ac15-extra.py <base-root> <raizes>                 → ac12-ac15-extra.log          exit 0
+python3 -B ac10-runner.py <base-root> <raizes>                     → ac10-runner.log              exit 0
+python3 -B ac12.py <base-root> <raizes>                            → ac12.log                     exit 0
+python3 -B mutar-r3.py <base-root>/sdd/tools <raizes>              → mutacoes-r3.log              exit 0
+python3 -B mutar-r2b.py <cópia suite> <raizes>                     → mutacoes-r2b-reexec.log      exit 0
+python3 -B ac03.py / ac03extra.py / ac09.py / ac14.py / ac11.py    → ac03-injecao.log, ac03-extra.log, ac09-injecoes.log, ac14-cli.log, ac11-modo.log  exit 0
+bash ac01-r2b.sh / ac02.sh / ac04-r2b.sh / ac07-r2b.sh             → ac01-casos.log, ac02-duas-tasks.log, ac04-ponta-a-ponta.log, ac07-layout-variantes.log  exit 0
+python3 -B gov_runner.py <raizes>/c-ac02                           → ac02-governance.log          exit 0 (close exit 1 esperado)
+AC-05 (elevate, fill356, --matrix, declare, close)                 → ac05-elevacao.log
+python3 -B -m unittest discover (cópia com sdd/tasks reais)        → suite-sdd-tools.log          exit 0 (165 testes)
+check-ox.py real + inspeção grep do workflow                       → ac08-inspecao.log            check-ox exit 1 (30 FAIL, todas de registros de task)
+check-ox.py em cópia renovada                                      → ac08-check-ox-copia.log      exit 1 (só AC-12 critério stale) → exit 0 com AC-12 r2 isolado
+bash ac06.sh /home/rodrigo/Projetos/ec                             → ac06-atual.log, ac06-diff-r2b.txt
+Árvore: arvore-inicio.sha / arvore-fim.sha; git-status-inicio.txt

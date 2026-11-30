@@ -1,0 +1,33 @@
+arquivo: 89 bytes; wc -l (conta LF) = 6; str.splitlines daria 16 linhas
+linhas:3-4  extrator=b'l3 nel\xc2\x85x\nl4 ls\xe2\x80\xa8y ps\xe2\x80\xa9z\n'
+          sed -n  =b'l3 nel\xc2\x85x\nl4 ls\xe2\x80\xa8y ps\xe2\x80\xa9z\n'  igual_sed=True  igual_bytes=True  splitlines_igual=False
+linhas:1-1  extrator=b'l1 form\x0cfeed\r\n'
+          sed -n  =b'l1 form\x0cfeed\r\n'  igual_sed=True  igual_bytes=True  splitlines_igual=False
+linhas:1-2  extrator=b'l1 form\x0cfeed\r\nl2 vtab\x0bfim\n'
+          sed -n  =b'l1 form\x0cfeed\r\nl2 vtab\x0bfim\n'  igual_sed=True  igual_bytes=True  splitlines_igual=False
+linhas:2-4  extrator=b'l2 vtab\x0bfim\nl3 nel\xc2\x85x\nl4 ls\xe2\x80\xa8y ps\xe2\x80\xa9z\n'
+          sed -n  =b'l2 vtab\x0bfim\nl3 nel\xc2\x85x\nl4 ls\xe2\x80\xa8y ps\xe2\x80\xa9z\n'  igual_sed=True  igual_bytes=True  splitlines_igual=False
+linhas:3-3  extrator=b'l3 nel\xc2\x85x\n'
+          sed -n  =b'l3 nel\xc2\x85x\n'  igual_sed=True  igual_bytes=True  splitlines_igual=False
+linhas:4-4  extrator=b'l4 ls\xe2\x80\xa8y ps\xe2\x80\xa9z\n'
+          sed -n  =b'l4 ls\xe2\x80\xa8y ps\xe2\x80\xa9z\n'  igual_sed=True  igual_bytes=True  splitlines_igual=False
+linhas:5-6  extrator=b'l5 cr\rsolto\nl6 fs\x1cgs\x1drs\x1e\r\n'
+          sed -n  =b'l5 cr\rsolto\nl6 fs\x1cgs\x1drs\x1e\r\n'  igual_sed=True  igual_bytes=True  splitlines_igual=False
+linhas:6-6  extrator=b'l6 fs\x1cgs\x1drs\x1e\r\n'
+          sed -n  =b'l6 fs\x1cgs\x1drs\x1e\r\n'  igual_sed=True  igual_bytes=True  splitlines_igual=False
+linhas:7-7  extrator=b'l7 sem fim'
+          sed -n  =b'l7 sem fim'  igual_sed=True  igual_bytes=True  splitlines_igual=False
+linhas:1-7  extrator=b'l1 form\x0cfeed\r\nl2 vtab\x0bfim\nl3 nel\xc2\x85x\nl4 ls\xe2\x80\xa8y ps\xe2\x80\xa9z\nl5 cr\rsolto\nl6 fs\x1cgs\x1drs\x1e\r\nl7 sem fim'
+          sed -n  =b'l1 form\x0cfeed\r\nl2 vtab\x0bfim\nl3 nel\xc2\x85x\nl4 ls\xe2\x80\xa8y ps\xe2\x80\xa9z\nl5 cr\rsolto\nl6 fs\x1cgs\x1drs\x1e\r\nl7 sem fim'  igual_sed=True  igual_bytes=True  splitlines_igual=False
+linhas:6-7  extrator=b'l6 fs\x1cgs\x1drs\x1e\r\nl7 sem fim'
+          sed -n  =b'l6 fs\x1cgs\x1drs\x1e\r\nl7 sem fim'  igual_sed=True  igual_bytes=True  splitlines_igual=False
+linhas:8-8  extrator='ExtractionError: trecho ausente: linhas 8-8 além do fim (7 linhas)'
+          sed -n  =b''  igual_sed=False  igual_bytes=True  splitlines_igual=False
+linhas:1-8  extrator='ExtractionError: trecho ausente: linhas 1-8 além do fim (7 linhas)'
+          sed -n  =b'l1 form\x0cfeed\r\nl2 vtab\x0bfim\nl3 nel\xc2\x85x\nl4 ls\xe2\x80\xa8y ps\xe2\x80\xa9z\nl5 cr\rsolto\nl6 fs\x1cgs\x1drs\x1e\r\nl7 sem fim'  igual_sed=False  igual_bytes=True  splitlines_igual=False
+evidence --write exit 0: 2 célula(s) SHA-256 preenchida(s).
+I-03 gravado = sha256(saída de sed -n 3,4p)? True
+evidence --check --require-all exit 0: 0 problema(s) em 7 verificação(ões).
+fora do trecho (linha 5) --check --require-all exit 0; evidence: repeated           input      I-03         registrado=9ec5bb6ea2da atual=9ec5bb6ea2da — repetição conferida; dependência alterada fora do trecho | dependency-changed input      I-04         registrado=486875b79c63 atual=d343d7a70247 — dependência alterada; vale a repetição de I-03
+dentro do trecho (após U+2028 da linha 4) exit 1: stale              input      I-03         registrado=9ec5bb6ea2da atual=a3e3bfe82815 — repetição divergente | retomada  AC-03 ← I-03 (repetição divergente)
+processos tentados depois do hook: nenhum

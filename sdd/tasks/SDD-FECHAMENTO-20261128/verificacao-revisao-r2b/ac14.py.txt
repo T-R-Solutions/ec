@@ -1,0 +1,75 @@
+"""AC-14/AC-09 pela CLI real (subprocesso), com SIGINT real e erro do parser no passo 4.
+uso: ac14.py <base-root> <dir-raizes>"""
+import os, shutil, signal, subprocess, sys, time
+from pathlib import Path
+W = Path(__file__).resolve().parent; BASE = Path(sys.argv[1]).resolve(); ROOTS = Path(sys.argv[2]).resolve(); ID = "FIX-20261128"
+def fresh(name, gov=False):
+    root = ROOTS / f"a14-{name}"; shutil.rmtree(root, ignore_errors=True); shutil.copytree(BASE, root, symlinks=True)
+    subprocess.run([sys.executable, "-B", str(W / "gen.py"), str(root), ID, "aprovado"], check=True, capture_output=True)
+    p = root / f"sdd/tasks/{ID}.md"
+    if gov:
+        old = f"| f | `src/{ID}.py` | unittest | 0 | ok |"
+        p.write_text(p.read_text().replace(old, old + "\n| g | `sdd/workflow.md` | leitura | 0 | fixture |"))
+    return root, p
+def estado(p):
+    try: return [l for l in p.read_text().splitlines() if l.startswith(("- Estado: ", "- Estado final: ", "- Declaração"))]
+    except Exception as e: return f"ilegível {type(e).__name__}"
+def run(root, inj, args, sigs=()):
+    mark = str(root / ".mark"); env = dict(os.environ, INJ=inj, MARK=mark)
+    pr = subprocess.Popen([sys.executable, "-B", str(W / "wrap.py"), str(root), *args], cwd=root, env=env,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    for wait_for in sigs:
+        t0 = time.time()
+        while not Path(wait_for.replace("MARK", mark)).exists() and time.time() - t0 < 30: time.sleep(0.05)
+        time.sleep(0.5); pr.send_signal(signal.SIGINT)
+    out, err = pr.communicate(timeout=120)
+    return pr.returncode, out, err
+def show(title, root, p, code, out, err, before):
+    tb = "Traceback" in err
+    print(f"=== {title}: exit {code}; traceback={'SIM (' + err.strip().splitlines()[-1] + ')' if tb else 'não'}; disco={estado(p)}; "
+          f"bytes=antes {p.read_bytes() == before if p.exists() else 'ausente'}; temporários={[x.name for x in p.parent.iterdir() if x.name.startswith('.')]}")
+    for l in (out + err).strip().splitlines():
+        if not l.startswith(("Traceback", "  ")): print("    " + l[:240])
+    r = subprocess.run([sys.executable, "-B", "sdd/tools/sddtask.py", "close", "--task", ID], cwd=root, capture_output=True, text=True)
+    print(f"    passo 4 depois: exit {r.returncode}; {(r.stdout + r.stderr).strip().splitlines()[-1][:200]}")
+
+# 1. SIGINT real durante a releitura depois da troca (Local sem governança)
+root, p = fresh("sigint-releitura"); b = p.read_bytes()
+show("SIGINT na releitura (close --declare)", root, p, *run(root, "sleep-recheck", ["close", "--task", ID, "--declare"], ["MARK"]), b)
+# 2. SIGINT real durante a releitura, task de governança (recibo gravado e revertido)
+root, p = fresh("sigint-releitura-gov", gov=True); b = p.read_bytes()
+os.environ["X"] = "1"
+show("SIGINT na releitura (--declare --governance, runner real dos 3 checks na base)", root, p,
+     *run(root, "sleep-recheck", ["close", "--task", ID, "--declare", "--governance"], ["MARK"]), b)
+# 3. SIGINT durante os checks (antes da troca): nada gravado
+root, p = fresh("sigint-checks", gov=True); b = p.read_bytes()
+show("SIGINT durante os checks do passo 2 (antes da troca)", root, p,
+     *run(root, "sleep-commands", ["close", "--task", ID, "--declare", "--governance"], ["MARK"]), b)
+# 4. dois SIGINT: na releitura e durante a reversão
+root, p = fresh("sigint-duplo"); b = p.read_bytes()
+show("dois SIGINT (releitura e reversão)", root, p, *run(root, "sigint-twice", ["close", "--task", ID, "--declare"], ["MARK", "MARK.undo"]), b)
+# 5. erro do parser no passo 4 (registro concluída pela declaração normal)
+root, p = fresh("parser-passo4")
+r = subprocess.run([sys.executable, "-B", "sdd/tools/sddtask.py", "close", "--task", ID, "--declare"], cwd=root, capture_output=True, text=True)
+print(f"=== preparação: declare exit {r.returncode}; disco={estado(p)}")
+code, out, err = run(root, "parse-error", ["close", "--task", ID])
+print(f"=== erro do parser no passo 4: exit {code}; traceback={'SIM' if 'Traceback' in err else 'não'}; stderr={err.strip()[:200]!r}; stdout={out.strip()[:120]!r}")
+code, out, err = run(root, "parse-error", ["close", "--task", ID, "--declare"])
+print(f"=== erro do parser no passo 3 (antes da troca): exit {code}; traceback={'SIM' if 'Traceback' in err else 'não'}; stderr={err.strip()[:200]!r}; disco={estado(p)}")
+# 6. erro natural de E/S vindo de OUTRO registro fechado (input ilegível) no passo 4 e na declaração
+root, p = fresh("outra-task-input-ilegivel")
+r = subprocess.run([sys.executable, "-B", "sdd/tools/sddtask.py", "close", "--task", ID, "--declare"], cwd=root, capture_output=True, text=True)
+print(f"=== preparação: declare exit {r.returncode}; disco={estado(p)}")
+subprocess.run([sys.executable, "-B", str(W / "gen.py"), str(root), "OUTRA-20261128", "aprovado"], check=True, capture_output=True)
+r = subprocess.run([sys.executable, "-B", "sdd/tools/sddtask.py", "close", "--task", "OUTRA-20261128", "--declare"], cwd=root, capture_output=True, text=True)
+print(f"    OUTRA declarada: exit {r.returncode}")
+os.chmod(root / "src/OUTRA-20261128.py", 0)
+r = subprocess.run([sys.executable, "-B", "sdd/tools/sddtask.py", "close", "--task", ID], cwd=root, capture_output=True, text=True)
+print(f"=== passo 4 de {ID} com input ilegível só na OUTRA (fechada): exit {r.returncode}; {(r.stdout + r.stderr).strip()[:220]!r}")
+root2, p2 = fresh("outra-task-input-ilegivel-decl")
+subprocess.run([sys.executable, "-B", str(W / "gen.py"), str(root2), "OUTRA-20261128", "aprovado"], check=True, capture_output=True)
+subprocess.run([sys.executable, "-B", "sdd/tools/sddtask.py", "close", "--task", "OUTRA-20261128", "--declare"], cwd=root2, capture_output=True, text=True)
+os.chmod(root2 / "src/OUTRA-20261128.py", 0)
+r = subprocess.run([sys.executable, "-B", "sdd/tools/sddtask.py", "close", "--task", ID, "--declare"], cwd=root2, capture_output=True, text=True)
+print(f"=== passo 3 de {ID} com input ilegível só na OUTRA (fechada): exit {r.returncode}; {(r.stdout + r.stderr).strip()[:220]!r}; disco={estado(p2)}")
+os.chmod(root / "src/OUTRA-20261128.py", 0o644); os.chmod(root2 / "src/OUTRA-20261128.py", 0o644)

@@ -1,0 +1,16 @@
+$ python3 -B ac11.py $TMPDIR/base $TMPDIR/r
+umask: 0o22
+declare  modo antes 0o600 depois 0o600 | exit 0 | temporário na troca: tmp .FIX-20261128.md.closing-2134882 0o600 | ['- Estado: concluída']
+elevate  modo antes 0o600 depois 0o600 | exit 0 | temporário na troca: tmp .FIX-20261128.md.elevating-2135225 0o600 | ['- Rota: Completa — risco material']
+reversão modo antes 0o600 depois 0o600 | exit 1 | trocas 2 temporários ['0o600', '(após 1ª troca: 0o600)', '0o600'] | bytes = antes: True
+declare  modo antes 0o640 depois 0o640 | exit 0 | temporário na troca: tmp .FIX-20261128.md.closing-2135777 0o640 | ['- Estado: concluída']
+elevate  modo antes 0o640 depois 0o640 | exit 0 | temporário na troca: tmp .FIX-20261128.md.elevating-2136088 0o640 | ['- Rota: Completa — risco material']
+reversão modo antes 0o640 depois 0o640 | exit 1 | trocas 2 temporários ['0o640', '(após 1ª troca: 0o640)', '0o640'] | bytes = antes: True
+declare  modo antes 0o444 depois 0o444 | exit 0 | temporário na troca: tmp .FIX-20261128.md.closing-2136618 0o444 | ['- Estado: concluída']
+elevate  modo antes 0o444 depois 0o444 | exit 0 | temporário na troca: tmp .FIX-20261128.md.elevating-2136935 0o444 | ['- Rota: Completa — risco material']
+reversão modo antes 0o444 depois 0o444 | exit 1 | trocas 2 temporários ['0o444', '(após 1ª troca: 0o444)', '0o444'] | bytes = antes: True
+declare  modo antes 0o755 depois 0o755 | exit 0 | temporário na troca: tmp .FIX-20261128.md.closing-2137358 0o755 | ['- Estado: concluída']
+elevate  modo antes 0o755 depois 0o755 | exit 0 | temporário na troca: tmp .FIX-20261128.md.elevating-2137375 0o755 | ['- Rota: Completa — risco material']
+reversão modo antes 0o755 depois 0o755 | exit 1 | trocas 2 temporários ['0o755', '(após 1ª troca: 0o755)', '0o755'] | bytes = antes: True
+new      modo do registro novo 0o644 | exit 0 | trocas: nenhuma troca
+exit=0

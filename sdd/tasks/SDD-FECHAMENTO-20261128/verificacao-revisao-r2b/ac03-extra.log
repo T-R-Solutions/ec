@@ -1,0 +1,12 @@
+$ python3 -B ac03extra.py
+=== removido: declare -> 1; arquivo existe: False; disco: -
+    estrutura   FAIL registro       releitura interrompida: FileNotFoundError: [Errno 2] No such file or directory: '/home/rodrigo/.cache/claude-ec-vr2b-f2/w/a3x-removido/sdd/tasks/FIX-20261128.md' → retomada: corrigir a causa e repetir `close --declare`
+    estrutura   FAIL registro       conflito: registro alterado ou removido depois da declaração; não revertido nem recriado (POL-05) → retomada: conferir a versão atual e repetir `close`
+    fechamento FIX-20261128: estrutura 2 falha(s); observação 0; veredito 0/0 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: ilegível (FileNotFoundError) → exit 1
+    passo 4: exit 2; task inexistente: sdd/tasks/FIX-20261128.md
+=== benigno: declare -> 1; arquivo existe: True; disco: ['- Estado: concluída', '- Estado final: concluída']
+    veredito    OK   AC-02          APPROVED
+    estrutura   FAIL registro       conflito: registro alterado ou removido depois da declaração; não revertido nem recriado (POL-05) → retomada: conferir a versão atual e repetir `close`
+    fechamento FIX-20261128: estrutura 1 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 1
+    passo 4: exit 1; fechamento FIX-20261128: estrutura 0 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 1
+exit=0

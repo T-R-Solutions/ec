@@ -1,0 +1,65 @@
+"""AC-12 [R] com `--declare` sem `--governance`; AC-15 com `--governance` (outro registro fechado com input
+ilegível) e runner injetado; AC-15 com `validate.py` real como runner. uso: <base-root> <dir-raizes>"""
+import contextlib, io, os, re, shutil, subprocess, sys
+from collections import Counter
+from pathlib import Path
+W = Path(__file__).resolve().parent; BASE = Path(sys.argv[1]).resolve(); ROOTS = Path(sys.argv[2]).resolve()
+ID = "GOVFIX-20261128"; OUT = "OUTRA-20261127"
+def fresh(name, other=False):
+    root = ROOTS / f"x-{name}"; shutil.rmtree(root, ignore_errors=True); shutil.copytree(BASE, root, symlinks=True)
+    ids = ([OUT] if other else []) + [ID]
+    for t in ids:
+        subprocess.run([sys.executable, "-B", str(W / "gen.py"), str(root), t, "aprovado"], check=True, capture_output=True)
+    p = root / f"sdd/tasks/{ID}.md"; old = f"| f | `src/{ID}.py` | unittest | 0 | ok |"
+    p.write_text(p.read_text().replace(old, old + "\n| g | `sdd/workflow.md` | leitura | 0 | fixture |"))
+    for m in ("closure", "sddtask", "validate", "visual_gate"): sys.modules.pop(m, None)
+    sys.path.insert(0, str(root / "sdd/tools")); import closure; sys.path.pop(0)
+    if other:
+        assert run(closure, root, root / f"sdd/tasks/{OUT}.md", "declare", False, None)[0] == 0
+    return root, p, closure
+def runner_for(calls, real=()):
+    def runner(argv, cwd):
+        name = Path(argv[2]).name; calls[name] += 1
+        if name in real:
+            pr = subprocess.run(argv, cwd=cwd, capture_output=True, text=True); return pr.returncode, pr.stdout + pr.stderr
+        return 0, "PASS\n"
+    return runner
+def run(C, root, p, mode, gov, runner):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        kw = {"runner": runner} if runner else {}
+        code = C.main_close(root, p, mode=mode, governance=gov, **kw)
+    return code, out.getvalue()
+def sel(out, pat=r"^(estrutura|observação|veredito|outra task) +(FAIL|INFO)"):
+    return [re.sub(r"/home/\S+/x-[^/ ]+/", "<raiz>/", l)[:230] for l in out.splitlines() if re.match(pat, l) and "exit 0: " not in l]
+
+print("## AC-12 [R]: recibo válido só no bloco r1; `### 9.` da r2 marcada à mão `concluída`")
+root, p, C = fresh("r"); calls = Counter(); r = runner_for(calls)
+print(f"  declare --governance (r1): exit {run(C, root, p, 'declare', True, r)[0]}")
+p.write_text(p.read_text() + "\n## Revisão r2 — 2026-11-28\n\nMotivo: teste do verificador.\n\n### 9. Fechamento\n\n- Estado final: concluída\n")
+b = p.read_bytes(); n0 = sum(calls.values())
+c1, o1 = run(C, root, p, "check", False, r); c2, o2 = run(C, root, p, "declare", False, r)
+print(f"  close --task: exit {c1}; {sel(o1)}")
+print(f"  close --declare (sem --governance): exit {c2}; bytes intactos {p.read_bytes() == b}; execuções {sum(calls.values()) - n0}; {sel(o2)}")
+pr = subprocess.run([sys.executable, "-B", "sdd/tools/sddtask.py", "close", "--root", ".", "--task", ID], cwd=root, capture_output=True, text=True)
+print(f"  CLI real close --task: exit {pr.returncode}; traceback {'Traceback' in pr.stderr}; {pr.stdout.strip().splitlines()[-1]}")
+
+print("\n## AC-15 com --governance: input I-01 do OUTRO registro fechado com chmod 000")
+root, p, C = fresh("g15", other=True); os.chmod(root / f"src/{OUT}.py", 0)
+calls = Counter(); b = p.read_bytes()
+c, o = run(C, root, p, "declare", True, runner_for(calls))
+print(f"  [G1] declare --governance, runner com os três exits 0: exit {c}; escrito {p.read_bytes() != b}; execuções {dict(calls)}")
+for l in sel(o): print("      " + l)
+calls = Counter()
+c, o = run(C, root, p, "declare", True, runner_for(calls, real=("validate.py",)))
+print(f"  [G2] declare --governance, validate.py REAL (check-ox/run-tests injetados 0): exit {c}; escrito {p.read_bytes() != b}")
+for l in sel(o, r"^(estrutura|outra task) +(FAIL|INFO)"): print("      " + l)
+os.chmod(root / f"src/{OUT}.py", 0o644)
+calls = Counter(); c, o = run(C, root, p, "declare", True, runner_for(calls))
+print(f"  [G3] controle: leitura restaurada, declare --governance: exit {c}; disco {[l for l in p.read_text().splitlines() if l.startswith('- Estado: ')]}")
+os.chmod(root / f"src/{OUT}.py", 0)
+c, o = run(C, root, p, "check", False, runner_for(calls))
+print(f"  [G4] passo 4 (close --task sem opção) com o input da OUTRA ilegível: exit {c}; {sel(o)}")
+c, o = run(C, root, p, "check", True, runner_for(calls))
+print(f"  [G5] close --task --governance (forma não documentada no passo 4): exit {c}; {sel(o, r'^outra task')}")
+os.chmod(root / f"src/{OUT}.py", 0o644)

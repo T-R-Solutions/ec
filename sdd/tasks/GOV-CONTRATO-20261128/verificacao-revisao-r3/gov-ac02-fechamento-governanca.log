@@ -1,0 +1,76 @@
+closure: <ec>/sdd/tools/closure.py
+
+== sem --governance, seção 7 altera sdd/workflow.md (governance=False) -> FAIL de comando/governança: 1; esperado FAIL: OK
+   FAIL governança: seção 7 altera sdd/workflow.md
+
+== --governance, os três checks exit 0 (governance=True) -> FAIL de comando/governança: 0; esperado sem FAIL: OK
+   executado: validate.py ['<raiz>/sdd/tools/validate.py', '--root', '<raiz>'] cwd=<raiz>
+   executado: check-ox.py ['<raiz>/tools/governance/scripts/check-ox.py', '--root', '<raiz>'] cwd=<raiz>
+   executado: run-tests.py ['<raiz>/tools/governance/scripts/run-tests.py'] cwd=<raiz>
+   INFO validate.py: exit 0: /usr/bin/python3 -B <raiz>/sdd/tools/validate.py --root <raiz>
+   INFO check-ox.py: exit 0: /usr/bin/python3 -B <raiz>/tools/governance/scripts/check-ox.py --root <raiz>
+   INFO run-tests.py: exit 0: /usr/bin/python3 -B <raiz>/tools/governance/scripts/run-tests.py
+
+== --governance, check-ox exit 1 só com linhas de outro registro de task (r2b: recusa; linha vira INFO) (governance=True) -> FAIL de comando/governança: 1; esperado FAIL: OK
+   executado: validate.py ['<raiz>/sdd/tools/validate.py', '--root', '<raiz>'] cwd=<raiz>
+   executado: check-ox.py ['<raiz>/tools/governance/scripts/check-ox.py', '--root', '<raiz>'] cwd=<raiz>
+   executado: run-tests.py ['<raiz>/tools/governance/scripts/run-tests.py'] cwd=<raiz>
+   INFO-registro check-ox.py: SDD: sdd/tasks/OUTRA-20261128.md: etapa 8: AC-01 APPROVED com input I-01 stale
+   INFO validate.py: exit 0: /usr/bin/python3 -B <raiz>/sdd/tools/validate.py --root <raiz>
+   INFO check-ox.py: exit 1: /usr/bin/python3 -B <raiz>/tools/governance/scripts/check-ox.py --root <raiz>
+   INFO check-ox.py: SDD: sdd/tasks/OUTRA-20261128.md: etapa 8: AC-01 APPROVED com input I-01 stale
+   FAIL check-ox.py: exit 1: só linhas de registros de task (INFO acima)
+   INFO run-tests.py: exit 0: /usr/bin/python3 -B <raiz>/tools/governance/scripts/run-tests.py
+
+== --governance, check-ox exit 1 com FAIL de link (não é registro de task) (governance=True) -> FAIL de comando/governança: 2; esperado FAIL: OK
+   executado: validate.py ['<raiz>/sdd/tools/validate.py', '--root', '<raiz>'] cwd=<raiz>
+   executado: check-ox.py ['<raiz>/tools/governance/scripts/check-ox.py', '--root', '<raiz>'] cwd=<raiz>
+   executado: run-tests.py ['<raiz>/tools/governance/scripts/run-tests.py'] cwd=<raiz>
+   INFO-registro check-ox.py: SDD: sdd/tasks/OUTRA-20261128.md: x
+   INFO validate.py: exit 0: /usr/bin/python3 -B <raiz>/sdd/tools/validate.py --root <raiz>
+   INFO check-ox.py: exit 1: /usr/bin/python3 -B <raiz>/tools/governance/scripts/check-ox.py --root <raiz>
+   INFO check-ox.py: SDD: sdd/tasks/OUTRA-20261128.md: x
+   FAIL check-ox.py: link: docs/a.md -> b.md ausente
+   FAIL check-ox.py: exit 1: 2 linha(s) FAIL
+   INFO run-tests.py: exit 0: /usr/bin/python3 -B <raiz>/tools/governance/scripts/run-tests.py
+
+== --governance, check-ox exit 1 sem nenhuma linha FAIL: (governance=True) -> FAIL de comando/governança: 1; esperado FAIL: OK
+   executado: validate.py ['<raiz>/sdd/tools/validate.py', '--root', '<raiz>'] cwd=<raiz>
+   executado: check-ox.py ['<raiz>/tools/governance/scripts/check-ox.py', '--root', '<raiz>'] cwd=<raiz>
+   executado: run-tests.py ['<raiz>/tools/governance/scripts/run-tests.py'] cwd=<raiz>
+   INFO validate.py: exit 0: /usr/bin/python3 -B <raiz>/sdd/tools/validate.py --root <raiz>
+   INFO check-ox.py: exit 1: /usr/bin/python3 -B <raiz>/tools/governance/scripts/check-ox.py --root <raiz>
+   FAIL check-ox.py: exit 1 sem diagnóstico por linha
+   INFO run-tests.py: exit 0: /usr/bin/python3 -B <raiz>/tools/governance/scripts/run-tests.py
+
+== --governance, check-ox exit 2 (erro de uso) (governance=True) -> FAIL de comando/governança: 1; esperado FAIL: OK
+   executado: validate.py ['<raiz>/sdd/tools/validate.py', '--root', '<raiz>'] cwd=<raiz>
+   executado: check-ox.py ['<raiz>/tools/governance/scripts/check-ox.py', '--root', '<raiz>'] cwd=<raiz>
+   executado: run-tests.py ['<raiz>/tools/governance/scripts/run-tests.py'] cwd=<raiz>
+   INFO-registro check-ox.py: SDD: sdd/tasks/OUTRA-20261128.md: x
+   INFO validate.py: exit 0: /usr/bin/python3 -B <raiz>/sdd/tools/validate.py --root <raiz>
+   INFO check-ox.py: exit 2: /usr/bin/python3 -B <raiz>/tools/governance/scripts/check-ox.py --root <raiz>
+   INFO check-ox.py: SDD: sdd/tasks/OUTRA-20261128.md: x
+   FAIL check-ox.py: exit 2: só linhas de registros de task (INFO acima)
+   INFO run-tests.py: exit 0: /usr/bin/python3 -B <raiz>/tools/governance/scripts/run-tests.py
+
+== --governance, check-ox FAIL de arquivo SDD fora de sdd/tasks (governance=True) -> FAIL de comando/governança: 2; esperado FAIL: OK
+   executado: validate.py ['<raiz>/sdd/tools/validate.py', '--root', '<raiz>'] cwd=<raiz>
+   executado: check-ox.py ['<raiz>/tools/governance/scripts/check-ox.py', '--root', '<raiz>'] cwd=<raiz>
+   executado: run-tests.py ['<raiz>/tools/governance/scripts/run-tests.py'] cwd=<raiz>
+   INFO validate.py: exit 0: /usr/bin/python3 -B <raiz>/sdd/tools/validate.py --root <raiz>
+   INFO check-ox.py: exit 1: /usr/bin/python3 -B <raiz>/tools/governance/scripts/check-ox.py --root <raiz>
+   FAIL check-ox.py: SDD: sdd/workflow.md: âncora ausente
+   FAIL check-ox.py: exit 1: 1 linha(s) FAIL
+   INFO run-tests.py: exit 0: /usr/bin/python3 -B <raiz>/tools/governance/scripts/run-tests.py
+
+== --governance, run-tests exit 1 (governance=True) -> FAIL de comando/governança: 1; esperado FAIL: OK
+   executado: validate.py ['<raiz>/sdd/tools/validate.py', '--root', '<raiz>'] cwd=<raiz>
+   executado: check-ox.py ['<raiz>/tools/governance/scripts/check-ox.py', '--root', '<raiz>'] cwd=<raiz>
+   executado: run-tests.py ['<raiz>/tools/governance/scripts/run-tests.py'] cwd=<raiz>
+   INFO validate.py: exit 0: /usr/bin/python3 -B <raiz>/sdd/tools/validate.py --root <raiz>
+   INFO check-ox.py: exit 0: /usr/bin/python3 -B <raiz>/tools/governance/scripts/check-ox.py --root <raiz>
+   INFO run-tests.py: exit 1: /usr/bin/python3 -B <raiz>/tools/governance/scripts/run-tests.py
+   FAIL run-tests.py: exit 1: Falha: x
+
+RESULTADO: todos conforme a expectativa

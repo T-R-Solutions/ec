@@ -1,0 +1,84 @@
+# LOCALE2E-20261128 — ponta a ponta
+
+- Data de abertura: 2026-11-28
+- Rota: Local — função isolada, reversível
+- Revisão atual: r1
+- Impacto de layout: não — só backend
+- ACs visuais: nenhum
+- Spec(s): NOT APPLICABLE — fixture
+- Estado: concluída
+
+## 1. Prompt
+
+Pedido original (literal): "crie g()"
+
+### 1 - Objetivos
+
+Ter g().
+
+### 2 - Requisitos
+
+- g() devolve 2.
+
+### 3 - Restrições
+
+- NÃO usar rede.
+- Permissões: editar `src/g.py`.
+
+### 4 - Critérios de Aceitação
+
+- AC-01: g() devolve 2 | método: unittest | esperado: exit 0
+
+### 5 - Entrega
+
+- Arquivos/saídas: `src/g.py`.
+- Regra de conclusão: a task está concluída quando AC-01…AC-n estiverem APPROVED
+  ou NOT APPLICABLE e a seção 9 estiver preenchida.
+
+## 2. Esclarecimentos
+
+| Q | Pergunta | Resposta do usuário | AC/etapa afetados |
+|---|---|---|---|
+
+Suposições: nenhuma
+
+## 4. Plano
+
+Skills lidas:
+
+| SKILL.md | Motivo | Contribuição |
+|---|---|---|
+| `.codex/skills/prompt/SKILL.md` | etapas 1–2 | critério observável |
+
+## 7. Execução
+
+| Item | Arquivos alterados | Teste executado | Exit | Observação |
+|---|---|---|---|---|
+| g | `src/g.py` | unittest | 0 | ok |
+
+Falhas e tentativas abandonadas: nenhuma
+
+## 8. Validação
+
+Conferência de impacto de layout: `src/g.py`, sem superfície renderizada.
+
+Quando houver AC visual: registrar os quatro arquivos como inputs do AC e usar a tabela
+`AC visual | Configuração | Qualificação | Recibo | Parecer`.
+
+| Input | Caminho ou saída | Papel | SHA-256 |
+|---|---|---|---|
+| I-01 | `src/g.py` | material | `b10c690bf702ea0a33f59131ff7c2ee2f3061aaf37ae6bbc5f727d4877647214` |
+| I-02 | `src/oracle.txt` | oráculo | `b6c7395019a5ebf912a5b11861610dbaa27113cd8735568c5e7680b12fe9eebe` |
+
+| AC | Critério (SHA-256) | Método executado | Inputs | Resultado observado | Estado |
+|---|---|---|---|---|---|
+| AC-01 | `e5231f5ef2af248a9efd41fcaef94e74f7768e6619a90494bd65627c1e1941c0` | unittest | I-01, I-02 | exit 0 | APPROVED |
+
+## 9. Fechamento
+
+- Documentação: sem impacto: fixture
+- `sdd/project.md`: sem mudança
+- Inputs da seção 8 alterados no fechamento: nenhum
+- Checks de governança: NOT APPLICABLE — sem governança
+- Pendências: nenhuma
+- Estado final: concluída

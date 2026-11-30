@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Fixtures do verificador F4 (independentes da suíte do implementador).
+
+Monta uma raiz temporária com registro próprio, roda `sddtask.py evidence` e `close` via
+subprocesso (CLI real) e imprime cenário, comando, exit e saída. Oráculo: expectativas escritas
+aqui + cmp dos bytes do registro antes/depois.
+"""
+import hashlib, json, os, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+REPO = Path("/home/rodrigo/Projetos/ec")
+TOOL = Path(os.environ.get("FXTOOLS", str(REPO / "sdd/tools"))) / "sddtask.py"
+VAL = Path(os.environ.get("FXTOOLS", str(REPO / "sdd/tools"))) / "validate.py"
+ID = "VERIF-20261128"
+
+def sha(b): return hashlib.sha256(b if isinstance(b, bytes) else b.encode()).hexdigest()
+
+DOC = "# Doc\n\nintro\n\n## Alvo\n\nalvo 1\nalvo 2\n\n## Outra\n\noutra 1\n"
+ACS = [
+    "- AC-01: f() retorna 2 | método: unittest t | esperado: exit 0",
+    "- AC-02: g() rejeita vazio | método: unittest t2 | esperado: exit 0",
+    "- AC-03: doc tem seção Alvo | método: leitura | esperado: seção presente",
+]
+
+def record(state, inputs, obs, n_acs=3):
+    acs = ACS[:n_acs]
+    reqs = "- REQ-01: f\n" + "".join(f"- AC-0{i+1} → REQ-01\n" for i in range(n_acs))
+    s9 = {"aberta": "- Estado final: aberta"}.get(state, f"""- Documentação: sem impacto: fixture
+- `sdd/project.md`: sem mudança
+- Inputs da seção 8 alterados no fechamento: nenhum
+- Checks de governança: check-ox exit 0
+- Pendências: nenhuma
+- Estado final: {state}""")
+    acl = ", ".join(f"AC-0{i+1}" for i in range(n_acs))
+    rows_in = "\n".join(f"| {i} | {src} | {role} | {h} |" for i, src, role, h in inputs)
+    rows_obs = "\n".join(
+        f"| {ac} | {sha(ACS[int(ac[-1])-1])} | unittest | {refs} | exit 0 | {st} |" for ac, refs, st in obs)
+    return f"""# {ID} — Fixture do verificador
+
+- Data de abertura: 2026-11-28
+- Rota: Completa — risco
+- Revisão atual: r1
+- Impacto de layout: não — fixture sem superfície renderizada
+- Estado: {state}
+
+## 1. Prompt
+
+### 1 - Objetivos
+
+Fixture.
+
+### 2 - Requisitos
+
+- f() retorna 2.
+
+### 3 - Restrições
+
+- NÃO alterar `src/h.py`.
+
+### 4 - Critérios de Aceitação
+
+{chr(10).join(acs)}
+
+### 5 - Entrega
+
+- Regra de conclusão: {acl} APPROVED.
+
+## 2. Esclarecimentos
+
+
+
+## 3. Especificação
+
+{reqs}
+## 4. Plano
+
+| Decisão | REQ | Escolha | Alternativa descartada e motivo |
+|---|---|---|---|
+| D-01 | REQ-01 | x | y |
+
+| SKILL.md | Motivo | Contribuição |
+|---|---|---|
+| `.codex/skills/prompt/SKILL.md` | etapa 1 | prompt |
+| `.codex/skills/software-testing/SKILL.md` | etapa 5 | casos |
+
+## 5. Itens de trabalho
+
+| Item | D | Arquivos (dono) | Depende de | Teste | Pronto quando | Skill |
+|---|---|---|---|---|---|---|
+| T-01 | D-01 | `src/f.py` | — | {acl} | exit 0 | `software-testing` |
+
+## 6. Coerência
+
+`validate.py --task {ID} --matrix`: exit 0. Conflitos: nenhum.
+
+## 7. Execução
+
+nada
+
+## 8. Validação
+
+| Input | Caminho ou saída | Papel | SHA-256 |
+|---|---|---|---|
+{rows_in}
+
+| AC | Critério (SHA-256) | Método executado | Inputs | Resultado observado | Estado |
+|---|---|---|---|---|---|
+{rows_obs}
+
+## 9. Fechamento
+
+{s9}
+"""
+
+def mkroot():
+    root = Path(tempfile.mkdtemp(prefix="f4fx-", dir=os.environ.get("FXTMP")))
+    sdd = root / "sdd"
+    for n in ("constitution.md", "project.md", "templates/task.md", "templates/spec.md"):
+        (sdd / n).parent.mkdir(parents=True, exist_ok=True)
+        (sdd / n).write_text("# x\n")
+    (sdd / "workflow.md").write_bytes((REPO / "sdd/workflow.md").read_bytes())
+    for d in ("tasks", "specs", "tools"):
+        (sdd / d).mkdir(exist_ok=True)
+    for name in ("prompt", "software-testing"):
+        p = root / ".codex/skills" / name
+        p.mkdir(parents=True)
+        (p / "SKILL.md").write_text(f"# {name}\n")
+    (root / "src").mkdir()
+    files = {"src/f.py": "f = 2\n", "src/t.py": "assert f == 2\n", "src/outro.py": "outro = 1\n",
+             "doc.md": DOC, "dados.json": json.dumps({"a": [{"b": 1}], "z": 9})}
+    for k, v in files.items():
+        (root / k).write_text(v)
+    return root
+
+def run(root, *args, label=""):
+    cmd = [sys.executable, "-B", str(TOOL), *args, "--root", str(root)]
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    print(f"$ sddtask.py {' '.join(args)}   [{label}] exit={p.returncode}")
+    print(p.stdout.rstrip()); print(p.stderr.rstrip()) if p.stderr.strip() else None
+    return p
+
+def validate(root, label=""):
+    p = subprocess.run([sys.executable, "-B", str(VAL), "--root", str(root)], capture_output=True, text=True)
+    print(f"$ validate.py --root <raiz>   [{label}] exit={p.returncode}")
+    print("\n".join(l for l in p.stdout.splitlines() if ID in l or "etapa 8" in l or "erro" in l.lower())[:3000])
+    return p
+
+def write(root, text):
+    path = root / f"sdd/tasks/{ID}.md"
+    path.write_text(text)
+    return path
+
+def cmp(path, before, label):
+    same = path.read_bytes() == before
+    print(f"cmp registro antes/depois [{label}]: {'iguais' if same else 'DIFERENTES'}")
+    return same
+
+def H(root, rel): return sha((root / rel).read_bytes())

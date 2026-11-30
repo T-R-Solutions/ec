@@ -1,0 +1,18 @@
+"""Copia os registros novos para a cópia trocando só o hash das linhas I-n citadas como stale (oráculo: r2-check-ox-real.txt)."""
+import hashlib, re, sys, shutil
+from pathlib import Path
+R = Path("/home/rodrigo/Projetos/ec"); C = Path(sys.argv[2])
+pat = re.compile(r"^FAIL: SDD: (sdd/tasks/[^:]+\.md): etapa 8: AC-\d+ APPROVED com input (I-\d+) stale$")
+stale = {}
+for l in open(sys.argv[1], encoding="utf-8"):
+    m = pat.match(l.rstrip("\n"))
+    if m: stale.setdefault(m[1], set()).add(m[2])
+for rec in [l.strip() for l in open(sys.argv[3]) if l.strip().endswith(".md")]:
+    t = (R/rec).read_text(encoding="utf-8"); n = 0
+    for i in sorted(stale.get(rec, ())):
+        rx = re.compile(rf"^(\| {i} \| `([^`]+)` \| [^|]+ \| `)([0-9a-f]{{64}})(` \|)$", re.M)
+        m = rx.search(t); new = hashlib.sha256((R/m[2]).read_bytes()).hexdigest()
+        t = t[:m.start(3)] + new + t[m.end(3):]; n += 1
+        print(f"{rec} {i} {m[2]}: {m[3][:12]}… -> {new[:12]}…")
+    (C/rec).write_text(t, encoding="utf-8")
+    if not n: print(f"{rec}: copiado sem alteração")

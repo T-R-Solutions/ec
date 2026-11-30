@@ -1,6 +1,6 @@
 # Selective Routing and Test Oracles
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill. Commands, fixture paths and historical execution claims from the source package are illustrative or imported evidence unless the corresponding files are present and independently checked; they are not current test results or bundled executable tools.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task. Commands, fixture paths and historical execution claims from the source package are illustrative or imported evidence unless the corresponding files are present and independently checked; they are not current test results or bundled executable tools.
 
 These cases are **planned applicability/acceptance oracles**. The subset tagged `SYNTHETIC EXECUTED` is covered by the local in-memory Python reference-model suite; it is **not an Ec implementation pass**. Every HTTP, Git-provider, real PostgreSQL, UI, multi-resource and agent case remains **PLANNED FOR REAL EC**. The reference model is not a production security model. Three extra tests execute the actual **local** Git `update-ref` old-OID CAS behavior; they do not exercise Git remotes, branch protections or the Ec backend.
 

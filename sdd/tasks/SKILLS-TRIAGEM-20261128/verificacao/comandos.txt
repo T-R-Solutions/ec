@@ -1,0 +1,15 @@
+# Comandos do verificador F3 (cwd raiz do Ec salvo indicação); exit observado
+/usr/bin/grep -rnEiI "$PAT" .codex/skills (base-wt e atual; PAT em ac01-grep-comando.txt) -> 0 / 0 (202 e 94 linhas)
+git diff 0d9faef -- .codex/skills (ac01-diff-skills.patch; contagem de tokens Ec antes/depois 24/24) -> 0
+python3 -B -m unittest tools/governance/tests/test_skill_map_contract.py -v -> 0 (13 testes)
+python3 -I mut_skillmap.py <base-wt> (5 reversões p/ base falham; 5 variantes plantadas passam) -> 0
+python3 -I sdd/tasks/SKILLS-TRIAGEM-20261128/inventario.py . -> 0 (igual a inventario-depois.txt)
+python3 -I ac02_comparar.py <base-wt> <raiz> -> 0 (67=67, frontmatter igual, 2 gatilhos alterados)
+python3 -I .../catalogo.py comparar catalogo-antes.json . gatilhos-alterados.json -> 0; com {} -> 1; sem css -> 1; antes vs base-wt -> 0
+python3 -B tools/governance/scripts/check-ox.py --root . -> 0
+python3 -B -m unittest tools/governance/tests/test_instruction_contracts.py -v -> 0 (7 testes)
+varredura dos valores model/model_reasoning_effort dos TOMLs em workflow.md -> 0 ocorrências
+cmp Papel revisor visual base x atual -> 0 (igual)
+cd sdd/tasks/SKILLS-TRIAGEM-20261128; python3 -I comparar-casos.py casos-r2.json selecao-antes.json selecao-depois.json --tratamento tratamento.txt -> 0 (saída = comparacao.txt)
+comparar-casos.py com 4 seleções mutadas e 1 tratamento incompleto -> 1 em todas
+diff snap/sdd/workflow.md (congelado do seletor depois) x sdd/workflow.md atual -> 1 (só seções de evidência/fechamento, fora de Skills/Triagem)

@@ -1,0 +1,39 @@
+"""AC-05 (SDD-EVIDENCIA, reobservação r2): exemplos do guia pelos extratores atuais, em processo com
+audit hook; etapa 8 do workflow atual igual à do workflow observado antes (I-22); oráculos por bytes."""
+import hashlib, importlib, re, subprocess, sys
+from pathlib import Path
+sys.dont_write_bytecode = True
+R = Path("/home/rodrigo/Projetos/ec"); OLDWF = Path(sys.argv[1])
+guide = (R / "docs/development/local-artifacts.md").read_bytes()
+wf, old = (R / "sdd/workflow.md").read_bytes(), OLDWF.read_bytes()
+print("workflow anterior (I-22) sha256:", hashlib.sha256(old).hexdigest()[:12], "| atual:", hashlib.sha256(wf).hexdigest()[:12])
+sed = subprocess.run(["sed", "-n", "30,31p", str(R / "docs/development/local-artifacts.md")], capture_output=True).stdout
+spawned = []
+def hook(ev, args):
+    if ev in ("subprocess.Popen", "os.system", "os.posix_spawn", "os.fork") or ev.startswith(("os.exec", "os.spawn")):
+        spawned.append(ev); raise RuntimeError(ev)
+sys.addaudithook(hook)
+sys.path.insert(0, str(R / "sdd/tools")); T = importlib.import_module("sddtask")
+
+def stage(b, n):  # oráculo próprio: do "### n." ao próximo "### " ou "## " por linhas LF
+    L = b.split(b"\n"); s = next(i for i, l in enumerate(L) if l.startswith(f"### {n}. ".encode()))
+    e = next(i for i in range(s + 1, len(L)) if L[i].startswith((b"### ", b"## ")))
+    return b"\n".join(L[s:e]) + b"\n"
+for n in (8, 9):
+    print(f"etapa {n}: anterior==atual (oráculo próprio por LF): {stage(old, n) == stage(wf, n)}")
+decl = re.findall(r"derivado `([a-z]+):([^`]+)` de (I-\d+)", guide.decode())
+print("declarações derivadas no guia:", decl)
+for ex, arg, dep in decl:
+    print("  spec:", T.derived_spec(f"derivado `{ex}:{arg}` de {dep}"))
+s8 = T._extract_section(wf, "8. Validar")
+print(f"secao:8. Validar atual: {len(s8)} bytes; = oráculo próprio: {s8 == stage(wf, 8)}; "
+      f"= extração do workflow anterior: {s8 == T._extract_section(old, '8. Validar')}")
+j = T._extract_json((R / "sdd/tasks/SDD-EVIDENCIA-20261128/escopo.json").read_bytes(), "/experimento/conferencia")
+print("json:/experimento/conferencia:", j[:100], "…")
+L = guide.split(b"\n"); fatia = b"\n".join(L[29:31]) + b"\n"
+print("linhas:30-31 do guia = fatia LF:", T._extract_lines(guide, "30-31") == fatia, "= sed -n 30,31p:", T._extract_lines(guide, "30-31") == sed)
+print("âncora (#8-validar) no guia e título '### 8. Validar' no workflow:", b"workflow.md#8-validar" in guide, b"\n### 8. Validar\n" in wf)
+print("exemplos (escopo, execução de teste, input compartilhado, trecho derivado, digest fora da raiz):",
+      [k in guide.decode() for k in ("Controle de escopo", "Execução de teste", "Vários ACs da mesma camada",
+                                     "Trecho de documento ou de JSON", "Arquivo fora da raiz")])
+print("processos tentados:", spawned or "nenhum")

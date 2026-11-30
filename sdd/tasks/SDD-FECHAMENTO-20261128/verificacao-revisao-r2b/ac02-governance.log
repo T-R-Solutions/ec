@@ -1,0 +1,14 @@
+## close --task FIX-20261128 --governance (checks exit 0): exit 1; execuções ['validate.py', 'check-ox.py', 'run-tests.py']
+   outra task  INFO BLOQ-20261127  I-01 stale (AC-01, AC-02) → retomada: reobservar AC-01, AC-02 numa revisão rN de BLOQ-20261127 — alterado após o fechamento (bytes divergentes)
+   outra task  INFO HIST-20261127  I-01 stale (AC-01, AC-02) → retomada: reobservar AC-01, AC-02 numa revisão rN de HIST-20261127 — alterado após o fechamento (bytes divergentes)
+   outra task  FAIL HIST-20261127  seções ausentes: ## 7. → retomada: regressão de leitura de registro fechado: corrigir o parser ou o validador
+   fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 2 aviso(s), 1 falha(s); persistido: concluída → exit 1
+## close --task FIX-20261128 (sem opção): exit 0; fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 2 aviso(s), 0 falha(s); persistido: concluída → exit 0
+## close --task FIX-20261128 --governance (check-ox exit 1 só por linha SDD: de outro registro): exit 1; execuções ['validate.py', 'check-ox.py', 'run-tests.py']
+   estrutura   INFO check-ox.py    SDD: sdd/tasks/ABRT-20261127.md: algo → retomada: diagnóstico de ABRT-20261127; `close --task ABRT-20261127` julga o registro
+   estrutura   FAIL check-ox.py    exit 1: só linhas de registros de task (INFO acima) → retomada: corrigir cada registro indicado (`close --task <ID>` de cada um) e repetir `close --declare --governance`
+   outra task  INFO BLOQ-20261127  I-01 stale (AC-01, AC-02) → retomada: reobservar AC-01, AC-02 numa revisão rN de BLOQ-20261127 — alterado após o fechamento (bytes divergentes)
+   outra task  INFO HIST-20261127  I-01 stale (AC-01, AC-02) → retomada: reobservar AC-01, AC-02 numa revisão rN de HIST-20261127 — alterado após o fechamento (bytes divergentes)
+   outra task  FAIL HIST-20261127  seções ausentes: ## 7. → retomada: regressão de leitura de registro fechado: corrigir o parser ou o validador
+   fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 2 aviso(s), 1 falha(s); persistido: concluída → exit 1
+## close --task FIX-20261128 (sem opção): exit 0; fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 2 aviso(s), 0 falha(s); persistido: concluída → exit 0

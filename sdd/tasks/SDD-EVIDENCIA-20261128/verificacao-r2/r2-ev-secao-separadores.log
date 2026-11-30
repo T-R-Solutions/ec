@@ -1,0 +1,6 @@
+$ secao: com separadores que str.splitlines trata como quebra (lacuna fora da correção)
+'\u2028' -> secao:Alvo = b'## Alvo\nconteudo\n\n' | linhas por LF que começam com ##: [b'## Outra']
+'\x0c' -> secao:Alvo = b'## Alvo\nconteudo\n\n' | linhas por LF que começam com ##: [b'## Outra']
+'\x85' -> secao:Alvo = b'## Alvo\nconteudo\n\n' | linhas por LF que começam com ##: [b'## Outra']
+'\r' -> secao:Alvo = b'## Alvo\nconteudo\n\n' | linhas por LF que começam com ##: [b'## Outra']
+exit=0

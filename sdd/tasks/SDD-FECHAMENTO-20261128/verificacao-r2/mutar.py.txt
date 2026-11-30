@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Mutações próprias do verificador sobre cópias de sdd/tools; cada uma deve derrubar a suíte."""
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+W = Path(__file__).resolve().parent
+BASE = W / "base-root"
+MUTS = {
+    "M1 veredito aceita UNVERIFIED": ("closure.py",
+        'out.append(Finding("veredito", "FAIL", c.id, "UNVERIFIED", "executar o método e registrar a observação"))',
+        'out.append(Finding("veredito", "OK", c.id, "UNVERIFIED"))'),
+    "M2 declare sem precondição de bytes": ("closure.py",
+        "    if path.read_bytes() != before:\n        report(tid, [Finding(\"estrutura\", \"FAIL\", \"registro\", \"registro alterado durante o fechamento",
+        "    if False:\n        report(tid, [Finding(\"estrutura\", \"FAIL\", \"registro\", \"registro alterado durante o fechamento"),
+    "M3 observação ignora stale da task corrente": ("closure.py",
+        '        if status == "unobserved":\n            continue',
+        '        if status in ("unobserved", "stale"):\n            continue'),
+    "M4 Local volta a gerar seções 3/5/6": ("sddtask.py",
+        "LOCAL_OMITTED_SECTIONS = (3, 5, 6)", "LOCAL_OMITTED_SECTIONS = ()"),
+    "M5 tolerância de drift só em concluída": ("validate.py",
+        "CLOSED_STATES = T.CLOSED_STATES", 'CLOSED_STATES = ("concluída",)'),
+    "M6 drift de outra task vira FAIL": ("closure.py",
+        'out.append(Finding("outra task", "INFO", tid, f"{r[\'id\']} {r[\'status\']}',
+        'out.append(Finding("outra task", "FAIL", tid, f"{r[\'id\']} {r[\'status\']}'),
+    "M7 elevate troca também 'Revisão atual'": ("sddtask.py",
+        '            replaces[i] = f"- Rota: Completa — {reason}{eol}"',
+        '            replaces[i] = f"- Rota: Completa — {reason}{eol}"\n        if line.startswith("- Revisão atual:"):\n            replaces[i] = f"- Revisão atual: r2{eol}"'),
+    "M8 gate visual ignorado no close": ("closure.py",
+        '        if err.startswith("etapa 9: task concluída com"):\n            continue',
+        '        if err.startswith(("etapa 9: task concluída com", "gate visual: ")):\n            continue'),
+    "M9 releitura sem reversão": ("closure.py",
+        "        if current == data:\n            try:\n                _atomic_replace(path, before)",
+        "        if False:\n            try:\n                _atomic_replace(path, before)"),
+    "M10 candidato julgado com Estado aberta (sem candidate_text)": ("closure.py",
+        "        judged = candidate_text(raw) or raw", "        judged = raw"),
+}
+for name, (fname, old, new) in MUTS.items():
+    root = W / ("mut-" + name.split()[0])
+    if not root.exists():
+        shutil.copytree(BASE, root, symlinks=True)
+    f = root / "sdd/tools" / fname
+    src = (BASE / "sdd/tools" / fname).read_text()
+    if src.count(old) != 1:
+        print(f"{name}: PADRÃO NÃO ENCONTRADO ({src.count(old)})")
+        continue
+    f.write_text(src.replace(old, new))
+    r = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "sdd/tools/tests", "-t",
+                        "sdd/tools/tests"], cwd=root, capture_output=True, text=True)
+    tail = [l for l in r.stderr.splitlines() if l.startswith(("FAILED", "OK", "Ran"))]
+    failed = sorted({l.split()[1] for l in r.stderr.splitlines() if l.startswith(("FAIL:", "ERROR:"))})
+    print(f"{name}: exit {r.returncode}; {' '.join(tail)}; testes que pegaram: {', '.join(failed[:6])}"
+          + (" …" if len(failed) > 6 else ""))
+# controle sem mutação
+r = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "sdd/tools/tests", "-t", "sdd/tools/tests"],
+                   cwd=BASE, capture_output=True, text=True)
+print("controle (base-root sem mutação): exit", r.returncode, [l for l in r.stderr.splitlines() if l.startswith(("Ran", "OK", "FAILED"))])

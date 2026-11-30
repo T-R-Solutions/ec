@@ -1,0 +1,30 @@
+--- validate --task NOVA-20261128 --matrix
+  REQ-01 → D-01 → T-01 → AC-01, AC-02
+PASS: estrutura, 1 task(s), 0 spec(s). Formato e coerência declarada; não prova comportamento do produto.
+exit=0
+--- close --declare NOVA-20261128
+fechamento NOVA-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 3 aviso(s), 0 falha(s); persistido: concluída → exit 0
+exit=0
+--- close NOVA-20261128
+fechamento NOVA-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 3 aviso(s), 0 falha(s); persistido: concluída → exit 0
+exit=0
+--- validate --task OLD-20261128 --matrix
+  REQ-01 → D-01 → T-01 → AC-01, AC-02
+PASS: estrutura, 1 task(s), 0 spec(s). Formato e coerência declarada; não prova comportamento do produto.
+exit=0
+--- close --declare OLD-20261128
+fechamento OLD-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 3 aviso(s), 0 falha(s); persistido: concluída → exit 0
+exit=0
+--- close OLD-20261128
+fechamento OLD-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 3 aviso(s), 0 falha(s); persistido: concluída → exit 0
+exit=0
+--- validate --task RDOIS-20261128 --matrix
+FAIL: sdd/tasks/RDOIS-20261128.md: etapa 8: AC-03 APPROVED sem input 'material'
+3 falha(s).
+exit=1
+--- close --declare RDOIS-20261128
+fechamento RDOIS-20261128: estrutura 2 falha(s); observação 1; veredito 3/3 aceitos; outras tasks 3 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- close RDOIS-20261128
+fechamento RDOIS-20261128: estrutura 3 falha(s); observação 1; veredito 3/3 aceitos; outras tasks 3 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1

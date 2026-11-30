@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# AC-01/AC-07: uma raiz por condição; árvore de ferramentas = cópia da árvore atual do Ec (base-root).
+W=/home/rodrigo/.cache/claude-ec-vr2b-f2/w
+ID=FIX-20261128
+for case in aprovado na-motivo na-sem-motivo ausente UNVERIFIED REJECTED INCONCLUSIVE pendente stale criterio-stale layout; do
+  R="$W/c-$case"
+  [ -e "$R" ] && { echo "já existe $R"; continue; }
+  cp -a "$W/base-root" "$R"
+  gencase=$case; [ "$case" = stale ] || [ "$case" = criterio-stale ] && gencase=aprovado
+  echo "=================== CASO $case"
+  python3 -B "$W/gen.py" "$R" "$ID" "$gencase"
+  if [ "$case" = stale ]; then echo "# mutação pós-write: src/$ID.py" ; echo "# x" >> "$R/src/$ID.py"; fi
+  if [ "$case" = criterio-stale ]; then
+    echo "# mutação pós-write: texto do AC-01"; sed -i 's/^- AC-01: f() devolve o ID |/- AC-01: f() devolve o ID exato |/' "$R/sdd/tasks/$ID.md"; fi
+  cd "$R" || exit 9
+  echo "--- evidence --check --require-all (contraprova A03)"
+  python3 -B sdd/tools/sddtask.py evidence --root . --task $ID --check --require-all | tail -3; echo "exit=${PIPESTATUS[0]}"
+  echo "--- close (check)"
+  python3 -B sdd/tools/sddtask.py close --root . --task $ID; echo "exit=$?"
+  b=$(sha256sum sdd/tasks/$ID.md | cut -c1-16)
+  echo "--- close --declare"
+  python3 -B sdd/tools/sddtask.py close --root . --task $ID --declare; echo "exit=$?"
+  a=$(sha256sum sdd/tasks/$ID.md | cut -c1-16)
+  echo "--- bytes antes=$b depois=$a ; estado no disco: $(grep -m1 '^- Estado:' sdd/tasks/$ID.md)"
+  echo "--- close (check) após declare"
+  python3 -B sdd/tools/sddtask.py close --root . --task $ID | tail -1; echo "exit=${PIPESTATUS[0]}"
+done

@@ -1,0 +1,50 @@
+--- /tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/fix/old-tools/sddtask.py	2026-11-28 14:26:43.995053421 -0300
++++ sdd/tools/sddtask.py	2026-11-28 14:50:59.181468373 -0300
+@@ -462,9 +462,17 @@
+ 
+ 
+ def _extract_lines(data: bytes, arg: str) -> bytes:
+-    """Linhas a..b (1-based, inclusivas, com os finais de linha)."""
++    """Linhas a..b (1-based, inclusivas, com os finais de linha).
++
++    Divide só em "\\n", como editor e Git: "\\r\\n" fica inteiro no fim da linha (o "\\r" vai
++    junto, como em `rstrip("\\r\\n")` no resto do arquivo) e "\\r" isolado, \\f, \\v, \\x1c-\\x1e,
++    \\x85, U+2028 e U+2029 são conteúdo da linha, não quebra (`str.splitlines` quebraria)."""
+     a, b = (int(x) for x in arg.split("-"))
+-    lines = _decode(data).splitlines(keepends=True)
++    text = _decode(data)
++    lines = [line + "\n" for line in text.split("\n")]
++    lines[-1] = lines[-1][:-1]
++    if not lines[-1]:
++        lines.pop()
+     if b > len(lines):
+         raise ExtractionError(f"trecho ausente: linhas {a}-{b} além do fim ({len(lines)} linhas)")
+     return "".join(lines[a - 1:b]).encode("utf-8")
+--- /tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/fix/old-tools/closure.py	2026-11-28 14:24:02.250660593 -0300
++++ sdd/tools/closure.py	2026-11-28 14:52:00.810573726 -0300
+@@ -144,10 +144,16 @@
+             resume = f"rodar `sddtask.py evidence --task {tid} --write` (workflow, etapa 8, passo 2)"
+         elif status == "malformed":
+             resume = "registrar o SHA-256 completo ou reobservar o AC"
++        elif status == "stale" and r.get("phase") == T.POST_CLOSE:
++            what = "o AC" if r["kind"] == "input" else r["id"]
++            resume = (f"reobservar {what} numa nova `## Revisão rN — <data>`, com novos I-n; "
++                      "as linhas antigas ficam como estão (Evidência e retomada)")
+         elif status == "stale":
+             what = "o AC" if r["kind"] == "input" else r["id"]
+             resume = (f"reobservar {what} em nova linha e mover a anterior para `### … (obsoletas)` "
+                       "(Evidência e retomada)")
++        elif status == "missing" and r.get("phase") == T.POST_CLOSE:
++            resume = "restaurar o arquivo ou reobservar o AC sem ele numa nova `## Revisão rN — <data>`"
+         elif status == "missing":
+             resume = "restaurar o arquivo ou reobservar o AC sem ele"
+         elif status == "no-inputs":
+@@ -315,6 +321,8 @@
+     if text is None and not persisted.startswith("concluída"):
+         blocked = any(f.level == "FAIL" for f in findings + others)
+         findings.append(Finding("estrutura", "FAIL", "registro", f"estado persistido '{persisted or '—'}'",
++                                "corrigir antes cada falha acima pela retomada dela e repetir "
++                                f"`close --task {tid} --declare`; só se a condição não puder ser satisfeita, "
+                                 "marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)" if blocked
+                                 else f"rodar `close --task {tid} --declare`"))
+     order = {b: i for i, b in enumerate(BLOCKS)}

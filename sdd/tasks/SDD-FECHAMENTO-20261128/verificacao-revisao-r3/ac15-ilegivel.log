@@ -1,0 +1,103 @@
+$ bash ac15.sh
+########## CASO A: input I-01 (src/OUTRA-20261127.py) de OUTRO registro fechado com chmod 000
+# OUTRA-20261127 declarada: - Estado: concluída
+----------
+--- close --task FIX-20261128 (aberta, antes da declaração): exit 1; traceback não
+  estrutura   FAIL registro       estado persistido 'aberta' → retomada: rodar `close --task FIX-20261128 --declare`
+  outra task  INFO OUTRA-20261127 I-01 unreadable (AC-01, AC-02) → retomada: restaurar a leitura do input ou reobservar AC-01, AC-02 numa revisão rN de OUTRA-20261127 — leitura falhou: PermissionError: [Errno 13] Permission denied: 'OUTRA-20261127.py'
+  fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 1 aviso(s), 0 falha(s); persistido: aberta → exit 1
+--- close --task FIX-20261128 --declare: exit 0; traceback não
+  outra task  INFO OUTRA-20261127 I-01 unreadable (AC-01, AC-02) → retomada: restaurar a leitura do input ou reobservar AC-01, AC-02 numa revisão rN de OUTRA-20261127 — leitura falhou: PermissionError: [Errno 13] Permission denied: 'OUTRA-20261127.py'
+  fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 1 aviso(s), 0 falha(s); persistido: concluída → exit 0
+    disco: - Estado: concluída; bytes mudaram: sim
+--- close --task FIX-20261128 (passo 4, depois da declaração): exit 0; traceback não
+  outra task  INFO OUTRA-20261127 I-01 unreadable (AC-01, AC-02) → retomada: restaurar a leitura do input ou reobservar AC-01, AC-02 numa revisão rN de OUTRA-20261127 — leitura falhou: PermissionError: [Errno 13] Permission denied: 'OUTRA-20261127.py'
+  fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 1 aviso(s), 0 falha(s); persistido: concluída → exit 0
+--- evidence --check --task FIX-20261128: exit 0; traceback não
+  0 problema(s) em 4 verificação(ões).
+--- evidence --check --require-all --task FIX-20261128: exit 0; traceback não
+  0 problema(s) em 4 verificação(ões).
+--- evidence --check --task OUTRA-20261127 (a dona do input ilegível): exit 1; traceback não
+  unreadable         input      I-01         registrado=f5900df73b44 atual=— — leitura falhou: PermissionError: [Errno 13] Permission denied: 'OUTRA-20261127.py'
+  retomada  AC-01 ← I-01 (leitura falhou: PermissionError: [Errno 13] Permission denied: 'OUTRA-20261127.py')
+  retomada  AC-02 ← I-01 (leitura falhou: PermissionError: [Errno 13] Permission denied: 'OUTRA-20261127.py')
+  1 problema(s) em 4 verificação(ões).
+--- close --task OUTRA-20261127 (a dona do input ilegível, fechada): exit 1; traceback não
+  observação  FAIL AC-01→I-01     input I-01 unreadable (leitura falhou: PermissionError: [Errno 13] Permission denied: 'OUTRA-20261127.py') → retomada: restaurar a leitura do arquivo (permissão, E/S) e repetir `close`, ou reobservar o AC sem ele
+  observação  FAIL AC-02→I-01     input I-01 unreadable (leitura falhou: PermissionError: [Errno 13] Permission denied: 'OUTRA-20261127.py') → retomada: restaurar a leitura do arquivo (permissão, E/S) e repetir `close`, ou reobservar o AC sem ele
+  fechamento OUTRA-20261127: estrutura 0 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 1
+--- validate.py --root .: exit 1; traceback não
+  FAIL: sdd/tasks/OUTRA-20261127.md: etapa 8: AC-01 APPROVED com input I-01 unreadable
+  FAIL: sdd/tasks/OUTRA-20261127.md: etapa 8: AC-02 APPROVED com input I-01 unreadable
+
+########## CASO A2: o próprio REGISTRO da outra task com chmod 000
+# OUTRA-20261127 declarada: - Estado: concluída
+--- close --task FIX-20261128 --declare: exit 0; traceback não
+  outra task  INFO OUTRA-20261127 ilegível: [Errno 13] Permission denied: 'OUTRA-20261127.md' → retomada: restaurar o registro
+  fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 1 aviso(s), 0 falha(s); persistido: concluída → exit 0
+--- close --task FIX-20261128: exit 0; traceback não
+  outra task  INFO OUTRA-20261127 ilegível: [Errno 13] Permission denied: 'OUTRA-20261127.md' → retomada: restaurar o registro
+  fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 1 aviso(s), 0 falha(s); persistido: concluída → exit 0
+--- evidence --check --task FIX-20261128: exit 0; traceback não
+  0 problema(s) em 4 verificação(ões).
+
+########## CASO B: input I-01 (src/FIX-20261128.py) da PRÓPRIA task (aberta) com chmod 000
+# OUTRA-20261127 declarada: - Estado: concluída
+--- close --task FIX-20261128: exit 1; traceback não
+  estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task FIX-20261128 --declare`; só se a condição não puder ser satisfeita, marcar `incompleta` ou `bloqueada` à mão, co
+  observação  FAIL AC-01→I-01     input I-01 unreadable (leitura falhou: PermissionError: [Errno 13] Permission denied: 'FIX-20261128.py') → retomada: restaurar a leitura do arquivo (permissão, E/S) e repetir `close`, ou reobservar o AC sem ele
+  observação  FAIL AC-02→I-01     input I-01 unreadable (leitura falhou: PermissionError: [Errno 13] Permission denied: 'FIX-20261128.py') → retomada: restaurar a leitura do arquivo (permissão, E/S) e repetir `close`, ou reobservar o AC sem ele
+  fechamento FIX-20261128: estrutura 1 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+--- close --task FIX-20261128 --declare: exit 1; traceback não
+  observação  FAIL AC-01→I-01     input I-01 unreadable (leitura falhou: PermissionError: [Errno 13] Permission denied: 'FIX-20261128.py') → retomada: restaurar a leitura do arquivo (permissão, E/S) e repetir `close`, ou reobservar o AC sem ele
+  observação  FAIL AC-02→I-01     input I-01 unreadable (leitura falhou: PermissionError: [Errno 13] Permission denied: 'FIX-20261128.py') → retomada: restaurar a leitura do arquivo (permissão, E/S) e repetir `close`, ou reobservar o AC sem ele
+  estrutura   INFO registro       declaração recusada; nada escrito
+  fechamento FIX-20261128: estrutura 0 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+    disco: - Estado: aberta; bytes mudaram: não
+--- evidence --check --task FIX-20261128: exit 1; traceback não
+  unreadable         input      I-01         registrado=1d00903a2901 atual=— — leitura falhou: PermissionError: [Errno 13] Permission denied: 'FIX-20261128.py'
+  retomada  AC-01 ← I-01 (leitura falhou: PermissionError: [Errno 13] Permission denied: 'FIX-20261128.py')
+  retomada  AC-02 ← I-01 (leitura falhou: PermissionError: [Errno 13] Permission denied: 'FIX-20261128.py')
+  1 problema(s) em 4 verificação(ões).
+--- evidence --check --require-all --task FIX-20261128: exit 1; traceback não
+  unreadable         input      I-01         registrado=1d00903a2901 atual=— — leitura falhou: PermissionError: [Errno 13] Permission denied: 'FIX-20261128.py'
+  retomada  AC-01 ← I-01 (leitura falhou: PermissionError: [Errno 13] Permission denied: 'FIX-20261128.py')
+  retomada  AC-02 ← I-01 (leitura falhou: PermissionError: [Errno 13] Permission denied: 'FIX-20261128.py')
+  1 problema(s) em 4 verificação(ões).
+--- close --task OUTRA-20261127 (outra; o input ilegível é da FIX-20261128, aberta): exit 0; traceback não
+  fechamento OUTRA-20261127: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+
+########## CASO C: própria task JÁ concluída; depois chmod 000 no input I-02 (src/oracle.txt, partilhado)
+# OUTRA-20261127 declarada: - Estado: concluída
+# FIX-20261128: - Estado: concluída
+--- close --task FIX-20261128 (passo 4): exit 1; traceback não
+  observação  FAIL AC-01→I-02     input I-02 unreadable (leitura falhou: PermissionError: [Errno 13] Permission denied: 'oracle.txt') → retomada: restaurar a leitura do arquivo (permissão, E/S) e repetir `close`, ou reobservar o AC sem ele
+  observação  FAIL AC-02→I-02     input I-02 unreadable (leitura falhou: PermissionError: [Errno 13] Permission denied: 'oracle.txt') → retomada: restaurar a leitura do arquivo (permissão, E/S) e repetir `close`, ou reobservar o AC sem ele
+  outra task  INFO OUTRA-20261127 I-02 unreadable (AC-01, AC-02) → retomada: restaurar a leitura do input ou reobservar AC-01, AC-02 numa revisão rN de OUTRA-20261127 — leitura falhou: PermissionError: [Errno 13] Permission denied: 'oracle.txt'
+  fechamento FIX-20261128: estrutura 0 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 1 aviso(s), 0 falha(s); persistido: concluída → exit 1
+--- evidence --check --task FIX-20261128: exit 1; traceback não
+  unreadable         input      I-02         registrado=b6c7395019a5 atual=— — leitura falhou: PermissionError: [Errno 13] Permission denied: 'oracle.txt'
+  retomada  AC-01 ← I-02 (leitura falhou: PermissionError: [Errno 13] Permission denied: 'oracle.txt')
+  retomada  AC-02 ← I-02 (leitura falhou: PermissionError: [Errno 13] Permission denied: 'oracle.txt')
+  1 problema(s) em 4 verificação(ões).
+
+########## CASO D: diretório src/ sem permissão de busca (chmod 000 no diretório; afeta as duas tasks)
+# OUTRA-20261127 declarada: - Estado: concluída
+--- close --task FIX-20261128: exit 1; traceback não
+  estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task FIX-20261128 --declare`; só se a condição não puder ser satisfeita, marcar `incompleta` ou `bloqueada` à mão, co
+  observação  FAIL AC-01→I-01     input I-01 unreadable (leitura falhou: PermissionError: [Errno 13] Permission denied: 'FIX-20261128.py') → retomada: restaurar a leitura do arquivo (permissão, E/S) e repetir `close`, ou reobservar o AC sem ele
+  observação  FAIL AC-02→I-01     input I-01 unreadable (leitura falhou: PermissionError: [Errno 13] Permission denied: 'FIX-20261128.py') → retomada: restaurar a leitura do arquivo (permissão, E/S) e repetir `close`, ou reobservar o AC sem ele
+  observação  FAIL AC-01→I-02     input I-02 unreadable (leitura falhou: PermissionError: [Errno 13] Permission denied: 'oracle.txt') → retomada: restaurar a leitura do arquivo (permissão, E/S) e repetir `close`, ou reobservar o AC sem ele
+  observação  FAIL AC-02→I-02     input I-02 unreadable (leitura falhou: PermissionError: [Errno 13] Permission denied: 'oracle.txt') → retomada: restaurar a leitura do arquivo (permissão, E/S) e repetir `close`, ou reobservar o AC sem ele
+  outra task  INFO OUTRA-20261127 I-01 unreadable (AC-01, AC-02) → retomada: restaurar a leitura do input ou reobservar AC-01, AC-02 numa revisão rN de OUTRA-20261127 — leitura falhou: PermissionError: [Errno 13] Permission denied: 'OUTRA-20261127.py'
+  outra task  INFO OUTRA-20261127 I-02 unreadable (AC-01, AC-02) → retomada: restaurar a leitura do input ou reobservar AC-01, AC-02 numa revisão rN de OUTRA-20261127 — leitura falhou: PermissionError: [Errno 13] Permission denied: 'oracle.txt'
+  fechamento FIX-20261128: estrutura 1 falha(s); observação 4; veredito 2/2 aceitos; outras tasks 2 aviso(s), 0 falha(s); persistido: aberta → exit 1
+--- evidence --check --task FIX-20261128: exit 1; traceback não
+  unreadable         input      I-01         registrado=1d00903a2901 atual=— — leitura falhou: PermissionError: [Errno 13] Permission denied: 'FIX-20261128.py'
+  unreadable         input      I-02         registrado=b6c7395019a5 atual=— — leitura falhou: PermissionError: [Errno 13] Permission denied: 'oracle.txt'
+  retomada  AC-01 ← I-01 (leitura falhou: PermissionError: [Errno 13] Permission denied: 'FIX-20261128.py')
+  retomada  AC-01 ← I-02 (leitura falhou: PermissionError: [Errno 13] Permission denied: 'oracle.txt')
+  retomada  AC-02 ← I-01 (leitura falhou: PermissionError: [Errno 13] Permission denied: 'FIX-20261128.py')
+  retomada  AC-02 ← I-02 (leitura falhou: PermissionError: [Errno 13] Permission denied: 'oracle.txt')
+  2 problema(s) em 4 verificação(ões).
+exit=0

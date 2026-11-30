@@ -1,0 +1,14 @@
+--- /home/rodrigo/.cache/claude-ec-vr3-f4/tmp/workflow-r2b.md	2026-11-28 18:38:52.636415155 -0300
++++ sdd/workflow.md	2026-11-28 18:32:48.388660339 -0300
+@@ -185,8 +185,9 @@
+    verificada; conferir com o passo 4.
+ 4. `python3 sdd/tools/sddtask.py close --task <ID>` relê o registro gravado sem repetir os checks
+    do passo 2; em task de governança `concluída`, exige o recibo `- Declaração:` no último bloco
+-   de fechamento e, sem ele, sai 1 com retomada `close --declare --governance`. A saída separa
+-   `estrutura`, `observação` (frescor dos hashes e parecer assinado do
++   de fechamento e, sem ele, sai 1 com retomada `close --declare --governance`. O recibo é texto
++   do registro (registro operacional da declaração) e não prova a execução dos checks. A saída
++   separa `estrutura`, `observação` (frescor dos hashes e parecer assinado do
+    [revisor visual](#papel-revisor-visual)) e `veredito` por AC, cada falha com alvo e retomada;
+    `outra task` só aponta retomada de outros registros fechados e não muda o exit. Erro
+    inesperado de leitura ou do parser sai 2 com diagnóstico. Sem exit 0, corrigir cada falha pela

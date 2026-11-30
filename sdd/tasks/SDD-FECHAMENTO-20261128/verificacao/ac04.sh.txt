@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# AC-04: new --route Local → preencher (substituição dos marcadores) → evidence --write → close --declare → close
+W=/tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/verif/f2
+BW=/tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/base-wt
+R="$W/c-ac04"; ID=LOCALE2E-20261128
+cp -a "$W/base-root" "$R"; cd "$R" || exit 9
+mkdir -p src; printf 'def g():\n    return 2\n' > src/g.py; echo "oráculo" > src/oracle.txt
+echo "--- new --route Local"; python3 -B sdd/tools/sddtask.py new --root . --task $ID --route Local --title "ponta a ponta"; echo "exit=$?"
+F=sdd/tasks/$ID.md
+cp "$F" "$W/ac04-gerado.md"
+echo "--- métricas do gerado: linhas=$(wc -l < $F) marcadores=$(grep -oP '<(?!!--)[^<>\n]+>' $F | wc -l) NA-rota-Local=$(grep -c 'NOT APPLICABLE — rota Local' $F) contexto-validador=$(grep -c 'Contexto do validador' $F) seções=$(grep -oP '^## \d' $F | tr '\n' ' ')"
+echo "--- linha de base (base-wt, 0d9faef): new --route Local"
+cp -a "$W/base-root" "$W/c-ac04-base"; rsync -a --delete "$BW/sdd/tools/" "$W/c-ac04-base/sdd/tools/"; cp "$BW/sdd/templates/task.md" "$W/c-ac04-base/sdd/templates/task.md"
+( cd "$W/c-ac04-base" && python3 -B sdd/tools/sddtask.py new --root . --task $ID --route Local --title "ponta a ponta" >/dev/null; G=sdd/tasks/$ID.md
+  echo "    base: linhas=$(wc -l < $G) marcadores=$(grep -oP '<(?!!--)[^<>\n]+>' $G | wc -l) NA-rota-Local=$(grep -c 'NOT APPLICABLE — rota Local' $G)" )
+echo "--- template inalterado? $(cmp -s "$BW/sdd/templates/task.md" /home/rodrigo/Projetos/ec/sdd/templates/task.md && echo sim || echo NÃO)"
+python3 - "$F" <<'EOF'
+import sys, re
+from pathlib import Path
+p = Path(sys.argv[1]); t = p.read_text()
+rep = [
+ ("Rota: Local — <motivo em uma linha>", "Rota: Local — função isolada, reversível"),
+ ("Impacto de layout: <sim — superfícies afetadas | não — motivo>", "Impacto de layout: não — só backend"),
+ ("ACs visuais: <AC-n | nenhum>", "ACs visuais: nenhum"),
+ ("Spec(s): <`sdd/specs/<capacidade>.md` | NOT APPLICABLE — motivo>", "Spec(s): NOT APPLICABLE — fixture"),
+ ('"<texto do usuário>"', '"crie g()"'),
+ ("### 1 - Objetivos\n\n<…>", "### 1 - Objetivos\n\nTer g()."),
+ ("### 2 - Requisitos\n\n- <…>", "### 2 - Requisitos\n\n- g() devolve 2."),
+ ("- NÃO <…>", "- NÃO usar rede."),
+ ("- Permissões: <…>", "- Permissões: editar `src/g.py`."),
+ ("- AC-01: <condição> | método: <…> | esperado: <…>", "- AC-01: g() devolve 2 | método: unittest | esperado: exit 0"),
+ ("- Arquivos/saídas: <…>", "- Arquivos/saídas: `src/g.py`."),
+ ("Suposições: <`SUPOSIÇÃO: …` | nenhuma>", "Suposições: nenhuma"),
+ ("| etapas 1–2 | <…> |", "| etapas 1–2 | critério observável |"),
+ ("|---|---|---|---|---|\n\nFalhas", "|---|---|---|---|---|\n| g | `src/g.py` | unittest | 0 | ok |\n\nFalhas"),
+ ("Falhas e tentativas abandonadas: <… | nenhuma>", "Falhas e tentativas abandonadas: nenhuma"),
+ ("Conferência de impacto de layout: <superfícies consideradas, mudança efetiva e fundamento; extensão é sinal de inspeção, não decisão>.",
+  "Conferência de impacto de layout: `src/g.py`, sem superfície renderizada."),
+ ("| Input | Caminho ou saída | Papel | SHA-256 |\n|---|---|---|---|\n",
+  "| Input | Caminho ou saída | Papel | SHA-256 |\n|---|---|---|---|\n| I-01 | `src/g.py` | material | — |\n| I-02 | `src/oracle.txt` | oráculo | — |\n"),
+ ("| Resultado observado | Estado |\n|---|---|---|---|---|---|\n",
+  "| Resultado observado | Estado |\n|---|---|---|---|---|---|\n| AC-01 | — | unittest | I-01, I-02 | exit 0 | APPROVED |\n"),
+ ("- Documentação: <caminhos | sem impacto: motivo>", "- Documentação: sem impacto: fixture"),
+ ("- `sdd/project.md`: <atualizado | sem mudança>", "- `sdd/project.md`: sem mudança"),
+ ("- Inputs da seção 8 alterados no fechamento: <nenhum | ACs reobservados>", "- Inputs da seção 8 alterados no fechamento: nenhum"),
+ ("- Checks de governança: <comandos e exits | NOT APPLICABLE — motivo>", "- Checks de governança: NOT APPLICABLE — sem governança"),
+ ("- Pendências: <item → motivo → retomada | nenhuma>", "- Pendências: nenhuma"),
+]
+for a, b in rep:
+    assert t.count(a) == 1, a
+    t = t.replace(a, b)
+p.write_text(t)
+left = re.findall(r"<(?!!--)[^<>\n]+>", t)
+print("marcadores restantes:", left)
+EOF
+echo "--- evidence --write"; python3 -B sdd/tools/sddtask.py evidence --root . --task $ID --write | head -1; echo "exit=${PIPESTATUS[0]}"
+echo "--- validate --task"; python3 -B sdd/tools/validate.py --root . --task $ID; echo "exit=$?"
+echo "--- close --declare"; python3 -B sdd/tools/sddtask.py close --root . --task $ID --declare; echo "exit=$?"
+echo "--- close"; python3 -B sdd/tools/sddtask.py close --root . --task $ID; echo "exit=$?"
+echo "--- validate --root ."; python3 -B sdd/tools/validate.py --root .; echo "exit=$?"
+echo "--- seções 'NOT APPLICABLE — rota Local' no fechado: $(grep -c 'NOT APPLICABLE — rota Local' $F); estado: $(grep -m1 '^- Estado:' $F)"
+cp "$F" "$W/ac04-fechado.md"

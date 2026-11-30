@@ -1,6 +1,6 @@
 # Activation and Real Integration Oracles
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task.
 
 The examples below are **prepared** and **NOT EXECUTED** against Ec. They are not evidence of correctness, accessibility, capacity, performance or behavioral skill selection.
 

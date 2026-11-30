@@ -1,0 +1,40 @@
+$ diff -u <sdd/workflow.md com sha de I-24/I-22/I-19 (1221b178…)> sdd/workflow.md
+--- /tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/r2impl/old/workflow.md	2026-11-28 16:12:25.919059748 -0300
++++ sdd/workflow.md	2026-11-28 16:18:21.889438675 -0300
+@@ -164,19 +164,24 @@
+ 
+ 1. Registrar a documentação e o `sdd/project.md` atualizados na etapa 7.
+ 2. Se a task mudou autoridades (`AGENTS.md`, `sdd/`), perfis e skills (`.codex/`), templates
+-   (`sdd/templates/`) ou checks (`sdd/tools/`, `tools/governance/`): rodar, na raiz do checkout
+-   efetivo (a árvore com a mudança, não cópia nem fixture), `python3 sdd/tools/validate.py --root .`,
+-   `python3 tools/governance/scripts/check-ox.py` e `python3 tools/governance/scripts/run-tests.py`;
+-   exit diferente de 0 impede a conclusão.
++   (`sdd/templates/`) ou checks (`sdd/tools/`, `tools/governance/`), três checks rodam uma vez,
++   pelo passo 3 com `--governance`, na raiz do checkout efetivo (a árvore com a mudança, não
++   cópia nem fixture): `python3 sdd/tools/validate.py --root .`,
++   `python3 tools/governance/scripts/check-ox.py` e `python3 tools/governance/scripts/run-tests.py`.
++   A saída mostra a linha de comando e o exit bruto de cada um; exit diferente de 0 impede a
++   conclusão, salvo quando vem só de linhas de registros de task, que contam pelo julgamento de
++   cada registro (blocos `estrutura` e `outra task`, passo 4).
+ 3. Com a seção 9 preenchida, salvo `Estado final`, e os hashes gravados ([etapa 8](#8-validar),
+    passo 2), `python3 sdd/tools/sddtask.py close --task <ID> --declare` avalia o registro como
+-   concluído e só então grava `Estado: concluída` e `Estado final: concluída`. Falha até a
+-   troca ou na releitura deixa o arquivo como estava (a releitura reprovada desfaz a troca); se
+-   outro autor alterou o registro depois da troca (sem reversão, POL-05) ou a reversão falhou, o
+-   disco pode ficar com `concluída`, e o passo 4 sai 1. Com mudança de governança (passo 2),
+-   acrescentar `--governance`, que também roda os scripts de `tools/governance/` do passo 2, valida
+-   os demais registros e separa na saída as falhas vindas de outras tasks; não dispensa o passo 2.
+-4. `python3 sdd/tools/sddtask.py close --task <ID>` relê o registro gravado. A saída separa
++   concluído e só então grava `Estado: concluída` e `Estado final: concluída`. Com mudança de
++   governança (passo 2), acrescentar `--governance`, sem o qual a declaração é recusada; a opção
++   também valida os demais registros e separa na saída as falhas vindas de outras tasks. Falha
++   até a troca ou na releitura, inclusive exceção ao reler o disco, deixa o arquivo como estava
++   (a releitura reprovada desfaz a troca). Se outro autor alterou ou removeu o registro depois da
++   troca, nada é revertido nem recriado (POL-05) e o exit é 1; se a reversão falhou, o exit é 2.
++   Nesses casos o disco pode ficar com `concluída` não verificado, e o passo 4 não sai 0.
++4. `python3 sdd/tools/sddtask.py close --task <ID>` relê o registro gravado sem repetir os checks
++   do passo 2, também em task de governança já `concluída`. A saída separa
+    `estrutura`, `observação` (frescor dos hashes e parecer assinado do
+    [revisor visual](#papel-revisor-visual)) e `veredito` por AC, cada falha com alvo e retomada;
+    `outra task` aponta retomada de outro registro e só falha, com `--governance`, em regressão de
+exit=1

@@ -1,0 +1,22 @@
+$ python3 -I sdd/tasks/SKILLS-TRIAGEM-20261128/catalogo.py comparar sdd/tasks/SKILLS-TRIAGEM-20261128/catalogo-antes.json . sdd/tasks/SKILLS-TRIAGEM-20261128/gatilhos-alterados.json
+0 diferenças
+skills no mapa antes: 67; justificativas: 2
+exit=0
+$ python3 -I sdd/tasks/SKILLS-TRIAGEM-20261128/catalogo.py comparar sdd/tasks/SKILLS-TRIAGEM-20261128/catalogo-antes.json . <cache>/vazio.json
+gatilho alterado sem justificativa: cicd-agent-runtime
+gatilho alterado sem justificativa: css-layout-engineering
+skills no mapa antes: 67; justificativas: 0
+exit=1
+$ python3 -I sdd/tasks/SKILLS-TRIAGEM-20261128/catalogo.py comparar sdd/tasks/SKILLS-TRIAGEM-20261128/catalogo-antes.json . <cache>/sem-css.json
+gatilho alterado sem justificativa: css-layout-engineering
+skills no mapa antes: 67; justificativas: 1
+exit=1
+$ python3 -I sdd/tasks/SKILLS-TRIAGEM-20261128/catalogo.py comparar sdd/tasks/SKILLS-TRIAGEM-20261128/catalogo-antes.json <base-wt: git archive 0d9faef .codex sdd/workflow.md>
+0 diferenças
+skills no mapa antes: 67; justificativas: 0
+exit=0
+$ catalogo.py extrair . > extrair-atual.json; catalogo.py extrair <mini: .codex real + workflow anterior (sha I-28)> > extrair-anterior.json; cmp; cmp com extrair-atual de verificacao-r2
+exit=0
+exit=0
+cmp exit=0
+cmp com verificacao-r2/r2-extrair-atual.json exit=0

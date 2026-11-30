@@ -1,0 +1,21 @@
+$ grep -n de cada comando em sdd/workflow.md
+## 'sddtask.py new': 1
+32:`python3 sdd/tools/sddtask.py new --task <ID> --route <Local|Completa> --title "<título>"` cria o
+## 'sddtask.py elevate': 2
+22:`python3 sdd/tools/sddtask.py elevate --task <ID> --reason "<motivo>"` troca a rota e insere, do
+320:   `sddtask.py elevate --task <ID> --reason "compatibilidade do recibo"`, e a raiz delega a
+## 'close --task <ID> --declare': 1
+172:   passo 2), `python3 sdd/tools/sddtask.py close --task <ID> --declare` avalia o registro como
+## 'close --task <ID>`': 2
+179:4. `python3 sdd/tools/sddtask.py close --task <ID>` relê o registro gravado. A saída separa
+204:- Retomada (GOV-03, GOV-05): `close --task <ID>` e `evidence --check` listam os ACs e inputs a
+## '--declare': 1
+172:   passo 2), `python3 sdd/tools/sddtask.py close --task <ID> --declare` avalia o registro como
+## 'close `': 0
+## 'marcar à mão': 1
+183:   leitura de registro fechado. Sem exit 0, marcar à mão `incompleta` ou `bloqueada`. Em
+## 'Revisão rN': 1
+200:- Após o fechamento, correções entram ao final como `## Revisão rN — <data>`, com uma linha
+## diff do workflow contra o anexo da correção
+ sdd/workflow.md | 129 +++++++++++++++++++++++++++++++++++++++++++-------------
+ 1 file changed, 99 insertions(+), 30 deletions(-)

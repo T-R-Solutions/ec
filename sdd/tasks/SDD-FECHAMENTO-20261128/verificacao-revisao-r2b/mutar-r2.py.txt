@@ -1,0 +1,71 @@
+"""Mutações próprias do verificador F2 sobre a correção r2; cada uma deve derrubar um teste novo da suíte.
+
+uso: mutar-r2.py <base-root> <dir-raizes>
+"""
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+BASE = Path(sys.argv[1]).resolve()
+ROOTS = Path(sys.argv[2]).resolve()
+MUTS = {
+    "N1 releitura sem try/except (r1)": ("closure.py",
+        "    try:\n        recheck = evaluate(root, path, governance=governance, runner=runner, commands=False)\n"
+        "    except Exception as exc:  # noqa: BLE001 — qualquer exceção na releitura a reprova (REQ-09)\n"
+        "        recheck = [Finding(\"estrutura\", \"FAIL\", \"registro\", f\"releitura interrompida: {type(exc).__name__}: {exc}\",\n"
+        "                           \"corrigir a causa e repetir `close --declare`\")]\n",
+        "    recheck = evaluate(root, path, governance=governance, runner=runner, commands=False)\n"),
+    "N2 except só OSError": ("closure.py",
+        "    except Exception as exc:  # noqa: BLE001 — qualquer exceção na releitura a reprova (REQ-09)",
+        "    except OSError as exc:"),
+    "N3 registro ilegível/removido tratado como igual ao gravado (reverte/recria)": ("closure.py",
+        "            current = None  # registro removido ou ilegível: não é o que foi gravado",
+        "            current = data"),
+    "N4 releitura volta a rodar os checks": ("closure.py",
+        "        recheck = evaluate(root, path, governance=governance, runner=runner, commands=False)",
+        "        recheck = evaluate(root, path, governance=governance, runner=runner, commands=True)"),
+    "N5 guarda de governança também na releitura (r1)": ("closure.py",
+        "    if paths and not governance and not rereading:", "    if paths and not governance:"),
+    "N6 sem validate.py nos comandos": ("closure.py",
+        "GOVERNANCE_COMMANDS = ((\"sdd/tools/validate.py\", \"--root\", \"{root}\"),\n                       (",
+        "GOVERNANCE_COMMANDS = (("),
+    "N7 sem linha INFO de exit bruto": ("closure.py",
+        "        out.append(Finding(\"estrutura\", \"INFO\", name, f\"exit {code}: {shlex.join(argv)}\"))\n", ""),
+    "N8 guarda sem `--governance` dispensada também na declaração": ("closure.py",
+        "    rereading = text is None and persisted.startswith(\"concluída\")",
+        "    rereading = True"),
+    "N9 atomic_replace sem fchmod": ("sddtask.py",
+        "                os.fchmod(fh.fileno(), mode)  # antes da troca: o nome nunca aponta para o modo errado",
+        "                pass"),
+    "N10 modo aplicado depois da troca (janela)": ("sddtask.py",
+        "                os.fchmod(fh.fileno(), mode)  # antes da troca: o nome nunca aponta para o modo errado\n",
+        "                pass\n"),
+    "N11 TASK_LINE_RE engole qualquer FAIL": ("closure.py",
+        'TASK_LINE_RE = re.compile(r"^FAIL: (?:SDD: )?sdd/tasks/[^/:]+\\.md: ")', 'TASK_LINE_RE = re.compile(r"^FAIL:")'),
+}
+# N10: além de tirar o fchmod, aplica o modo com chmod depois de os.replace (janela com modo errado)
+N10_EXTRA = ("        os.replace(tmp, path)\n",
+             "        os.replace(tmp, path)\n        if mode is not None:\n            os.chmod(path, mode)\n")
+for name, (fname, old, new) in MUTS.items():
+    root = ROOTS / ("mutr2-" + name.split()[0])
+    shutil.rmtree(root, ignore_errors=True)
+    shutil.copytree(BASE, root, symlinks=True)
+    src = (BASE / "sdd/tools" / fname).read_text()
+    if src.count(old) != 1:
+        print(f"{name}: PADRÃO NÃO ENCONTRADO ({src.count(old)})")
+        continue
+    mutated = src.replace(old, new)
+    if name.startswith("N10"):
+        assert mutated.count(N10_EXTRA[0]) == 1
+        mutated = mutated.replace(*N10_EXTRA)
+    (root / "sdd/tools" / fname).write_text(mutated)
+    r = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "sdd/tools/tests", "-t", "sdd/tools/tests"],
+                       cwd=root, capture_output=True, text=True)
+    failed = sorted({l.split()[1] for l in r.stderr.splitlines() if l.startswith(("FAIL:", "ERROR:"))})
+    tail = [l for l in r.stderr.splitlines() if l.startswith(("FAILED", "OK"))]
+    print(f"{name}: exit {r.returncode}; {' '.join(tail)}; testes que pegaram: {', '.join(failed) or 'NENHUM'}")
+    shutil.rmtree(root)
+r = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "sdd/tools/tests", "-t", "sdd/tools/tests"],
+                   cwd=BASE, capture_output=True, text=True)
+print("controle (sem mutação): exit", r.returncode, [l for l in r.stderr.splitlines() if l.startswith(("Ran", "OK", "FAILED"))])

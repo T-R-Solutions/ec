@@ -1,0 +1,16 @@
+# Etapa 9, passo 2 — raiz do checkout efetivo (HEAD 0d9faef + working tree), 2026-11-28
+# TMPDIR fora do /tmp (tmpfs com cota cheia por outra sessão)
+$ python3 -B sdd/tools/validate.py --root .
+PASS: estrutura, 10 task(s), 2 spec(s). Formato e coerência declarada; não prova comportamento do produto.
+exit 0
+$ python3 -B tools/governance/scripts/check-ox.py
+PASS: SDD, normative IDs, skill map, local links and external-content inspection. No product acceptance.
+exit 0
+$ python3 -B tools/governance/scripts/run-tests.py
+Falha corrigível (hashes vazios): corrigir e repetir `--declare` antes de marcar à mão. ... ok
+Ran 444 tests in 143.318s
+OK
+Escopo: grupo=all; tools/governance/tests=106; sdd/tools/tests=138; scripts/tests=200 (descobertos=444)
+Selecionados: 444 (fast=426, integration=18)
+Resultado: executados=444, falhas=0, erros=0, pulados=0; exit=0
+exit 0

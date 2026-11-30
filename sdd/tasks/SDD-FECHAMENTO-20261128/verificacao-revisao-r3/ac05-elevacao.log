@@ -1,0 +1,35 @@
+=================== FIX-20261128
+elevate exit 0: elevado: sdd/tasks/FIX-20261128.md (rota Completa). Preencher as seções 3–6 e rodar `validate.py --root . --task FIX-20261128 --matrix` (etapa 6).
+AC (seção 1): antes 2, depois 2, iguais: True
+linhas AC/I (tabelas): antes 4, depois 4, iguais: True
+SHA-256: antes 4, depois 4, iguais: True
+revisões: antes 1, depois 1, iguais: True
+linhas originais removidas ou trocadas:
+   [replace] - Rota: Local — fixture do verificador
+seções depois: ['1', '2', '3', '4', '5', '6', '7', '8', '9']; rota: - Rota: Completa — risco material descoberto
+evidence --check --require-all antes exit 0, depois exit 0, saída igual: True
+validate --task (seções 3,5,6 com marcadores) exit 1: 7 falha(s).
+elevate repetido (já Completa) exit 2; bytes intactos: True
+=================== NOVA-20261128
+elevate exit 0: elevado: sdd/tasks/NOVA-20261128.md (rota Completa). Preencher as seções 3–6 e rodar `validate.py --root . --task NOVA-20261128 --matrix` (etapa 6).
+AC (seção 1): antes 1, depois 1, iguais: True
+linhas AC/I (tabelas): antes 0, depois 0, iguais: True
+SHA-256: antes 0, depois 0, iguais: True
+revisões: antes 1, depois 1, iguais: True
+linhas originais removidas ou trocadas:
+   [replace] - Rota: Local — <motivo em uma linha>
+seções depois: ['1', '2', '3', '4', '5', '6', '7', '8', '9']; rota: - Rota: Completa — risco material descoberto
+evidence --check --require-all antes exit 1, depois exit 1, saída igual: True
+validate --task (seções 3,5,6 com marcadores) exit 1: 6 falha(s).
+elevate repetido (já Completa) exit 2; bytes intactos: True
+=================== PLANO-FLUXO-SDD-20261128 (cópia; estado - Estado: concluída)
+elevação só de registro Local aberto (rota 'Local — entrega documental reversível, com regras e ferramentas vigentes mantidas', estado 'concluída'); registro fechado segue Evidência e retomada (sdd/workflow.md)
+exit=2 bytes intactos: sim
+=================== FIX elevado: seções 3,5,6 preenchidas, --matrix, declare, close
+  REQ-01 → D-01 → T-01 → AC-01, AC-02
+PASS: estrutura, 1 task(s), 0 spec(s). Formato e coerência declarada; não prova comportamento do produto.
+matrix exit=0
+fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 3 aviso(s), 0 falha(s); persistido: concluída → exit 0
+declare exit=0
+fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 3 aviso(s), 0 falha(s); persistido: concluída → exit 0
+close exit=0

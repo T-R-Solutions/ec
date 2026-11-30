@@ -1,0 +1,38 @@
+--- /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py	2026-11-28 17:58:18.923902356 -0300
++++ mut-m1/sddtask.py	2026-11-28 18:37:29.754425640 -0300
+@@ -80,7 +80,7 @@
+ # o registro escolhe função e argumento, nunca comando).
+ DERIVED_RE = re.compile(r"^\s*derivado\s+`(?P<ex>[a-z]+):(?P<arg>[^`]*)`\s+de\s+`?(?P<dep>I-\d+)`?\s*$")
+ MAX_DERIVED_SOURCE = 8 * 1024 * 1024  # bytes da dependência, checados por stat antes de ler
+-CHECKED = {"fresh", "repeated"}  # status de input conferido (bytes ou repetição)
++CHECKED = {"fresh", "repeated", "unverifiable"}  # status de input conferido (bytes ou repetição)
+ 
+ Lines = list[tuple[int, str]]
+ 
+--- /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py	2026-11-28 17:58:18.923902356 -0300
++++ mut-m2/sddtask.py	2026-11-28 18:37:56.687294528 -0300
+@@ -757,11 +757,11 @@
+             if ("reference", f"{ac}→{ref}") in bad:
+                 hits.append(f"{ac}→{ref}")
+                 continue
+-            if ("input", ref) in bad and ref not in hits:
++            if ("input", ref) in bad and ref not in hits and not (ref in inputs and derived_spec(inputs[ref]["source"])):  # MUT m2
+                 hits.append(ref)
+             spec = derived_spec(inputs[ref]["source"]) if ref in inputs else None
+             # A repetição decide a derivada: a dependência só entra como causa de derivada divergente.
+-            if (spec and not spec.error and ("input", ref) in bad and ("input", spec.dep) in bad
++            if (False and spec and not spec.error and ("input", ref) in bad and ("input", spec.dep) in bad
+                     and spec.dep not in hits):
+                 hits.append(spec.dep)
+         if hits:
+--- /home/rodrigo/Projetos/ec/sdd/tools/sddtask.py	2026-11-28 17:58:18.923902356 -0300
++++ mut-m3/sddtask.py	2026-11-28 18:37:29.755945418 -0300
+@@ -496,7 +496,7 @@
+     """Do cabeçalho ATX de título exato `arg` até o próximo de nível menor ou igual; cabeçalhos
+     em bloco cercado ou comentário HTML não contam (mesma regra de `unfenced`). Título só no início
+     de linha física (`_physical_lines`, a mesma divisão de `linhas:`)."""
+-    lines = _physical_lines(_decode(data))
++    lines = _decode(data).splitlines(True)  # MUT m3
+     heads = [(n, h[0], h[1]) for n, line in unfenced([raw.rstrip("\r\n") for raw in lines]) if (h := _atx(line))]
+     found = [(n, level) for n, level, text in heads if text == arg]
+     if not found:

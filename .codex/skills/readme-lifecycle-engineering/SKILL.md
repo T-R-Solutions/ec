@@ -61,7 +61,7 @@ that the available environment supports. Separate editorial review, link checks,
 command execution, user research and published release evidence. Sources in references
 inform methods; they do not prove the current repository works or authorize changes.
 
-The skill is self-contained and works without SDD or other skills. Use an existing
-repository workflow; select another specialist only for a specific unresolved domain
+The skill is self-contained and needs no other skill. Apply it within the
+repository's existing workflow and records; select another specialist only for a specific unresolved domain
 question. Creating or editing documentation does not authorize publishing, releases,
 network messages, access escalation, credential handling or destructive commands.

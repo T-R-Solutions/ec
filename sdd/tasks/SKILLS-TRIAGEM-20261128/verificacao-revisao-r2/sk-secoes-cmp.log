@@ -1,0 +1,40 @@
+$ sha256sum wf-base.md (git show 0d9faef:sdd/workflow.md) wf-anterior.md (observado em I-19) wf-atual.md (sdd/workflow.md)
+9ef39601e26e8dc435d0a4163aeda4e2f7258ed0afee3f32f8d26e20dc2706c9  wf-base.md
+1221b178d3af86dccfe219f9051a63c68d860aa7eba479dc2324a435e3f39bcd  wf-anterior.md
+91f99e5ce16b06173d4a345b6b6edd02ef65efd0ef232b771665419077e22ef1  wf-atual.md
+$ cmp skills-anterior.md skills-atual.md
+exit=0
+$ cmp triagem-anterior.md triagem-atual.md
+exit=0
+$ cmp revvis-anterior.md revvis-atual.md
+exit=0
+$ cmp skills-base.md skills-atual.md
+skills-base.md e skills-atual.md são diferentes: byte 105, linha 3
+exit=1
+$ cmp revvis-base.md revvis-atual.md
+exit=0
+$ cmp revvis-atual.md verificacao/revvis-atual.md.txt; cmp revvis-atual.md verificacao/revvis-base.md.txt
+exit=0
+exit=0
+$ diff triagem-base.md triagem-atual.md > triagem.diff; cmp triagem.diff verificacao-r2/r2-triagem.diff; cmp triagem.diff verificacao/ac03-triagem.diff
+diff exit=1
+exit=0
+exit=0
+$ wc -c skills-atual.md triagem-atual.md revvis-atual.md
+10086 skills-atual.md
+ 4156 triagem-atual.md
+ 4957 revvis-atual.md
+19199 total
+$ diff wf-anterior.md wf-atual.md | grep "^[0-9]"  (único trecho alterado)
+167,170c167,173
+173,179c176,184
+$ grep -n "^## \|^### " wf-atual.md (posição das seções)
+7:## Rotas
+27:## Identificação e revisões
+35:## Etapas
+163:### 9. Fechar
+197:## Evidência e retomada
+227:## Skills
+266:## Agentes
+281:### Triagem
+380:### Papel revisor visual

@@ -1,0 +1,17 @@
+import sys
+from pathlib import Path
+p = Path(sys.argv[1]); t = p.read_text(); tid = p.stem
+rep = [
+ ("Motivação: <…>", "Motivação: f() precisa devolver o ID."),
+ ("- REQ-01: <…>\n- AC-01 → REQ-01", "- REQ-01: f() devolve o ID documentado.\n- AC-01 → REQ-01\n- AC-02 → REQ-01"),
+ ("Cenários rejeitados: <entrada → comportamento>", "Cenários rejeitados: nenhum"),
+ ("| D-01 | REQ-01 | | |", "| D-01 | REQ-01 | função simples | classe: desnecessária |"),
+ ("ADR: <`docs/decisions/<nome>.md` | NOT APPLICABLE — motivo>", "ADR: NOT APPLICABLE — fixture"),
+ ("| T-01 | D-01 | | — | | | |", f"| T-01 | D-01 | `src/{tid}.py` (executor) | — | AC-01, AC-02 | f() devolve o ID | `prompt` |"),
+ ("Matriz (`validate.py --matrix`): exit <n>", "Matriz (`validate.py --matrix`): exit 0"),
+ ("Conflitos com POL/GOV/RQ: <nenhum | conflito e ADR>", "Conflitos com POL/GOV/RQ: nenhum"),
+]
+for a, b in rep:
+    assert t.count(a) == 1, a
+    t = t.replace(a, b)
+p.write_text(t)

@@ -1,0 +1,15 @@
+import sys, re
+def sec(path, head):
+    L = open(path, encoding='utf-8').read().split('\n')
+    lvl = len(head.split(' ')[0])
+    i = L.index(head)
+    j = i + 1
+    while j < len(L):
+        m = re.match(r'^(#+) ', L[j])
+        if m and len(m.group(1)) <= lvl: break
+        j += 1
+    out = L[i:j]
+    while out and out[-1] == '': out.pop()
+    return '\n'.join(out) + '\n'
+path, head, dst = sys.argv[1:4]
+open(dst, 'w', encoding='utf-8').write(sec(path, head))

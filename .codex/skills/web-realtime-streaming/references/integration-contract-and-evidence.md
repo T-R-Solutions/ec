@@ -1,6 +1,6 @@
 # Integration Contract, project workflow Requirements and Evidence Ledger
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill. Ec-specific rules below apply only to an Ec consumer whose current contract establishes them.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task. Ec-specific rules below apply only to an Ec consumer whose current contract establishes them.
 
 This is a method for project workflow artifacts, not a second product constitution. In the full flow:
 

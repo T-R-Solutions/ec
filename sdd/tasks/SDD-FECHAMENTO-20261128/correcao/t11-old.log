@@ -1,0 +1,25 @@
+FF.
+======================================================================
+FAIL: test_closed_task_resume_opens_revision (test_closure.DiagnosticTests.test_closed_task_resume_opens_revision)
+Task corrente já fechada: retomada em `## Revisão rN`, linhas antigas como estão.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/fix/contra-t11/sdd/tools/tests/test_closure.py", line 208, in test_closed_task_resume_opens_revision
+    self.assertIn("## Revisão rN — <data>", resume)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '## Revisão rN — <data>' not found in 'reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)'
+
+======================================================================
+FAIL: test_fixable_failure_suggests_fix_before_hand_mark (test_closure.DiagnosticTests.test_fixable_failure_suggests_fix_before_hand_mark)
+Falha corrigível (hashes vazios): corrigir e repetir `--declare` antes de marcar à mão.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/fix/contra-t11/sdd/tools/tests/test_closure.py", line 234, in test_fixable_failure_suggests_fix_before_hand_mark
+    self.assertTrue(resume.startswith("corrigir"), resume)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.024s
+
+FAILED (failures=2)

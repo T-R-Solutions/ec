@@ -1,0 +1,12 @@
+$ exemplos do guia (docs/development/local-artifacts.md) pelos extratores atuais, em processo com audit hook
+declarações derivadas no guia: ['derivado `secao:8. Validar` de I-06', 'derivado `json:/experimento/conferencia` de I-09']
+  spec: DerivedSpec(extractor='secao', arg='8. Validar', dep='I-06', error='')
+  spec: DerivedSpec(extractor='json', arg='/experimento/conferencia', dep='I-09', error='')
+secao:8. Validar de sdd/workflow.md -> 2960 bytes; começa b'### 8. Validar\n\n1. O v'; termina antes de '### 9. Fechar': True
+json:/experimento/conferencia de escopo.json -> b'{"detectada_nas_duas":["modo-alterado","nao-rastreado-novo","rastreado-alterado"'…
+linhas:30-31 do guia = fatia por LF: True; b'\n## Material m\xc3\xadnimo por AC\n'
+âncora #8-validar existe no workflow: True
+processos tentados: nenhum
+exit=0
+$ sed -n 30,31p docs/development/local-artifacts.md | sha256sum
+5cd3c1bdad9d3d035c7d9a179fb6100dbe13ded2ea017ce7c00527297bcaac66  -

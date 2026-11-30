@@ -1,0 +1,358 @@
+
+======== linha de base sem alteração ========
+$ sddtask.py evidence --task VERIF-20261128   [linha de base sem alteração] exit=0
+fresh              criterion  AC-01        registrado=073bc044bb07 atual=073bc044bb07 — critério atual
+fresh              criterion  AC-02        registrado=9cebb39d6ef2 atual=9cebb39d6ef2 — critério atual
+fresh              criterion  AC-03        registrado=57cad2218e7f atual=57cad2218e7f — critério atual
+fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+repeated           input      I-03         registrado=41869eb91f85 atual=41869eb91f85 — repetição conferida
+fresh              input      I-04         registrado=2afda10f7564 atual=2afda10f7564 — bytes conferidos
+unverifiable       input      I-05         registrado=13f2e48e7b64 atual=— — digest sem conferência automática
+ACs a reobservar: nenhum
+classes: bytes conferidos 3; repetição conferida 1; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-06
+0 problema(s) em 8 verificação(ões).
+$ sddtask.py evidence --task VERIF-20261128 --check   [linha de base sem alteração] exit=0
+ACs a reobservar: nenhum
+classes: bytes conferidos 3; repetição conferida 1; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-06
+0 problema(s) em 8 verificação(ões).
+$ sddtask.py evidence --task VERIF-20261128 --check --require-all   [linha de base sem alteração] exit=0
+ACs a reobservar: nenhum
+classes: bytes conferidos 3; repetição conferida 1; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-06
+0 problema(s) em 8 verificação(ões).
+cmp registro antes/depois [linha de base sem alteração evidence/--check/--require-all]: iguais
+$ sddtask.py evidence --task VERIF-20261128 --write   [linha de base sem alteração] exit=0
+0 célula(s) SHA-256 preenchida(s).
+fresh              criterion  AC-01        registrado=073bc044bb07 atual=073bc044bb07 — critério atual
+fresh              criterion  AC-02        registrado=9cebb39d6ef2 atual=9cebb39d6ef2 — critério atual
+fresh              criterion  AC-03        registrado=57cad2218e7f atual=57cad2218e7f — critério atual
+fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+repeated           input      I-03         registrado=41869eb91f85 atual=41869eb91f85 — repetição conferida
+fresh              input      I-04         registrado=2afda10f7564 atual=2afda10f7564 — bytes conferidos
+unverifiable       input      I-05         registrado=13f2e48e7b64 atual=— — digest sem conferência automática
+ACs a reobservar: nenhum
+classes: bytes conferidos 3; repetição conferida 1; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-06
+0 problema(s) em 8 verificação(ões).
+cmp registro antes/depois [linha de base sem alteração --write (sem célula vazia)]: iguais
+$ sddtask.py close --task VERIF-20261128   [linha de base sem alteração] exit=1
+estrutura   FAIL seção 9        etapa 9: campo 'Documentação' ausente ou vazio na seção 9 → retomada: preencher o campo na seção 9 (workflow, etapa 9)
+estrutura   FAIL seção 9        etapa 9: campo '`sdd/project.md`' ausente ou vazio na seção 9 → retomada: preencher o campo na seção 9 (workflow, etapa 9)
+estrutura   FAIL seção 9        etapa 9: campo 'Inputs da seção 8 alterados no fechamento' ausente ou vazio na seção 9 → retomada: preencher o campo na seção 9 (workflow, etapa 9)
+estrutura   FAIL seção 9        etapa 9: campo 'Checks de governança' ausente ou vazio na seção 9 → retomada: preencher o campo na seção 9 (workflow, etapa 9)
+estrutura   FAIL seção 9        etapa 9: campo 'Pendências' ausente ou vazio na seção 9 → retomada: preencher o campo na seção 9 (workflow, etapa 9)
+estrutura   FAIL registro       estado persistido 'aberta' → retomada: marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)
+observação  INFO AC-03→I-05     input I-05 unverifiable (digest sem conferência automática) → retomada: não conta como input conferido
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+veredito    OK   AC-03          APPROVED
+fechamento VERIF-20261128: estrutura 6 falha(s); observação 0; veredito 3/3 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+cmp registro antes/depois [linha de base sem alteração close]: iguais
+$ validate.py --root <raiz>   [linha de base sem alteração] exit=0
+
+
+======== (a) input relevante src/f.py alterado ========
+$ sddtask.py evidence --task VERIF-20261128   [(a) input relevante src/f.py alterado] exit=1
+fresh              criterion  AC-01        registrado=073bc044bb07 atual=073bc044bb07 — critério atual
+fresh              criterion  AC-02        registrado=9cebb39d6ef2 atual=9cebb39d6ef2 — critério atual
+fresh              criterion  AC-03        registrado=57cad2218e7f atual=57cad2218e7f — critério atual
+stale              input      I-01         registrado=70f5c7063574 atual=6413d96ad1a9 — bytes divergentes
+fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+repeated           input      I-03         registrado=41869eb91f85 atual=41869eb91f85 — repetição conferida
+fresh              input      I-04         registrado=2afda10f7564 atual=2afda10f7564 — bytes conferidos
+unverifiable       input      I-05         registrado=13f2e48e7b64 atual=— — digest sem conferência automática
+retomada  AC-01 ← I-01 (bytes divergentes)
+retomada  AC-02 ← I-01 (bytes divergentes)
+ACs a reobservar: AC-01, AC-02
+classes: bytes conferidos 2; repetição conferida 1; digest sem conferência 1; após o fechamento 0; divergentes 1
+próximo input livre: I-06
+1 problema(s) em 8 verificação(ões).
+$ sddtask.py evidence --task VERIF-20261128 --check   [(a) input relevante src/f.py alterado] exit=1
+stale              input      I-01         registrado=70f5c7063574 atual=6413d96ad1a9 — bytes divergentes
+retomada  AC-01 ← I-01 (bytes divergentes)
+retomada  AC-02 ← I-01 (bytes divergentes)
+ACs a reobservar: AC-01, AC-02
+classes: bytes conferidos 2; repetição conferida 1; digest sem conferência 1; após o fechamento 0; divergentes 1
+próximo input livre: I-06
+1 problema(s) em 8 verificação(ões).
+$ sddtask.py evidence --task VERIF-20261128 --check --require-all   [(a) input relevante src/f.py alterado] exit=1
+stale              input      I-01         registrado=70f5c7063574 atual=6413d96ad1a9 — bytes divergentes
+retomada  AC-01 ← I-01 (bytes divergentes)
+retomada  AC-02 ← I-01 (bytes divergentes)
+ACs a reobservar: AC-01, AC-02
+classes: bytes conferidos 2; repetição conferida 1; digest sem conferência 1; após o fechamento 0; divergentes 1
+próximo input livre: I-06
+1 problema(s) em 8 verificação(ões).
+cmp registro antes/depois [(a) input relevante src/f.py alterado evidence/--check/--require-all]: iguais
+$ sddtask.py evidence --task VERIF-20261128 --write   [(a) input relevante src/f.py alterado] exit=1
+0 célula(s) SHA-256 preenchida(s).
+fresh              criterion  AC-01        registrado=073bc044bb07 atual=073bc044bb07 — critério atual
+fresh              criterion  AC-02        registrado=9cebb39d6ef2 atual=9cebb39d6ef2 — critério atual
+fresh              criterion  AC-03        registrado=57cad2218e7f atual=57cad2218e7f — critério atual
+stale              input      I-01         registrado=70f5c7063574 atual=6413d96ad1a9 — bytes divergentes
+fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+repeated           input      I-03         registrado=41869eb91f85 atual=41869eb91f85 — repetição conferida
+fresh              input      I-04         registrado=2afda10f7564 atual=2afda10f7564 — bytes conferidos
+unverifiable       input      I-05         registrado=13f2e48e7b64 atual=— — digest sem conferência automática
+retomada  AC-01 ← I-01 (bytes divergentes)
+retomada  AC-02 ← I-01 (bytes divergentes)
+ACs a reobservar: AC-01, AC-02
+classes: bytes conferidos 2; repetição conferida 1; digest sem conferência 1; após o fechamento 0; divergentes 1
+próximo input livre: I-06
+1 problema(s) em 8 verificação(ões).
+cmp registro antes/depois [(a) input relevante src/f.py alterado --write (sem célula vazia)]: iguais
+
+======== (b) arquivo alheio src/outro.py alterado ========
+$ sddtask.py evidence --task VERIF-20261128   [(b) arquivo alheio src/outro.py alterado] exit=0
+fresh              criterion  AC-01        registrado=073bc044bb07 atual=073bc044bb07 — critério atual
+fresh              criterion  AC-02        registrado=9cebb39d6ef2 atual=9cebb39d6ef2 — critério atual
+fresh              criterion  AC-03        registrado=57cad2218e7f atual=57cad2218e7f — critério atual
+fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+repeated           input      I-03         registrado=41869eb91f85 atual=41869eb91f85 — repetição conferida
+fresh              input      I-04         registrado=2afda10f7564 atual=2afda10f7564 — bytes conferidos
+unverifiable       input      I-05         registrado=13f2e48e7b64 atual=— — digest sem conferência automática
+ACs a reobservar: nenhum
+classes: bytes conferidos 3; repetição conferida 1; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-06
+0 problema(s) em 8 verificação(ões).
+$ sddtask.py evidence --task VERIF-20261128 --check   [(b) arquivo alheio src/outro.py alterado] exit=0
+ACs a reobservar: nenhum
+classes: bytes conferidos 3; repetição conferida 1; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-06
+0 problema(s) em 8 verificação(ões).
+$ sddtask.py evidence --task VERIF-20261128 --check --require-all   [(b) arquivo alheio src/outro.py alterado] exit=0
+ACs a reobservar: nenhum
+classes: bytes conferidos 3; repetição conferida 1; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-06
+0 problema(s) em 8 verificação(ões).
+cmp registro antes/depois [(b) arquivo alheio src/outro.py alterado evidence/--check/--require-all]: iguais
+$ sddtask.py evidence --task VERIF-20261128 --write   [(b) arquivo alheio src/outro.py alterado] exit=0
+0 célula(s) SHA-256 preenchida(s).
+fresh              criterion  AC-01        registrado=073bc044bb07 atual=073bc044bb07 — critério atual
+fresh              criterion  AC-02        registrado=9cebb39d6ef2 atual=9cebb39d6ef2 — critério atual
+fresh              criterion  AC-03        registrado=57cad2218e7f atual=57cad2218e7f — critério atual
+fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+repeated           input      I-03         registrado=41869eb91f85 atual=41869eb91f85 — repetição conferida
+fresh              input      I-04         registrado=2afda10f7564 atual=2afda10f7564 — bytes conferidos
+unverifiable       input      I-05         registrado=13f2e48e7b64 atual=— — digest sem conferência automática
+ACs a reobservar: nenhum
+classes: bytes conferidos 3; repetição conferida 1; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-06
+0 problema(s) em 8 verificação(ões).
+cmp registro antes/depois [(b) arquivo alheio src/outro.py alterado --write (sem célula vazia)]: iguais
+
+======== (c) saída derivada: trecho Alvo de doc.md alterado ========
+$ sddtask.py evidence --task VERIF-20261128   [(c) saída derivada: trecho Alvo de doc.md alterado] exit=1
+fresh              criterion  AC-01        registrado=073bc044bb07 atual=073bc044bb07 — critério atual
+fresh              criterion  AC-02        registrado=9cebb39d6ef2 atual=9cebb39d6ef2 — critério atual
+fresh              criterion  AC-03        registrado=57cad2218e7f atual=57cad2218e7f — critério atual
+fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+stale              input      I-03         registrado=41869eb91f85 atual=314869a65e28 — repetição divergente
+dependency-changed input      I-04         registrado=2afda10f7564 atual=03f4fc741350 — dependência alterada; vale a repetição de I-03
+unverifiable       input      I-05         registrado=13f2e48e7b64 atual=— — digest sem conferência automática
+retomada  AC-03 ← I-03 (repetição divergente)
+ACs a reobservar: AC-03
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 1; após o fechamento 0; divergentes 1
+próximo input livre: I-06
+1 problema(s) em 8 verificação(ões).
+$ sddtask.py evidence --task VERIF-20261128 --check   [(c) saída derivada: trecho Alvo de doc.md alterado] exit=1
+stale              input      I-03         registrado=41869eb91f85 atual=314869a65e28 — repetição divergente
+retomada  AC-03 ← I-03 (repetição divergente)
+ACs a reobservar: AC-03
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 1; após o fechamento 0; divergentes 1
+próximo input livre: I-06
+1 problema(s) em 8 verificação(ões).
+$ sddtask.py evidence --task VERIF-20261128 --check --require-all   [(c) saída derivada: trecho Alvo de doc.md alterado] exit=1
+stale              input      I-03         registrado=41869eb91f85 atual=314869a65e28 — repetição divergente
+retomada  AC-03 ← I-03 (repetição divergente)
+ACs a reobservar: AC-03
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 1; após o fechamento 0; divergentes 1
+próximo input livre: I-06
+1 problema(s) em 8 verificação(ões).
+cmp registro antes/depois [(c) saída derivada: trecho Alvo de doc.md alterado evidence/--check/--require-all]: iguais
+$ sddtask.py evidence --task VERIF-20261128 --write   [(c) saída derivada: trecho Alvo de doc.md alterado] exit=1
+0 célula(s) SHA-256 preenchida(s).
+fresh              criterion  AC-01        registrado=073bc044bb07 atual=073bc044bb07 — critério atual
+fresh              criterion  AC-02        registrado=9cebb39d6ef2 atual=9cebb39d6ef2 — critério atual
+fresh              criterion  AC-03        registrado=57cad2218e7f atual=57cad2218e7f — critério atual
+fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+stale              input      I-03         registrado=41869eb91f85 atual=314869a65e28 — repetição divergente
+dependency-changed input      I-04         registrado=2afda10f7564 atual=03f4fc741350 — dependência alterada; vale a repetição de I-03
+unverifiable       input      I-05         registrado=13f2e48e7b64 atual=— — digest sem conferência automática
+retomada  AC-03 ← I-03 (repetição divergente)
+ACs a reobservar: AC-03
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 1; após o fechamento 0; divergentes 1
+próximo input livre: I-06
+1 problema(s) em 8 verificação(ões).
+cmp registro antes/depois [(c) saída derivada: trecho Alvo de doc.md alterado --write (sem célula vazia)]: iguais
+
+======== (d) input histórico: task concluída, src/f.py alterado ========
+$ sddtask.py evidence --task VERIF-20261128   [(d) input histórico: task concluída, src/f.py alterado] exit=1
+fresh              criterion  AC-01        registrado=073bc044bb07 atual=073bc044bb07 — critério atual
+fresh              criterion  AC-02        registrado=9cebb39d6ef2 atual=9cebb39d6ef2 — critério atual
+fresh              criterion  AC-03        registrado=57cad2218e7f atual=57cad2218e7f — critério atual
+stale              input      I-01         registrado=70f5c7063574 atual=6413d96ad1a9 — alterado após o fechamento (bytes divergentes)
+fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+repeated           input      I-03         registrado=41869eb91f85 atual=41869eb91f85 — repetição conferida
+fresh              input      I-04         registrado=2afda10f7564 atual=2afda10f7564 — bytes conferidos
+unverifiable       input      I-05         registrado=13f2e48e7b64 atual=— — digest sem conferência automática
+retomada  AC-01 ← I-01 (alterado após o fechamento (bytes divergentes))
+retomada  AC-02 ← I-01 (alterado após o fechamento (bytes divergentes))
+ACs a reobservar: AC-01, AC-02
+classes: bytes conferidos 2; repetição conferida 1; digest sem conferência 1; após o fechamento 1; divergentes 0
+próximo input livre: I-06
+1 problema(s) em 8 verificação(ões).
+$ sddtask.py evidence --task VERIF-20261128 --check   [(d) input histórico: task concluída, src/f.py alterado] exit=1
+stale              input      I-01         registrado=70f5c7063574 atual=6413d96ad1a9 — alterado após o fechamento (bytes divergentes)
+retomada  AC-01 ← I-01 (alterado após o fechamento (bytes divergentes))
+retomada  AC-02 ← I-01 (alterado após o fechamento (bytes divergentes))
+ACs a reobservar: AC-01, AC-02
+classes: bytes conferidos 2; repetição conferida 1; digest sem conferência 1; após o fechamento 1; divergentes 0
+próximo input livre: I-06
+1 problema(s) em 8 verificação(ões).
+$ sddtask.py evidence --task VERIF-20261128 --check --require-all   [(d) input histórico: task concluída, src/f.py alterado] exit=1
+stale              input      I-01         registrado=70f5c7063574 atual=6413d96ad1a9 — alterado após o fechamento (bytes divergentes)
+retomada  AC-01 ← I-01 (alterado após o fechamento (bytes divergentes))
+retomada  AC-02 ← I-01 (alterado após o fechamento (bytes divergentes))
+ACs a reobservar: AC-01, AC-02
+classes: bytes conferidos 2; repetição conferida 1; digest sem conferência 1; após o fechamento 1; divergentes 0
+próximo input livre: I-06
+1 problema(s) em 8 verificação(ões).
+cmp registro antes/depois [(d) input histórico: task concluída, src/f.py alterado evidence/--check/--require-all]: iguais
+$ sddtask.py evidence --task VERIF-20261128 --write   [(d) input histórico: task concluída, src/f.py alterado] exit=1
+0 célula(s) SHA-256 preenchida(s).
+fresh              criterion  AC-01        registrado=073bc044bb07 atual=073bc044bb07 — critério atual
+fresh              criterion  AC-02        registrado=9cebb39d6ef2 atual=9cebb39d6ef2 — critério atual
+fresh              criterion  AC-03        registrado=57cad2218e7f atual=57cad2218e7f — critério atual
+stale              input      I-01         registrado=70f5c7063574 atual=6413d96ad1a9 — alterado após o fechamento (bytes divergentes)
+fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+repeated           input      I-03         registrado=41869eb91f85 atual=41869eb91f85 — repetição conferida
+fresh              input      I-04         registrado=2afda10f7564 atual=2afda10f7564 — bytes conferidos
+unverifiable       input      I-05         registrado=13f2e48e7b64 atual=— — digest sem conferência automática
+retomada  AC-01 ← I-01 (alterado após o fechamento (bytes divergentes))
+retomada  AC-02 ← I-01 (alterado após o fechamento (bytes divergentes))
+ACs a reobservar: AC-01, AC-02
+classes: bytes conferidos 2; repetição conferida 1; digest sem conferência 1; após o fechamento 1; divergentes 0
+próximo input livre: I-06
+1 problema(s) em 8 verificação(ões).
+cmp registro antes/depois [(d) input histórico: task concluída, src/f.py alterado --write (sem célula vazia)]: iguais
+$ sddtask.py close --task VERIF-20261128   [(d) input histórico: task concluída, src/f.py alterado] exit=1
+observação  FAIL AC-01→I-01     input I-01 stale (alterado após o fechamento (bytes divergentes)) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+observação  FAIL AC-02→I-01     input I-01 stale (alterado após o fechamento (bytes divergentes)) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+observação  INFO AC-03→I-05     input I-05 unverifiable (digest sem conferência automática) → retomada: não conta como input conferido
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+veredito    OK   AC-03          APPROVED
+fechamento VERIF-20261128: estrutura 0 falha(s); observação 2; veredito 3/3 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 1
+cmp registro antes/depois [(d) input histórico: task concluída, src/f.py alterado close]: iguais
+$ validate.py --root <raiz>   [(d) input histórico: task concluída, src/f.py alterado] exit=0
+
+
+======== (e) digest sozinho: AC-03 só com I-05 (célula sem caminho) ========
+$ sddtask.py evidence --task VERIF-20261128   [(e) digest sozinho: AC-03 só com I-05 (célula sem caminho)] exit=0
+fresh              criterion  AC-01        registrado=073bc044bb07 atual=073bc044bb07 — critério atual
+fresh              criterion  AC-02        registrado=9cebb39d6ef2 atual=9cebb39d6ef2 — critério atual
+fresh              criterion  AC-03        registrado=57cad2218e7f atual=57cad2218e7f — critério atual
+fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+unreferenced       input      I-03         registrado=41869eb91f85 atual=— — sem observação vigente (histórico)
+unreferenced       input      I-04         registrado=2afda10f7564 atual=— — sem observação vigente (histórico)
+unverifiable       input      I-05         registrado=13f2e48e7b64 atual=— — digest sem conferência automática
+ACs a reobservar: nenhum
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-06
+0 problema(s) em 8 verificação(ões).
+$ sddtask.py evidence --task VERIF-20261128 --check   [(e) digest sozinho: AC-03 só com I-05 (célula sem caminho)] exit=0
+ACs a reobservar: nenhum
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-06
+0 problema(s) em 8 verificação(ões).
+$ sddtask.py evidence --task VERIF-20261128 --check --require-all   [(e) digest sozinho: AC-03 só com I-05 (célula sem caminho)] exit=1
+no-checked-input   reference  AC-03        registrado=I-05 atual=— — AC decidido sem input conferido por bytes ou por repetição
+ACs a reobservar: nenhum
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-06
+1 problema(s) em 8 verificação(ões).
+cmp registro antes/depois [(e) digest sozinho: AC-03 só com I-05 (célula sem caminho) evidence/--check/--require-all]: iguais
+$ sddtask.py evidence --task VERIF-20261128 --write   [(e) digest sozinho: AC-03 só com I-05 (célula sem caminho)] exit=0
+0 célula(s) SHA-256 preenchida(s).
+fresh              criterion  AC-01        registrado=073bc044bb07 atual=073bc044bb07 — critério atual
+fresh              criterion  AC-02        registrado=9cebb39d6ef2 atual=9cebb39d6ef2 — critério atual
+fresh              criterion  AC-03        registrado=57cad2218e7f atual=57cad2218e7f — critério atual
+fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+unreferenced       input      I-03         registrado=41869eb91f85 atual=— — sem observação vigente (histórico)
+unreferenced       input      I-04         registrado=2afda10f7564 atual=— — sem observação vigente (histórico)
+unverifiable       input      I-05         registrado=13f2e48e7b64 atual=— — digest sem conferência automática
+ACs a reobservar: nenhum
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-06
+0 problema(s) em 8 verificação(ões).
+cmp registro antes/depois [(e) digest sozinho: AC-03 só com I-05 (célula sem caminho) --write (sem célula vazia)]: iguais
+$ sddtask.py close --task VERIF-20261128   [(e) digest sozinho: AC-03 só com I-05 (célula sem caminho)] exit=1
+estrutura   FAIL seção 9        etapa 9: campo 'Documentação' ausente ou vazio na seção 9 → retomada: preencher o campo na seção 9 (workflow, etapa 9)
+estrutura   FAIL seção 9        etapa 9: campo '`sdd/project.md`' ausente ou vazio na seção 9 → retomada: preencher o campo na seção 9 (workflow, etapa 9)
+estrutura   FAIL seção 9        etapa 9: campo 'Inputs da seção 8 alterados no fechamento' ausente ou vazio na seção 9 → retomada: preencher o campo na seção 9 (workflow, etapa 9)
+estrutura   FAIL seção 9        etapa 9: campo 'Checks de governança' ausente ou vazio na seção 9 → retomada: preencher o campo na seção 9 (workflow, etapa 9)
+estrutura   FAIL seção 9        etapa 9: campo 'Pendências' ausente ou vazio na seção 9 → retomada: preencher o campo na seção 9 (workflow, etapa 9)
+estrutura   FAIL registro       estado persistido 'aberta' → retomada: marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)
+observação  FAIL AC-03          etapa 8: AC-03 APPROVED sem input 'material' → retomada: corrigir a observação na seção 8 (workflow, etapa 8)
+observação  FAIL AC-03          reference AC-03 no-checked-input (AC decidido sem input conferido por bytes ou por repetição) → retomada: citar input conferido (caminho versionado ou derivado) e reobservar AC-03
+observação  INFO AC-03→I-05     input I-05 unverifiable (digest sem conferência automática) → retomada: não conta como input conferido
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+veredito    OK   AC-03          APPROVED
+fechamento VERIF-20261128: estrutura 6 falha(s); observação 2; veredito 3/3 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+cmp registro antes/depois [(e) digest sozinho: AC-03 só com I-05 (célula sem caminho) close]: iguais
+$ validate.py --root <raiz>   [(e) digest sozinho: AC-03 só com I-05 (célula sem caminho)] exit=1
+FAIL: sdd/tasks/VERIF-20261128.md: etapa 8: AC-03 APPROVED sem input 'material'
+
+======== (f) digest com hash errado: I-05 nunca conferido (deve ficar unverifiable, não stale/fresh) ========
+$ sddtask.py evidence --task VERIF-20261128   [(f) digest com hash errado: I-05 nunca conferido (deve ficar unverifiable, não stale/fresh)] exit=0
+fresh              criterion  AC-01        registrado=073bc044bb07 atual=073bc044bb07 — critério atual
+fresh              criterion  AC-02        registrado=9cebb39d6ef2 atual=9cebb39d6ef2 — critério atual
+fresh              criterion  AC-03        registrado=57cad2218e7f atual=57cad2218e7f — critério atual
+fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+unreferenced       input      I-02         registrado=13f2e48e7b64 atual=— — sem observação vigente (histórico)
+repeated           input      I-03         registrado=41869eb91f85 atual=41869eb91f85 — repetição conferida
+fresh              input      I-04         registrado=2afda10f7564 atual=2afda10f7564 — bytes conferidos
+unverifiable       input      I-05         registrado=13f2e48e7b64 atual=— — digest sem conferência automática
+ACs a reobservar: nenhum
+classes: bytes conferidos 2; repetição conferida 1; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-06
+0 problema(s) em 8 verificação(ões).
+$ sddtask.py evidence --task VERIF-20261128 --check   [(f) digest com hash errado: I-05 nunca conferido (deve ficar unverifiable, não stale/fresh)] exit=0
+ACs a reobservar: nenhum
+classes: bytes conferidos 2; repetição conferida 1; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-06
+0 problema(s) em 8 verificação(ões).
+$ sddtask.py evidence --task VERIF-20261128 --check --require-all   [(f) digest com hash errado: I-05 nunca conferido (deve ficar unverifiable, não stale/fresh)] exit=0
+ACs a reobservar: nenhum
+classes: bytes conferidos 2; repetição conferida 1; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-06
+0 problema(s) em 8 verificação(ões).
+cmp registro antes/depois [(f) digest com hash errado: I-05 nunca conferido (deve ficar unverifiable, não stale/fresh) evidence/--check/--require-all]: iguais
+$ sddtask.py evidence --task VERIF-20261128 --write   [(f) digest com hash errado: I-05 nunca conferido (deve ficar unverifiable, não stale/fresh)] exit=0
+0 célula(s) SHA-256 preenchida(s).
+fresh              criterion  AC-01        registrado=073bc044bb07 atual=073bc044bb07 — critério atual
+fresh              criterion  AC-02        registrado=9cebb39d6ef2 atual=9cebb39d6ef2 — critério atual
+fresh              criterion  AC-03        registrado=57cad2218e7f atual=57cad2218e7f — critério atual
+fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+unreferenced       input      I-02         registrado=13f2e48e7b64 atual=— — sem observação vigente (histórico)
+repeated           input      I-03         registrado=41869eb91f85 atual=41869eb91f85 — repetição conferida
+fresh              input      I-04         registrado=2afda10f7564 atual=2afda10f7564 — bytes conferidos
+unverifiable       input      I-05         registrado=13f2e48e7b64 atual=— — digest sem conferência automática
+ACs a reobservar: nenhum
+classes: bytes conferidos 2; repetição conferida 1; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-06
+0 problema(s) em 8 verificação(ões).
+cmp registro antes/depois [(f) digest com hash errado: I-05 nunca conferido (deve ficar unverifiable, não stale/fresh) --write (sem célula vazia)]: iguais
+exit 0

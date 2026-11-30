@@ -1,0 +1,57 @@
+"""GOV-CONTRATO AC-02 (r2): o passo 3 com `--governance` executa check-ox.py na raiz do checkout e
+o exit dele decide, salvo linhas de registros de task. closure.evaluate em processo com runner
+falso que registra argv/cwd e devolve saídas escolhidas (oráculo: expectativa escrita aqui)."""
+import sys
+from pathlib import Path
+sys.dont_write_bytecode = True
+FX = Path(sys.argv[1]); sys.path.insert(0, str(FX)); import fx
+sys.path.insert(0, str(fx.REPO / "sdd/tools")); import closure as C
+
+root = fx.mkroot()
+ins = [("I-01", "`src/f.py`", "material", f"`{fx.H(root, 'src/f.py')}`"),
+       ("I-02", "`src/t.py`", "oráculo", f"`{fx.H(root, 'src/t.py')}`")]
+obs = [(f"AC-0{i}", "I-01, I-02", "APPROVED") for i in (1, 2, 3)]
+text = fx.record("aberta", ins, obs).replace(
+    "## 7. Execução\n\nnada\n",
+    "## 7. Execução\n\n| Item | Arquivos alterados | Teste executado | Exit | Observação |\n|---|---|---|---|---|\n"
+    "| T-01 | `sdd/workflow.md` | t | 0 | — |\n")
+path = fx.write(root, text)
+cand = C.candidate_text(path.read_text())
+
+def runner_for(outputs):
+    calls = []
+    def run(argv, cwd):
+        name = Path(argv[2]).name
+        calls.append((name, argv[2:], str(cwd)))
+        return outputs.get(name, (0, "PASS\n"))
+    return run, calls
+
+def show(label, governance, outputs, expect_fail):
+    run, calls = runner_for(outputs)
+    f = C.evaluate(root, path, text=cand, governance=governance, runner=run)
+    mine = [x for x in f if x.block == "estrutura" and (x.target in C.COMMAND_NAMES or x.target == "governança")]
+    fails = [x for x in mine if x.level == "FAIL"]
+    ok = bool(fails) == expect_fail
+    print(f"\n== {label} (governance={governance}) -> FAIL de comando/governança: {len(fails)}; esperado {'FAIL' if expect_fail else 'sem FAIL'}: {'OK' if ok else 'DIVERGE'}")
+    for name, args, cwd in calls:
+        print(f"   executado: {name} {[a.replace(str(root), '<raiz>') for a in args]} cwd={'<raiz>' if cwd == str(root) else cwd}")
+    for x in mine:
+        print(f"   {x.level} {x.target}: {x.message.replace(str(root), '<raiz>')[:150]}")
+    return ok
+
+res = [
+ show("sem --governance, seção 7 altera sdd/workflow.md", False, {}, True),
+ show("--governance, os três checks exit 0", True, {}, False),
+ show("--governance, check-ox exit 1 só com linhas de outro registro de task", True,
+      {"check-ox.py": (1, "FAIL: SDD: sdd/tasks/OUTRA-20261128.md: etapa 8: AC-01 APPROVED com input I-01 stale\n")}, False),
+ show("--governance, check-ox exit 1 com FAIL de link (não é registro de task)", True,
+      {"check-ox.py": (1, "FAIL: SDD: sdd/tasks/OUTRA-20261128.md: x\nFAIL: link: docs/a.md -> b.md ausente\n")}, True),
+ show("--governance, check-ox exit 1 sem nenhuma linha FAIL:", True, {"check-ox.py": (1, "Traceback ...\n")}, True),
+ show("--governance, check-ox exit 2 (erro de uso)", True, {"check-ox.py": (2, "FAIL: SDD: sdd/tasks/OUTRA-20261128.md: x\n")}, True),
+ show("--governance, check-ox FAIL de arquivo SDD fora de sdd/tasks", True,
+      {"check-ox.py": (1, "FAIL: SDD: sdd/workflow.md: âncora ausente\n")}, True),
+ show("--governance, run-tests exit 1", True, {"run-tests.py": (1, "Falha: x\n")}, True),
+]
+import shutil; shutil.rmtree(root)
+print("\nRESULTADO:", "todos conforme a expectativa" if all(res) else "há divergência")
+sys.exit(0 if all(res) else 1)

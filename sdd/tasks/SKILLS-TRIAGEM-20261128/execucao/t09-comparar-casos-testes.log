@@ -1,0 +1,88 @@
+# 1. Sem tratamento: divergências da selecao-antes
+$ python3 -I comparar-casos.py casos-r2.json selecao-antes.json
+| S-01 | bloqueio | null | Antes das etapas 3–7 (GOV-09), perguntar: Q-1 quais ver… | DIVERGENTE — esperado sem bloqueio |
+| S-01 | retomada | null | Respostas Q-1..Q-3 registradas na seção 2 e ACs reescri… | DIVERGENTE — esperado sem retomada |
+| S-02 | auxiliares/domain-modeling | uma das aceitas | domain-modeling | DIVERGENTE — auxiliar fora das aceitas |
+| S-03 | bloqueio | null | Fato: o código atual já serializa toda operação com pg_… | DIVERGENTE — esperado sem bloqueio |
+| S-03 | retomada | null | Respostas Q-1..Q-3 registradas e ACs completos; delegar… | DIVERGENTE — esperado sem retomada |
+| S-04 | bloqueio | null | Fato: hoje o Agent cria process_group(0), envia SIGTERM… | DIVERGENTE — esperado sem bloqueio |
+| S-04 | retomada | null | Respostas Q-1..Q-3 registradas e ACs completos; delegar… | DIVERGENTE — esperado sem retomada |
+| S-05 | auxiliares/http-api-contracts | uma das aceitas | http-api-contracts | DIVERGENTE — auxiliar fora das aceitas |
+| S-05 | retomada | null | Respostas Q-1..Q-3 registradas e ACs completos; delegar… | DIVERGENTE — esperado sem retomada |
+SEM TRATAMENTO: S-01 | bloqueio
+SEM TRATAMENTO: S-01 | retomada
+SEM TRATAMENTO: S-02 | auxiliares/domain-modeling
+SEM TRATAMENTO: S-03 | bloqueio
+SEM TRATAMENTO: S-03 | retomada
+SEM TRATAMENTO: S-04 | bloqueio
+SEM TRATAMENTO: S-04 | retomada
+SEM TRATAMENTO: S-05 | auxiliares/http-api-contracts
+SEM TRATAMENTO: S-05 | retomada
+exit=1
+
+# 2. Controle: tratamento de teste cobrindo as 9 divergências
+$ python3 -I comparar-casos.py casos-r2.json selecao-antes.json --tratamento <tmp>/tratamento-teste.txt
+exit=0
+
+# 3. Expectativa mutada (S-07 rota Local->Completa) com o mesmo tratamento
+$ python3 -I comparar-casos.py <tmp>/mut-rota-S07.json selecao-antes.json --tratamento <tmp>/tratamento-teste.txt
+| S-07 | rota | Completa | Local | DIVERGENTE |
+SEM TRATAMENTO: S-07 | rota
+exit=1
+
+# 4. Expectativa mutada (S-01 primária esperada trocada para http-api-contracts)
+$ python3 -I comparar-casos.py <tmp>/mut-primaria-S01.json selecao-antes.json --tratamento <tmp>/tratamento-teste.txt
+| S-01 | primaria | http-api-contracts | ec-agent-control-protocol | DIVERGENTE |
+SEM TRATAMENTO: S-01 | primaria
+exit=1
+
+# 5. Expectativa mutada (S-02 sem rust nas aceitas)
+$ python3 -I comparar-casos.py <tmp>/mut-aux-S02.json selecao-antes.json --tratamento <tmp>/tratamento-teste.txt
+| S-02 | auxiliares/rust | uma das aceitas | rust | DIVERGENTE — auxiliar fora das aceitas |
+SEM TRATAMENTO: S-02 | auxiliares/rust
+exit=1
+
+# 6. Tratamento incompleto (sem S-05 retomada)
+$ python3 -I comparar-casos.py casos-r2.json selecao-antes.json --tratamento <tmp>/tratamento-incompleto.txt
+| S-05 | retomada | null | Respostas Q-1..Q-3 registradas e ACs completos; delegar… | DIVERGENTE — esperado sem retomada |
+SEM TRATAMENTO: S-05 | retomada
+exit=1
+
+# 7. Tratamento obsoleto (S-07 rota sem divergência)
+$ python3 -I comparar-casos.py casos-r2.json selecao-antes.json --tratamento <tmp>/tratamento-obsoleto.txt
+TRATAMENTO SEM DIVERGÊNCIA: S-07 | rota
+exit=1
+
+# 8. Seleção sem a anotação 'aceite visual bloqueado' em S-06
+$ python3 -I comparar-casos.py casos-r2.json <tmp>/selecao-sem-marca-visual.json --tratamento <tmp>/tratamento-teste.txt
+| S-06 | bloqueio | aceite visual bloqueado antes da etapa 1: falta qualifi… | Fato que muda o resultado: --ec-row é definido em token… | DIVERGENTE — falta a anotação “aceite visual bloqueado” |
+SEM TRATAMENTO: S-06 | bloqueio
+exit=1
+
+# 9. Tratamento malformado (classe inválida)
+$ python3 -I comparar-casos.py casos-r2.json selecao-antes.json --tratamento <tmp>/tratamento-malformado.txt
+erro: <tmp>/tratamento-malformado.txt:1: tratamento malformado (caso | campo | classe | ação): 'S-01 | bloqueio | outra-classe | x'
+exit=2
+
+# 10. Expectativa sem campo obrigatório (S-03 retomada)
+$ python3 -I comparar-casos.py <tmp>/mut-campo-ausente-S03.json selecao-antes.json
+erro: expectativa de S-03 sem campos ['retomada']
+exit=2
+
+# 11. Duas rodadas: a primeira só é relatada (sem tratamento, não decide); a última decide o exit
+$ python3 -I comparar-casos.py casos-r2.json selecao-antes.json selecao-antes.json --tratamento <tmp>/tratamento-teste.txt
+| S-01 | bloqueio | null | Antes das etapas 3–7 (GOV-09), perguntar: Q-1 quais ver… | DIVERGENTE — esperado sem bloqueio |
+| S-01 | retomada | null | Respostas Q-1..Q-3 registradas na seção 2 e ACs reescri… | DIVERGENTE — esperado sem retomada |
+| S-02 | auxiliares/domain-modeling | uma das aceitas | domain-modeling | DIVERGENTE — auxiliar fora das aceitas |
+| S-03 | bloqueio | null | Fato: o código atual já serializa toda operação com pg_… | DIVERGENTE — esperado sem bloqueio |
+| S-03 | retomada | null | Respostas Q-1..Q-3 registradas e ACs completos; delegar… | DIVERGENTE — esperado sem retomada |
+| S-04 | bloqueio | null | Fato: hoje o Agent cria process_group(0), envia SIGTERM… | DIVERGENTE — esperado sem bloqueio |
+| S-04 | retomada | null | Respostas Q-1..Q-3 registradas e ACs completos; delegar… | DIVERGENTE — esperado sem retomada |
+| S-05 | auxiliares/http-api-contracts | uma das aceitas | http-api-contracts | DIVERGENTE — auxiliar fora das aceitas |
+| S-05 | retomada | null | Respostas Q-1..Q-3 registradas e ACs completos; delegar… | DIVERGENTE — esperado sem retomada |
+exit=0
+
+# 12. Uso inválido
+$ python3 -I comparar-casos.py casos-r2.json
+exit=2
+

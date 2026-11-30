@@ -1,6 +1,6 @@
 # Routing, Test Oracles and Evidence Expectations
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill. Commands, fixture paths and historical execution claims from the source package are illustrative or imported evidence unless the corresponding files are present and independently checked; they are not current test results or bundled executable tools.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task. Commands, fixture paths and historical execution claims from the source package are illustrative or imported evidence unless the corresponding files are present and independently checked; they are not current test results or bundled executable tools.
 
 This file supplies **proposed activation and verification scenarios**. It is not evidence that an agent or the Ec application has passed a test. Numbers below denote cases planned or present in the synthetic test model.
 

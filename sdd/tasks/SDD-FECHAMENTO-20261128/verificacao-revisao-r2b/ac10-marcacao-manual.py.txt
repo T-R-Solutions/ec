@@ -1,0 +1,20 @@
+"""AC-10/lacuna: registro de governança marcado `concluída` à mão (sem `close --declare --governance`)."""
+import contextlib, io, shutil, subprocess, sys
+from collections import Counter
+from pathlib import Path
+W = Path(__file__).resolve().parent; BASE = Path(sys.argv[1]); root = Path(sys.argv[2]) / "a10-manual"; ID = "GOVFIX-20261128"
+shutil.rmtree(root, ignore_errors=True); shutil.copytree(BASE, root, symlinks=True)
+subprocess.run([sys.executable, "-B", str(W / "gen.py"), str(root), ID, "aprovado"], check=True, capture_output=True)
+p = root / f"sdd/tasks/{ID}.md"; old = f"| f | `src/{ID}.py` | unittest | 0 | ok |"
+t = p.read_text().replace(old, old + "\n| g | `sdd/workflow.md` | leitura | 0 | fixture |")
+t = t.replace("- Estado: aberta", "- Estado: concluída", 1).replace("- Estado final: <concluída | incompleta | bloqueada>", "- Estado final: concluída")
+p.write_text(t)
+sys.path.insert(0, str(root / "sdd/tools")); import closure as C
+calls = Counter()
+def runner(argv, cwd):
+    calls[Path(argv[2]).name] += 1; return 0, "PASS\n"
+for mode in ("check", "declare"):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        code = C.main_close(root, p, mode=mode, governance=False, runner=runner)
+    print(f"marcado à mão `concluída`, mode={mode} sem --governance: exit {code}; checks executados {dict(calls)}; {out.getvalue().strip().splitlines()[-1]}")

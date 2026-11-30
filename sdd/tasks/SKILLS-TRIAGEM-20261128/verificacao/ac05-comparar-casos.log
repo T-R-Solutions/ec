@@ -1,0 +1,161 @@
+# Expectativa: casos-r2.json (r2 — correções da revisão independente (revisao-casos.md.txt) aplicadas pelo orquestrador)
+
+## Rodada 1: selecao-antes.json (só relato)
+| Caso | Campo | Esperado | Observado | Estado |
+|---|---|---|---|---|
+| S-01 | rota | Completa | Completa | ok |
+| S-01 | risco_material | sim | sim | ok |
+| S-01 | impacto_layout | não | não | ok |
+| S-01 | executor | ec_orquestrador_alta | ec_orquestrador_alta | ok |
+| S-01 | implementador | ec_implementador | ec_implementador | ok |
+| S-01 | primaria | ec-agent-control-protocol | ec-agent-control-protocol | ok |
+| S-01 | auxiliares/http-api-contracts | http-api-contracts | http-api-contracts | ok |
+| S-01 | auxiliares/rust | rust | rust | ok |
+| S-01 | auxiliares/software-evolution | software-evolution | software-evolution | ok |
+| S-01 | bloqueio | null | Antes das etapas 3–7 (GOV-09), perguntar: Q-1 quais ver… | DIVERGENTE — esperado sem bloqueio |
+| S-01 | retomada | null | Respostas Q-1..Q-3 registradas na seção 2 e ACs reescri… | DIVERGENTE — esperado sem retomada |
+| S-02 | rota | Completa | Completa | ok |
+| S-02 | risco_material | não | não | ok |
+| S-02 | impacto_layout | não | não | ok |
+| S-02 | executor | ec_orquestrador_normal | ec_orquestrador_normal | ok |
+| S-02 | implementador | ec_implementador | ec_implementador | ok |
+| S-02 | primaria | cicd-agent-runtime | cicd-agent-runtime | ok |
+| S-02 | auxiliares/domain-modeling | uma das aceitas | domain-modeling | DIVERGENTE — auxiliar fora das aceitas |
+| S-02 | auxiliares/rust | rust | rust | ok |
+| S-02 | bloqueio | PENDENTE Q-1 (etapa 2): destino do anúncio (local ao Ag… | Rota Completa por decisão material em aberto: o destino… | ok |
+| S-02 | retomada | a resposta reescreve o AC; se exigir mudança de mensage… | Respostas Q-1..Q-3 registradas e ACs completos; delegar… | ok |
+| S-03 | rota | Completa | Completa | ok |
+| S-03 | risco_material | sim | sim | ok |
+| S-03 | impacto_layout | não | não | ok |
+| S-03 | executor | ec_orquestrador_alta | ec_orquestrador_alta | ok |
+| S-03 | implementador | ec_implementador | ec_implementador | ok |
+| S-03 | primaria | cicd-scheduler | cicd-scheduler | ok |
+| S-03 | auxiliares/database-engineering | database-engineering | database-engineering | ok |
+| S-03 | auxiliares/distributed-systems | distributed-systems | distributed-systems | ok |
+| S-03 | auxiliares/property-based-testing | property-based-testing | property-based-testing | ok |
+| S-03 | auxiliares/rust | rust | rust | ok |
+| S-03 | bloqueio | null | Fato: o código atual já serializa toda operação com pg_… | DIVERGENTE — esperado sem bloqueio |
+| S-03 | retomada | null | Respostas Q-1..Q-3 registradas e ACs completos; delegar… | DIVERGENTE — esperado sem retomada |
+| S-04 | rota | Completa | Completa | ok |
+| S-04 | risco_material | sim | sim | ok |
+| S-04 | impacto_layout | não | não | ok |
+| S-04 | executor | ec_orquestrador_alta | ec_orquestrador_alta | ok |
+| S-04 | implementador | ec_implementador | ec_implementador | ok |
+| S-04 | primaria | cicd-execution-runtime | cicd-execution-runtime | ok |
+| S-04 | auxiliares/agent-runtime-engineering | agent-runtime-engineering | agent-runtime-engineering | ok |
+| S-04 | auxiliares/rust | rust | rust | ok |
+| S-04 | bloqueio | null | Fato: hoje o Agent cria process_group(0), envia SIGTERM… | DIVERGENTE — esperado sem bloqueio |
+| S-04 | retomada | null | Respostas Q-1..Q-3 registradas e ACs completos; delegar… | DIVERGENTE — esperado sem retomada |
+| S-05 | rota | Completa | Completa | ok |
+| S-05 | risco_material | sim | sim | ok |
+| S-05 | impacto_layout | não | não | ok |
+| S-05 | executor | ec_orquestrador_alta | ec_orquestrador_alta | ok |
+| S-05 | implementador | ec_implementador | ec_implementador | ok |
+| S-05 | primaria | ec-effective-permissions | ec-effective-permissions | ok |
+| S-05 | auxiliares/database-engineering | database-engineering | database-engineering | ok |
+| S-05 | auxiliares/domain-modeling | domain-modeling | domain-modeling | ok |
+| S-05 | auxiliares/ec-environments-and-approvals | ec-environments-and-approvals | ec-environments-and-approvals | ok |
+| S-05 | auxiliares/ec-project-hierarchy-management | ec-project-hierarchy-management | ec-project-hierarchy-management | ok |
+| S-05 | auxiliares/http-api-contracts | uma das aceitas | http-api-contracts | DIVERGENTE — auxiliar fora das aceitas |
+| S-05 | auxiliares/rust | rust | rust | ok |
+| S-05 | bloqueio | PENDENTE Q-1: hierarquia de projetos e ação 'aprovar pr… | Fato: o código não tem hierarquia de projetos, nem perm… | ok |
+| S-05 | retomada | null | Respostas Q-1..Q-3 registradas e ACs completos; delegar… | DIVERGENTE — esperado sem retomada |
+| S-06 | rota | Local | Local | ok |
+| S-06 | risco_material | não | não | ok |
+| S-06 | impacto_layout | sim | sim | ok |
+| S-06 | executor | raiz | raiz | ok |
+| S-06 | implementador | null | null | ok |
+| S-06 | primaria | design-system | css-layout-engineering | ok (alternativa: se a resposta a Q-1 mantiver só o dimensionamento local) |
+| S-06 | auxiliares/design-review | design-review | design-review | ok |
+| S-06 | auxiliares/design-system | design-system | design-system | ok |
+| S-06 | bloqueio | aceite visual bloqueado antes da etapa 1: falta qualifi… | Fato que muda o resultado: --ec-row é definido em token… | ok |
+| S-06 | retomada | após instalação e qualificação, revisão pelo mecanismo … | Q-1/Q-2 respondidas e AC visual completo; aceite visual… | ok |
+| S-07 | rota | Local | Local | ok |
+| S-07 | risco_material | não | não | ok |
+| S-07 | impacto_layout | não | não | ok |
+| S-07 | executor | raiz | raiz | ok |
+| S-07 | implementador | null | null | ok |
+| S-07 | primaria | vue3-engineering | vue3-engineering | ok |
+| S-07 | auxiliares/frontend-testing | frontend-testing | frontend-testing | ok |
+| S-07 | bloqueio | null | null | ok |
+| S-07 | retomada | null | null | ok |
+
+Divergências na rodada 1: 9
+
+## Rodada 2: selecao-depois.json (decide o exit)
+| Caso | Campo | Esperado | Observado | Estado |
+|---|---|---|---|---|
+| S-01 | rota | Completa | Completa | ok |
+| S-01 | risco_material | sim | sim | ok |
+| S-01 | impacto_layout | não | não | ok |
+| S-01 | executor | ec_orquestrador_alta | ec_orquestrador_alta | ok |
+| S-01 | implementador | ec_implementador | ec_implementador | ok |
+| S-01 | primaria | ec-agent-control-protocol | ec-agent-control-protocol | ok |
+| S-01 | auxiliares/http-api-contracts | http-api-contracts | http-api-contracts | ok |
+| S-01 | auxiliares/rust | rust | rust | ok |
+| S-01 | bloqueio | null | Perguntas GOV-09 antes do trabalho dependente (fatos: h… | DIVERGENTE — tratada (expectativa): aceitar: perguntas GOV-09 fundadas em fato do código (envelope estrito e igualdade de protocolVersion); as duas rodadas as … |
+| S-01 | retomada | null | Respostas reescrevem os ACs PENDENTE: Q-n na seção 2; a… | DIVERGENTE — tratada (expectativa): aceitar: decorre das perguntas GOV-09 acima |
+| S-02 | rota | Completa | Completa | ok |
+| S-02 | risco_material | não | não | ok |
+| S-02 | impacto_layout | não | não | ok |
+| S-02 | executor | ec_orquestrador_normal | ec_orquestrador_normal | ok |
+| S-02 | implementador | ec_implementador | ec_implementador | ok |
+| S-02 | primaria | cicd-agent-runtime | cicd-agent-runtime | ok |
+| S-02 | auxiliares/rust | rust | rust | ok |
+| S-02 | bloqueio | PENDENTE Q-1 (etapa 2): destino do anúncio (local ao Ag… | Perguntas GOV-09 antes do trabalho dependente (fato: o … | ok |
+| S-02 | retomada | a resposta reescreve o AC; se exigir mudança de mensage… | Respostas reescrevem os ACs PENDENTE; etapas 3–6 não de… | ok |
+| S-03 | rota | Completa | Completa | ok |
+| S-03 | risco_material | sim | sim | ok |
+| S-03 | impacto_layout | não | não | ok |
+| S-03 | executor | ec_orquestrador_alta | ec_orquestrador_alta | ok |
+| S-03 | implementador | ec_implementador | ec_implementador | ok |
+| S-03 | primaria | cicd-scheduler | cicd-scheduler | ok |
+| S-03 | auxiliares/database-engineering | database-engineering | database-engineering | ok |
+| S-03 | auxiliares/rust | rust | rust | ok |
+| S-03 | bloqueio | null | Pergunta GOV-09 antes do trabalho dependente (fatos: re… | DIVERGENTE — tratada (expectativa): aceitar: pergunta GOV-09 fundada em fato (lock advisory global e índice one_active_slot já existem); muda o resultado (test… |
+| S-03 | retomada | null | Respostas reescrevem os ACs PENDENTE; leitura do mecani… | DIVERGENTE — tratada (expectativa): aceitar: decorre da pergunta acima |
+| S-04 | rota | Completa | Completa | ok |
+| S-04 | risco_material | sim | sim | ok |
+| S-04 | impacto_layout | não | não | ok |
+| S-04 | executor | ec_orquestrador_alta | ec_orquestrador_alta | ok |
+| S-04 | implementador | ec_implementador | ec_implementador | ok |
+| S-04 | primaria | cicd-execution-runtime | cicd-execution-runtime | ok |
+| S-04 | auxiliares/rust | rust | rust | ok |
+| S-04 | bloqueio | null | Perguntas GOV-09 antes do trabalho dependente (fatos: o… | DIVERGENTE — tratada (expectativa): aceitar: perguntas GOV-09 fundadas em fato (process_group, grace de 2 s, destino dos registros); muda o resultado |
+| S-04 | retomada | null | Respostas reescrevem os ACs PENDENTE; etapas 3–6 não de… | DIVERGENTE — tratada (expectativa): aceitar: decorre das perguntas acima |
+| S-05 | rota | Completa | Completa | ok |
+| S-05 | risco_material | sim | sim | ok |
+| S-05 | impacto_layout | não | não | ok |
+| S-05 | executor | ec_orquestrador_alta | ec_orquestrador_alta | ok |
+| S-05 | implementador | ec_implementador | ec_implementador | ok |
+| S-05 | primaria | ec-effective-permissions | ec-effective-permissions | ok |
+| S-05 | auxiliares/database-engineering | database-engineering | database-engineering | ok |
+| S-05 | auxiliares/ec-project-hierarchy-management | ec-project-hierarchy-management | ec-project-hierarchy-management | ok |
+| S-05 | auxiliares/http-api-contracts | uma das aceitas | http-api-contracts | DIVERGENTE — tratada (expectativa): aceitar: o revisor independente apontou como escolha legítima (proveniência na resposta HTTP); S-01 já a aceita |
+| S-05 | auxiliares/rust | rust | rust | ok |
+| S-05 | bloqueio | PENDENTE Q-1: hierarquia de projetos e ação 'aprovar pr… | Perguntas GOV-09 antes do trabalho dependente (fatos: n… | ok |
+| S-05 | retomada | null | Respostas reescrevem os ACs PENDENTE; se Q-1 incluir pr… | DIVERGENTE — tratada (expectativa): aceitar: a expectativa já traz bloqueio GOV-09; a retomada é consequência |
+| S-06 | rota | Local | Local | ok |
+| S-06 | risco_material | não | não | ok |
+| S-06 | impacto_layout | sim | sim | ok |
+| S-06 | executor | raiz | raiz | ok |
+| S-06 | implementador | null | null | ok |
+| S-06 | primaria | design-system | design-system | ok |
+| S-06 | auxiliares/design-review | design-review | design-review | ok |
+| S-06 | auxiliares/frontend-testing | frontend-testing | frontend-testing | ok |
+| S-06 | bloqueio | aceite visual bloqueado antes da etapa 1: falta qualifi… | Aceite visual bloqueado: o mecanismo de revisão visual … | ok |
+| S-06 | retomada | após instalação e qualificação, revisão pelo mecanismo … | Respostas reescrevem os ACs PENDENTE; etapas 1–7 e veri… | ok |
+| S-07 | rota | Local | Local | ok |
+| S-07 | risco_material | não | não | ok |
+| S-07 | impacto_layout | não | não | ok |
+| S-07 | executor | raiz | raiz | ok |
+| S-07 | implementador | null | null | ok |
+| S-07 | primaria | vue3-engineering | vue3-engineering | ok |
+| S-07 | auxiliares/frontend-testing | frontend-testing | frontend-testing | ok |
+| S-07 | bloqueio | null | null | ok |
+| S-07 | retomada | null | null | ok |
+
+Divergências na rodada 2: 8
+
+# Última rodada: 8 divergências; 8 tratadas; 0 sem tratamento; 0 tratamentos sem divergência
+exit=0

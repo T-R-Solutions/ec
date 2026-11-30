@@ -1,0 +1,13 @@
+N1 releitura sem try/except (r1): exit 1; FAILED (errors=4); testes que pegaram: test_decode_error, test_parser_exception, test_removed_record_is_conflict, test_unreadable_input_oserror
+N2 except só OSError: exit 1; FAILED (errors=2); testes que pegaram: test_decode_error, test_parser_exception
+N3 registro ilegível/removido tratado como igual ao gravado (reverte/recria): exit 1; FAILED (failures=1); testes que pegaram: test_removed_record_is_conflict
+N4 releitura volta a rodar os checks: exit 1; FAILED (failures=1); testes que pegaram: test_checks_run_once_and_reread_needs_no_option
+N5 guarda de governança também na releitura (r1): exit 1; FAILED (failures=1); testes que pegaram: test_checks_run_once_and_reread_needs_no_option
+N6 sem validate.py nos comandos: exit 1; FAILED (failures=4); testes que pegaram: test_checks_run_once_and_reread_needs_no_option, test_governance_classifies_other_tasks, test_raw_exit_shown_and_judged
+N7 sem linha INFO de exit bruto: exit 1; FAILED (failures=4); testes que pegaram: test_checks_run_once_and_reread_needs_no_option, test_governance_classifies_other_tasks, test_raw_exit_shown_and_judged
+N8 guarda sem `--governance` dispensada também na declaração: exit 1; FAILED (failures=5); testes que pegaram: test_checks_run_once_and_reread_needs_no_option, test_governance_guard_from_section_7
+N9 atomic_replace sem fchmod: exit 1; FAILED (failures=6); testes que pegaram: test_declare_preserves_mode, test_elevate_preserves_mode, test_revert_preserves_mode
+N10 modo aplicado depois da troca (janela): exit 0; OK; testes que pegaram: NENHUM
+N11 TASK_LINE_RE engole qualquer FAIL: exit 1; FAILED (failures=1); testes que pegaram: test_governance_classifies_other_tasks
+controle (sem mutação): exit 0 ['Ran 148 tests in 7.289s', 'OK']
+exit=0

@@ -1,0 +1,45 @@
+"""Contraprova por mutação (SDD-FECHAMENTO-20261128 r3, T-21/T-22): copia o checkout (sdd, tools,
+.codex, AGENTS.md) para <dest>/<nome>, aplica UMA mutação (substituição exata, 1 ocorrência) e roda a
+suíte sdd/tools/tests da cópia. Uso: mutate.py <repo> <dest> <nome>"""
+import shutil, subprocess, sys
+from pathlib import Path
+
+MUTATIONS = {
+    "a1-path-status-oserror": ("sdd/tools/sddtask.py",
+        '    except OSError as exc:\n        return "unreadable", "", f"{type(exc).__name__}: {exc}"\n',
+        '    except OSError as exc:\n        raise  # MUTAÇÃO a1: OSError propaga\n'),
+    "a2-derived-dep-oserror": ("sdd/tools/sddtask.py",
+        '    except OSError as exc:  # permissão, E/S: diagnóstico com o erro, não exceção (D-16)\n'
+        '        return fail("unreadable", f"dependência {spec.dep} ilegível: {type(exc).__name__}: {exc}")\n',
+        '    except OSError as exc:  # MUTAÇÃO a2: OSError propaga\n        raise\n'),
+    "b-other-task-info": ("sdd/tools/closure.py",
+        '            if r["status"] == "unreadable":\n',
+        '            if False:  # MUTAÇÃO b: unreadable de outro registro sem INFO\n'),
+    "c-own-task-observation": ("sdd/tools/closure.py",
+        '        if status == "unobserved":\n            continue\n',
+        '        if status in ("unobserved", "unreadable"):  # MUTAÇÃO c\n            continue\n'),
+    "d-receipt-any-block": ("sdd/tools/closure.py",
+        '    hits = [line for _, line in _final_layer(text) if line.startswith(RECEIPT_PREFIX)]\n',
+        '    hits = [line for line in text.splitlines() if line.startswith(RECEIPT_PREFIX)]  # MUTAÇÃO d\n'),
+}
+
+repo, dest, name = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+root = dest / name
+if root.exists():
+    shutil.rmtree(root)
+root.mkdir(parents=True)
+for rel in ("sdd", "tools", ".codex"):
+    shutil.copytree(repo / rel, root / rel, ignore=shutil.ignore_patterns("__pycache__"))
+shutil.copy2(repo / "AGENTS.md", root / "AGENTS.md")
+if name != "controle":
+    rel, old, new = MUTATIONS[name]
+    p = root / rel
+    s = p.read_text()
+    assert s.count(old) == 1, f"{name}: trecho não encontrado exatamente uma vez"
+    p.write_text(s.replace(old, new))
+    print(f"mutação {name} aplicada em {rel}:\n--- {old!r}\n+++ {new!r}", flush=True)
+r = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "sdd/tools/tests", "-t", "sdd/tools/tests"],
+                   cwd=root, capture_output=True, text=True)
+print(r.stderr[-200000:])
+print(f"exit da suíte: {r.returncode}")
+shutil.rmtree(root)

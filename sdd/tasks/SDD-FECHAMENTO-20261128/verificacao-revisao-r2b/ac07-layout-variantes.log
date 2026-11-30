@@ -1,0 +1,23 @@
+$ bash ac07-r2b.sh $T/w
+=== layout sim, variante APPROVED: - Rota: Local — fixt; - Impacto de layout: sim — página de login; - ACs visuais: AC-02; AC-02:  APPROVED 
+observação  FAIL AC-02          gate visual: AC-02: sem input de qualificação/vínculo visual → retomada: obter recibo e parecer assinados do revisor visual e reobservar AC-02
+declare exit=1; bytes intactos: sim; disco: - Estado: aberta
+fechamento FIX-20261128: estrutura 1 falha(s); observação 1; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+close exit=1
+=== layout sim, variante UNVERIFIED: - Rota: Local — fixt; - Impacto de layout: sim — página de login; - ACs visuais: AC-02; AC-02:  UNVERIFIED 
+veredito    FAIL AC-02          UNVERIFIED → retomada: executar o método e registrar a observação
+declare exit=1; bytes intactos: sim; disco: - Estado: aberta
+fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+close exit=1
+=== layout sim, variante NA: - Rota: Local — fixt; - Impacto de layout: sim — página de login; - ACs visuais: AC-02; AC-02:  NOT APPLICABLE 
+observação  FAIL AC-02          gate visual: AC-02: AC visual aplicável não pode virar NOT APPLICABLE para dispensar parecer → retomada: obter recibo e parecer assinados do revisor visual e reobservar AC-02
+veredito    FAIL AC-02          AC visual em NOT APPLICABLE → retomada: obter o parecer do revisor visual (workflow, Papel revisor visual)
+declare exit=1; bytes intactos: sim; disco: - Estado: aberta
+fechamento FIX-20261128: estrutura 1 falha(s); observação 1; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+close exit=1
+=== layout sim, variante sim-nenhum: - Rota: Local — fixt; - Impacto de layout: sim — página de login; - ACs visuais: nenhum; AC-02:  APPROVED 
+estrutura   FAIL cabeçalho      gate visual: impacto de layout sim sem AC visual → retomada: corrigir a declaração de impacto de layout (workflow, etapa 0)
+declare exit=1; bytes intactos: sim; disco: - Estado: aberta
+fechamento FIX-20261128: estrutura 2 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+close exit=1
+exit=0

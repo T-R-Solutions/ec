@@ -1,0 +1,53 @@
+3,4c3,11
+< Feita pela raiz, por ambiguidade, alcance, risco, reversibilidade, dependências e
+< verificabilidade ([Rotas](#rotas)).
+---
+> Feita pela raiz antes da etapa 1, em três eixos que não se compensam: complexidade não rebaixa
+> a rota nem o perfil que o risco escolheu, e falta de capacidade não muda a rota; só bloqueia o
+> trabalho que depende dela.
+> 
+> | Eixo | Pergunta | Decide |
+> |---|---|---|
+> | Risco da mudança | Ambiguidade, alcance, reversibilidade, dependências, verificabilidade; há risco material ([Rotas](#rotas))? | Rota; na Completa, o perfil do orquestrador |
+> | Complexidade da execução | O item exige comparar alternativas, sustentar invariante difícil ou depurar falha intermitente? | Perfil do implementador, item a item |
+> | Capacidade disponível | Há contexto independente, vaga, perfil carregável, ferramenta, skill e mecanismo visual qualificado? | Bloqueio do trabalho dependente e condição de retomada |
+11a19
+> | Item com dificuldade registrada | `ec_implementador_extra_alto` só nesse item; os demais com `ec_implementador` ([papel](#papel-implementador)) |
+17,19c25,57
+< Sem qualificação, anotar no início do registro “aceite visual bloqueado” e a condição de
+< retomada (autoridade, cliente isolado e ensaios reais necessários). O trabalho independente
+< continua. O diagnóstico shell isolado não substitui a fase da sessão real.
+---
+> Sem qualificação, anotar no início do registro “aceite visual bloqueado” e avisar o usuário
+> na mesma resposta, antes da etapa 1, nomeando o pré-requisito ausente (autoridade protegida,
+> adaptador de sessão real ou ensaios reais) e a retomada
+> ([procedimento](../tools/governance/visual-review/README.md#autoridade-e-retomada-real)).
+> O trabalho independente continua: etapas 1–7, verificação técnica e ACs não visuais. O
+> diagnóstico shell isolado não substitui a fase da sessão real.
+> 
+> Exemplos do Ec:
+> 
+> 1. **Consulta**: “quem é a autoridade da fila de tentativas?” A raiz responde com a POL-03 e
+>    seus limites, sem registro.
+> 2. **Local**: corrigir um link quebrado em `docs/development/publication.md`; objetivo e aceite
+>    claros, um arquivo, reversível.
+> 3. **Completa sem risco material**: o Agent anuncia as capacidades locais detectadas, com origem
+>    e instante, sem mudar o protocolo; o destino do anúncio é decisão em aberto.
+>    `ec_orquestrador_normal`.
+> 4. **Completa de risco material**: negociação de versão no registro de sessão Agent/Server com
+>    Agents já implantados (compatibilidade). `ec_orquestrador_alta`, mesmo com diff pequeno.
+> 5. **Elevação durante a execução**: uma Local que renomeia um campo interno do Agent descobre
+>    que ele vai no recibo enviado ao Server. O risco novo eleva o registro aberto com
+>    `sddtask.py elevate --task <ID> --reason "compatibilidade do recibo"`, e a raiz delega a
+>    `ec_orquestrador_alta`; se o risco surge com `ec_orquestrador_normal` em curso, ele devolve
+>    à raiz o resumo de continuidade. Item difícil sem risco novo muda só o perfil do implementador.
+> 6. **Layout**: ligar `.project-row` da Home ao token `--ec-row` muda a altura renderizada;
+>    declaração “sim” com AC visual. Sem qualificação, a primeira resposta anota “aceite visual
+>    bloqueado” e informa o que falta (autoridade protegida instalada pelo mantenedor, adaptador
+>    de sessão real, qualificação com ensaios reais) e a retomada: o comando do procedimento
+>    acima e o AC visual reobservado na etapa 8. As etapas 1–7 seguem; sem parecer, a task fecha
+>    **bloqueada**.
+> 7. **Verificador indisponível**: o host não abre o contexto novo do verificador (sem vaga ou
+>    perfil carregável). Segue o que não depende dele; os ACs da verificação independente ficam
+>    UNVERIFIED e a task é reportada **bloqueada**, com a retomada “contexto novo do verificador
+>    com os insumos da delegação”.

@@ -1,0 +1,47 @@
+import sys; sys.path.insert(0, sys.argv[1]); sys.dont_write_bytecode = True
+from fx import *
+
+ALVO = "## Alvo\n\nalvo 1\nalvo 2\n\n"  # oráculo escrito à mão: do título até antes de "## Outra"
+
+def base(state="aberta", obs=None, digest_hash=None):
+    root = mkroot()
+    ins = [("I-01", "`src/f.py`", "material", f"`{H(root,'src/f.py')}`"),
+           ("I-02", "`src/t.py`", "oráculo", f"`{H(root,'src/t.py')}`"),
+           ("I-03", "derivado `secao:Alvo` de I-04", "material", f"`{sha(ALVO)}`"),
+           ("I-04", "`doc.md`", "configuração", f"`{H(root,'doc.md')}`"),
+           ("I-05", "saída de `sha256sum src/t.py`", "oráculo", f"`{digest_hash or H(root,'src/t.py')}`")]
+    obs = obs or [("AC-01", "I-01, I-02", "APPROVED"), ("AC-02", "I-01, I-02", "APPROVED"),
+                  ("AC-03", "I-03, I-05", "APPROVED")]
+    path = write(root, record(state, ins, obs))
+    return root, path
+
+def scenario(label, mutate, state="aberta", obs=None, close=False):
+    print(f"\n======== {label} ========")
+    root, path = base(state, obs)
+    before = path.read_bytes()
+    mutate(root)
+    for args in (["evidence", "--task", ID], ["evidence", "--task", ID, "--check"],
+                 ["evidence", "--task", ID, "--check", "--require-all"]):
+        run(root, *args, label=label)
+    cmp(path, before, label + " evidence/--check/--require-all")
+    run(root, "evidence", "--task", ID, "--write", label=label)
+    cmp(path, before, label + " --write (sem célula vazia)")
+    if close:
+        run(root, "close", "--task", ID, label=label)
+        cmp(path, before, label + " close")
+        validate(root, label)
+    shutil.rmtree(root)
+
+scenario("linha de base sem alteração", lambda r: None, close=True)
+scenario("(a) input relevante src/f.py alterado", lambda r: (r / "src/f.py").write_text("f = 3\n"))
+scenario("(b) arquivo alheio src/outro.py alterado", lambda r: (r / "src/outro.py").write_text("outro = 2\n"))
+scenario("(c) saída derivada: trecho Alvo de doc.md alterado",
+         lambda r: (r / "doc.md").write_text(DOC.replace("alvo 2", "alvo DOIS")))
+scenario("(d) input histórico: task concluída, src/f.py alterado",
+         lambda r: (r / "src/f.py").write_text("f = 3\n"), state="concluída", close=True)
+scenario("(e) digest sozinho: AC-03 só com I-05 (célula sem caminho)", lambda r: None,
+         obs=[("AC-01", "I-01, I-02", "APPROVED"), ("AC-02", "I-01, I-02", "APPROVED"), ("AC-03", "I-05", "APPROVED")],
+         close=True)
+scenario("(f) digest com hash errado: I-05 nunca conferido (deve ficar unverifiable, não stale/fresh)",
+         lambda r: (r / "src/t.py").write_text("assert f == 99\n"),
+         obs=[("AC-01", "I-01", "APPROVED"), ("AC-02", "I-01", "APPROVED"), ("AC-03", "I-03, I-05", "APPROVED")])

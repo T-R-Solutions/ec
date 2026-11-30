@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# AC-10: passos 2–4 da etapa 9, literais, numa cópia da árvore com um registro de governança pronto.
+# uso: ac10-literal.sh <cópia-full> <destino> ; conta execuções reais por strace (filhos diretos).
+set -u
+W=$(cd "$(dirname "$0")" && pwd)
+SRC=$1; R=$2; ID=GOVFIX-20261128; export EC_CODEX_BIN=/nonexistent  # cópia fora do projeto confiável do codex: o teste de prompt-input é pulado
+rm -rf "$R"; cp -a "$SRC" "$R"; cd "$R" || exit 9
+python3 -B "$W/gen.py" . $ID aprovado
+# seção 7 passa a citar superfície de governança (guarda do passo 3)
+python3 - sdd/tasks/$ID.md <<'EOF'
+import sys; from pathlib import Path
+p = Path(sys.argv[1]); t = p.read_text()
+old = "| f | `src/GOVFIX-20261128.py` | unittest | 0 | ok |"
+assert t.count(old) == 1
+p.write_text(t.replace(old, old + "\n| g | `sdd/workflow.md` | leitura | 0 | sem mudança efetiva (fixture) |"))
+EOF
+echo "# registro: $(grep -m1 '^- Estado:' sdd/tasks/$ID.md); seção 7: $(grep -c '^| [fg] |' sdd/tasks/$ID.md) linhas"
+H0=$(sha256sum sdd/tasks/$ID.md | cut -c1-16)
+
+echo; echo "### oráculo: os três checks do passo 2 rodados à mão ANTES da declaração (exit bruto)"
+for c in "sdd/tools/validate.py --root ." "tools/governance/scripts/check-ox.py" "tools/governance/scripts/run-tests.py"; do
+  out=$(python3 $c 2>&1); e=$?
+  echo "\$ python3 $c -> exit $e; linhas FAIL: $(grep -c '^FAIL:' <<<"$out"); FAIL fora de sdd/tasks: $(grep '^FAIL:' <<<"$out" | grep -vcE '^FAIL: (SDD: )?sdd/tasks/[^/:]+\.md: ')"
+  grep -E '^Resultado:|^Escopo:' <<<"$out" | sed 's/^/    /'
+done
+
+echo; echo "### passo 3 SEM --governance (deve ser recusado, sem escrita)"
+echo "\$ python3 sdd/tools/sddtask.py close --task $ID --declare"
+python3 sdd/tools/sddtask.py close --task $ID --declare > "$R/p3-sem-gov.out" 2>&1; e=$?
+grep -E '^estrutura +(FAIL|INFO)' "$R/p3-sem-gov.out"; tail -1 "$R/p3-sem-gov.out"; echo "exit=$e; bytes iguais: $([ "$(sha256sum sdd/tasks/$ID.md | cut -c1-16)" = "$H0" ] && echo sim || echo NÃO)"
+
+echo; echo "### passo 3 com --governance (strace: execve dos filhos diretos)"
+echo "\$ python3 sdd/tools/sddtask.py close --task $ID --declare --governance"
+strace -f -qq -s 400 -e trace=execve,clone,clone3,vfork,fork -o "$R/p3.strace" python3 sdd/tools/sddtask.py close --task $ID --declare --governance > "$R/p3.out" 2>&1; e=$?
+grep -E '^estrutura' "$R/p3.out"; grep -E '^outra task +FAIL' "$R/p3.out" | head -5; tail -1 "$R/p3.out"; echo "exit=$e; disco: $(grep -m1 '^- Estado:' sdd/tasks/$ID.md)"
+python3 "$W/strace_count.py" "$R/p3.strace"
+
+echo; echo "### passo 4 (strace)"
+echo "\$ python3 sdd/tools/sddtask.py close --task $ID"
+strace -f -qq -s 400 -e trace=execve,clone,clone3,vfork,fork -o "$R/p4.strace" python3 sdd/tools/sddtask.py close --task $ID > "$R/p4.out" 2>&1; e=$?
+grep -E '^estrutura' "$R/p4.out"; tail -1 "$R/p4.out"; echo "exit=$e"
+python3 "$W/strace_count.py" "$R/p4.strace"
+
+echo; echo "### recibo gravado e estado"
+grep -nE '^- (Estado|Estado final|Declaração):' sdd/tasks/$ID.md
+echo; echo "### passo 4 repetido sem strace, saída completa das linhas não-INFO de outra task"
+python3 sdd/tools/sddtask.py close --task $ID | grep -vE '^outra task +INFO'; echo "exit=${PIPESTATUS[0]}"

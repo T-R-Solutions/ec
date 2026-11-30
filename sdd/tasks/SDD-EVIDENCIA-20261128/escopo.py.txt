@@ -1,0 +1,194 @@
+"""Experimento C08 (SDD-EVIDENCIA-20261128, AC-04): controle de escopo em duas formas.
+
+Uso, da raiz do Ec (sem rede; escreve só em diretórios temporários e no stdout):
+  python3 -I -B sdd/tasks/SDD-EVIDENCIA-20261128/escopo.py.txt --repo . > sdd/tasks/SDD-EVIDENCIA-20261128/escopo.json
+
+Mesmo cenário, num repositório Git temporário com `--arquivos` arquivos rastreados:
+  (a) integral: inventário JSON Lines de todo arquivo fora de `.git/` (path, mode, link, sha256),
+      antes e depois; diferença = caminhos criados, removidos ou com linha diferente;
+  (b) base_diferenca: base por SHA, estado de entrada (`git status --porcelain=v1 -uall`),
+      `git diff --name-status --no-renames <SHA>` e `git ls-files --others --exclude-standard`
+      com prefixo `?\t`; um único texto.
+Oráculo comum: lista de permissões `PERMITIDOS` com `fnmatch.fnmatchcase` (`*` também casa `/`);
+violação = caminho da diferença fora da lista. Mudança permitida em todos os casos: alterar
+`sdd/tools/a.py` e criar `sdd/tasks/FIX-20261128/log.txt`; cada caso injeta no máximo uma
+mudança indevida. Custo = número de arquivos de evidência e soma dos bytes.
+
+Retrospectiva (só leitura de `--repo`): bytes dos inventários integrais versionados nas três
+rodadas do AC-12 de REVISOR-VISUAL-20261127 (lidos do commit 0d9faef, não do working tree)
+contra os bytes de `git diff --name-status --no-renames` entre os commits das rodadas. Limite:
+essa diferença é entre commits, não entre capturas, e inclui tudo o que entrou no commit.
+
+Determinismo: ambiente Git fixo (sem configuração global ou de sistema, autor, committer e datas
+fixos, hooks desligados), `chmod` explícito, listas ordenadas e JSON com chaves ordenadas. Git é
+chamado com argv fixo; nenhum argumento vem de registro de task. Stdlib apenas.
+"""
+import argparse
+import fnmatch
+import hashlib
+import json
+import os
+import stat
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ENV = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": "/nonexistent", "LC_ALL": "C",
+       "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1",
+       "GIT_AUTHOR_NAME": "fixture", "GIT_AUTHOR_EMAIL": "fixture@invalid",
+       "GIT_AUTHOR_DATE": "2026-11-28T00:00:00+00:00",
+       "GIT_COMMITTER_NAME": "fixture", "GIT_COMMITTER_EMAIL": "fixture@invalid",
+       "GIT_COMMITTER_DATE": "2026-11-28T00:00:00+00:00"}
+GIT = ("git", "-c", "core.quotepath=off", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null")
+PERMITIDOS = ("sdd/tools/*", "sdd/tasks/FIX-20261128.md", "sdd/tasks/FIX-20261128/*")
+RODADAS = (  # rodada, commit de antes, commit de depois, inventários versionados (antes, depois)
+    ("r1", "5a5475a", "46ffede", ("arvore-antes.txt", "arvore-depois.txt")),
+    ("r2", "46ffede", "9f1c3c0", ("r2-arvore-antes.txt", "r2-arvore-depois.txt")),
+    ("r3", "9f1c3c0", "0d9faef", ("r3-entrada.json", "r3-arvore-depois.json")),
+)
+REVISOR = "sdd/tasks/REVISOR-VISUAL-20261127"
+INVENTARIOS_EM = "0d9faef"
+
+
+def git(repo: Path, *args: str) -> bytes:
+    return subprocess.run([*GIT, *args], cwd=repo, env=ENV, check=True, capture_output=True).stdout
+
+
+def put(repo: Path, rel: str, text: str, mode: int = 0o644) -> None:
+    p = repo / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding="utf-8")
+    p.chmod(mode)
+
+
+def inventory(repo: Path) -> bytes:
+    out = []
+    for dirpath, dirs, files in os.walk(repo):
+        dirs[:] = sorted(d for d in dirs if not (Path(dirpath) == repo and d == ".git"))
+        for f in sorted(files):
+            p = Path(dirpath) / f
+            st = p.lstat()
+            link = os.readlink(p) if stat.S_ISLNK(st.st_mode) else None
+            digest = None if link else hashlib.sha256(p.read_bytes()).hexdigest()
+            out.append({"path": p.relative_to(repo).as_posix(), "mode": oct(stat.S_IMODE(st.st_mode)),
+                        "link": link, "sha256": digest})
+    return "".join(json.dumps(e, sort_keys=True, ensure_ascii=False) + "\n" for e in out).encode("utf-8")
+
+
+def inventory_diff(before: bytes, after: bytes) -> list[str]:
+    b = {json.loads(line)["path"]: line for line in before.decode("utf-8").splitlines()}
+    a = {json.loads(line)["path"]: line for line in after.decode("utf-8").splitlines()}
+    return sorted((set(a) ^ set(b)) | {k for k in a.keys() & b.keys() if a[k] != b[k]})
+
+
+def base_diff(repo: Path, base: str, entry_status: bytes) -> tuple[bytes, list[str]]:
+    tracked = git(repo, "diff", "--name-status", "--no-renames", base).decode("utf-8")
+    untracked = git(repo, "ls-files", "--others", "--exclude-standard").decode("utf-8")
+    entry = entry_status.decode("utf-8")
+    head = f"base {base}\n" + ("entrada: limpa\n" if not entry else "".join(f"entrada\t{l}\n" for l in entry.splitlines()))
+    body = tracked + "".join(f"?\t{line}\n" for line in untracked.splitlines())
+    paths = sorted(line.split("\t", 1)[1] for line in body.splitlines())
+    return (head + body).encode("utf-8"), paths
+
+
+def violations(paths: list[str]) -> list[str]:
+    return [p for p in paths if not any(fnmatch.fnmatchcase(p, g) for g in PERMITIDOS)]
+
+
+def build(repo: Path, n: int) -> str:
+    git(repo, "init", "-q", "-b", "main")
+    put(repo, ".gitignore", ".local/\n")
+    for i in range(n):
+        put(repo, f"src/f{i:04d}.txt", f"conteúdo {i}\n" * 20)
+    put(repo, "sdd/tools/a.py", "a = 1\n")
+    put(repo, "sdd/tasks/FIX-20261128.md", "# FIX\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "base")
+    return git(repo, "rev-parse", "HEAD").decode("utf-8").strip()
+
+
+INJECOES = {
+    "nenhuma": lambda r: None,
+    "rastreado-alterado": lambda r: put(r, "src/f0003.txt", "intruso\n"),
+    "rastreado-removido": lambda r: (r / "src/f0004.txt").unlink(),
+    "modo-alterado": lambda r: (r / "src/f0005.txt").chmod(0o755),
+    "nao-rastreado-novo": lambda r: put(r, "docs/novo.txt", "x\n"),
+    "ignorado-novo": lambda r: put(r, ".local/x.txt", "x\n"),
+}
+INDEVIDO = {"nenhuma": None, "rastreado-alterado": "src/f0003.txt", "rastreado-removido": "src/f0004.txt",
+            "modo-alterado": "src/f0005.txt", "nao-rastreado-novo": "docs/novo.txt", "ignorado-novo": ".local/x.txt"}
+
+
+def experiment(n: int) -> dict:
+    casos, base = {}, None
+    for name, inject in INJECOES.items():
+        with tempfile.TemporaryDirectory(prefix="escopo-") as d:
+            repo = Path(d)
+            base = build(repo, n)
+            entry = git(repo, "status", "--porcelain=v1", "-uall")
+            before = inventory(repo)
+            put(repo, "sdd/tools/a.py", "a = 2\n")
+            put(repo, "sdd/tasks/FIX-20261128/log.txt", "ok\n")
+            inject(repo)
+            after = inventory(repo)
+            b_text, b_paths = base_diff(repo, base, entry)
+            forms = {"integral": {"arquivos": 2, "bytes": len(before) + len(after),
+                                  "violacoes": violations(inventory_diff(before, after))},
+                     "base_diferenca": {"arquivos": 1, "bytes": len(b_text), "violacoes": violations(b_paths)}}
+            for form in forms.values():
+                # Sem injeção não há o que detectar (null); o falso positivo aparece em `violacoes`.
+                form["detectada"] = INDEVIDO[name] in form["violacoes"] if INDEVIDO[name] else None
+            casos[name] = forms
+    injected = [c for c in casos if c != "nenhuma"]
+    return {
+        "arquivos_fixture": n, "base": base, "casos": casos, "permitidos": list(PERMITIDOS),
+        "nota_fnmatch": "fnmatch.fnmatchcase: '*' também casa '/'",
+        "conferencia": {
+            "reduzida_com_menos_bytes_em_todos": all(c["base_diferenca"]["bytes"] < c["integral"]["bytes"]
+                                                     for c in casos.values()),
+            "nenhuma_sem_violacao_nas_duas": not casos["nenhuma"]["integral"]["violacoes"]
+                                             and not casos["nenhuma"]["base_diferenca"]["violacoes"],
+            "detectada_nas_duas": sorted(c for c in injected if casos[c]["integral"]["detectada"]
+                                         and casos[c]["base_diferenca"]["detectada"]),
+            "detectada_so_na_integral": sorted(c for c in injected if casos[c]["integral"]["detectada"]
+                                               and not casos[c]["base_diferenca"]["detectada"]),
+            "limite_declarado": "base e diferença não veem arquivo novo em caminho ignorado pelo Git; "
+                                "inventário integral quando o critério cobre o que o Git não registra",
+        },
+    }
+
+
+def retrospective(repo: Path) -> dict:
+    out = {"inventarios_lidos_de": INVENTARIOS_EM,
+           "limite": "diferença entre commits, não entre capturas; inclui tudo o que entrou no commit",
+           "rodadas": {}}
+    for rodada, a, b, files in RODADAS:
+        sizes = {f: int(git(repo, "cat-file", "-s", f"{INVENTARIOS_EM}:{REVISOR}/{f}").decode("ascii"))
+                 for f in files}
+        diff = git(repo, "diff", "--name-status", "--no-renames", a, b)
+        out["rodadas"][rodada] = {
+            "commits": [a, b], "inventarios": sizes, "bytes_integral": sum(sizes.values()),
+            "bytes_diferenca": len(diff), "linhas_diferenca": diff.count(b"\n"),
+            "nota": "r3-entrada.json inclui a checagem dos caminhos protegidos" if rodada == "r3" else "",
+        }
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--arquivos", type=int, default=300, help="arquivos rastreados da fixture (padrão 300)")
+    ap.add_argument("--repo", type=Path, default=None, help="raiz do Ec para a retrospectiva (só leitura)")
+    args = ap.parse_args(argv)
+    if args.arquivos < 6:
+        print("--arquivos precisa ser ao menos 6 (as injeções usam f0003 a f0005)", file=sys.stderr)
+        return 2
+    result = {"experimento": experiment(args.arquivos)}
+    if args.repo is not None:
+        result["retrospectiva"] = retrospective(args.repo.resolve())
+    print(json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

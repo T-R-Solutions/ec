@@ -1,0 +1,48 @@
+4 célula(s) SHA-256 preenchida(s).
+4 célula(s) SHA-256 preenchida(s).
+4 célula(s) SHA-256 preenchida(s).
+fechamento HIST-20261127: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+4 célula(s) SHA-256 preenchida(s).
+--- validate --root .
+PASS: estrutura, 4 task(s), 2 spec(s). Formato e coerência declarada; não prova comportamento do produto.
+exit=0
+--- close corrente --declare
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+outra task  INFO BLOQ-20261127  I-01 stale (AC-01, AC-02) → retomada: reobservar AC-01, AC-02 numa revisão rN de BLOQ-20261127 — alterado após o fechamento (bytes divergentes)
+outra task  INFO HIST-20261127  I-01 stale (AC-01, AC-02) → retomada: reobservar AC-01, AC-02 numa revisão rN de HIST-20261127 — alterado após o fechamento (bytes divergentes)
+fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 2 aviso(s), 0 falha(s); persistido: concluída → exit 0
+exit=0
+--- close corrente
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+outra task  INFO BLOQ-20261127  I-01 stale (AC-01, AC-02) → retomada: reobservar AC-01, AC-02 numa revisão rN de BLOQ-20261127 — alterado após o fechamento (bytes divergentes)
+outra task  INFO HIST-20261127  I-01 stale (AC-01, AC-02) → retomada: reobservar AC-01, AC-02 numa revisão rN de HIST-20261127 — alterado após o fechamento (bytes divergentes)
+fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 2 aviso(s), 0 falha(s); persistido: concluída → exit 0
+exit=0
+--- close histórica
+observação  FAIL AC-01→I-01     input I-01 stale (alterado após o fechamento (bytes divergentes)) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+observação  FAIL AC-02→I-01     input I-01 stale (alterado após o fechamento (bytes divergentes)) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+outra task  INFO BLOQ-20261127  I-01 stale (AC-01, AC-02) → retomada: reobservar AC-01, AC-02 numa revisão rN de BLOQ-20261127 — alterado após o fechamento (bytes divergentes)
+fechamento HIST-20261127: estrutura 0 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 1 aviso(s), 0 falha(s); persistido: concluída → exit 1
+exit=1
+--- close bloqueada
+estrutura   FAIL registro       estado persistido 'bloqueada — aguardando Q externo' → retomada: marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)
+observação  FAIL AC-01→I-01     input I-01 stale (alterado após o fechamento (bytes divergentes)) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+observação  FAIL AC-02→I-01     input I-01 stale (alterado após o fechamento (bytes divergentes)) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+outra task  INFO HIST-20261127  I-01 stale (AC-01, AC-02) → retomada: reobservar AC-01, AC-02 numa revisão rN de HIST-20261127 — alterado após o fechamento (bytes divergentes)
+fechamento BLOQ-20261127: estrutura 1 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 1 aviso(s), 0 falha(s); persistido: bloqueada — aguardando Q externo → exit 1
+exit=1
+--- evidence --check histórica
+stale              input      I-01         registrado=bde6b45fa730 atual=1a2e78838569 — alterado após o fechamento (bytes divergentes)
+retomada  AC-01 ← I-01 (alterado após o fechamento (bytes divergentes))
+retomada  AC-02 ← I-01 (alterado após o fechamento (bytes divergentes))
+ACs a reobservar: AC-01, AC-02
+classes: bytes conferidos 1; repetição conferida 0; digest sem conferência 0; após o fechamento 1; divergentes 0
+próximo input livre: I-03
+1 problema(s) em 4 verificação(ões).
+exit=1

@@ -1,0 +1,49 @@
+"""Classifica as falhas de check-ox.py na raiz real e repete o check numa cópia do checkout em que
+só os hashes citados como stale foram renovados. Uso: checkox_classifica.py <log da raiz real> <tmp>"""
+import hashlib, re, shutil, subprocess, sys, tempfile
+from pathlib import Path
+R = Path("/home/rodrigo/Projetos/ec"); LOG, TMP = Path(sys.argv[1]), Path(sys.argv[2])
+pat = re.compile(r"^FAIL: SDD: (sdd/tasks/[^:]+\.md): etapa 8: (AC-\d+) APPROVED com input (I-\d+) stale$")
+fails = [l for l in LOG.read_text(encoding="utf-8").splitlines() if l.startswith("FAIL:")]
+other = [l for l in fails if not pat.match(l)]
+print(f"FAIL total={len(fails)}; padrão 'SDD: <registro>: etapa 8: AC APPROVED com input I-n stale'={len(fails) - len(other)}; outras={len(other)}")
+for l in other: print("  OUTRA:", l)
+stale = {}
+for l in fails:
+    m = pat.match(l)
+    if m: stale.setdefault(m[1], {}).setdefault(m[3], []).append(m[2])
+for rec, ids in sorted(stale.items()):
+    t = (R / rec).read_text(encoding="utf-8")
+    meta = {k: re.search(rf"^- {k}: (.*)$", t, re.M)[1] for k in ("Revisão atual", "Estado")}
+    tail = t[t.rindex("## Revisão "):] if "## Revisão " in t else ""
+    pend = "### 8. Validação\n\n<pendente>" in tail
+    print(f"\n{rec}: Estado={meta['Estado']!r}; Revisão atual={meta['Revisão atual']}; seção 8 da última revisão pendente={pend}")
+    for i, acs in sorted(ids.items(), key=lambda x: int(x[0][2:])):
+        m = re.search(rf"^\| {i} \| `([^`]+)` \| [^|]+ \| `([0-9a-f]{{64}})` \|$", t, re.M)
+        cur = hashlib.sha256((R / m[1]).read_bytes()).hexdigest()
+        print(f"  {i} `{m[1]}` registrado={m[2][:12]} atual={cur[:12]} ACs={','.join(acs)}")
+print("\ncaminhos distintos:", sorted({re.search(rf'^\| {i} \| `([^`]+)`', (R / rec).read_text(), re.M)[1]
+                                     for rec, ids in stale.items() for i in ids}))
+# cópia do checkout (rastreados + não rastreados não ignorados) com só os hashes stale renovados
+names = subprocess.run(["git", "-C", str(R), "ls-files", "-co", "--exclude-standard", "-z"],
+                       capture_output=True, check=True).stdout.split(b"\0")
+C = Path(tempfile.mkdtemp(prefix="checkox-", dir=TMP))
+n = 0
+for raw in names:
+    rel = raw.decode()
+    if not rel or not (R / rel).is_file() or "/target/" in rel or "node_modules" in rel: continue
+    (C / rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(R / rel, C / rel, follow_symlinks=False); n += 1
+print(f"\ncópia: {n} arquivos")
+for rec, ids in sorted(stale.items()):
+    t = (C / rec).read_text(encoding="utf-8"); before = t
+    for i in ids:
+        rx = re.compile(rf"^(\| {i} \| `([^`]+)` \| [^|]+ \| `)([0-9a-f]{{64}})(` \|)$", re.M)
+        m = rx.search(t); new = hashlib.sha256((R / m[2]).read_bytes()).hexdigest()
+        t = t[:m.start(3)] + new + t[m.end(3):]
+    (C / rec).write_text(t, encoding="utf-8")
+    changed = sum(a != b for a, b in zip(before.splitlines(), t.splitlines()))
+    print(f"{rec}: {changed} linha(s) alterada(s) (esperado {len(ids)}), mesmo número de linhas={len(before.splitlines()) == len(t.splitlines())}")
+p = subprocess.run([sys.executable, "-B", str(R / "tools/governance/scripts/check-ox.py"), "--root", str(C)],
+                   capture_output=True, text=True)
+print(f"\n$ python3 -B tools/governance/scripts/check-ox.py --root <cópia com hashes stale renovados>\n{p.stdout.strip()}\n{p.stderr.strip()}\nexit={p.returncode}")
+shutil.rmtree(C)

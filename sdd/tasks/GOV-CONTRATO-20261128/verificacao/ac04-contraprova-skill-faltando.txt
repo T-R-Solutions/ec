@@ -1,0 +1,20 @@
+$ EC_CODEX_BIN=fake/skill-faltando.sh python3 -B -m unittest -v tools/governance/tests/test_codex_prompt_input.py
+test_rendered_prompt_loads_root_instructions_profiles_and_skills (tools.governance.tests.test_codex_prompt_input.CodexPromptInput.test_rendered_prompt_loads_root_instructions_profiles_and_skills) ... FAIL
+
+======================================================================
+FAIL: test_rendered_prompt_loads_root_instructions_profiles_and_skills (tools.governance.tests.test_codex_prompt_input.CodexPromptInput.test_rendered_prompt_loads_root_instructions_profiles_and_skills)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/tools/governance/tests/test_codex_prompt_input.py", line 102, in test_rendered_prompt_loads_root_instructions_profiles_and_skills
+    self.assertEqual(listed, installed)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'zz-outra'
+Items in the second set but not the first:
+'commit-governance'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+FAILED (failures=1)
+exit=1

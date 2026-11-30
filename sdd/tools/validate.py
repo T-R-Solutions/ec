@@ -41,9 +41,11 @@ INHERITED = "(herdado)"
 # A coluna Skill da seção 5 vale para tasks Completa abertas a partir desta data; registros
 # anteriores foram fechados sem ela e não são reescritos.
 SKILL_COLUMN_SINCE = "2026-11-24"
-# Em task concluída, arquivo de input alterado ou removido depois do fechamento é caso de
-# retomada (sdd/workflow.md, Evidência e retomada), não falha estrutural do registro.
+# Em task fechada (concluída, incompleta ou bloqueada), arquivo de input alterado ou removido
+# depois do fechamento é caso de retomada (sdd/workflow.md, Evidência e retomada), não falha
+# estrutural do registro; `sddtask.py close` e `evidence --check` continuam apontando a retomada.
 POST_CLOSE_DRIFT = {"stale", "missing"}
+CLOSED_STATES = T.CLOSED_STATES  # definição única em sddtask.py
 LOCAL_DIR = ".local"  # ignorado pelo Git: evidência citada ali não é conferível em outro checkout
 LOCAL_RE = re.compile(r"(?<![\w.-])\.local/")
 # Tabelas das etapas 4 e 5: primeiro cabeçalho → nome usado nas mensagens.
@@ -196,30 +198,37 @@ def structure_errors(root: Path) -> list[str]:
     return errors
 
 
-def local_input(root: Path, task: T.Task, inp: dict[str, str]) -> bool:
+def local_input(root: Path, task: T.Task, inp: dict[str, str], inputs: dict[str, dict[str, str]] | None = None) -> bool:
     """Input em `.local/` (workflow, Evidência e retomada): na célula, em qualquer forma, ou
-    no caminho resolvido (`sdd/../.local/…`, link relativo ao registro, symlink)."""
+    no caminho resolvido (`sdd/../.local/…`, link relativo ao registro, symlink). Para saída
+    derivada, vale também a célula e o caminho da dependência."""
     if LOCAL_RE.search(inp["source"]):
         return True
-    target = T.single_path(inp["source"], task.path.parent, root)
+    spec = T.derived_spec(inp["source"])
+    if spec is not None and inputs is not None and spec.dep in inputs and LOCAL_RE.search(inputs[spec.dep]["source"]):
+        return True
+    target = T.byte_source(task, root, inp, inputs)
     return (target is not None and T.contained(target, root)
             and target.resolve().is_relative_to((root / LOCAL_DIR).resolve()))
 
 
-def drifted_after_close(root: Path, task: T.Task, inp: dict[str, str]) -> bool:
+def drifted_after_close(root: Path, task: T.Task, inp: dict[str, str],
+                        inputs: dict[str, dict[str, str]] | None = None) -> bool:
     """Input com SHA-256 completo gravado e arquivo comum alterado ou removido depois.
 
     Hash vazio ou malformado nunca foi uma observação válida; symlink nunca é input
-    por bytes. Nos dois casos a falha da etapa 8 continua.
+    por bytes. Nos dois casos a falha da etapa 8 continua. Para saída derivada, o arquivo é o
+    da dependência (`sddtask.byte_source`).
     """
     if not T.SHA_RE.match(inp["sha256"]):
         return False
-    target = T.single_path(inp["source"], task.path.parent, root)
+    target = T.byte_source(task, root, inp, inputs)
     return target is not None and not target.is_symlink()
 
 
-def task_errors(root: Path, path: Path, pattern: re.Pattern[str] | None) -> list[str]:
-    task = T.parse(path)
+def task_errors(root: Path, path: Path, pattern: re.Pattern[str] | None, text: str | None = None) -> list[str]:
+    """Falhas do registro `path`; com `text`, avalia esse texto candidato no lugar dos bytes do disco."""
+    task = T.parse(path, text=text)
     errs: list[str] = []
     add = errs.append
 
@@ -238,7 +247,9 @@ def task_errors(root: Path, path: Path, pattern: re.Pattern[str] | None) -> list
         add("metadado 'Estado' deve começar com " + ", ".join(TASK_STATES))
     if "Revisão atual" not in task.meta:
         add("metadado 'Revisão atual' ausente")
-    missing = [n for n in range(1, 10) if n not in task.sections]
+    # Rota Local: etapas 3, 5 e 6 inferidas da rota (sdd/workflow.md, Rotas); presentes, valem.
+    required = range(1, 10) if completa else [n for n in range(1, 10) if n not in T.LOCAL_OMITTED_SECTIONS]
+    missing = [n for n in required if n not in task.sections]
     if missing:
         add("seções ausentes: " + ", ".join(f"## {n}." for n in missing))
 
@@ -339,7 +350,7 @@ def task_errors(root: Path, path: Path, pattern: re.Pattern[str] | None) -> list
 
     # Etapa 8 — evidência vigente
     observations, obs_issues = T.effective_observations(task)
-    concluded = task.meta.get("Estado", "").startswith("concluída")
+    closed = task.meta.get("Estado", "").startswith(CLOSED_STATES)
     inputs, input_issues = T.recorded_inputs(task)
     status = {(r["kind"], r["id"]): r["status"] for r in T.freshness(task, root)}
     for issue in task.issues + obs_issues + input_issues:
@@ -363,13 +374,18 @@ def task_errors(root: Path, path: Path, pattern: re.Pattern[str] | None) -> list
         if not refs:
             add(f"etapa 8: {ac} {state} sem inputs I-n")
         for ref in refs:
-            if ref in inputs and local_input(root, task, inputs[ref]):
+            if ref in inputs and local_input(root, task, inputs[ref], inputs):
                 add(f"etapa 8: {ac} {state} com input {ref} em {LOCAL_DIR}/, fora do Git; versione em sdd/tasks/<ID>/")
             st = status.get(("input", ref), "missing") if ref in inputs else "missing"
-            if concluded and ref in inputs and st in POST_CLOSE_DRIFT and drifted_after_close(root, task, inputs[ref]):
+            if closed and ref in inputs and st in POST_CLOSE_DRIFT and drifted_after_close(root, task, inputs[ref], inputs):
                 continue  # input mudou depois do fechamento: retomada (`evidence --check`), não falha
             if st in T.PROBLEM_STATUSES:
                 add(f"etapa 8: {ac} {state} com input {ref} {st}")
+            spec = T.derived_spec(inputs[ref]["source"]) if ref in inputs else None
+            dep_st = status.get(("input", spec.dep), "") if spec and not spec.error and spec.dep not in refs else ""
+            if dep_st in T.PROBLEM_STATUSES and not (closed and dep_st in POST_CLOSE_DRIFT
+                                                     and drifted_after_close(root, task, inputs[spec.dep], inputs)):
+                add(f"etapa 8: {ac} {state} com input {spec.dep} {dep_st}")  # dependência da derivada {ref}
         roles = {inputs[r]["role"] for r in refs if r in inputs}
         if refs and "material" not in roles:
             add(f"etapa 8: {ac} {state} sem input 'material'")

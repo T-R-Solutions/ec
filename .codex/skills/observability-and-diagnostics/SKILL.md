@@ -43,4 +43,4 @@ and a span parent relationship do not alone prove a defect's root cause. Missing
 telemetry is not zero failures. State whether a proposed experiment actually ran.
 Reliability policy, profiling and product-specific database mechanics have separate
 owners; available specialists are conditional and never mandatory dependencies.
-This skill works alone and requires no SDD or research ledger at runtime.
+This skill needs no research ledger at runtime; the project's workflow and records still govern the task.

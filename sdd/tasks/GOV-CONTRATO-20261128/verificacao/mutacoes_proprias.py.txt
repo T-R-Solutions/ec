@@ -1,0 +1,71 @@
+"""Mutações próprias do verificador (AC-01/AC-03), em cópias no scratchpad. Não toca o repositório."""
+import importlib.machinery, importlib.util, os, shutil, subprocess, sys, tempfile
+from pathlib import Path
+REAL = Path("/home/rodrigo/Projetos/ec")
+OUT = Path(sys.argv[1])
+names = subprocess.run(["git", "-C", str(REAL), "ls-files", "-co", "--exclude-standard", "-z"],
+                       capture_output=True, check=True).stdout.split(b"\0")
+base = Path(tempfile.mkdtemp(dir=OUT)) / "pristine"
+for n in names:
+    if not n: continue
+    rel = n.decode(); src = REAL / rel
+    if not src.is_file() or src.is_symlink() and not src.exists(): continue
+    if "/target/" in rel or "node_modules" in rel: continue
+    (base / rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src, base / rel, follow_symlinks=False)
+
+def load(path, name, **seed):
+    loader = importlib.machinery.SourceFileLoader(name, str(path))
+    spec = importlib.util.spec_from_loader(name, loader); mod = importlib.util.module_from_spec(spec)
+    mod.__dict__.update(seed); loader.exec_module(mod); return mod
+sys.path.insert(0, str(REAL / "tools/governance/scripts"))
+C = load(REAL / "tools/governance/tests/test_instruction_contracts.py", "vc", ROOT=REAL)
+
+def cli(root):
+    p = subprocess.run([sys.executable, "-B", str(REAL / "tools/governance/scripts/check-ox.py"), "--root", str(root)],
+                       capture_output=True, text=True)
+    return p.returncode, [l for l in p.stdout.splitlines() if l.startswith("FAIL")]
+
+def sub(root, rel, old, new):
+    p = root / rel; t = p.read_text(encoding="utf-8"); assert t.count(old) == 1, (rel, old, t.count(old))
+    p.write_text(t.replace(old, new), encoding="utf-8")
+
+def contracts(root):
+    return {f.__name__: f(root) for f in C.CONTRACTS}
+
+MUT = {
+ "V-cat1 remove `api-testing` do catálogo": lambda r: sub(r, "sdd/workflow.md", "<br>`api-testing` | Contratos", " | Contratos"),
+ "V-cat2 renomeia dir de skill instalada": lambda r: (r/".codex/skills/api-testing").rename(r/".codex/skills/api-testes"),
+ "V-link1 link da constituição para arquivo ausente": lambda r: sub(r, "sdd/constitution.md", "[project.md](project.md)", "[project.md](projeto.md)"),
+ "V-link2 link de AGENTS.md para constitution inexistente": lambda r: sub(r, "AGENTS.md", "[constituição](sdd/constitution.md#governança-do-processo)", "[constituição](sdd/constituicao.md#governança-do-processo)"),
+ "V-anc1 heading Papel verificador renomeado": lambda r: sub(r, "sdd/workflow.md", "### Papel verificador\n", "### Papel do verificador\n"),
+ "V-anc2 fragmento de AGENTS.md alterado": lambda r: sub(r, "AGENTS.md", "#governança-do-processo)", "#governanca-do-processo)"),
+ "V-toml1 config.toml com string não fechada": lambda r: (r/".codex/config.toml").write_text((r/".codex/config.toml").read_text()+'\nx = "aberta\n'),
+ "V-toml2 name do perfil planejador divergente": lambda r: sub(r, ".codex/agents/ec_planejador.toml", 'name = "ec_planejador"', 'name = "ec_planner"'),
+ "V-toml3 perfil citado na seção Agentes renomeado": lambda r: sub(r, "sdd/workflow.md", "| Planejador | `ec_planejador` |", "| Planejador | `ec_planner` |"),
+ "V-toml4 config.toml perde developer_instructions": lambda r: None,
+ "V-s8a inverte --write/--check na etapa 8": lambda r: sub(r, "sdd/workflow.md", "com `--write` e depois com `--check --require-all`", "com `--check --require-all` e depois com `--write`"),
+ "V-s8b validate.py --task sem --matrix no template": lambda r: (r/"sdd/templates/task.md").write_text((r/"sdd/templates/task.md").read_text()+"\n`python3 sdd/tools/validate.py --task X`\n"),
+ "V-tpl1 tabela Item sem coluna Skill": lambda r: sub(r, "sdd/templates/task.md", "| Item | D | Arquivos (dono) | Depende de | Teste | Pronto quando | Skill |\n|---|---|---|---|---|---|---|\n| T-01 | D-01 | | — | | | |", "| Item | D | Arquivos (dono) | Depende de | Teste | Pronto quando |\n|---|---|---|---|---|---|\n| T-01 | D-01 | | — | | |"),
+ "V-tpl2 tabela AC da seção 8 substituída": lambda r: None,
+}
+import re
+def v_toml4(r):
+    p = r/".codex/config.toml"; t = p.read_text(); t2 = re.sub(r'(?m)^developer_instructions\s*=.*$', 'developer_instructions = ""', t, count=1); assert t2 != t; p.write_text(t2)
+MUT["V-toml4 config.toml perde developer_instructions"] = v_toml4
+def v_tpl2(r):
+    p = r/"sdd/templates/task.md"; t = p.read_text(); m = re.search(r"(?m)^\| AC \| Critério[^\n]*\n\|[-| ]+\|\n", t); assert m, "tabela AC"
+    p.write_text(t.replace(m.group(0), "| Critério | Resultado |\n|---|---|\n", 1))
+MUT["V-tpl2 tabela AC da seção 8 substituída"] = v_tpl2
+
+pc, pf = cli(base); pcon = contracts(base)
+print(f"PRISTINE: check-ox exit={pc} fails={pf}; contratos={ {k: v for k, v in pcon.items() if v} or 'todos []'}")
+for label, mut in MUT.items():
+    work = Path(tempfile.mkdtemp(dir=OUT)) / "m"; shutil.copytree(base, work, symlinks=True)
+    mut(work)
+    code, fails = cli(work)
+    con = {k: v for k, v in contracts(work).items() if v}
+    print(f"\n{label}\n  check-ox exit={code}")
+    for f in sorted(set(fails) - set(pf)): print("   +", f)
+    for k, v in con.items(): print(f"  {k}: {v}")
+    shutil.rmtree(work.parent)
+shutil.rmtree(base.parent)

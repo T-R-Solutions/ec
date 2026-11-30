@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""AC-05: elevate Local → Completa preserva IDs AC/I, hashes, observações e linhas originais.
+
+uso: ac05.py <root> <ID>
+"""
+import difflib
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+root, tid = Path(sys.argv[1]).resolve(), sys.argv[2]
+p = root / f"sdd/tasks/{tid}.md"
+
+
+def run(*args):
+    r = subprocess.run([sys.executable, "-B", *args], cwd=root, capture_output=True, text=True)
+    return r.returncode, r.stdout + r.stderr
+
+
+def facts(text):
+    lines = text.splitlines()
+    acs = [l for l in lines if re.match(r"^- AC-\d+: ", l)]
+    rows = [l for l in lines if re.match(r"^\|\s*`?(AC|I)-\d+`?\s*\|", l)]
+    shas = re.findall(r"\b[0-9a-f]{64}\b", text)
+    revs = [l for l in lines if l.startswith(("- Revisão atual", "## Revisão"))]
+    return {"AC (seção 1)": acs, "linhas AC/I (tabelas)": rows, "SHA-256": shas, "revisões": revs}
+
+
+before = p.read_text()
+ev_before = run("sdd/tools/sddtask.py", "evidence", "--root", ".", "--task", tid, "--check", "--require-all")
+code, out = run("sdd/tools/sddtask.py", "elevate", "--root", ".", "--task", tid, "--reason", "risco material descoberto")
+print(f"elevate exit {code}: {out.strip()}")
+after = p.read_text()
+ev_after = run("sdd/tools/sddtask.py", "evidence", "--root", ".", "--task", tid, "--check", "--require-all")
+fb, fa = facts(before), facts(after)
+for k in fb:
+    print(f"{k}: antes {len(fb[k])}, depois {len(fa[k])}, iguais: {fb[k] == fa[k]}")
+ops = difflib.SequenceMatcher(a=before.splitlines(), b=after.splitlines(), autojunk=False).get_opcodes()
+changed = [(t, before.splitlines()[i1:i2]) for t, i1, i2, j1, j2 in ops if t in ("replace", "delete")]
+print("linhas originais removidas ou trocadas:")
+for t, ls in changed:
+    for l in ls:
+        print(f"   [{t}] {l}")
+print(f"seções depois: {re.findall(r'(?m)^## (\d)\.', after)}; rota: {re.search(r'(?m)^- Rota: .*$', after).group(0)}")
+print(f"evidence --check --require-all antes exit {ev_before[0]}, depois exit {ev_after[0]}, saída igual: "
+      f"{ev_before[1] == ev_after[1]}")
+code, out = run("sdd/tools/validate.py", "--root", ".", "--task", tid)
+print(f"validate --task (seções 3,5,6 com marcadores) exit {code}: {out.strip().splitlines()[-1]}")
+code, out = run("sdd/tools/sddtask.py", "elevate", "--root", ".", "--task", tid, "--reason", "de novo")
+print(f"elevate repetido (já Completa) exit {code}; bytes intactos: {p.read_text() == after}")
+(root.parent / f"ac05-{tid}-depois.md").write_text(after)

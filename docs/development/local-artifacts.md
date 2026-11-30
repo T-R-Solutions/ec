@@ -28,6 +28,49 @@ recuperação no checkout. O histórico é o do Git: `git show <commit>:<caminho
 registro antigo, que não sustenta aprovação nova. Recuperação de código usa Git, sem pressupor
 que alterações não commitadas estejam no GitHub.
 
+## Material mínimo por AC
+
+A regra é a da [etapa 8](../../sdd/workflow.md#8-validar); aqui ficam os exemplos. Cada AC cita o
+menor conjunto de inputs que decide o critério. `sddtask.py evidence --task <ID>` termina cada
+linha com o diagnóstico (bytes conferidos, repetição conferida, digest sem conferência automática,
+alterado após o fechamento, bytes ou repetição divergentes), conta as classes na linha
+`classes:` e lista em `retomada AC-n ← I-m` e `ACs a reobservar:` só os ACs que citam um input
+divergente, direto ou por uma saída derivada.
+
+| Critério | Material mínimo | Linhas da seção 8 (exemplo) |
+|---|---|---|
+| Controle de escopo: a task só altera os caminhos permitidos | base por SHA do HEAD com o estado de entrada (`git status --porcelain=v1 -uall` vazio, ou os sujos com sha256); um arquivo com `git diff --name-status --no-renames <SHA>` e `git ls-files --others --exclude-standard` no fim; a lista de permissões como oráculo | `I-01` `sdd/tasks/<ID>/escopo.txt` material; `I-02` `sdd/tasks/<ID>/permitidos.txt` oráculo |
+| Execução de teste | comando no método; no resultado, testes, falhas e exit; log versionado como material | método `python3 -B -m unittest discover -s sdd/tools/tests -t sdd/tools/tests`; resultado "134 testes, OK, exit 0"; `I-03` `sdd/tasks/<ID>/unittest.log` material; `I-04` o arquivo de teste como oráculo |
+| Vários ACs da mesma camada sobre o mesmo arquivo | uma linha de input, citada por todos | AC-01 e AC-02 citam `I-05` `sdd/tools/sddtask.py`; se o arquivo mudar, a retomada indica os dois e nenhum outro |
+| Trecho de documento ou de JSON | extração declarada sobre o arquivo, em vez de cópia do trecho ou do arquivo inteiro | `I-06` `sdd/workflow.md`; `I-07` ``derivado `secao:8. Validar` de I-06`` material; `I-08` ``derivado `json:/experimento/conferencia` de I-09`` oráculo, com `I-09` `sdd/tasks/<ID>/escopo.json` |
+| Arquivo fora da raiz ou acima de 1 MiB | log versionado da conferência como material; o digest do comando fica em linha própria | `I-10` `sdd/tasks/<ID>/conferencia.txt` material; `I-11` "saída de `sha256sum` sobre …" oráculo, sem conferência automática |
+
+Extratores da forma derivada, todos sem processo: `linhas:<a>-<b>` (linhas a até b, contadas a
+partir de 1), `secao:<título>` (do cabeçalho com esse texto exato até o próximo de nível igual ou
+maior, ignorando blocos cercados) e `json:<ponteiro>` (valor no ponteiro RFC 6901, serializado com
+chaves ordenadas e sem espaços). A dependência é outra linha `I-n` com caminho dentro da raiz,
+até 8 MiB; derivado de derivado, o próprio registro, symlink e extrator fora da lista são
+recusados. Saída igual mantém o AC atual mesmo que outra parte do arquivo mude, com a nota
+"dependência alterada fora do trecho"; trecho diferente, ausente ou repetido pede nova observação.
+A gravação dos hashes preenche a dependência e a saída e recusa preencher a derivada quando o
+sha256 já registrado da dependência difere dos bytes atuais.
+
+Uma linha "saída de `<comando>`" com digest nunca é conferida pela ferramenta. AC `APPROVED` ou
+`REJECTED` que só cita digests falha em `--require-all` e no `close` (`no-checked-input`); o caso
+acima de 1 MiB continua válido quando o AC cita também um input versionado, como o log da
+conferência.
+
+Inventário integral de antes e depois continua necessário quando o critério cobre caminhos
+ignorados pelo Git, modos além de 644/755 ou uma árvore sem commit de base. No experimento de
+[SDD-EVIDENCIA-20261128](../../sdd/tasks/SDD-EVIDENCIA-20261128/escopo.json)
+([script](../../sdd/tasks/SDD-EVIDENCIA-20261128/escopo.py.txt)), com 300 arquivos, a forma
+integral usou 2 arquivos e 81.847 a 82.117 bytes, e a forma por base usou 1 arquivo com 111 a 127
+bytes. As duas detectaram arquivo rastreado alterado, removido, com modo alterado e arquivo novo
+não rastreado, e nenhuma acusou o caso sem injeção; só a integral detectou o arquivo novo em
+caminho ignorado. Nas três rodadas do AC-12 de REVISOR-VISUAL-20261127, os inventários somaram
+1.248.848, 1.266.567 e 1.460.390 bytes, e a diferença entre os commits das rodadas, 3.117, 3.013 e
+1.594 bytes; essa diferença é entre commits, não entre capturas.
+
 ## Logs do runner
 
 `scripts/local-state.py` (`runtime-path`, `prepare`, `finish`) é o auxiliar do runner; não é um

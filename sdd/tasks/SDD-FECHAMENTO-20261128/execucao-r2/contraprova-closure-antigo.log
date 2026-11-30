@@ -1,0 +1,203 @@
+test_decode_error (test_closure.RecheckExceptionTests.test_decode_error) ... ERROR
+test_parser_exception (test_closure.RecheckExceptionTests.test_parser_exception) ... ERROR
+test_removed_record_is_conflict (test_closure.RecheckExceptionTests.test_removed_record_is_conflict) ... ERROR
+test_unreadable_input_oserror (test_closure.RecheckExceptionTests.test_unreadable_input_oserror) ... ERROR
+test_checks_run_once_and_reread_needs_no_option (test_closure.GovernanceOnceTests.test_checks_run_once_and_reread_needs_no_option) ... FAIL
+test_raw_exit_shown_and_judged (test_closure.GovernanceOnceTests.test_raw_exit_shown_and_judged)
+Exit bruto de cada comando na saída; exit 1 só com linhas de registro de task não reprova ... 
+  test_raw_exit_shown_and_judged (test_closure.GovernanceOnceTests.test_raw_exit_shown_and_judged) (exits={'validate.py': 1, 'check-ox.py': 1, 'run-tests.py': 0})
+Exit bruto de cada comando na saída; exit 1 só com linhas de registro de task não reprova ... FAIL
+  test_raw_exit_shown_and_judged (test_closure.GovernanceOnceTests.test_raw_exit_shown_and_judged) (exits={'validate.py': 2, 'check-ox.py': 0, 'run-tests.py': 5})
+Exit bruto de cada comando na saída; exit 1 só com linhas de registro de task não reprova ... FAIL
+test_governance_classifies_other_tasks (test_closure.DiagnosticTests.test_governance_classifies_other_tasks) ... FAIL
+
+======================================================================
+ERROR: test_decode_error (test_closure.RecheckExceptionTests.test_decode_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 531, in test_decode_error
+    _, out, before = self.declare_with(lambda: workflow.write_bytes(b"\xff\xfe invalido\n"))
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 508, in declare_with
+    code, out = self.close("--declare")
+                ~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 66, in close
+    code = C.main_close(self.root, path or self.path, mode="declare" if "--declare" in args else "check",
+                        governance="--governance" in args, runner=runner)
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/closure.py", line 423, in main_close
+    return declare(root, path, governance=governance, runner=runner)
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/closure.py", line 383, in declare
+    recheck = evaluate(root, path, governance=governance, runner=runner, commands=False)
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/closure.py", line 303, in evaluate
+    pattern = V.term_pattern(V.forbidden_terms(root))
+                             ~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/validate.py", line 65, in forbidden_terms
+    lines = T.unfenced(workflow.read_text(encoding="utf-8").splitlines())
+                       ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/pathlib/_abc.py", line 633, in read_text
+    return f.read()
+           ~~~~~~^^
+  File "<frozen codecs>", line 325, in decode
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+
+======================================================================
+ERROR: test_parser_exception (test_closure.RecheckExceptionTests.test_parser_exception)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 543, in test_parser_exception
+    _, out, before = self.declare_with(lambda: armed.append(True), patches=[patch.object(T, "parse", side_effect=parse)])
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 508, in declare_with
+    code, out = self.close("--declare")
+                ~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 66, in close
+    code = C.main_close(self.root, path or self.path, mode="declare" if "--declare" in args else "check",
+                        governance="--governance" in args, runner=runner)
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/closure.py", line 423, in main_close
+    return declare(root, path, governance=governance, runner=runner)
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/closure.py", line 383, in declare
+    recheck = evaluate(root, path, governance=governance, runner=runner, commands=False)
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/closure.py", line 299, in evaluate
+    persisted = T.parse(path, text=raw).meta.get("Estado", "")
+                ~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/unittest/mock.py", line 1240, in _execute_mock_call
+    result = effect(*args, **kwargs)
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 540, in parse
+    raise ValueError("falha injetada no parser")
+ValueError: falha injetada no parser
+
+======================================================================
+ERROR: test_removed_record_is_conflict (test_closure.RecheckExceptionTests.test_removed_record_is_conflict)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 547, in test_removed_record_is_conflict
+    _, out, _ = self.declare_with(self.path.unlink)
+                ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 508, in declare_with
+    code, out = self.close("--declare")
+                ~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 66, in close
+    code = C.main_close(self.root, path or self.path, mode="declare" if "--declare" in args else "check",
+                        governance="--governance" in args, runner=runner)
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/closure.py", line 423, in main_close
+    return declare(root, path, governance=governance, runner=runner)
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/closure.py", line 383, in declare
+    recheck = evaluate(root, path, governance=governance, runner=runner, commands=False)
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/closure.py", line 296, in evaluate
+    raw = text if text is not None else path.read_text(encoding="utf-8")
+                                        ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/rodrigo/.cache/claude-ec-r2-impl/tmpuvyri448/sdd/tasks/FIX-20261124.md'
+
+======================================================================
+ERROR: test_unreadable_input_oserror (test_closure.RecheckExceptionTests.test_unreadable_input_oserror)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 524, in test_unreadable_input_oserror
+    _, out, before = self.declare_with(lambda: os.chmod(src, 0))
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 508, in declare_with
+    code, out = self.close("--declare")
+                ~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 66, in close
+    code = C.main_close(self.root, path or self.path, mode="declare" if "--declare" in args else "check",
+                        governance="--governance" in args, runner=runner)
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/closure.py", line 423, in main_close
+    return declare(root, path, governance=governance, runner=runner)
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/closure.py", line 383, in declare
+    recheck = evaluate(root, path, governance=governance, runner=runner, commands=False)
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/closure.py", line 305, in evaluate
+    findings += _structure(root, path, judged, pattern)
+                ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/closure.py", line 96, in _structure
+    for err in V.task_errors(root, path, pattern, text=text):
+               ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/validate.py", line 355, in task_errors
+    status = {(r["kind"], r["id"]): r["status"] for r in T.freshness(task, root)}
+                                                         ~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/sddtask.py", line 693, in freshness
+    status, cur = _path_status(task, root, inp)
+                  ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/sddtask.py", line 617, in _path_status
+    cur = sha256_bytes(target.read_bytes())
+                       ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib64/python3.13/pathlib/_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "/usr/lib64/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/home/rodrigo/.cache/claude-ec-r2-impl/tmp5ohozlmt/src/f.py'
+
+======================================================================
+FAIL: test_checks_run_once_and_reread_needs_no_option (test_closure.GovernanceOnceTests.test_checks_run_once_and_reread_needs_no_option)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 443, in test_checks_run_once_and_reread_needs_no_option
+    self.assertIn("--declare --governance", out)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '--declare --governance' not found in 'estrutura   FAIL governança     seção 7 altera sdd/tools/validate.py → retomada: repetir com `close --task FIX-20261124 --governance`\nveredito    OK   AC-01          APPROVED\nveredito    OK   AC-02          APPROVED\nestrutura   INFO registro       declaração recusada; nada escrito → retomada: \nfechamento FIX-20261124: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1\n'
+
+======================================================================
+FAIL: test_raw_exit_shown_and_judged (test_closure.GovernanceOnceTests.test_raw_exit_shown_and_judged) (exits={'validate.py': 1, 'check-ox.py': 1, 'run-tests.py': 0})
+Exit bruto de cada comando na saída; exit 1 só com linhas de registro de task não reprova
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 481, in test_raw_exit_shown_and_judged
+    self.assertRegex(out, rf"estrutura +INFO {re.escape(name)} +exit {raw}: ")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Regex didn't match: 'estrutura +INFO validate\\.py +exit 1: ' not found in 'veredito    OK   AC-01          APPROVED\nveredito    OK   AC-02          APPROVED\nfechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0\n'
+
+======================================================================
+FAIL: test_raw_exit_shown_and_judged (test_closure.GovernanceOnceTests.test_raw_exit_shown_and_judged) (exits={'validate.py': 2, 'check-ox.py': 0, 'run-tests.py': 5})
+Exit bruto de cada comando na saída; exit 1 só com linhas de registro de task não reprova
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 481, in test_raw_exit_shown_and_judged
+    self.assertRegex(out, rf"estrutura +INFO {re.escape(name)} +exit {raw}: ")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Regex didn't match: 'estrutura +INFO validate\\.py +exit 2: ' not found in 'estrutura   FAIL run-tests.py   exit 5: Resultado: executados=0 → retomada: corrigir os testes indicados e repetir `close --governance`\nveredito    OK   AC-01          APPROVED\nveredito    OK   AC-02          APPROVED\nestrutura   INFO registro       declaração recusada; nada escrito → retomada: \nfechamento FIX-20261124: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1\n'
+
+======================================================================
+FAIL: test_governance_classifies_other_tasks (test_closure.DiagnosticTests.test_governance_classifies_other_tasks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 287, in test_governance_classifies_other_tasks
+    self.assertEqual([Path(a[2]).name for a in calls], ["validate.py", "check-ox.py", "run-tests.py"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['check-ox.py', 'run-tests.py'] != ['validate.py', 'check-ox.py', 'run-tests.py']
+
+First differing element 0:
+'check-ox.py'
+'validate.py'
+
+Second list contains 1 additional elements.
+First extra element 2:
+'run-tests.py'
+
+- ['check-ox.py', 'run-tests.py']
++ ['validate.py', 'check-ox.py', 'run-tests.py']
+?  +++++++++++++++
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.067s
+
+FAILED (failures=4, errors=4)

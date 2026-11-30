@@ -1,6 +1,6 @@
 # Identity, Administrative Lifecycle and Binding Contracts — Engineering Reference
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill. Commands, fixture paths and historical execution claims from the source package are illustrative or imported evidence unless the corresponding files are present and independently checked; they are not current test results or bundled executable tools.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task. Commands, fixture paths and historical execution claims from the source package are illustrative or imported evidence unless the corresponding files are present and independently checked; they are not current test results or bundled executable tools.
 
 **Illustrative contract analysis, NOT an approved Ec schema, operating policy, implemented feature, identity-provider integration or source-code design.** The project workflow and actual verified Ec repository own all concrete names, types, defaults and authorization rules. The synthetic model under `validation/` is intentionally simpler than production.
 

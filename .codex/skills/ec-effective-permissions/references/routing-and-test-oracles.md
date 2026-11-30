@@ -1,6 +1,6 @@
 # Skill Routing and Verification Oracles
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task.
 
 The identifiers in this appendix are **planned test cases and synthetic examples**, not approved Ec project acceptance criteria. Activation should be selective, to avoid long prompt contexts and responsibility duplication.
 

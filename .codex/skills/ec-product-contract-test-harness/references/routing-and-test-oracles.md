@@ -1,6 +1,6 @@
 # Routing, Evaluation and Real Ec Product Acceptance Oracles
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill. Commands, fixture paths and historical execution claims from the source package are illustrative or imported evidence unless the corresponding files are present and independently checked; they are not current test results or bundled executable tools.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task. Commands, fixture paths and historical execution claims from the source package are illustrative or imported evidence unless the corresponding files are present and independently checked; they are not current test results or bundled executable tools.
 
 All following items are **planned test/agent-evaluation cases**, not executed Ec application tests. The included synthetic test runner uses C01–C22 and is separately documented; it does not satisfy A01–A48 here.
 

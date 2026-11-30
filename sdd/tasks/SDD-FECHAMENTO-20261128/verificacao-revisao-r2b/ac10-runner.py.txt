@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""AC-10 (verificador F2): runner injetado que conta execuções e devolve saídas escolhidas.
+
+uso: ac10-runner.py <base-root> <dir-raizes>
+"""
+import contextlib
+import io
+import shutil
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+W = Path(__file__).resolve().parent
+BASE = Path(sys.argv[1]).resolve()
+ROOTS = Path(sys.argv[2]).resolve()
+ID = "GOVFIX-20261128"
+
+
+def fresh(name):
+    root = ROOTS / f"a10-{name}"
+    if root.exists():
+        shutil.rmtree(root)
+    shutil.copytree(BASE, root, symlinks=True)
+    subprocess.run([sys.executable, "-B", str(W / "gen.py"), str(root), ID, "aprovado"], check=True, capture_output=True)
+    p = root / f"sdd/tasks/{ID}.md"
+    old = f"| f | `src/{ID}.py` | unittest | 0 | ok |"
+    p.write_text(p.read_text().replace(old, old + "\n| g | `sdd/workflow.md` | leitura | 0 | fixture |"))
+    for m in ("closure", "sddtask", "validate", "visual_gate"):
+        sys.modules.pop(m, None)
+    sys.path.insert(0, str(root / "sdd/tools"))
+    import closure  # noqa
+    sys.path.pop(0)
+    return root, p, closure
+
+
+def make_runner(calls, outputs=None):
+    outputs = outputs or {}
+
+    def runner(argv, cwd):
+        name = Path(argv[2]).name
+        calls[name] += 1
+        return outputs.get(name, (0, "PASS\n"))
+    return runner
+
+
+def run(C, root, p, mode, governance, runner):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        code = C.main_close(root, p, mode=mode, governance=governance, runner=runner)
+    return code, out.getvalue()
+
+
+def estado(p):
+    return next(l for l in p.read_text().splitlines() if l.startswith("- Estado: "))
+
+
+# 1. fluxo completo: declaração sem --governance, declaração com, releitura sem opção
+root, p, C = fresh("fluxo")
+calls = Counter()
+r = make_runner(calls)
+before = p.read_bytes()
+code, out = run(C, root, p, "declare", False, r)
+print(f"[1a] close --declare (sem --governance): exit {code}; bytes intactos {p.read_bytes() == before}; "
+      f"chamadas {dict(calls)}")
+print("     " + "\n     ".join(l for l in out.splitlines() if l.startswith("estrutura")))
+code, out = run(C, root, p, "declare", True, r)
+print(f"[1b] close --declare --governance: exit {code}; disco {estado(p)}; chamadas acumuladas {dict(calls)}")
+print("     " + "\n     ".join(l for l in out.splitlines() if l.startswith("estrutura")))
+code, out = run(C, root, p, "check", False, r)
+print(f"[1c] close --task (sem opção): exit {code}; chamadas acumuladas {dict(calls)}")
+print("     " + out.strip().splitlines()[-1])
+total = dict(calls)
+code, out = run(C, root, p, "check", True, r)
+print(f"[1d] comparação: close --task --governance (forma da r1): exit {code}; chamadas acumuladas {dict(calls)}")
+print(f"     TOTAL no fluxo documentado (1b+1c): {total}")
+code, out = run(C, root, p, "declare", True, r)
+print(f"[1e] close --declare --governance repetido em registro já concluída: exit {code}; chamadas acumuladas {dict(calls)}")
+
+# 2. exit bruto e julgamento das linhas (cada caso numa raiz nova)
+CASES = {
+    "só linhas de registro de task": {"validate.py": (1, "FAIL: sdd/tasks/OUTRA-20261128.md: etapa 8: x\n1 falha(s).\n"),
+                                      "check-ox.py": (1, "FAIL: SDD: sdd/tasks/OUTRA-20261128.md: etapa 8: x\n")},
+    "validate: falha em spec": {"validate.py": (1, "FAIL: sdd/specs/x.md: seção ausente\n")},
+    "validate: exit 2 sem linha": {"validate.py": (2, "erro de leitura: x\n")},
+    "check-ox: link quebrado em registro de task": {"check-ox.py": (1, "FAIL: Broken/escaping link: sdd/tasks/OUTRA-20261128.md: x.md\n")},
+    "check-ox: estrutura SDD (não por task)": {"check-ox.py": (1, "FAIL: SDD: workflow sem seção X\n")},
+    "check-ox: exit 1 sem linha FAIL": {"check-ox.py": (1, "algo\n")},
+    "run-tests: exit 1": {"run-tests.py": (1, "Falha: test_x\nResultado: executados=1, falhas=1\n")},
+    "registro de task em subdiretório (não é registro)": {"validate.py": (1, "FAIL: sdd/tasks/sub/x.md: y\n")},
+}
+for name, outputs in CASES.items():
+    root, p, C = fresh("caso")
+    calls = Counter()
+    before = p.read_bytes()
+    code, out = run(C, root, p, "declare", True, make_runner(calls, outputs))
+    shown = [l.split("exit ")[1].split(":")[0] for l in out.splitlines() if l.startswith("estrutura") and " INFO " in l and "exit " in l]
+    fails = [l[:150] for l in out.splitlines() if l.startswith("estrutura") and " FAIL " in l]
+    print(f"[2] {name}: declare exit {code}; exits brutos mostrados {shown}; escrito {p.read_bytes() != before}; FAIL: {fails}")

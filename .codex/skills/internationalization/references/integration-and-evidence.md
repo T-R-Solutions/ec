@@ -1,6 +1,6 @@
 # Product Integration Contract and Evidence Separation
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task.
 
 **Inputs required from a real product:** supported locale list, translation catalog source, route/form and persisted preference requirements, approved UI states, timestamp types, timezone preference, compiler/browser versions, authorization and data scoping, product project workflow `REQ`/`AC`, CI command and test environment. A fictitious locale file cannot substitute for any of these.
 

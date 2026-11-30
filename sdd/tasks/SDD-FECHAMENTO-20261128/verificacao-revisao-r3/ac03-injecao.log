@@ -1,0 +1,23 @@
+$ python3 -B ac03.py <base-root>
+=== diretório somente leitura: exit 2; bytes iguais aos de antes: True; disco: ['- Estado: aberta', '- Estado final: <concluída | incompleta | bloqueada>']; temporários: []
+    erro de escrita: [Errno 13] Permission denied: '/home/rodrigo/.cache/claude-ec-vr3-f2/tmp/r/a3-dir-ro/sdd/tasks/.FIX-20261128.md.closing-107214'; registro mantido como estava
+=== concorrente: edição preservada: True
+=== registro alterado entre leitura e gravação: exit 1; bytes iguais aos de antes: True; disco: ['- Estado: aberta', '- Estado final: <concluída | incompleta | bloqueada>']; temporários: []
+    estrutura   FAIL registro       registro alterado durante o fechamento; nada escrito → retomada: reler o registro e repetir `close --declare`
+    fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 0/0 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+=== os.replace falha: exit 2; bytes iguais aos de antes: True; disco: ['- Estado: aberta', '- Estado final: <concluída | incompleta | bloqueada>']; temporários: []
+    erro de escrita: [Errno 28] No space left on device (injetado); registro mantido como estava
+=== releitura falha (input muda após a troca): exit 1; bytes iguais aos de antes: True; disco: ['- Estado: aberta', '- Estado final: <concluída | incompleta | bloqueada>']; temporários: []
+    veredito    OK   AC-01          APPROVED
+    veredito    OK   AC-02          APPROVED
+    estrutura   FAIL registro       releitura do disco falhou; declaração revertida → retomada: corrigir as falhas acima e repetir `close --declare`
+    fechamento FIX-20261128: estrutura 1 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+=== conflito depois da troca (outro escritor muda AC-01 para REJECTED): exit 1; bytes iguais aos de antes: False; disco: ['- Estado: concluída', '- Estado final: concluída']; temporários: []
+    veredito    FAIL AC-01          REJECTED → retomada: corrigir na etapa 7 e reobservar
+    veredito    OK   AC-02          APPROVED
+    estrutura   FAIL registro       conflito: registro alterado ou removido depois da declaração; não revertido nem recriado (POL-05) → retomada: conferir a versão atual e repetir `close`
+    fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 1
+=== falha dupla (releitura e reversão): exit 2; bytes iguais aos de antes: False; disco: ['- Estado: concluída', '- Estado final: concluída']; temporários: []
+    erro ao reverter: [Errno 13] Permission denied: '/home/rodrigo/.cache/claude-ec-vr3-f2/tmp/r/a3-dupla/sdd/tasks/.FIX-20261128.md.closing-107214'; o disco ficou com 'Estado: concluída' não verificado
+    close --check depois da falha dupla: exit 1; fechamento FIX-20261128: estrutura 0 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 1
+exit=0

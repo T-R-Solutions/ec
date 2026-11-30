@@ -1,0 +1,23 @@
+$ python3 -B mutar-r3.py <base-root>/sdd/tools <raizes>
+M0 controle (sem mutação): exit 0; Ran 72 tests in 1.287s OK
+M1 recibo aceito de qualquer bloco (closure._receipt): exit 1; Ran 72 tests in 1.270s FAILED (failures=1)
+    test_valid_receipt_only_in_previous_block_fails_reread (test_closure.ReceiptTests.test_valid_receipt_only_in_previous_block_fails_reread)
+M2 _path_status volta a propagar OSError: exit 1; Ran 72 tests in 1.034s FAILED (failures=3, errors=2)
+    test_derived_dependency (test_evidence_diagnostics.UnreadableInputTests.test_derived_dependency)
+    test_direct_input (test_evidence_diagnostics.UnreadableInputTests.test_direct_input)
+    test_other_closed_task_input_is_info_and_keeps_exit (test_closure.UnreadableInputTests.test_other_closed_task_input_is_info_and_keeps_exit)
+    test_own_task_input_fails_observation (test_closure.UnreadableInputTests.test_own_task_input_fails_observation)
+    test_unreadable_input_oserror (test_closure.RecheckExceptionTests.test_unreadable_input_oserror)
+M3 unreadable de outro registro vira FAIL (sem governança): exit 1; Ran 72 tests in 1.207s FAILED (failures=1)
+    test_other_closed_task_input_is_info_and_keeps_exit (test_closure.UnreadableInputTests.test_other_closed_task_input_is_info_and_keeps_exit)
+M4 unreadable fora de PROBLEM_STATUSES (própria task passa): exit 1; Ran 72 tests in 1.092s FAILED (failures=5)
+    test_derived_dependency (test_evidence_diagnostics.UnreadableInputTests.test_derived_dependency)
+    test_direct_input (test_evidence_diagnostics.UnreadableInputTests.test_direct_input)
+    test_other_closed_task_input_is_info_and_keeps_exit (test_closure.UnreadableInputTests.test_other_closed_task_input_is_info_and_keeps_exit)
+    test_own_task_input_fails_observation (test_closure.UnreadableInputTests.test_own_task_input_fails_observation)
+    test_unreadable_input_oserror (test_closure.RecheckExceptionTests.test_unreadable_input_oserror)
+M5 releitura sem exigir recibo: exit 1; Ran 72 tests in 1.281s FAILED (failures=4)
+    test_hand_marked_without_receipt_fails_both_commands (test_closure.ReceiptTests.test_hand_marked_without_receipt_fails_both_commands)
+    test_receipt_removed_or_not_zero_fails_reread (test_closure.ReceiptTests.test_receipt_removed_or_not_zero_fails_reread)
+    test_valid_receipt_only_in_previous_block_fails_reread (test_closure.ReceiptTests.test_valid_receipt_only_in_previous_block_fails_reread)
+exit=0

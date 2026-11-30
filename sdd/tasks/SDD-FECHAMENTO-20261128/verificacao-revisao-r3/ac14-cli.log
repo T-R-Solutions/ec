@@ -1,0 +1,58 @@
+$ python3 -B ac14.py <base-root> <raizes>
+=== SIGINT na releitura (close --declare): exit -2; traceback=SIM (KeyboardInterrupt); disco=['- Estado: aberta', '- Estado final: <concluída | incompleta | bloqueada>']; bytes=antes True; temporários=[]
+    estrutura   FAIL registro       releitura interrompida: KeyboardInterrupt:  → retomada: corrigir a causa e repetir `close --declare`
+    estrutura   FAIL registro       releitura do disco falhou; declaração revertida → retomada: corrigir as falhas acima e repetir `close --declare`
+    fechamento FIX-20261128: estrutura 2 falha(s); observação 0; veredito 0/0 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+    KeyboardInterrupt
+    passo 4 depois: exit 1; fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+=== SIGINT na releitura (--declare --governance, runner real dos 3 checks na base): exit 1; traceback=não; disco=['- Estado: aberta', '- Estado final: <concluída | incompleta | bloqueada>']; bytes=antes True; temporários=[]
+    estrutura   INFO validate.py    exit 0: /usr/bin/python3 -B /home/rodrigo/.cache/claude-ec-vr3-f2/tmp/r/a14-sigint-releitura-gov/sdd/tools/validate.py --root /home/rodrigo/.cache/claude-ec-vr3-f2/tmp/r/a14-sigint-releitura-gov
+    estrutura   INFO check-ox.py    exit 1: /usr/bin/python3 -B /home/rodrigo/.cache/claude-ec-vr3-f2/tmp/r/a14-sigint-releitura-gov/tools/governance/scripts/check-ox.py --root /home/rodrigo/.cache/claude-ec-vr3-f2/tmp/r/a14-sigint-releitura-go
+    estrutura   FAIL check-ox.py    Broken/escaping link: AGENTS.md: scripts/config/automation.json → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: AGENTS.md: scripts/README.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/constitution.md: ../docs/decisions/ADR-004-sdd-model.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/constitution.md: ../application/server/frontend/DESIGN.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/constitution.md: ../docs/EC-REGRAS-DE-DESIGN-E-PRODUTO.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/constitution.md: ../docs/EC-REGRAS-CRIACAO-DE-TELAS-E-IMAGENS.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/constitution.md: ../docs/ec-arquitetura-comunicacao-e-validacao.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/constitution.md: ../docs/decisions/ADR-005-inspecao-estudos-externos.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/project.md: tasks/ADOCAO-SDD-20261126.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/project.md: ../docs/decisions/ADR-003-public-journey-contract.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/project.md: ../docs/development/agent.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/project.md: ../docs/development/publication.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/project.md: ../docs/development/orchestration.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/project.md: ../docs/development/frontend.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/project.md: ../docs/development/testing.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/project.md: ../scripts/README.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/project.md: ../docs/decisions/ADR-006-gate-revisor-visual.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/project.md: ../docs/development/local-artifacts.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/project.md: ../docs/development/testing.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/project.md: ../docs/development/agent.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/project.md: ../docs/ec-arquitetura-comunicacao-e-validacao.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/specs/first-functional-journey.md: ../tasks/ADOCAO-SDD-20261126.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/specs/web-access.md: ../tasks/ADOCAO-SDD-20261126.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/workflow.md: ../docs/development/local-artifacts.md#material-mínimo-por-ac → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/workflow.md: ../application/server/frontend/DESIGN.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    Broken/escaping link: sdd/workflow.md: ../docs/EC-REGRAS-CRIACAO-DE-TELAS-E-IMAGENS.md → retomada: corrigir a fonte indicada e repetir `close --declare --governance`
+    estrutura   FAIL check-ox.py    exit 1: 26 linha(s) FAIL → retomada: corrigir as fontes indicadas e repetir `close --declare --governance`
+    estrutura   INFO run-tests.py   exit 1: /usr/bin/python3 -B /home/rodrigo/.cache/claude-ec-vr3-f2/tmp/r/a14-sigint-releitura-gov/tools/governance/scripts/run-tests.py
+    estrutura   FAIL run-tests.py   exit 1: Falha: test_check_ox.RealRepositoryTests.test_real_repository_passes; Falha: test_codex_prompt_input.CodexPromptInput.test_rendered_prompt_loads_root_instructions_profiles_and_skills; Falha: test_vali
+    veredito    OK   AC-01          APPROVED
+    veredito    OK   AC-02          APPROVED
+    estrutura   INFO registro       declaração recusada; nada escrito
+    fechamento FIX-20261128: estrutura 28 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+    passo 4 depois: exit 1; fechamento FIX-20261128: estrutura 2 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+=== SIGINT durante os checks do passo 2 (antes da troca): exit -2; traceback=SIM (KeyboardInterrupt); disco=['- Estado: aberta', '- Estado final: <concluída | incompleta | bloqueada>']; bytes=antes True; temporários=[]
+    KeyboardInterrupt
+    passo 4 depois: exit 1; fechamento FIX-20261128: estrutura 2 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+=== dois SIGINT (releitura e reversão): exit -2; traceback=SIM (KeyboardInterrupt); disco=['- Estado: concluída', '- Estado final: concluída']; bytes=antes False; temporários=[]
+    KeyboardInterrupt
+    passo 4 depois: exit 0; fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+=== preparação: declare exit 0; disco=['- Estado: concluída', '- Estado final: concluída']
+=== erro do parser no passo 4: exit 2; traceback=não; stderr='erro inesperado: ValueError: parser injetado'; stdout=''
+=== erro do parser no passo 3 (antes da troca): exit 2; traceback=não; stderr='erro inesperado: ValueError: parser injetado; nada escrito'; disco=['- Estado: concluída', '- Estado final: concluída']
+=== preparação: declare exit 0; disco=['- Estado: concluída', '- Estado final: concluída']
+    OUTRA declarada: exit 0
+=== passo 4 de FIX-20261128 com input ilegível só na OUTRA (fechada): exit 0; 'veredito    OK   AC-01          APPROVED\nveredito    OK   AC-02          APPROVED\noutra task  INFO OUTRA-20261128 I-01 unreadable (AC-01, AC-02) → retomada: restaurar a leitura do input ou reobservar AC-01, AC-02 numa re'
+=== passo 3 de FIX-20261128 com input ilegível só na OUTRA (fechada): exit 0; 'veredito    OK   AC-01          APPROVED\nveredito    OK   AC-02          APPROVED\noutra task  INFO OUTRA-20261128 I-01 unreadable (AC-01, AC-02) → retomada: restaurar a leitura do input ou reobservar AC-01, AC-02 numa re'; disco=['- Estado: concluída', '- Estado final: concluída']
+exit=0

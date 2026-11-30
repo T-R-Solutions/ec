@@ -1,0 +1,13 @@
+# Reverificador a (r2), cwd raiz do Ec salvo indicação; TMPDIR=/home/rodrigo/.cache/claude-ec-reverif-a (removido ao final)
+patch -R wf-precorr.md sdd/tasks/SDD-FECHAMENTO-20261128/correcao/workflow.diff -> 0; sha256 = I-06 (GOV-CONTRATO) = I-08 (SKILLS-TRIAGEM)
+secoes.py + cmp "## Skills", "### Triagem", "### Papel revisor visual" pré-correção x atual -> 0/0/0 (r2-secoes-cmp.txt)
+cmp revvis-atual.md verificacao/revvis-atual.md.txt e revvis-base.md.txt -> 0/0; diff triagem base x atual = ac03-triagem.diff (cmp 0)
+python3 -B tools/governance/scripts/check-ox.py -> 1 (20 FAIL, todos "SDD: … stale" de sdd/workflow.md, sddtask.py, closure.py; r2-check-ox-real*.txt)
+check-ox.py --root <cópia sem registros novos> -> 1 (2 links de docs/development/local-artifacts.md p/ dir de task removido); + dirs de evidência -> 0; + registros novos com só hashes stale renovados -> 0 (r2-check-ox-copia-base-registros.txt)
+python3 -B etapas_proprias.py -> 0 (r2-etapas-proprias.txt); python3 -B mutacoes_proprias.py $TMPDIR -> 0 (r2-mutacoes-proprias.txt)
+python3 -B -m unittest discover -s tools/governance/tests -p test_instruction_contracts.py -v -> 0 (7)
+python3 -B -m unittest discover -s tools/governance/tests -p test_contract_mutations.py -v -> 0 (16)
+python3 -B -m unittest discover -s tools/governance/tests -p test_skill_map_contract.py -v -> 0 (13)
+python3 -I ac02_comparar.py <base-wt @0d9faef> . -> 0; saída = ac02-comparacao-propria.log, json = ac02-diferencas.json (cmp 0)
+catalogo.py comparar catalogo-antes.json . gatilhos-alterados.json -> 0; {} -> 1; sem css -> 1; antes x base-wt -> 0; extrair atual x pré-correção -> cmp 0
+varredura dos 5 valores model/model_reasoning_effort dos TOMLs em sdd/workflow.md -> 0 ocorrências

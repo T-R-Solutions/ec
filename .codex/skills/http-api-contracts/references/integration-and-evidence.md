@@ -1,6 +1,6 @@
 # project workflow, Deployment Integration and Evidence Discipline
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task.
 
 Read product norms, approved `spec.md` and existing API implementation before design. Use `plan.md` to record protocol alternatives, consumer risk, tooling and selected skill; `tasks.md` links implementation and test work to REQ/AC. Deliver an API method/status/headers/payload table and exact positive/negative contract fixtures. A project workflow chain bridge is a **router**, not a second specification or test acceptance layer.
 

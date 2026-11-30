@@ -1,0 +1,265 @@
+$ bash ac01-r2b.sh
+=================== CASO aprovado
+4 célula(s) SHA-256 preenchida(s).
+--- evidence --check --require-all (contraprova A03)
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+0 problema(s) em 4 verificação(ões).
+exit=0
+--- close (check)
+estrutura   FAIL registro       estado persistido 'aberta' → retomada: rodar `close --task FIX-20261128 --declare`
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- close --declare
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+exit=0
+--- bytes antes=95f5d62d53e7ddbd depois=733d0ce137288b43 ; estado no disco: - Estado: concluída
+--- close (check) após declare
+fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+exit=0
+=================== CASO na-motivo
+4 célula(s) SHA-256 preenchida(s).
+--- evidence --check --require-all (contraprova A03)
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+0 problema(s) em 4 verificação(ões).
+exit=0
+--- close (check)
+estrutura   FAIL registro       estado persistido 'aberta' → retomada: rodar `close --task FIX-20261128 --declare`
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          NOT APPLICABLE com motivo
+fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- close --declare
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          NOT APPLICABLE com motivo
+fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+exit=0
+--- bytes antes=a425ea7728d86533 depois=95cb8617c4aee817 ; estado no disco: - Estado: concluída
+--- close (check) após declare
+fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+exit=0
+=================== CASO na-sem-motivo
+4 célula(s) SHA-256 preenchida(s).
+--- evidence --check --require-all (contraprova A03)
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+0 problema(s) em 4 verificação(ões).
+exit=0
+--- close (check)
+estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task FIX-20261128 --declare`; só se a condição não puder ser satisfeita, marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)
+observação  FAIL AC-02          etapa 8: AC-02 NOT APPLICABLE sem motivo → retomada: corrigir a observação na seção 8 (workflow, etapa 8)
+veredito    OK   AC-01          APPROVED
+veredito    FAIL AC-02          NOT APPLICABLE sem motivo → retomada: registrar o motivo em 'Resultado observado'
+fechamento FIX-20261128: estrutura 1 falha(s); observação 1; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- close --declare
+observação  FAIL AC-02          etapa 8: AC-02 NOT APPLICABLE sem motivo → retomada: corrigir a observação na seção 8 (workflow, etapa 8)
+veredito    OK   AC-01          APPROVED
+veredito    FAIL AC-02          NOT APPLICABLE sem motivo → retomada: registrar o motivo em 'Resultado observado'
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261128: estrutura 0 falha(s); observação 1; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- bytes antes=9d32da3379a48969 depois=9d32da3379a48969 ; estado no disco: - Estado: aberta
+--- close (check) após declare
+fechamento FIX-20261128: estrutura 1 falha(s); observação 1; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+=================== CASO ausente
+3 célula(s) SHA-256 preenchida(s).
+--- evidence --check --require-all (contraprova A03)
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+1 problema(s) em 3 verificação(ões).
+exit=1
+--- close (check)
+estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task FIX-20261128 --declare`; só se a condição não puder ser satisfeita, marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)
+veredito    OK   AC-01          APPROVED
+veredito    FAIL AC-02          sem observação vigente → retomada: observar o AC (workflow, etapa 8, passo 1)
+fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- close --declare
+veredito    OK   AC-01          APPROVED
+veredito    FAIL AC-02          sem observação vigente → retomada: observar o AC (workflow, etapa 8, passo 1)
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- bytes antes=d2e8f6e070af0dd2 depois=d2e8f6e070af0dd2 ; estado no disco: - Estado: aberta
+--- close (check) após declare
+fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+=================== CASO UNVERIFIED
+4 célula(s) SHA-256 preenchida(s).
+--- evidence --check --require-all (contraprova A03)
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+0 problema(s) em 4 verificação(ões).
+exit=0
+--- close (check)
+estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task FIX-20261128 --declare`; só se a condição não puder ser satisfeita, marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)
+veredito    OK   AC-01          APPROVED
+veredito    FAIL AC-02          UNVERIFIED → retomada: executar o método e registrar a observação
+fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- close --declare
+veredito    OK   AC-01          APPROVED
+veredito    FAIL AC-02          UNVERIFIED → retomada: executar o método e registrar a observação
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- bytes antes=c34df9d8892aa91d depois=c34df9d8892aa91d ; estado no disco: - Estado: aberta
+--- close (check) após declare
+fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+=================== CASO REJECTED
+4 célula(s) SHA-256 preenchida(s).
+--- evidence --check --require-all (contraprova A03)
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+0 problema(s) em 4 verificação(ões).
+exit=0
+--- close (check)
+estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task FIX-20261128 --declare`; só se a condição não puder ser satisfeita, marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)
+veredito    OK   AC-01          APPROVED
+veredito    FAIL AC-02          REJECTED → retomada: corrigir na etapa 7 e reobservar
+fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- close --declare
+veredito    OK   AC-01          APPROVED
+veredito    FAIL AC-02          REJECTED → retomada: corrigir na etapa 7 e reobservar
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- bytes antes=8ee43fb249727fa7 depois=8ee43fb249727fa7 ; estado no disco: - Estado: aberta
+--- close (check) após declare
+fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+=================== CASO INCONCLUSIVE
+4 célula(s) SHA-256 preenchida(s).
+--- evidence --check --require-all (contraprova A03)
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+0 problema(s) em 4 verificação(ões).
+exit=0
+--- close (check)
+estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task FIX-20261128 --declare`; só se a condição não puder ser satisfeita, marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)
+veredito    OK   AC-01          APPROVED
+veredito    FAIL AC-02          INCONCLUSIVE → retomada: obter evidência suficiente e reobservar
+fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- close --declare
+veredito    OK   AC-01          APPROVED
+veredito    FAIL AC-02          INCONCLUSIVE → retomada: obter evidência suficiente e reobservar
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- bytes antes=7fa4e76e4c85cd5f depois=7fa4e76e4c85cd5f ; estado no disco: - Estado: aberta
+--- close (check) após declare
+fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+=================== CASO pendente
+3 célula(s) SHA-256 preenchida(s).
+--- evidence --check --require-all (contraprova A03)
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+1 problema(s) em 3 verificação(ões).
+exit=1
+--- close (check)
+estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task FIX-20261128 --declare`; só se a condição não puder ser satisfeita, marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)
+veredito    OK   AC-01          APPROVED
+veredito    FAIL AC-02          pendente de Q-1 → retomada: responder Q-1 na seção 2 e reescrever o AC (workflow, etapa 2)
+fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- close --declare
+veredito    OK   AC-01          APPROVED
+veredito    FAIL AC-02          pendente de Q-1 → retomada: responder Q-1 na seção 2 e reescrever o AC (workflow, etapa 2)
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261128: estrutura 0 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- bytes antes=dc65911ba37a821c depois=dc65911ba37a821c ; estado no disco: - Estado: aberta
+--- close (check) após declare
+fechamento FIX-20261128: estrutura 1 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+=================== CASO stale
+4 célula(s) SHA-256 preenchida(s).
+# mutação pós-write: src/FIX-20261128.py
+--- evidence --check --require-all (contraprova A03)
+classes: bytes conferidos 1; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+próximo input livre: I-03
+1 problema(s) em 4 verificação(ões).
+exit=1
+--- close (check)
+estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task FIX-20261128 --declare`; só se a condição não puder ser satisfeita, marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)
+observação  FAIL AC-01→I-01     input I-01 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+observação  FAIL AC-02→I-01     input I-01 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261128: estrutura 1 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- close --declare
+observação  FAIL AC-01→I-01     input I-01 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+observação  FAIL AC-02→I-01     input I-01 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261128: estrutura 0 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- bytes antes=95f5d62d53e7ddbd depois=95f5d62d53e7ddbd ; estado no disco: - Estado: aberta
+--- close (check) após declare
+fechamento FIX-20261128: estrutura 1 falha(s); observação 2; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+=================== CASO criterio-stale
+4 célula(s) SHA-256 preenchida(s).
+# mutação pós-write: texto do AC-01
+--- evidence --check --require-all (contraprova A03)
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+próximo input livre: I-03
+2 problema(s) em 4 verificação(ões).
+exit=1
+--- close (check)
+estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task FIX-20261128 --declare`; só se a condição não puder ser satisfeita, marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)
+observação  FAIL AC-01          criterion AC-01 stale (critério alterado) → retomada: reobservar AC-01 em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261128: estrutura 1 falha(s); observação 1; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- close --declare
+observação  FAIL AC-01          criterion AC-01 stale (critério alterado) → retomada: reobservar AC-01 em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261128: estrutura 0 falha(s); observação 1; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- bytes antes=fe9e54b8f8c97c76 depois=fe9e54b8f8c97c76 ; estado no disco: - Estado: aberta
+--- close (check) após declare
+fechamento FIX-20261128: estrutura 1 falha(s); observação 1; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+=================== CASO layout
+4 célula(s) SHA-256 preenchida(s).
+--- evidence --check --require-all (contraprova A03)
+classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+1 problema(s) em 4 verificação(ões).
+exit=1
+--- close (check)
+estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task FIX-20261128 --declare`; só se a condição não puder ser satisfeita, marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)
+observação  FAIL AC-02          gate visual: AC-02: sem input de qualificação/vínculo visual → retomada: obter recibo e parecer assinados do revisor visual e reobservar AC-02
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261128: estrutura 1 falha(s); observação 1; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- close --declare
+observação  FAIL AC-02          gate visual: AC-02: sem input de qualificação/vínculo visual → retomada: obter recibo e parecer assinados do revisor visual e reobservar AC-02
+veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+estrutura   INFO registro       declaração recusada; nada escrito
+fechamento FIX-20261128: estrutura 0 falha(s); observação 1; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+--- bytes antes=c5d24ff3e38da237 depois=c5d24ff3e38da237 ; estado no disco: - Estado: aberta
+--- close (check) após declare
+fechamento FIX-20261128: estrutura 1 falha(s); observação 1; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+exit=1
+exit=0

@@ -1,0 +1,42 @@
+# reconstrução: patch -R de sdd/tasks/SDD-FECHAMENTO-20261128/correcao/workflow.diff sobre sdd/workflow.md atual
+$ sha256sum wf-precorr.md  (registros: I-06 GOV-CONTRATO e I-08 SKILLS-TRIAGEM = 07e67a29...)
+07e67a29bfbf936a79aec0ea3c8422de948c02c128bb8486dc666640913a3665
+$ cmp skills-precorr.md skills-atual.md
+exit=0
+$ cmp triagem-precorr.md triagem-atual.md
+exit=0
+$ cmp revvis-precorr.md revvis-atual.md
+exit=0
+$ cmp revvis-atual.md sdd/tasks/SKILLS-TRIAGEM-20261128/verificacao/revvis-atual.md.txt
+exit=0
+$ cmp revvis-atual.md sdd/tasks/SKILLS-TRIAGEM-20261128/verificacao/revvis-base.md.txt
+exit=0
+$ diff triagem-base.md triagem-atual.md > r2-triagem.diff; cmp r2-triagem.diff ac03-triagem.diff
+diff exit=1
+exit=0
+$ diff wf-precorr.md wf-atual.md | grep '^[0-9]'
+173,176c173,178
+$ grep -n '^### 9. Fechar\|^## Skills\|^### Triagem\|^### Papel revisor visual\|^## ' wf-atual.md
+7:## Rotas
+27:## Identificação e revisões
+35:## Etapas
+163:### 9. Fechar
+192:## Evidência e retomada
+222:## Skills
+261:## Agentes
+276:### Triagem
+375:### Papel revisor visual
+$ diff fechar-precorr.md fechar-atual.md (item 2 do passo 9 intacto?)
+11,14c11,16
+<    concluído e só então grava `Estado: concluída` e `Estado final: concluída`; qualquer falha
+<    deixa o arquivo como estava. Com mudança de governança (passo 2), acrescentar `--governance`,
+<    que também roda os scripts de `tools/governance/` do passo 2, valida os demais registros e
+<    separa na saída as falhas vindas de outras tasks; não dispensa o passo 2.
+---
+>    concluído e só então grava `Estado: concluída` e `Estado final: concluída`. Falha até a
+>    troca ou na releitura deixa o arquivo como estava (a releitura reprovada desfaz a troca); se
+>    outro autor alterou o registro depois da troca (sem reversão, POL-05) ou a reversão falhou, o
+>    disco pode ficar com `concluída`, e o passo 4 sai 1. Com mudança de governança (passo 2),
+>    acrescentar `--governance`, que também roda os scripts de `tools/governance/` do passo 2, valida
+>    os demais registros e separa na saída as falhas vindas de outras tasks; não dispensa o passo 2.
+exit=1

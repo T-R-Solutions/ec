@@ -1,0 +1,10 @@
+# Tratamento das divergências da rodada depois (selecao-depois.json), decidido pelo orquestrador.
+# Classe "expectativa": a expectativa r2 ficou aquém do código; a seleção está conforme as regras.
+S-01 | bloqueio | expectativa | aceitar: perguntas GOV-09 fundadas em fato do código (envelope estrito e igualdade de protocolVersion); as duas rodadas as fazem; registrar para r3 da expectativa
+S-01 | retomada | expectativa | aceitar: decorre das perguntas GOV-09 acima
+S-03 | bloqueio | expectativa | aceitar: pergunta GOV-09 fundada em fato (lock advisory global e índice one_active_slot já existem); muda o resultado (teste da garantia ou mudança do mecanismo)
+S-03 | retomada | expectativa | aceitar: decorre da pergunta acima
+S-04 | bloqueio | expectativa | aceitar: perguntas GOV-09 fundadas em fato (process_group, grace de 2 s, destino dos registros); muda o resultado
+S-04 | retomada | expectativa | aceitar: decorre das perguntas acima
+S-05 | auxiliares/http-api-contracts | expectativa | aceitar: o revisor independente apontou como escolha legítima (proveniência na resposta HTTP); S-01 já a aceita
+S-05 | retomada | expectativa | aceitar: a expectativa já traz bloqueio GOV-09; a retomada é consequência

@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Mutações próprias do verificador (F2, r3) numa CÓPIA de sdd/tools; roda a suíte da cópia.
+uso: mutar-r3.py <fonte sdd/tools> <dir-raizes>"""
+import shutil, subprocess, sys
+from pathlib import Path
+SRC = Path(sys.argv[1]).resolve(); RT = Path(sys.argv[2]).resolve()
+MUT = {
+ "M1 recibo aceito de qualquer bloco (closure._receipt)": ("closure.py",
+   "    hits = [line for _, line in _final_layer(text) if line.startswith(RECEIPT_PREFIX)]",
+   "    hits = [line for line in text.splitlines() if line.startswith(RECEIPT_PREFIX)]"),
+ "M2 _path_status volta a propagar OSError": ("sddtask.py",
+   "    except OSError as exc:\n        return \"unreadable\", \"\", f\"{type(exc).__name__}: {exc}\"",
+   "    except FileNotFoundError as exc:\n        return \"unreadable\", \"\", f\"{type(exc).__name__}: {exc}\""),
+ "M3 unreadable de outro registro vira FAIL (sem governança)": ("closure.py",
+   "                out.append(Finding(\"outra task\", \"INFO\", tid, f\"{r['id']} unreadable",
+   "                out.append(Finding(\"outra task\", \"FAIL\", tid, f\"{r['id']} unreadable"),
+ "M4 unreadable fora de PROBLEM_STATUSES (própria task passa)": ("sddtask.py",
+   "PROBLEM_STATUSES = {\"stale\", \"malformed\", \"missing\", \"unknown-criterion\", \"no-inputs\", \"duplicate\", \"escaping\",\n                    \"unreadable\"}",
+   "PROBLEM_STATUSES = {\"stale\", \"malformed\", \"missing\", \"unknown-criterion\", \"no-inputs\", \"duplicate\", \"escaping\"}"),
+ "M5 releitura sem exigir recibo": ("closure.py",
+   "    if paths and rereading:\n        findings += _receipt(raw, tid)",
+   "    if False:\n        findings += _receipt(raw, tid)"),
+}
+for name, (fname, old, new) in {"M0 controle (sem mutação)": ("closure.py", "", ""), **MUT}.items():
+    dst = RT / "mut-tools"; shutil.rmtree(dst.parent / "mut", ignore_errors=True)
+    root = dst.parent / "mut"; shutil.copytree(SRC.parent.parent, root, symlinks=True)
+    (root / "sdd/tasks").mkdir(exist_ok=True)
+    f = root / "sdd/tools" / fname; t = f.read_text()
+    if old:
+        assert t.count(old) == 1, (name, t.count(old)); f.write_text(t.replace(old, new))
+    r = subprocess.run([sys.executable, "-B", "-m", "unittest", "-q", "test_closure", "test_evidence_diagnostics"],
+                       cwd=root / "sdd/tools/tests", capture_output=True, text=True)
+    tail = [l for l in r.stderr.splitlines() if l.startswith(("Ran ", "OK", "FAILED"))]
+    failed = sorted({l.split()[1] + " " + l.split()[2] for l in r.stderr.splitlines() if l.startswith(("FAIL:", "ERROR:"))})
+    print(f"{name}: exit {r.returncode}; {' '.join(tail)}")
+    for l in failed[:8]: print(f"    {l}")

@@ -1,0 +1,17 @@
+## fixture: 1 falha, 1 pulado, 1 integration, scripts/tests ausente
+Escopo: grupo=all; tools/governance/tests=3; sdd/tools/tests=1; scripts/tests=ausente (descobertos=4)
+Selecionados: 4 (fast=3, integration=1)
+Resultado: executados=4, falhas=1, erros=0, pulados=1; exit=1
+Pulado: test_x.X.test_pula: motivo proprio
+Falha: test_x.X.test_falha
+exit=1
+## --group integration
+Escopo: grupo=integration; tools/governance/tests=3; sdd/tools/tests=1; scripts/tests=ausente (descobertos=4)
+Selecionados: 1 (fast=0, integration=1)
+Resultado: executados=1, falhas=0, erros=0, pulados=0; exit=0
+exit=0
+## sdd/tools/tests ausente (não opcional)
+  File "/usr/lib64/python3.13/unittest/loader.py", line 315, in discover
+    raise ImportError('Start directory is not importable: %r' % start_dir)
+ImportError: Start directory is not importable: '/tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/verif/f1/runner-fixture/sdd/tools/tests'
+exit=1

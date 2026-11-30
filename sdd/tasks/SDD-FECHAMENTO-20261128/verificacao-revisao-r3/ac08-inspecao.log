@@ -1,0 +1,23 @@
+$ python3 -B tools/governance/scripts/check-ox.py (árvore real)
+linhas FAIL: 30
+      3 FAIL: SDD: sdd/tasks/GOV-CONTRATO-20261128.md
+      8 FAIL: SDD: sdd/tasks/SDD-EVIDENCIA-20261128.md
+     16 FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md
+      3 FAIL: SDD: sdd/tasks/SKILLS-TRIAGEM-20261128.md
+FAIL: SDD: sdd/tasks/SKILLS-TRIAGEM-20261128.md: etapa 8: AC-03 APPROVED com input I-38 stale
+FAIL: SDD: sdd/tasks/SKILLS-TRIAGEM-20261128.md: etapa 8: AC-04 APPROVED com input I-38 stale
+exit=1
+
+$ grep (sdd/workflow.md): ocorrências de cada comando do ciclo
+  'sddtask.py new': 1 linha(s): 32 
+  'sddtask.py elevate': 2 linha(s): 22 331 
+  'close --task <ID> --declare': 1 linha(s): 175 
+  'sddtask.py close --task <ID>`': 1 linha(s): 186 
+  'evidence --task': 1 linha(s): 139 
+  '## Revisão rN': 1 linha(s): 211 
+$ grep -rn "close --task" (outros docs de sdd/ e AGENTS.md, fora de tasks/)
+ugrep: warning: --include=*.md: No such file or directory
+sdd/workflow.md
+sdd/tools/sddtask.py
+sdd/tools/tests/test_closure.py
+sdd/tools/closure.py

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# AC-02 (reconstrução própria do cenário do verificador anterior): histórica concluída e bloqueada com input
+# alterado depois do fechamento, uma aberta (AC-02 UNVERIFIED) e a corrente. uso: ac02.sh <dir-trabalho> <nome>
+W=$1; R="$W/$2"; cp -a "$W/base-root" "$R"; cd "$R" || exit 9
+py() { python3 -B "$@"; }
+for t in HIST-20261127:aprovado BLOQ-20261127:aprovado ABRT-20261127:UNVERIFIED FIX-20261128:aprovado; do py "$W/gen.py" . "${t%%:*}" "${t##*:}"; done
+py sdd/tools/sddtask.py close --root . --task HIST-20261127 --declare | tail -1
+py sdd/tools/sddtask.py close --root . --task BLOQ-20261127 --declare | tail -1
+sed -i 's/^- Estado: concluída$/- Estado: bloqueada — aguardando Q externo/; s/^- Estado final: concluída$/- Estado final: bloqueada/' sdd/tasks/BLOQ-20261127.md
+echo "# estados: $(grep -h '^- Estado:' sdd/tasks/*.md | tr '\n' ';')"
+echo "# drift depois do fechamento: src/HIST-20261127.py e src/BLOQ-20261127.py"; echo "# x" >> src/HIST-20261127.py; echo "# x" >> src/BLOQ-20261127.py
+echo "--- validate --root ."; py sdd/tools/validate.py --root .; echo "exit=$?"
+echo "--- close corrente --declare"; py sdd/tools/sddtask.py close --root . --task FIX-20261128 --declare; echo "exit=$?"
+echo "--- close corrente"; py sdd/tools/sddtask.py close --root . --task FIX-20261128; echo "exit=$?"
+for t in HIST-20261127 BLOQ-20261127 ABRT-20261127; do echo "--- close $t"; py sdd/tools/sddtask.py close --root . --task $t; echo "exit=$?"; done

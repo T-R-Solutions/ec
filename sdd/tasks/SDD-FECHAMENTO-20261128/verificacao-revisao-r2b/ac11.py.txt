@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""AC-11 (verificador F2, r2): modo do registro em `close --declare`, reversão e `elevate`, umask 022.
+
+uso: ac11.py <base-root> <dir-raizes>
+declare e elevate pela CLI (subprocesso, umask 022); reversão em processo (drift injetado logo
+depois da troca). Em todos, o modo do temporário é medido no instante de `os.replace` (janela).
+"""
+import contextlib
+import io
+import os
+import shutil
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+W = Path(__file__).resolve().parent
+BASE = Path(sys.argv[1]).resolve()
+ROOTS = Path(sys.argv[2]).resolve()
+ID = "FIX-20261128"
+os.umask(0o022)
+print(f"umask: {oct(os.umask(0o022))}")
+
+
+def fresh(name):
+    root = ROOTS / f"a11-{name}"
+    if root.exists():
+        shutil.rmtree(root)
+    shutil.copytree(BASE, root, symlinks=True)
+    subprocess.run([sys.executable, "-B", str(W / "gen.py"), str(root), ID, "aprovado"], check=True,
+                   capture_output=True)
+    return root
+
+
+def mode(p):
+    return oct(stat.S_IMODE(os.stat(p).st_mode))
+
+
+# Medidor do modo do temporário na hora de os.replace, injetado na CLI via sitecustomize num dir próprio.
+SITE = ROOTS / "a11-site"
+SITE.mkdir(exist_ok=True)
+(SITE / "sitecustomize.py").write_text(
+    "import os, stat\n_r = os.replace\n"
+    "def _rep(src, dst, *a, **k):\n"
+    "    m = oct(stat.S_IMODE(os.stat(src).st_mode))\n"
+    "    with open(os.environ['A11_LOG'], 'a') as fh: fh.write(f'tmp {os.path.basename(str(src))} {m}\\n')\n"
+    "    return _r(src, dst, *a, **k)\n"
+    "os.replace = _rep\n")
+
+
+def cli(root, *args):
+    log = root / "a11-replace.log"
+    log.unlink(missing_ok=True)
+    env = dict(os.environ, PYTHONPATH=str(SITE), A11_LOG=str(log))
+    r = subprocess.run([sys.executable, "-B", "sdd/tools/sddtask.py", *args], cwd=root, capture_output=True,
+                       text=True, env=env)
+    tmp = log.read_text().strip().replace("\n", "; ") if log.exists() else "nenhuma troca"
+    return r.returncode, (r.stdout + r.stderr).strip().splitlines()[-1], tmp
+
+
+for m in (0o600, 0o640, 0o444, 0o755):
+    # declare
+    root = fresh(f"declare-{oct(m)}")
+    p = root / f"sdd/tasks/{ID}.md"
+    os.chmod(p, m)
+    before = mode(p)
+    code, last, tmp = cli(root, "close", "--root", ".", "--task", ID, "--declare")
+    print(f"declare  modo antes {before} depois {mode(p)} | exit {code} | temporário na troca: {tmp} | "
+          f"{[l for l in p.read_text().splitlines() if l.startswith('- Estado: ')]}")
+    # elevate (o registro da fixture é Local aberta)
+    root = fresh(f"elevate-{oct(m)}")
+    p = root / f"sdd/tasks/{ID}.md"
+    os.chmod(p, m)
+    before = mode(p)
+    code, last, tmp = cli(root, "elevate", "--root", ".", "--task", ID, "--reason", "risco material")
+    print(f"elevate  modo antes {before} depois {mode(p)} | exit {code} | temporário na troca: {tmp} | "
+          f"{[l for l in p.read_text().splitlines() if l.startswith('- Rota: ')]}")
+    # reversão (em processo)
+    root = fresh(f"revert-{oct(m)}")
+    p = root / f"sdd/tasks/{ID}.md"
+    os.chmod(p, m)
+    before_bytes = p.read_bytes()
+    before = mode(p)
+    for mod in ("closure", "sddtask", "validate", "visual_gate"):
+        sys.modules.pop(mod, None)
+    sys.path.insert(0, str(root / "sdd/tools"))
+    import closure as C  # noqa
+    sys.path.pop(0)
+    orig = C.T.atomic_replace
+    seen = []
+    n = {"k": 0}
+
+    def hook(path, data, tag, root=root):
+        real_replace = C.T.os.replace
+
+        def rep(src, dst):
+            seen.append(oct(stat.S_IMODE(os.stat(src).st_mode)))
+            return real_replace(src, dst)
+        C.T.os.replace = rep
+        try:
+            orig(path, data, tag)
+        finally:
+            C.T.os.replace = real_replace
+        n["k"] += 1
+        if n["k"] == 1:
+            seen.append(f"(após 1ª troca: {mode(path)})")
+            with (root / f"src/{ID}.py").open("a") as fh:
+                fh.write("# drift\n")
+    C.T.atomic_replace = hook
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        code = C.main_close(root, p, mode="declare")
+    C.T.atomic_replace = orig
+    print(f"reversão modo antes {before} depois {mode(p)} | exit {code} | trocas {n['k']} temporários {seen} | "
+          f"bytes = antes: {p.read_bytes() == before_bytes}")
+# arquivo novo (`new`): modo padrão do umask
+root = fresh("new")
+code, last, tmp = cli(root, "new", "--root", ".", "--task", "NOVA-20261128", "--route", "Local", "--title", "x")
+print(f"new      modo do registro novo {mode(root / 'sdd/tasks/NOVA-20261128.md')} | exit {code} | trocas: {tmp}")

@@ -1,0 +1,27 @@
+mutação d-receipt-any-block aplicada em sdd/tools/closure.py:
+--- '    hits = [line for _, line in _final_layer(text) if line.startswith(RECEIPT_PREFIX)]\n'
++++ '    hits = [line for line in text.splitlines() if line.startswith(RECEIPT_PREFIX)]  # MUTAÇÃO d\n'
+..........................F........................................................task inexistente: sdd/tasks/NOPE-20261124.md
+ID de task inválido: ../../x
+ID de task inválido: FIX-20261124
+
+..................................................................................
+======================================================================
+FAIL: test_valid_receipt_only_in_previous_block_fails_reread (test_closure.ReceiptTests.test_valid_receipt_only_in_previous_block_fails_reread)
+AC-12 (r3, D-17): recibo válido (três exits 0) só num bloco anterior ao último bloco de
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/d-receipt-any-block/sdd/tools/tests/test_closure.py", line 619, in test_valid_receipt_only_in_previous_block_fails_reread
+    self.assertEqual(code, 1, out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : veredito    OK   AC-01          APPROVED
+veredito    OK   AC-02          APPROVED
+fechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 0
+
+
+----------------------------------------------------------------------
+Ran 165 tests in 7.708s
+
+FAILED (failures=1)
+
+exit da suíte: 1

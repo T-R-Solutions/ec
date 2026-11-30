@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Reobservação AC-01–AC-05 e AC-07 sobre as ferramentas atuais (scripts da rodada anterior com caminhos adaptados).
+W=/tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/verif-r2b/f2; T=/home/rodrigo/.cache/claude-ec-vr2b-f2; cd $W
+run() { local log=$1; shift; { echo "$ $*"; "$@" 2>&1; echo "exit=$?"; } > "$W/$log"; }
+rm -rf $T/w/c-*; run ac01-casos.log bash ac01-r2b.sh
+rm -rf $T/w/c-ac02; run ac02-duas-tasks.log bash ac02.sh $T/w c-ac02
+cd $T/w; rm -rf a3-* a3x-*; run ac03-injecao.log python3 -B ac03.py $T/w/base-root; run ac03-extra.log python3 -B ac03extra.py; cd $W
+run ac04-ponta-a-ponta.log bash ac04-r2b.sh
+# AC-05
+R=$T/w/c5; rm -rf $R; cp -a $T/w/base-root $R; cd $R; python3 -B $T/w/gen.py . FIX-20261128 aprovado >/dev/null
+python3 -B sdd/tools/sddtask.py new --root . --task NOVA-20261128 --route Local --title "nova" >/dev/null
+cp /home/rodrigo/Projetos/ec/sdd/tasks/PLANO-FLUXO-SDD-20261128.md sdd/tasks/
+{ for t in FIX-20261128 NOVA-20261128; do echo "=================== $t"; python3 -B $T/w/ac05.py $R $t; done
+  echo "=================== PLANO-FLUXO-SDD-20261128 (concluída)"; b=$(sha256sum sdd/tasks/PLANO-FLUXO-SDD-20261128.md)
+  python3 -B sdd/tools/sddtask.py elevate --root . --task PLANO-FLUXO-SDD-20261128 --reason x; echo "exit=$? bytes intactos: $([ "$(sha256sum sdd/tasks/PLANO-FLUXO-SDD-20261128.md)" = "$b" ] && echo sim)"
+  echo "=================== FIX elevado: seções 3,5,6 preenchidas, --matrix, declare, close"
+  python3 -B $T/w/fill356.py sdd/tasks/FIX-20261128.md; python3 -B sdd/tools/validate.py --root . --task FIX-20261128 --matrix | tail -2; echo "matrix exit=${PIPESTATUS[0]}"
+  python3 -B sdd/tools/sddtask.py close --root . --task FIX-20261128 --declare | tail -1; echo "declare exit=${PIPESTATUS[0]}"
+  python3 -B sdd/tools/sddtask.py close --root . --task FIX-20261128 | tail -1; echo "close exit=${PIPESTATUS[0]}"; } > $W/ac05-elevacao.log 2>&1
+cd $W; { echo "\$ bash ac07-r2b.sh \$T/w"; bash ac07-r2b.sh $T/w; echo "exit=$?"; } > $W/ac07-layout-variantes.log 2>&1

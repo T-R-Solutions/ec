@@ -1,0 +1,34 @@
+"""CLI `sddtask.py` com injeção (env INJ) para o verificador; uso: wrap.py <root> <args do sddtask...>"""
+import os, sys, time
+from pathlib import Path
+root = Path(sys.argv[1]).resolve(); sys.path.insert(0, str(root / "sdd/tools"))
+import sddtask as T, closure as C  # noqa: E402  (closure resolve `import sddtask` para este mesmo módulo)
+inj = os.environ.get("INJ", ""); mark = os.environ.get("MARK", "")
+st = {"n": 0}
+orig_ar = T.atomic_replace
+def ar(path, data, tag):
+    st["n"] += 1
+    if inj == "sigint-twice" and st["n"] == 2:
+        Path(mark + ".undo").touch(); time.sleep(6)   # 2º Ctrl-C chega durante a reversão
+    orig_ar(path, data, tag)
+    if st["n"] == 1 and mark:
+        Path(mark).touch()
+T.atomic_replace = ar
+orig_fr = T.freshness
+def fr(*a, **k):
+    if inj in ("sleep-recheck", "sigint-twice") and st["n"] >= 1:
+        time.sleep(6)
+    return orig_fr(*a, **k)
+T.freshness = fr
+if inj == "sleep-commands":
+    def rc(argv, cwd):
+        Path(mark).touch(); time.sleep(10); return 0, "ok\n"
+    C.run_command = rc
+    C.declare.__defaults__  # noqa
+    import functools
+    _decl = C.declare
+    C.declare = lambda root, path, governance=False, runner=None: _decl(root, path, governance=governance, runner=rc)
+if inj == "parse-error":
+    def bad(*a, **k): raise ValueError("parser injetado")
+    T.parse = bad
+sys.exit(T.main(sys.argv[2:]))

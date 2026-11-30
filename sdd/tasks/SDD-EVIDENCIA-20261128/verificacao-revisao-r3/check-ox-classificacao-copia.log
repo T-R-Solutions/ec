@@ -1,0 +1,33 @@
+FAIL total=30; padrão '<registro>: etapa 8: AC <estado> com input I-n|critério stale'=30; outras=0
+
+sdd/tasks/GOV-CONTRATO-20261128.md: Estado='aberta'; Revisão atual=r3; seção 8 da última revisão pendente=True
+  I-42 `sdd/workflow.md` registrado=cea4cac116c8 atual=6b995a984f3e ACs=AC-02(APPROVED),AC-03(APPROVED)
+  I-43 `sdd/tools/closure.py` registrado=99296d1b1e62 atual=34f98c2c0496 ACs=AC-02(APPROVED)
+
+sdd/tasks/SDD-EVIDENCIA-20261128.md: Estado='aberta'; Revisão atual=r3; seção 8 da última revisão pendente=True
+  I-33 `sdd/tools/sddtask.py` registrado=f8127161434d atual=1418bd792a3c ACs=AC-01(APPROVED),AC-02(APPROVED),AC-03(APPROVED),AC-06(APPROVED)
+  I-47 `sdd/tools/tests/test_evidence_diagnostics.py` registrado=beb87a977152 atual=cc3aa5e90d8f ACs=AC-06(APPROVED)
+  I-49 `sdd/tools/closure.py` registrado=99296d1b1e62 atual=34f98c2c0496 ACs=AC-01(APPROVED),AC-03(APPROVED)
+  I-50 `sdd/workflow.md` registrado=cea4cac116c8 atual=6b995a984f3e ACs=AC-05(APPROVED)
+
+sdd/tasks/SDD-FECHAMENTO-20261128.md: Estado='aberta'; Revisão atual=r3; seção 8 da última revisão pendente=True
+  I-44 `sdd/tools/closure.py` registrado=99296d1b1e62 atual=34f98c2c0496 ACs=AC-01(APPROVED),AC-02(APPROVED),AC-03(APPROVED),AC-07(APPROVED),AC-09(APPROVED),AC-12(APPROVED),AC-14(APPROVED)
+  I-45 `sdd/tools/sddtask.py` registrado=f8127161434d atual=1418bd792a3c ACs=AC-01(APPROVED),AC-03(APPROVED),AC-04(APPROVED),AC-05(APPROVED),AC-09(APPROVED),AC-11(APPROVED)
+  I-46 `sdd/workflow.md` registrado=cea4cac116c8 atual=6b995a984f3e ACs=AC-08(APPROVED),AC-13(REJECTED)
+  critério AC-12 registrado=a325517abf35 atual=ece0400b81d9 (critério alterado na revisão corrente)
+
+sdd/tasks/SKILLS-TRIAGEM-20261128.md: Estado='aberta'; Revisão atual=r3; seção 8 da última revisão pendente=True
+  I-38 `sdd/workflow.md` registrado=cea4cac116c8 atual=6b995a984f3e ACs=AC-02(APPROVED),AC-03(APPROVED),AC-04(APPROVED)
+
+caminhos distintos: ['sdd/tools/closure.py', 'sdd/tools/sddtask.py', 'sdd/tools/tests/test_evidence_diagnostics.py', 'sdd/workflow.md']
+
+cópia: 3541 arquivos
+sdd/tasks/GOV-CONTRATO-20261128.md: 2 linha(s) alterada(s) (esperado 2), mesmo número de linhas=True
+sdd/tasks/SDD-EVIDENCIA-20261128.md: 4 linha(s) alterada(s) (esperado 4), mesmo número de linhas=True
+sdd/tasks/SDD-FECHAMENTO-20261128.md: 4 linha(s) alterada(s) (esperado 4), mesmo número de linhas=True
+sdd/tasks/SKILLS-TRIAGEM-20261128.md: 1 linha(s) alterada(s) (esperado 1), mesmo número de linhas=True
+
+$ python3 -B tools/governance/scripts/check-ox.py --root <cópia com hashes stale renovados>
+PASS: SDD, normative IDs, skill map, local links and external-content inspection. No product acceptance.
+
+exit=0

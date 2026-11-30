@@ -1,0 +1,32 @@
+"""Injeções próprias: (7) registro removido depois da troca; (8) conflito benigno (outro autor só acrescenta texto) com releitura reprovada por drift."""
+import contextlib, io, shutil, subprocess, sys
+from pathlib import Path
+W = Path(__file__).resolve().parent; BASE = Path(__import__("os").environ["BASE"]); ID = "FIX-20261128"
+def fresh(name):
+    root = Path(__import__("os").environ["ROOTS"]) / f"a3x-{name}"; shutil.copytree(BASE, root, symlinks=True)
+    subprocess.run([sys.executable, "-B", str(W / "gen.py"), str(root), ID, "aprovado"], check=True, capture_output=True)
+    return root
+def load(root):
+    for m in ("closure", "sddtask", "validate", "visual_gate"): sys.modules.pop(m, None)
+    sys.path.insert(0, str(root / "sdd/tools")); import closure; sys.path.pop(0); return closure
+for name in ("removido", "benigno"):
+    root = fresh(name); C = load(root); p = root / f"sdd/tasks/{ID}.md"
+    orig = C.T.atomic_replace; n = {"k": 0}
+    def hook(path, data, tag, root=root, p=p, name=name):
+        orig(path, data, tag); n["k"] += 1
+        if n["k"] == 1:
+            if name == "removido": p.unlink()
+            else:
+                with (root / f"src/{ID}.py").open("a") as fh: fh.write("# drift\n")
+                p.write_text(p.read_text() + "\n<!-- nota de outro autor -->\n")
+    C.T.atomic_replace = hook
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = C.main_close(root, p, mode="declare")
+    except BaseException as exc:
+        code = f"EXCEÇÃO {type(exc).__name__}: {exc}"
+    print(f"=== {name}: declare -> {code}; arquivo existe: {p.exists()}; disco: {[l for l in p.read_text().splitlines() if l.startswith('- Estado')] if p.exists() else '-'}")
+    print("\n".join("    " + l for l in out.getvalue().strip().splitlines()[-3:]))
+    r = subprocess.run([sys.executable, "-B", "sdd/tools/sddtask.py", "close", "--root", ".", "--task", ID], cwd=root, capture_output=True, text=True)
+    print(f"    passo 4: exit {r.returncode}; {(r.stdout + r.stderr).strip().splitlines()[-1]}")

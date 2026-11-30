@@ -1,0 +1,102 @@
+mutação a1-path-status-oserror aplicada em sdd/tools/sddtask.py:
+--- '    except OSError as exc:\n        return "unreadable", "", f"{type(exc).__name__}: {exc}"\n'
++++ '    except OSError as exc:\n        raise  # MUTAÇÃO a1: OSError propaga\n'
+...............................F..F.F.................................EE...........task inexistente: sdd/tasks/NOPE-20261124.md
+ID de task inválido: ../../x
+ID de task inválido: FIX-20261124
+
+..................................................................................
+======================================================================
+ERROR: test_derived_dependency (test_evidence_diagnostics.UnreadableInputTests.test_derived_dependency)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a1-path-status-oserror/sdd/tools/tests/test_evidence_diagnostics.py", line 563, in test_derived_dependency
+    r = self.row("I-02")
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a1-path-status-oserror/sdd/tools/tests/test_evidence_diagnostics.py", line 89, in row
+    return next(r for r in self.rows() if r["kind"] == kind and r["id"] == iid)
+                           ~~~~~~~~~^^
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a1-path-status-oserror/sdd/tools/tests/test_evidence_diagnostics.py", line 86, in rows
+    return T.freshness(T.parse(self.path), self.root)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a1-path-status-oserror/sdd/tools/sddtask.py", line 701, in freshness
+    status, cur, error = _path_status(task, root, inp)
+                         ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a1-path-status-oserror/sdd/tools/sddtask.py", line 622, in _path_status
+    cur = sha256_bytes(target.read_bytes())
+                       ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib64/python3.13/pathlib/_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "/usr/lib64/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/home/rodrigo/.cache/claude-ec-r3-fim/tmp8e235llr/doc.md'
+
+======================================================================
+ERROR: test_direct_input (test_evidence_diagnostics.UnreadableInputTests.test_direct_input)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a1-path-status-oserror/sdd/tools/tests/test_evidence_diagnostics.py", line 536, in test_direct_input
+    r = self.row("I-01")
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a1-path-status-oserror/sdd/tools/tests/test_evidence_diagnostics.py", line 89, in row
+    return next(r for r in self.rows() if r["kind"] == kind and r["id"] == iid)
+                           ~~~~~~~~~^^
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a1-path-status-oserror/sdd/tools/tests/test_evidence_diagnostics.py", line 86, in rows
+    return T.freshness(T.parse(self.path), self.root)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a1-path-status-oserror/sdd/tools/sddtask.py", line 701, in freshness
+    status, cur, error = _path_status(task, root, inp)
+                         ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a1-path-status-oserror/sdd/tools/sddtask.py", line 622, in _path_status
+    cur = sha256_bytes(target.read_bytes())
+                       ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib64/python3.13/pathlib/_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "/usr/lib64/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/home/rodrigo/.cache/claude-ec-r3-fim/tmpkgh7rzct/src/f.py'
+
+======================================================================
+FAIL: test_unreadable_input_oserror (test_closure.RecheckExceptionTests.test_unreadable_input_oserror)
+Input da própria task ilegível depois da troca: falha de observação `unreadable` (r3,
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a1-path-status-oserror/sdd/tools/tests/test_closure.py", line 814, in test_unreadable_input_oserror
+    self.assertFail(out, "observação", "AC-01→I-01", "unreadable (leitura falhou: PermissionError")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a1-path-status-oserror/sdd/tools/tests/test_closure.py", line 82, in assertFail
+    self.assertTrue(lines, f"esperado {block} FAIL {target} '{fragment}' em:\n{out}")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [] is not true : esperado observação FAIL AC-01→I-01 'unreadable (leitura falhou: PermissionError' em:
+estrutura   FAIL registro       releitura interrompida: PermissionError: [Errno 13] Permission denied: '/home/rodrigo/.cache/claude-ec-r3-fim/tmp9c19qysi/src/f.py' → retomada: corrigir a causa e repetir `close --declare`
+estrutura   FAIL registro       releitura do disco falhou; declaração revertida → retomada: corrigir as falhas acima e repetir `close --declare`
+fechamento FIX-20261124: estrutura 2 falha(s); observação 0; veredito 0/0 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: aberta → exit 1
+
+
+======================================================================
+FAIL: test_other_closed_task_input_is_info_and_keeps_exit (test_closure.UnreadableInputTests.test_other_closed_task_input_is_info_and_keeps_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a1-path-status-oserror/sdd/tools/tests/test_closure.py", line 670, in test_other_closed_task_input_is_info_and_keeps_exit
+    self.assertRegex(out, info)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: Regex didn't match: 'outra task +INFO HIST-20261120 +I-01 unreadable \\(AC-01, AC-02\\) → retomada: restaurar a leitura do input ou reobservar AC-01, AC-02 numa revisão rN de HIST-20261120 — leitura falhou: PermissionError' not found in "veredito    OK   AC-01          APPROVED\nveredito    OK   AC-02          APPROVED\noutra task  INFO HIST-20261120  erro de leitura: PermissionError: [Errno 13] Permission denied: '/home/rodrigo/.cache/claude-ec-r3-fim/tmp7jmiyapc/src/h.py' → retomada: restaurar a leitura do arquivo e repetir; `close --task HIST-20261120` mostra o registro\nfechamento FIX-20261124: estrutura 0 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 1 aviso(s), 0 falha(s); persistido: concluída → exit 0\n"
+
+======================================================================
+FAIL: test_own_task_input_fails_observation (test_closure.UnreadableInputTests.test_own_task_input_fails_observation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r3-fim/mut/a1-path-status-oserror/sdd/tools/tests/test_closure.py", line 713, in test_own_task_input_fails_observation
+    self.assertEqual(code, 1, out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 2 != 1 : erro de leitura: [Errno 13] Permission denied: '/home/rodrigo/.cache/claude-ec-r3-fim/tmpsvjp0lae/src/f.py'; nada escrito
+
+
+----------------------------------------------------------------------
+Ran 165 tests in 7.415s
+
+FAILED (failures=3, errors=2)
+
+exit da suíte: 1

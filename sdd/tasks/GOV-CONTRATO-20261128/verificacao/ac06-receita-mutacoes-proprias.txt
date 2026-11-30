@@ -1,0 +1,9 @@
+real: [] recipe: ({'TOOLBOX_BIN': '/home/rodrigo/Projetos/dev_audit/shared-toolbox/bin/toolbox', 'TOOLBOX_SELINUX_LABEL': 'shared'}, ['bash', 'scripts/automate.sh', 'run', '--scope', 'complete'])
+V-r1 label private -> ['AGENTS.md: TOOLBOX_SELINUX_LABEL diferente de shared']
+V-r2 env extra EC_TRIVY_REFRESH=0 -> ["AGENTS.md: env da receita ['EC_TRIVY_REFRESH', 'TOOLBOX_BIN', 'TOOLBOX_SELINUX_LABEL']; esperado ['TOOLBOX_BIN', 'TOOLBOX_SELINUX_LABEL']"]
+V-r3 receita copiada em perfil TOML -> ['.codex/agents/ec_verificador.toml: segundo dono da receita (automate.sh run)']
+V-r4 receita copiada em commit-governance -> ['.codex/skills/commit-governance/SKILL.md: segundo dono da receita (automate.sh run)']
+V-r5 ramo Sim sem scripts/README.md -> ['.codex/skills/commit-governance/SKILL.md: ramo Sim não aponta para `scripts/README.md`']
+V-r6 seção renomeada -> ["AGENTS.md: seção 'Verificação completa' com um único bloco bash ausente (encontrada: Verificação total)"]
+V-r7 --scope fast -> ["AGENTS.md: argv da receita ['bash', 'scripts/automate.sh', 'run', '--scope', 'fast']; esperado ['bash', 'scripts/automate.sh', 'run', '--scope', 'complete']"]
+exit=0

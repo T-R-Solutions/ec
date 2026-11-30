@@ -1,0 +1,17 @@
+$ python3 -B mutar-r2b.py <cópia suite> <raizes>
+D1a exit≠0 só por linhas de task aceito: exit 1; FAILED (failures=4); testes que pegaram: test_any_nonzero_exit_refuses, test_governance_classifies_other_tasks, test_raw_exit_shown_and_judged
+D1b run-tests exit≠0 ignorado: exit 1; FAILED (failures=3); testes que pegaram: test_any_nonzero_exit_refuses, test_governance_classifies_other_tasks, test_raw_exit_shown_and_judged
+D2a releitura não exige recibo: exit 1; FAILED (failures=4); testes que pegaram: test_hand_marked_without_receipt_fails_both_commands, test_receipt_removed_or_not_zero_fails_reread, test_valid_receipt_only_in_previous_block_fails_reread
+D2b declaração em registro já concluída dispensa --governance: exit 1; FAILED (failures=6); testes que pegaram: test_checks_run_once_and_reread_needs_no_option, test_governance_guard_from_section_7, test_hand_marked_without_receipt_fails_both_commands
+D2c recibo com exit≠0 aceito: exit 1; FAILED (failures=1); testes que pegaram: test_receipt_removed_or_not_zero_fails_reread
+D2d recibo em qualquer bloco (não só o último): exit 1; FAILED (failures=1); testes que pegaram: test_valid_receipt_only_in_previous_block_fails_reread
+D2e recibo gravado mesmo com check falho: exit 0; OK; testes que pegaram: NENHUM
+A14a except Exception na releitura (Ctrl-C sem reversão): exit 1; FAILED (failures=1); testes que pegaram: test_keyboard_interrupt_on_recheck_reverts_then_propagates
+A14b interrupção propaga antes da reversão: exit 1; FAILED (failures=1); testes que pegaram: test_keyboard_interrupt_on_recheck_reverts_then_propagates
+A14c check sem except Exception (traceback no passo 4): exit 1; FAILED (errors=2); testes que pegaram: test_parser_error_exits_2_without_traceback
+A10a checks na releitura: exit 1; FAILED (failures=1); testes que pegaram: test_checks_run_once_and_reread_needs_no_option
+A10b checks duas vezes na declaração: exit 1; FAILED (failures=2); testes que pegaram: test_checks_run_once_and_reread_needs_no_option, test_governance_classifies_other_tasks
+A09a registro removido tratado como gravado: exit 1; FAILED (failures=2); testes que pegaram: test_removed_record_is_conflict, test_unreadable_record_is_conflict_left_concluded
+A11a modo depois da troca (N10): exit 1; FAILED (failures=4); testes que pegaram: test_atomic_replace_mode_at_replace_instant, test_mode_at_replace_instant
+controle (sem mutação): exit 0 ['Ran 165 tests in 7.793s', 'OK']
+exit=0

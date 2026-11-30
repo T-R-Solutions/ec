@@ -1,0 +1,58 @@
+AC-13 (r3): confronto das afirmações dos passos 2–4 de `### 9. Fechar` (sdd/workflow.md atual, linhas 170–199)
+com o comportamento observado pelo verificador F2 da r3. Formato: afirmação → log(s) deste diretório → resultado.
+
+P2a "três checks rodam uma única vez, por `close --declare --governance` (passo 3)"
+    → ac10-runner.log [1b]/[1c] e ac12.log [F1]/[F2]: 1/1/1 na declaração, 0 na releitura → CONFIRMADA
+      (nota: cada nova declaração roda de novo, ac10-runner.log [1e]; o texto fala de uma declaração)
+P2b "na raiz do checkout efetivo ...: `python3 sdd/tools/validate.py --root .`, `... check-ox.py` e `... run-tests.py`"
+    → linhas INFO: `<python> -B <raiz>/sdd/tools/validate.py --root <raiz>`, `check-ox.py --root <raiz>`, `run-tests.py`
+    → CONFIRMADA (equivalente; check-ox recebe `--root` explícito)
+P2c "A saída mostra a linha de comando e o exit bruto de cada um" → ac12.log [X] (1, 2, -9 mostrados) → CONFIRMADA
+P2d "Exit diferente de 0 em qualquer deles impede a conclusão, também quando as linhas `FAIL:` vêm só de outros registros"
+    → ac12.log [X] seis casos com exit ≠ 0, ac10-runner.log [2] oito casos: exit 1, nada escrito;
+      ac12-ac15-extra.log [G2] (validate.py real, exit 1 só por linha de outro registro) → CONFIRMADA
+P2e "essas linhas aparecem como `INFO`, com o registro de origem" → ac12.log [X], [G2] → CONFIRMADA
+P3a "avalia o registro como concluído e só então grava" → ac01-casos.log (9 rejeições com bytes iguais) → CONFIRMADA
+P3b "sem a opção, a declaração é recusada, também em registro já `concluída`"
+    → ac12.log [F3] e [M] (5 variantes); ac12-ac15-extra.log [R] → CONFIRMADA
+P3c "Com os três exits 0, grava, logo antes da última `- Estado final:`, o recibo `- Declaração:` com a data e o exit de cada check"
+    → ac12.log [F1] (RECEIPT_RE casa, 2026-11-28, 0/0/0, linha imediatamente anterior); [R] (recibo no `### 9.` da r2)
+    → CONFIRMADA
+P3d "Falha até a troca não grava nada" → ac03-injecao.log (dir somente leitura, os.replace falha, edição concorrente);
+      ac14-cli.log (SIGINT nos checks; erro do parser no passo 3) → CONFIRMADA (SIGINT nos checks: traceback, sem escrita)
+P3e "Releitura reprovada, inclusive por exceção ou interrupção, com o disco igual aos bytes gravados, volta aos bytes
+     anteriores (exit 1; a interrupção propaga depois da reversão)"
+    → ac09-injecoes.log (input 000, workflow bytes inválidos, ValueError, RuntimeError, KeyError: =antes True, exit 1;
+      KeyboardInterrupt: relatório e reversão antes da exceção); ac14-cli.log (SIGINT real: disco `aberta`, rc -2) → CONFIRMADA
+P3f "Registro removido, ilegível ou alterado por outro autor depois da troca é conflito: nada revertido nem recriado,
+     exit 1, disco pode ficar `concluída`"
+    → ac09-injecoes.log registro-0000, registro-bytes-invalidos, registro-removido, outro-autor-REJECTED/-com-drift;
+      ac03-extra.log removido/benigno → CONFIRMADA no contexto de releitura reprovada
+      (ressalva de redação: edição alheia que não reprova a releitura sai 0 sem conflito, ac09 outro-autor-benigno)
+P3g "Se a reversão falha, o exit é 2 e o disco pode ficar com `concluída` não verificada; conferir com o passo 4"
+    → ac09 parser-e-reversao-falha, ac03 falha dupla: exit 2, disco `concluída` → CONFIRMADA
+      (ressalva já conhecida: segundo Ctrl-C durante a reversão termina por KeyboardInterrupt, rc -2, não 2; ac14-cli.log)
+P4a "relê o registro gravado sem repetir os checks do passo 2" → ac12.log [F2], ac10-runner.log [1c] → CONFIRMADA
+P4b "em task de governança `concluída`, exige o recibo no último bloco e, sem ele, sai 1 com retomada `close --declare --governance`"
+    → ac12.log [M] sem recibo / exit 1 / exit 2 / fora do formato; ac12-ac15-extra.log [R] recibo só no bloco anterior → CONFIRMADA
+P4c "O recibo é texto do registro (registro operacional da declaração) e não prova a execução dos checks."
+    → ac12.log [M] "recibo forjado com exits 0": `close --task` exit 0 → CONFIRMADA (é o limite declarado, Q-4)
+P4d "A saída separa `estrutura`, `observação` (frescor e parecer visual) e `veredito` por AC, cada falha com alvo e retomada"
+    → ac01-casos.log, ac07-layout-variantes.log → CONFIRMADA
+P4e "`outra task` só aponta retomada de outros registros fechados e não muda o exit"
+    → caso que reprovou na r2 (input 000 de outro registro fechado): ac15-ilegivel.log CASO A — `close --task` e
+      `close --declare` da corrente: `outra task INFO OUTRA-20261127 I-01 unreadable`, exit 0 (antes da declaração, exit 1
+      só pelo `estado persistido 'aberta'`), sem exit 2 nem traceback; ac14-cli.log (últimos dois casos, exit 0);
+      CASO A2 (registro da outra com 000: INFO `ilegível`, exit 0); ac09 outra-task-bytes-invalidos (INFO, exit 0);
+      ac02-duas-tasks.log (drift: INFO, exit 0; registro aberto ABRT sem linha) → CONFIRMADA
+      (nota: com `--governance` — passo 3, não passo 4 — o mesmo cenário dá `outra task FAIL` via validate.task_errors
+      e recusa a declaração, ac12-ac15-extra.log [G1]/[G5]; o passo 4 documenta o comando sem `--governance`)
+P4f "Erro inesperado de leitura ou do parser sai 2 com diagnóstico"
+    → ac14-cli.log (parser injetado no passo 4: exit 2 `erro inesperado`, sem traceback); ac09 registro-0000 e
+      workflow-bytes-invalidos (passo 4 exit 2 `erro de leitura`) → CONFIRMADA
+P4g "Sem exit 0, corrigir cada falha pela retomada dela e repetir o passo 3; só quando a condição não puder ser satisfeita,
+     marcar à mão `incompleta` ou `bloqueada`" → instrução de procedimento; a retomada impressa pelo código diz o mesmo
+      (ac01-casos.log, linha `estado persistido`) → SEM CONTRADIÇÃO
+P4h "Em seguida, responder ao usuário ..." → procedimento, sem comportamento de código a confrontar.
+
+Resultado: 0 afirmações contraditas; exit ≠ 0 de qualquer dos três checks recusa a declaração (P2d).

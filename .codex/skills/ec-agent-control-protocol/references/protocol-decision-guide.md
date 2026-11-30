@@ -1,6 +1,6 @@
 # Protocol design and safety decision guide
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task.
 
 These are **technical design oracles**, not approved Ec field names, API paths or state enumerations. Approved project workflow is the authority for their concrete shape.
 

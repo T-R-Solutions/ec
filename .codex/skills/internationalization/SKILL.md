@@ -43,6 +43,6 @@ requirements for this task.
 Registre contrato afetado, inputs, método, resultado e lacunas; distinga inspeção,
 simulação e integração real. Registros importados não são resultados atuais.
 
-Aplique apenas os passos pertinentes, usando o registro existente do projeto.
-A skill funciona sem SDD; consulte auxiliares disponíveis somente para questões
-distintas ainda não resolvidas. O método não amplia a autorização da tarefa.
+Aplique apenas os passos pertinentes, dentro do fluxo e do registro que o projeto exige
+para a tarefa; o método opera nesse fluxo sem substituí-lo. Consulte auxiliares disponíveis
+somente para questões distintas ainda não resolvidas. O método não amplia a autorização da tarefa.

@@ -1,6 +1,6 @@
 # Skill routing scenarios and integration acceptance plan
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill. Ec-specific rules below apply only to an Ec consumer whose current contract establishes them.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task. Ec-specific rules below apply only to an Ec consumer whose current contract establishes them.
 
 **Purpose:** distinguish `css-layout-engineering` from adjacent general skills, without recursive activation or claiming observed autonomous agent behavior. `YES` means primary; `NO` means do not activate; `CONDITIONAL` means select only if a separate concrete CSS defect exists. These are **authored test prompts**, not actual agent-run results.
 

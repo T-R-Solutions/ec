@@ -1,0 +1,32 @@
+$ python3 -B gov/checkox_classifica.py check-ox-real.log <cache>
+FAIL total=21; padrão 'SDD: <registro>: etapa 8: AC APPROVED com input I-n stale'=21; outras=0
+
+sdd/tasks/GOV-CONTRATO-20261128.md: Estado='aberta'; Revisão atual=r2; seção 8 da última revisão pendente=True
+  I-24 `sdd/workflow.md` registrado=1221b178d3af atual=91f99e5ce16b ACs=AC-02,AC-03
+
+sdd/tasks/SDD-EVIDENCIA-20261128.md: Estado='aberta'; Revisão atual=r2; seção 8 da última revisão pendente=True
+  I-20 `sdd/tools/sddtask.py` registrado=5bb22680053a atual=f8127161434d ACs=AC-01,AC-02,AC-03
+  I-21 `sdd/tools/closure.py` registrado=018396885cbc atual=bd3083ca0200 ACs=AC-01,AC-03
+  I-22 `sdd/workflow.md` registrado=1221b178d3af atual=91f99e5ce16b ACs=AC-05
+
+sdd/tasks/SDD-FECHAMENTO-20261128.md: Estado='aberta'; Revisão atual=r2; seção 8 da última revisão pendente=True
+  I-23 `sdd/tools/closure.py` registrado=018396885cbc atual=bd3083ca0200 ACs=AC-01,AC-02,AC-03,AC-07
+  I-24 `sdd/tools/sddtask.py` registrado=5bb22680053a atual=f8127161434d ACs=AC-01,AC-03,AC-04,AC-05
+  I-25 `sdd/workflow.md` registrado=1221b178d3af atual=91f99e5ce16b ACs=AC-03,AC-08
+
+sdd/tasks/SKILLS-TRIAGEM-20261128.md: Estado='aberta'; Revisão atual=r2; seção 8 da última revisão pendente=True
+  I-19 `sdd/workflow.md` registrado=1221b178d3af atual=91f99e5ce16b ACs=AC-02,AC-03,AC-04
+
+caminhos distintos: ['sdd/tools/closure.py', 'sdd/tools/sddtask.py', 'sdd/workflow.md']
+
+cópia: 3315 arquivos
+sdd/tasks/GOV-CONTRATO-20261128.md: 1 linha(s) alterada(s) (esperado 1), mesmo número de linhas=True
+sdd/tasks/SDD-EVIDENCIA-20261128.md: 3 linha(s) alterada(s) (esperado 3), mesmo número de linhas=True
+sdd/tasks/SDD-FECHAMENTO-20261128.md: 3 linha(s) alterada(s) (esperado 3), mesmo número de linhas=True
+sdd/tasks/SKILLS-TRIAGEM-20261128.md: 1 linha(s) alterada(s) (esperado 1), mesmo número de linhas=True
+
+$ python3 -B tools/governance/scripts/check-ox.py --root <cópia com hashes stale renovados>
+PASS: SDD, normative IDs, skill map, local links and external-content inspection. No product acceptance.
+
+exit=0
+script exit=0

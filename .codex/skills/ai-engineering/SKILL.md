@@ -69,4 +69,4 @@ context/output limits, structured-output support, retention policy and pricing
 before relying on them. Historical book model rankings and numerical examples are
 not defaults. No provider, orchestration framework or vector store is mandatory.
 Prompt drafting can optionally use `prompt`; security/performance specialists are
-optional for unresolved questions. This folder supplies the complete workflow.
+optional for unresolved questions. This folder supplies the complete method; the project's workflow and records still govern the task.

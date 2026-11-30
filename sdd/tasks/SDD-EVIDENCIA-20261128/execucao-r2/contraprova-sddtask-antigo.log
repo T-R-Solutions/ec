@@ -1,0 +1,185 @@
+test_declare_preserves_mode (test_closure.ModeTests.test_declare_preserves_mode) ... 
+  test_declare_preserves_mode (test_closure.ModeTests.test_declare_preserves_mode) (modo='0o600') ... FAIL
+  test_declare_preserves_mode (test_closure.ModeTests.test_declare_preserves_mode) (modo='0o640') ... FAIL
+test_revert_preserves_mode (test_closure.ModeTests.test_revert_preserves_mode) ... 
+  test_revert_preserves_mode (test_closure.ModeTests.test_revert_preserves_mode) (modo='0o600') ... FAIL
+  test_revert_preserves_mode (test_closure.ModeTests.test_revert_preserves_mode) (modo='0o640') ... FAIL
+test_elevate_preserves_mode (test_sddtask.ElevateCommandTests.test_elevate_preserves_mode)
+SDD-FECHAMENTO-20261128, AC-11: a troca atômica mantém o modo do registro (umask 022 ... 
+  test_elevate_preserves_mode (test_sddtask.ElevateCommandTests.test_elevate_preserves_mode) (modo='0o600')
+SDD-FECHAMENTO-20261128, AC-11: a troca atômica mantém o modo do registro (umask 022 ... FAIL
+  test_elevate_preserves_mode (test_sddtask.ElevateCommandTests.test_elevate_preserves_mode) (modo='0o640')
+SDD-FECHAMENTO-20261128, AC-11: a troca atômica mantém o modo do registro (umask 022 ... FAIL
+test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start)
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de ... 
+  test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\u2028'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de ... FAIL
+  test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\u2029'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de ... FAIL
+  test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\x85'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de ... FAIL
+  test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\x0c'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de ... FAIL
+  test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\x0b'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de ... FAIL
+  test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\x1c'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de ... FAIL
+  test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\x1d'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de ... FAIL
+  test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\x1e'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de ... FAIL
+
+======================================================================
+FAIL: test_declare_preserves_mode (test_closure.ModeTests.test_declare_preserves_mode) (modo='0o600')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 571, in test_declare_preserves_mode
+    self.assertEqual(_mode(self.path), mode)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 420 != 384
+
+======================================================================
+FAIL: test_declare_preserves_mode (test_closure.ModeTests.test_declare_preserves_mode) (modo='0o640')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 571, in test_declare_preserves_mode
+    self.assertEqual(_mode(self.path), mode)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 420 != 416
+
+======================================================================
+FAIL: test_revert_preserves_mode (test_closure.ModeTests.test_revert_preserves_mode) (modo='0o600')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 591, in test_revert_preserves_mode
+    self.assertEqual(seen, [mode], "modo do registro gravado, antes da reversão")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [420] != [384]
+
+First differing element 0:
+420
+384
+
+- [420]
++ [384] : modo do registro gravado, antes da reversão
+
+======================================================================
+FAIL: test_revert_preserves_mode (test_closure.ModeTests.test_revert_preserves_mode) (modo='0o640')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_closure.py", line 591, in test_revert_preserves_mode
+    self.assertEqual(seen, [mode], "modo do registro gravado, antes da reversão")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [420] != [416]
+
+First differing element 0:
+420
+416
+
+- [420]
++ [416] : modo do registro gravado, antes da reversão
+
+======================================================================
+FAIL: test_elevate_preserves_mode (test_sddtask.ElevateCommandTests.test_elevate_preserves_mode) (modo='0o600')
+SDD-FECHAMENTO-20261128, AC-11: a troca atômica mantém o modo do registro (umask 022
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_sddtask.py", line 622, in test_elevate_preserves_mode
+    self.assertEqual(stat.S_IMODE(os.stat(self.path).st_mode), mode)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 420 != 384
+
+======================================================================
+FAIL: test_elevate_preserves_mode (test_sddtask.ElevateCommandTests.test_elevate_preserves_mode) (modo='0o640')
+SDD-FECHAMENTO-20261128, AC-11: a troca atômica mantém o modo do registro (umask 022
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_sddtask.py", line 622, in test_elevate_preserves_mode
+    self.assertEqual(stat.S_IMODE(os.stat(self.path).st_mode), mode)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 420 != 416
+
+======================================================================
+FAIL: test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\u2028'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_evidence_diagnostics.py", line 350, in test_section_heading_only_at_physical_line_start
+    self.assertEqual(fn(data, "Alvo"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'## Alvo\n\ntexto\xe2\x80\xa8' != b'## Alvo\n\ntexto\xe2\x80\xa8# Segundo\nmais\xe2\x80\xa8## Outra\r\nfim\n\n'
+
+======================================================================
+FAIL: test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\u2029'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_evidence_diagnostics.py", line 350, in test_section_heading_only_at_physical_line_start
+    self.assertEqual(fn(data, "Alvo"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'## Alvo\n\ntexto\xe2\x80\xa9' != b'## Alvo\n\ntexto\xe2\x80\xa9# Segundo\nmais\xe2\x80\xa9## Outra\r\nfim\n\n'
+
+======================================================================
+FAIL: test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\x85'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_evidence_diagnostics.py", line 350, in test_section_heading_only_at_physical_line_start
+    self.assertEqual(fn(data, "Alvo"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'## Alvo\n\ntexto\xc2\x85' != b'## Alvo\n\ntexto\xc2\x85# Segundo\nmais\xc2\x85## Outra\r\nfim\n\n'
+
+======================================================================
+FAIL: test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\x0c'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_evidence_diagnostics.py", line 350, in test_section_heading_only_at_physical_line_start
+    self.assertEqual(fn(data, "Alvo"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'## Alvo\n\ntexto\x0c' != b'## Alvo\n\ntexto\x0c# Segundo\nmais\x0c## Outra\r\nfim\n\n'
+
+======================================================================
+FAIL: test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\x0b'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_evidence_diagnostics.py", line 350, in test_section_heading_only_at_physical_line_start
+    self.assertEqual(fn(data, "Alvo"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'## Alvo\n\ntexto\x0b' != b'## Alvo\n\ntexto\x0b# Segundo\nmais\x0b## Outra\r\nfim\n\n'
+
+======================================================================
+FAIL: test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\x1c'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_evidence_diagnostics.py", line 350, in test_section_heading_only_at_physical_line_start
+    self.assertEqual(fn(data, "Alvo"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'## Alvo\n\ntexto\x1c' != b'## Alvo\n\ntexto\x1c# Segundo\nmais\x1c## Outra\r\nfim\n\n'
+
+======================================================================
+FAIL: test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\x1d'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_evidence_diagnostics.py", line 350, in test_section_heading_only_at_physical_line_start
+    self.assertEqual(fn(data, "Alvo"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'## Alvo\n\ntexto\x1d' != b'## Alvo\n\ntexto\x1d# Segundo\nmais\x1d## Outra\r\nfim\n\n'
+
+======================================================================
+FAIL: test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\x1e'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-r2-impl/copia/sdd/tools/tests/test_evidence_diagnostics.py", line 350, in test_section_heading_only_at_physical_line_start
+    self.assertEqual(fn(data, "Alvo"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'## Alvo\n\ntexto\x1e' != b'## Alvo\n\ntexto\x1e# Segundo\nmais\x1e## Outra\r\nfim\n\n'
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.049s
+
+FAILED (failures=14)

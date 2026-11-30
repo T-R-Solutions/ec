@@ -1,6 +1,6 @@
 # Runtime trust boundaries, JavaScript interoperability and safe parsing
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill. Ec-specific rules below apply only to an Ec consumer whose current contract establishes them.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task. Ec-specific rules below apply only to an Ec consumer whose current contract establishes them.
 
 Primary sources: official TypeScript [Everyday Types (`any`, type assertions)](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html), [Narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html), [Type Compatibility — soundness](https://www.typescriptlang.org/docs/handbook/type-compatibility.html).
 

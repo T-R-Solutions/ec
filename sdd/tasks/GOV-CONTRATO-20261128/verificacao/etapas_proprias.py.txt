@@ -1,0 +1,22 @@
+import importlib.machinery, importlib.util, shutil, sys, tempfile
+from pathlib import Path
+REAL = Path("/home/rodrigo/Projetos/ec"); sys.path.insert(0, str(REAL/"tools/governance/scripts"))
+l = importlib.machinery.SourceFileLoader("vc", str(REAL/"tools/governance/tests/test_instruction_contracts.py"))
+s = importlib.util.spec_from_loader("vc", l); C = importlib.util.module_from_spec(s); C.ROOT = REAL; l.exec_module(C)
+FILES = [*C.NORMATIVE, ".codex/config.toml", *(p.relative_to(REAL).as_posix() for p in (REAL/".codex/agents").glob("*.toml")), "sdd/tools/validate.py", "sdd/tools/sddtask.py"]
+def mk():
+    d = Path(tempfile.mkdtemp())
+    for rel in FILES: (d/rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(REAL/rel, d/rel)
+    return d
+def sub(d, rel, old, new):
+    p = d/rel; t = p.read_text(); assert t.count(old) == 1, (old, t.count(old)); p.write_text(t.replace(old, new))
+def app(d, rel, x): p = d/rel; p.write_text(p.read_text()+x)
+cases = {
+ "V-s9a etapa 9 sem run-tests.py": (C.stage9_errors, lambda d: sub(d, "sdd/workflow.md", "`python3 tools/governance/scripts/check-ox.py` e `python3 tools/governance/scripts/run-tests.py`;", "`python3 tools/governance/scripts/check-ox.py`;")),
+ "V-s9b etapa 9 sem validate.py --root .": (C.stage9_errors, lambda d: sub(d, "sdd/workflow.md", "`python3 sdd/tools/validate.py --root .`,\n", "\n")),
+ "V-s8c --write na constituição": (C.stage8_errors, lambda d: app(d, "sdd/constitution.md", "\nUse `sddtask.py evidence --write`.\n")),
+ "V-s8d --write em perfil TOML": (C.stage8_errors, lambda d: app(d, ".codex/agents/ec_planejador.toml", "\n# evidence --write\n")),
+ "V-s8e etapa 8 sem --write": (C.stage8_errors, lambda d: sub(d, "sdd/workflow.md", "com `--write` e depois com `--check --require-all`", "com `--check --require-all`")),
+}
+for k, (fn, mut) in cases.items():
+    d = mk(); base = fn(d); mut(d); print(f"{k}: íntegra={base} mutada={fn(d)}"); shutil.rmtree(d)

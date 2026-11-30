@@ -1,0 +1,95 @@
+FFFFFFFFF
+======================================================================
+FAIL: test_lines_split_only_on_newline (test_evidence_diagnostics.DerivedOutputTests.test_lines_split_only_on_newline) (sep="'\\x0c'")
+`linhas:` conta linhas como editor e Git: só "\n" quebra; "\r\n" fica no fim da linha.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/fix/contra-t08/sdd/tools/tests/test_evidence_diagnostics.py", line 326, in test_lines_split_only_on_newline
+    self.assertEqual(fn(data, "2-2"), f"dois{sep}meio\n".encode())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'dois\x0c' != b'dois\x0cmeio\n'
+
+======================================================================
+FAIL: test_lines_split_only_on_newline (test_evidence_diagnostics.DerivedOutputTests.test_lines_split_only_on_newline) (sep="'\\x0b'")
+`linhas:` conta linhas como editor e Git: só "\n" quebra; "\r\n" fica no fim da linha.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/fix/contra-t08/sdd/tools/tests/test_evidence_diagnostics.py", line 326, in test_lines_split_only_on_newline
+    self.assertEqual(fn(data, "2-2"), f"dois{sep}meio\n".encode())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'dois\x0b' != b'dois\x0bmeio\n'
+
+======================================================================
+FAIL: test_lines_split_only_on_newline (test_evidence_diagnostics.DerivedOutputTests.test_lines_split_only_on_newline) (sep="'\\x1c'")
+`linhas:` conta linhas como editor e Git: só "\n" quebra; "\r\n" fica no fim da linha.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/fix/contra-t08/sdd/tools/tests/test_evidence_diagnostics.py", line 326, in test_lines_split_only_on_newline
+    self.assertEqual(fn(data, "2-2"), f"dois{sep}meio\n".encode())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'dois\x1c' != b'dois\x1cmeio\n'
+
+======================================================================
+FAIL: test_lines_split_only_on_newline (test_evidence_diagnostics.DerivedOutputTests.test_lines_split_only_on_newline) (sep="'\\x1d'")
+`linhas:` conta linhas como editor e Git: só "\n" quebra; "\r\n" fica no fim da linha.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/fix/contra-t08/sdd/tools/tests/test_evidence_diagnostics.py", line 326, in test_lines_split_only_on_newline
+    self.assertEqual(fn(data, "2-2"), f"dois{sep}meio\n".encode())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'dois\x1d' != b'dois\x1dmeio\n'
+
+======================================================================
+FAIL: test_lines_split_only_on_newline (test_evidence_diagnostics.DerivedOutputTests.test_lines_split_only_on_newline) (sep="'\\x1e'")
+`linhas:` conta linhas como editor e Git: só "\n" quebra; "\r\n" fica no fim da linha.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/fix/contra-t08/sdd/tools/tests/test_evidence_diagnostics.py", line 326, in test_lines_split_only_on_newline
+    self.assertEqual(fn(data, "2-2"), f"dois{sep}meio\n".encode())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'dois\x1e' != b'dois\x1emeio\n'
+
+======================================================================
+FAIL: test_lines_split_only_on_newline (test_evidence_diagnostics.DerivedOutputTests.test_lines_split_only_on_newline) (sep="'\\x85'")
+`linhas:` conta linhas como editor e Git: só "\n" quebra; "\r\n" fica no fim da linha.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/fix/contra-t08/sdd/tools/tests/test_evidence_diagnostics.py", line 326, in test_lines_split_only_on_newline
+    self.assertEqual(fn(data, "2-2"), f"dois{sep}meio\n".encode())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'dois\xc2\x85' != b'dois\xc2\x85meio\n'
+
+======================================================================
+FAIL: test_lines_split_only_on_newline (test_evidence_diagnostics.DerivedOutputTests.test_lines_split_only_on_newline) (sep="'\\u2028'")
+`linhas:` conta linhas como editor e Git: só "\n" quebra; "\r\n" fica no fim da linha.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/fix/contra-t08/sdd/tools/tests/test_evidence_diagnostics.py", line 326, in test_lines_split_only_on_newline
+    self.assertEqual(fn(data, "2-2"), f"dois{sep}meio\n".encode())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'dois\xe2\x80\xa8' != b'dois\xe2\x80\xa8meio\n'
+
+======================================================================
+FAIL: test_lines_split_only_on_newline (test_evidence_diagnostics.DerivedOutputTests.test_lines_split_only_on_newline) (sep="'\\u2029'")
+`linhas:` conta linhas como editor e Git: só "\n" quebra; "\r\n" fica no fim da linha.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/fix/contra-t08/sdd/tools/tests/test_evidence_diagnostics.py", line 326, in test_lines_split_only_on_newline
+    self.assertEqual(fn(data, "2-2"), f"dois{sep}meio\n".encode())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'dois\xe2\x80\xa9' != b'dois\xe2\x80\xa9meio\n'
+
+======================================================================
+FAIL: test_lines_split_only_on_newline (test_evidence_diagnostics.DerivedOutputTests.test_lines_split_only_on_newline) (sep="'\\r'")
+`linhas:` conta linhas como editor e Git: só "\n" quebra; "\r\n" fica no fim da linha.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/fix/contra-t08/sdd/tools/tests/test_evidence_diagnostics.py", line 326, in test_lines_split_only_on_newline
+    self.assertEqual(fn(data, "2-2"), f"dois{sep}meio\n".encode())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'dois\r' != b'dois\rmeio\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (failures=9)

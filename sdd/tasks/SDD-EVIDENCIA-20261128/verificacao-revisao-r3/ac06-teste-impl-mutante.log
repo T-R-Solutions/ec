@@ -1,0 +1,85 @@
+FFFFFFFF
+======================================================================
+FAIL: test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\u2028'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-vr3-f4/tmp/m3full/sdd/tools/tests/test_evidence_diagnostics.py", line 350, in test_section_heading_only_at_physical_line_start
+    self.assertEqual(fn(data, "Alvo"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'## Alvo\n\ntexto\xe2\x80\xa8' != b'## Alvo\n\ntexto\xe2\x80\xa8# Segundo\nmais\xe2\x80\xa8## Outra\r\nfim\n\n'
+
+======================================================================
+FAIL: test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\u2029'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-vr3-f4/tmp/m3full/sdd/tools/tests/test_evidence_diagnostics.py", line 350, in test_section_heading_only_at_physical_line_start
+    self.assertEqual(fn(data, "Alvo"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'## Alvo\n\ntexto\xe2\x80\xa9' != b'## Alvo\n\ntexto\xe2\x80\xa9# Segundo\nmais\xe2\x80\xa9## Outra\r\nfim\n\n'
+
+======================================================================
+FAIL: test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\x85'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-vr3-f4/tmp/m3full/sdd/tools/tests/test_evidence_diagnostics.py", line 350, in test_section_heading_only_at_physical_line_start
+    self.assertEqual(fn(data, "Alvo"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'## Alvo\n\ntexto\xc2\x85' != b'## Alvo\n\ntexto\xc2\x85# Segundo\nmais\xc2\x85## Outra\r\nfim\n\n'
+
+======================================================================
+FAIL: test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\x0c'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-vr3-f4/tmp/m3full/sdd/tools/tests/test_evidence_diagnostics.py", line 350, in test_section_heading_only_at_physical_line_start
+    self.assertEqual(fn(data, "Alvo"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'## Alvo\n\ntexto\x0c' != b'## Alvo\n\ntexto\x0c# Segundo\nmais\x0c## Outra\r\nfim\n\n'
+
+======================================================================
+FAIL: test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\x0b'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-vr3-f4/tmp/m3full/sdd/tools/tests/test_evidence_diagnostics.py", line 350, in test_section_heading_only_at_physical_line_start
+    self.assertEqual(fn(data, "Alvo"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'## Alvo\n\ntexto\x0b' != b'## Alvo\n\ntexto\x0b# Segundo\nmais\x0b## Outra\r\nfim\n\n'
+
+======================================================================
+FAIL: test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\x1c'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-vr3-f4/tmp/m3full/sdd/tools/tests/test_evidence_diagnostics.py", line 350, in test_section_heading_only_at_physical_line_start
+    self.assertEqual(fn(data, "Alvo"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'## Alvo\n\ntexto\x1c' != b'## Alvo\n\ntexto\x1c# Segundo\nmais\x1c## Outra\r\nfim\n\n'
+
+======================================================================
+FAIL: test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\x1d'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-vr3-f4/tmp/m3full/sdd/tools/tests/test_evidence_diagnostics.py", line 350, in test_section_heading_only_at_physical_line_start
+    self.assertEqual(fn(data, "Alvo"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'## Alvo\n\ntexto\x1d' != b'## Alvo\n\ntexto\x1d# Segundo\nmais\x1d## Outra\r\nfim\n\n'
+
+======================================================================
+FAIL: test_section_heading_only_at_physical_line_start (test_evidence_diagnostics.DerivedOutputTests.test_section_heading_only_at_physical_line_start) (sep="'\\x1e'")
+SDD-EVIDENCIA-20261128, AC-06: `secao:` divide como `linhas:` (só "\n"); `# ` depois de
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/.cache/claude-ec-vr3-f4/tmp/m3full/sdd/tools/tests/test_evidence_diagnostics.py", line 350, in test_section_heading_only_at_physical_line_start
+    self.assertEqual(fn(data, "Alvo"), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'## Alvo\n\ntexto\x1e' != b'## Alvo\n\ntexto\x1e# Segundo\nmais\x1e## Outra\r\nfim\n\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.007s
+
+FAILED (failures=8)

@@ -1,0 +1,23 @@
+import sys; sys.path.insert(0, sys.argv[1]); sys.dont_write_bytecode = True
+from fx import *
+
+def go(label, ins_fn, obs):
+    print(f"\n======== {label} ========")
+    root = mkroot()
+    path = write(root, record("concluída", ins_fn(root), obs))
+    before = path.read_bytes()
+    run(root, "evidence", "--task", ID, "--check", "--require-all", label=label)
+    run(root, "close", "--task", ID, label=label)
+    cmp(path, before, label)
+    shutil.rmtree(root)
+
+DIG = lambda r: [("I-01", "`src/f.py`", "material", f"`{H(r,'src/f.py')}`"),
+                 ("I-02", "`src/t.py`", "oráculo", f"`{H(r,'src/t.py')}`"),
+                 ("I-05", "saída de `sha256sum ~/kit/a`", "material", f"`{sha('a')}`"),
+                 ("I-06", "saída de `sha256sum ~/kit/b`", "oráculo", f"`{sha('b')}`")]
+go("concluída: AC-03 só com digests material+oráculo (esperado: --require-all 1, close 1)", DIG,
+   [("AC-01", "I-01, I-02", "APPROVED"), ("AC-02", "I-01, I-02", "APPROVED"), ("AC-03", "I-05, I-06", "APPROVED")])
+go("concluída: AC-03 REJECTED só com digests (esperado: 1, 1)", DIG,
+   [("AC-01", "I-01, I-02", "APPROVED"), ("AC-02", "I-01, I-02", "APPROVED"), ("AC-03", "I-05, I-06", "REJECTED")])
+go("concluída: AC-03 digest + input por caminho (esperado: 0, 0)", DIG,
+   [("AC-01", "I-01, I-02", "APPROVED"), ("AC-02", "I-01, I-02", "APPROVED"), ("AC-03", "I-05, I-02", "APPROVED")])

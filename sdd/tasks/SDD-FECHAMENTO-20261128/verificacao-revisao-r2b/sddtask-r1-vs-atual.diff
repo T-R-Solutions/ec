@@ -1,0 +1,73 @@
+--- /tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/r2impl/old/sddtask.py	2026-11-28 16:12:25.919004358 -0300
++++ sdd/tools/sddtask.py	2026-11-28 16:13:02.736361412 -0300
+@@ -48,6 +48,7 @@
+ import json
+ import os
+ import re
++import stat
+ import sys
+ from dataclasses import dataclass, field
+ from datetime import date
+@@ -461,18 +462,24 @@
+         raise ExtractionError(f"dependência não é UTF-8 ({exc.reason})") from None
+ 
+ 
+-def _extract_lines(data: bytes, arg: str) -> bytes:
+-    """Linhas a..b (1-based, inclusivas, com os finais de linha).
++def _physical_lines(text: str) -> list[str]:
++    """Linhas físicas com os finais de linha, divididas só em "\\n", como editor e Git.
+ 
+-    Divide só em "\\n", como editor e Git: "\\r\\n" fica inteiro no fim da linha (o "\\r" vai
+-    junto, como em `rstrip("\\r\\n")` no resto do arquivo) e "\\r" isolado, \\f, \\v, \\x1c-\\x1e,
+-    \\x85, U+2028 e U+2029 são conteúdo da linha, não quebra (`str.splitlines` quebraria)."""
+-    a, b = (int(x) for x in arg.split("-"))
+-    text = _decode(data)
++    "\\r\\n" fica inteiro no fim da linha (o "\\r" vai junto, como em `rstrip("\\r\\n")` no resto do
++    arquivo) e "\\r" isolado, \\f, \\v, \\x1c-\\x1e, \\x85, U+2028 e U+2029 são conteúdo da linha, não
++    quebra (`str.splitlines` quebraria). Fonte única de `linhas:` e `secao:`."""
+     lines = [line + "\n" for line in text.split("\n")]
+     lines[-1] = lines[-1][:-1]
+     if not lines[-1]:
+         lines.pop()
++    return lines
++
++
++def _extract_lines(data: bytes, arg: str) -> bytes:
++    """Linhas a..b (1-based, inclusivas, com os finais de linha), em linhas físicas
++    (`_physical_lines`)."""
++    a, b = (int(x) for x in arg.split("-"))
++    lines = _physical_lines(_decode(data))
+     if b > len(lines):
+         raise ExtractionError(f"trecho ausente: linhas {a}-{b} além do fim ({len(lines)} linhas)")
+     return "".join(lines[a - 1:b]).encode("utf-8")
+@@ -487,8 +494,9 @@
+ 
+ def _extract_section(data: bytes, arg: str) -> bytes:
+     """Do cabeçalho ATX de título exato `arg` até o próximo de nível menor ou igual; cabeçalhos
+-    em bloco cercado ou comentário HTML não contam (mesma regra de `unfenced`)."""
+-    lines = _decode(data).splitlines(keepends=True)
++    em bloco cercado ou comentário HTML não contam (mesma regra de `unfenced`). Título só no início
++    de linha física (`_physical_lines`, a mesma divisão de `linhas:`)."""
++    lines = _physical_lines(_decode(data))
+     heads = [(n, h[0], h[1]) for n, line in unfenced([raw.rstrip("\r\n") for raw in lines]) if (h := _atx(line))]
+     found = [(n, level) for n, level, text in heads if text == arg]
+     if not found:
+@@ -992,10 +1000,17 @@
+ 
+ def atomic_replace(path: Path, data: bytes, tag: str) -> None:
+     """Troca atômica de um arquivo: temporário oculto no mesmo diretório (nome sem `.md`, fora de
+-    find_tasks), fsync e os.replace. Com falha, remove o temporário e propaga; o original fica intacto."""
++    find_tasks), com o modo de permissão do arquivo substituído, fsync e os.replace. Com falha,
++    remove o temporário e propaga; o original fica intacto."""
+     tmp = path.with_name(f".{path.name}.{tag}-{os.getpid()}")
+     try:
++        mode = stat.S_IMODE(os.stat(path).st_mode)
++    except FileNotFoundError:
++        mode = None  # arquivo novo: modo padrão do temporário (umask)
++    try:
+         with tmp.open("xb") as fh:
++            if mode is not None:
++                os.fchmod(fh.fileno(), mode)  # antes da troca: o nome nunca aponta para o modo errado
+             fh.write(data)
+             fh.flush()
+             os.fsync(fh.fileno())

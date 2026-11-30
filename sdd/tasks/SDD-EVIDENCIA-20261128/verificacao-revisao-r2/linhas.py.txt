@@ -1,0 +1,68 @@
+"""Caso próprio do extrator `linhas:` (árvore atual do Ec, em processo, com audit hook POL-10).
+Oráculos independentes: (1) `sed -n 'a,bp'` rodado ANTES de instalar o hook; (2) fatia byte a byte por b"\n"."""
+import hashlib, importlib, io, contextlib, os, subprocess, sys, tempfile, shutil
+from pathlib import Path
+sys.dont_write_bytecode = True
+REPO = Path("/home/rodrigo/Projetos/ec")
+FX = Path(sys.argv[1]); TMP = Path(os.environ["FXTMP"])
+d = Path(tempfile.mkdtemp(prefix="linhas-", dir=TMP))
+data = ("l1 form\ffeed\r\n"          # 1: \f no meio, CRLF
+        "l2 vtab\vfim\n"            # 2: \v
+        "l3 nel\u0085x\n"           # 3: U+0085 (NEL)
+        "l4 ls y ps z\n"  # 4: U+2028 / U+2029
+        "l5 cr\rsolto\n"            # 5: \r isolado
+        "l6 fs\x1cgs\x1drs\x1e\r\n" # 6: \x1c-\x1e e CRLF
+        "l7 sem fim").encode("utf-8")
+(d / "dep.txt").write_bytes(data)
+ranges = ["3-4", "1-1", "1-2", "2-4", "3-3", "4-4", "5-6", "6-6", "7-7", "1-7", "6-7", "8-8", "1-8"]
+def oracle_bytes(a, b):
+    parts = data.split(b"\n"); lines = [p + b"\n" for p in parts[:-1]] + ([parts[-1]] if parts[-1] else [])
+    return b"".join(lines[a - 1:b]) if b <= len(lines) else None
+sed = {r: subprocess.run(["sed", "-n", f"{r.replace('-', ',')}p", str(d / "dep.txt")], capture_output=True).stdout for r in ranges}
+splitl = {r: "".join(data.decode().splitlines(True)[int(r.split('-')[0]) - 1:int(r.split('-')[1])]).encode() for r in ranges}
+# a partir daqui, nenhum processo pode ser criado
+SPAWN = ("subprocess.Popen", "os.system", "os.posix_spawn", "os.fork", "os.forkpty", "pty.spawn", "os.startfile")
+spawned = []
+def hook(ev, args):
+    if ev in SPAWN or ev.startswith(("os.exec", "os.spawn")):
+        spawned.append(ev); raise RuntimeError(f"processo proibido: {ev}")
+sys.addaudithook(hook)
+sys.path.insert(0, str(REPO / "sdd/tools")); T = importlib.import_module("sddtask")
+print(f"arquivo: {len(data)} bytes; wc -l (conta LF) = {data.count(10)}; str.splitlines daria {len(data.decode().splitlines())} linhas")
+for r in ranges:
+    a, b = map(int, r.split("-"))
+    try:
+        got = T._extract_lines(data, r)
+    except T.ExtractionError as exc:
+        got = f"ExtractionError: {exc}"
+    exp = oracle_bytes(a, b)
+    s = sed[r]
+    # sed -n sobre faixa além do fim devolve o que houver; o oráculo byte a byte diz None (ausente)
+    ok = (got == exp) if exp is not None else isinstance(got, str)
+    print(f"linhas:{r:<4} extrator={got!r}\n          sed -n  ={s!r}  igual_sed={got == s}  igual_bytes={ok}  splitlines_igual={got == splitl[r]}")
+# CLI real (em processo) com derivado `linhas:` sobre a dependência: --write e --check
+sys.path.insert(0, str(FX)); import fx
+root = fx.mkroot(); (root / "dep.txt").write_bytes(data)
+H = lambda b: hashlib.sha256(b).hexdigest()
+ins = [("I-01", "`src/f.py`", "material", f"`{fx.H(root, 'src/f.py')}`"),
+       ("I-02", "`src/t.py`", "oráculo", f"`{fx.H(root, 'src/t.py')}`"),
+       ("I-03", "derivado `linhas:3-4` de I-04", "material", "`<64 hex>`"),
+       ("I-04", "`dep.txt`", "configuração", "`<64 hex>`")]
+obs = [("AC-01", "I-01, I-02", "APPROVED"), ("AC-02", "I-01, I-02", "APPROVED"), ("AC-03", "I-03, I-01", "APPROVED")]
+path = fx.write(root, fx.record("aberta", ins, obs))
+def main(*a):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        code = T.main(["evidence", "--task", fx.ID, "--root", str(root), *a])
+    return code, out.getvalue()
+code, out = main("--write"); print(f"evidence --write exit {code}: {out.strip().splitlines()[0]}")
+rec = [l for l in path.read_text().splitlines() if l.startswith("| I-03")][0]
+print(f"I-03 gravado = sha256(saída de sed -n 3,4p)? {H(sed['3-4']) in rec}")
+code, out = main("--check", "--require-all"); print(f"evidence --check --require-all exit {code}: " + " | ".join(l for l in out.splitlines() if "I-03" in l or "problema" in l))
+# mudança na linha 5 (fora do trecho): conferida com nota; mudança no U+2028 da linha 4 (dentro): divergente
+(root / "dep.txt").write_bytes(data.replace(b"cr\rsolto", b"cr\rSOLTO"))
+code, out = main("--check", "--require-all"); c2, o2 = main(); print(f"fora do trecho (linha 5) --check --require-all exit {code}; evidence: " + " | ".join(l.strip() for l in o2.splitlines() if "I-03" in l or "I-04" in l))
+(root / "dep.txt").write_bytes(data.replace(" y".encode(), " Y".encode()))
+code, out = main("--check", "--require-all"); print(f"dentro do trecho (após U+2028 da linha 4) exit {code}: " + " | ".join(l.strip() for l in out.splitlines() if "I-03" in l))
+print("processos tentados depois do hook:", spawned or "nenhum")
+shutil.rmtree(root); shutil.rmtree(d)

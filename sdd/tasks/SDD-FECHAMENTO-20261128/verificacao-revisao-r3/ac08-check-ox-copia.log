@@ -1,0 +1,14 @@
+$ (cópia da árvore) python3 -B tools/governance/scripts/check-ox.py, antes de renovar
+exit=1 linhas FAIL=30
+$ python3 -B renovar.py <cópia> GOV-CONTRATO-20261128 SDD-EVIDENCIA-20261128 SDD-FECHAMENTO-20261128 SKILLS-TRIAGEM-20261128
+GOV-CONTRATO-20261128 renovados: ['I-42', 'I-43']
+SDD-EVIDENCIA-20261128 renovados: ['I-33', 'I-47', 'I-49', 'I-50']
+SDD-FECHAMENTO-20261128 renovados: ['I-44', 'I-45', 'I-46']
+SKILLS-TRIAGEM-20261128 renovados: ['I-38']
+$ check-ox.py na cópia renovada
+exit=1
+FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-12 APPROVED com critério stale
+FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-12 APPROVED com critério stale
+$ (cópia renovada, AC-12 r2 marcado UNVERIFIED na cópia) check-ox.py
+exit=0
+PASS: SDD, normative IDs, skill map, local links and external-content inspection. No product acceptance.

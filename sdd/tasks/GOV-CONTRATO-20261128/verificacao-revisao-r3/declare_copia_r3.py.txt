@@ -1,0 +1,74 @@
+"""GOV-CONTRATO AC-02 (r3): `close --declare --governance` pela CLI real numa cópia do checkout, em dois
+cenários. (A) cópia sem ajuste além do stub de run-tests.py: check-ox/validate exit 1 só por linhas de
+registros → recusa, bytes iguais. (B) mesma cópia com os hashes stale (input e critério) renovados por
+cálculo próprio a partir do check-ox da cópia: o exit do check-ox decide; mostra argv/cwd e exits.
+Na cópia, só `tools/governance/scripts/run-tests.py` vira stub (exit 0). Uso: declare_copia_r3.py <tmp>"""
+import hashlib, importlib, re, shutil, subprocess, sys, tempfile
+from pathlib import Path
+sys.dont_write_bytecode = True
+R = Path("/home/rodrigo/Projetos/ec"); TMP = Path(sys.argv[1]); TID = "GOV-CONTRATO-20261128"
+names = subprocess.run(["git", "-C", str(R), "ls-files", "-co", "--exclude-standard", "-z"], capture_output=True, check=True).stdout.split(b"\0")
+C = Path(tempfile.mkdtemp(prefix="declare-", dir=TMP))
+for raw in names:
+    rel = raw.decode()
+    if not rel or not (R / rel).is_file() or "/target/" in rel or "node_modules" in rel: continue
+    (C / rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(R / rel, C / rel, follow_symlinks=False)
+(C / "tools/governance/scripts/run-tests.py").write_text("print('stub do verificador: OK')\n")
+rec = C / f"sdd/tasks/{TID}.md"
+
+def checkox():
+    return subprocess.run([sys.executable, "-B", str(C / "tools/governance/scripts/check-ox.py"), "--root", str(C)],
+                          capture_output=True, text=True)
+
+def declare(label):
+    before = rec.read_bytes()
+    p = subprocess.run([sys.executable, "-B", str(C / "sdd/tools/sddtask.py"), "close", "--task", TID, "--declare",
+                        "--governance", "--root", str(C)], capture_output=True, text=True)
+    out = (p.stdout + p.stderr).replace(str(C), "<cópia>")
+    print(f"\n[{label}] $ sddtask.py close --task {TID} --declare --governance --root <cópia>  exit={p.returncode}")
+    for l in out.splitlines():
+        if (l.startswith("estrutura") and ("exit" in l or "registro" in l or "FAIL" in l)) or l.startswith("fechamento") \
+                or "Traceback" in l or l.startswith("observação") or l.startswith("veredito"):
+            print("  ", l[:230])
+    after = rec.read_bytes()
+    print(f"  registro com bytes iguais: {after == before}; linhas '- Declaração:' antes={before.decode().count(chr(10) + '- Declaração:')} depois={after.decode().count(chr(10) + '- Declaração:')}")
+    return p.returncode, before, after
+
+code_a, _, _ = declare("A: cópia, hashes como na raiz real")
+
+# (B) renovar os hashes que o check-ox da cópia aponta como stale
+p = checkox()
+pat = re.compile(r"^FAIL: SDD: (sdd/tasks/[^:]+\.md): etapa 8: (AC-\d+) (?:APPROVED|REJECTED) com (?:input (I-\d+)|(critério)) stale$")
+fails = [l for l in p.stdout.splitlines() if l.startswith("FAIL:")]
+other = [l for l in fails if not pat.match(l)]
+print(f"\ncheck-ox na cópia A: exit={p.returncode}; FAIL={len(fails)}; fora do padrão stale={len(other)}")
+sys.path.insert(0, str(C / "sdd/tools")); T = importlib.import_module("sddtask")
+todo = {}
+for l in fails:
+    m = pat.match(l)
+    if m: todo.setdefault(m[1], set()).add(m[3] or f"crit:{m[2]}")
+for relrec, ids in sorted(todo.items()):
+    path = C / relrec; t = path.read_text(encoding="utf-8")
+    rows = {(r["kind"], r["id"]): r for r in T.freshness(T.parse(path), C)}
+    for i in sorted(ids):
+        if i.startswith("crit:"):
+            r = rows[("criterion", i[5:])]; key = f"| {i[5:]} | `{r['recorded']}` |"; pos = t.rindex(key)
+            t = t[:pos] + f"| {i[5:]} | `{r['current']}` |" + t[pos + len(key):]
+        else:
+            rx = re.compile(rf"^(\| {i} \| `([^`]+)` \| [^|]+ \| `)([0-9a-f]{{64}})(` \|)$", re.M)
+            m = rx.search(t); new = hashlib.sha256((C / m[2]).read_bytes()).hexdigest()
+            t = t[:m.start(3)] + new + t[m.end(3):]
+    path.write_text(t, encoding="utf-8")
+    print(f"  renovado {relrec}: {sorted(ids)}")
+p = checkox()
+print(f"check-ox na cópia B: exit={p.returncode}: {p.stdout.strip()[:160]}")
+code_b, before_b, after_b = declare("B: cópia com hashes renovados")
+if code_b == 0:
+    last = [l for l in after_b.decode().splitlines() if l.startswith("- Declaração:")][-1]
+    print("  recibo novo:", last)
+    q = subprocess.run([sys.executable, "-B", str(C / "sdd/tools/sddtask.py"), "close", "--task", TID, "--root", str(C)],
+                       capture_output=True, text=True)
+    print(f"  $ sddtask.py close --task {TID} --root <cópia> (releitura)  exit={q.returncode}: "
+          + [l for l in q.stdout.splitlines() if l.startswith("fechamento")][-1][:200])
+shutil.rmtree(C)
+print(f"\nRESULTADO: A exit={code_a} (esperado 1); B exit={code_b}")

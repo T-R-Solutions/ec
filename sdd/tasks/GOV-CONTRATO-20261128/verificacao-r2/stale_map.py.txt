@@ -1,0 +1,19 @@
+import re, sys
+from pathlib import Path
+R = Path("/home/rodrigo/Projetos/ec")
+log = open(sys.argv[1], encoding="utf-8").read().splitlines()
+fails = [l for l in log if l.startswith("FAIL:")]
+pat = re.compile(r"^FAIL: SDD: (sdd/tasks/[^:]+\.md): etapa 8: (AC-\d+) APPROVED com input (I-\d+) stale$")
+other = [l for l in fails if not pat.match(l)]
+print(f"FAIL total={len(fails)}; padrão 'SDD: … stale'={len(fails)-len(other)}; outras={len(other)}")
+for l in other: print("  OUTRA:", l)
+seen = {}
+for l in fails:
+    m = pat.match(l)
+    if not m: continue
+    rec, ac, i = m.groups()
+    t = (R/rec).read_text(encoding="utf-8")
+    row = re.search(rf"^\| {i} \| `([^`]+)` \|", t, re.M)
+    seen.setdefault((rec, i), row.group(1) if row else "?")
+for (rec, i), p in sorted(seen.items()): print(f"  {rec} {i} -> {p}")
+print("caminhos distintos:", sorted(set(seen.values())))

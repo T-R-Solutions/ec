@@ -1,0 +1,30 @@
+import importlib.util, re, shutil, sys, tempfile
+from pathlib import Path
+REAL = Path("/home/rodrigo/Projetos/ec")
+spec = importlib.util.spec_from_file_location("rc", REAL/"tools/governance/tests/test_complete_recipe.py"); M = importlib.util.module_from_spec(spec); spec.loader.exec_module(M)
+print("real:", M.recipe_errors(REAL), "recipe:", M.complete_recipe(REAL))
+def mk():
+    d = Path(tempfile.mkdtemp())
+    for rel in [*M.NORMATIVE, M.SKILL, ".codex/config.toml", *(p.relative_to(REAL).as_posix() for p in (REAL/".codex/agents").glob("*.toml"))]:
+        (d/rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(REAL/rel, d/rel)
+    return d
+def sub(d, rel, old, new, regex=False):
+    p = d/rel; t = p.read_text()
+    t2, n = (re.subn(old, new, t, flags=re.M) if regex else (t.replace(old, new), t.count(old)))
+    assert n == 1, (rel, old, n); p.write_text(t2)
+def app(d, rel, s): p = d/rel; p.write_text(p.read_text()+s)
+cases = {
+ "V-r1 label private": lambda d: sub(d, "AGENTS.md", "TOOLBOX_SELINUX_LABEL=shared", "TOOLBOX_SELINUX_LABEL=private"),
+ "V-r2 env extra EC_TRIVY_REFRESH=0": lambda d: sub(d, "AGENTS.md", "TOOLBOX_SELINUX_LABEL=shared \\\n", "TOOLBOX_SELINUX_LABEL=shared EC_TRIVY_REFRESH=0 \\\n"),
+ "V-r3 receita copiada em perfil TOML": lambda d: app(d, ".codex/agents/ec_verificador.toml", "\n# bash scripts/automate.sh run --scope complete\n"),
+ "V-r4 receita copiada em commit-governance": lambda d: app(d, M.SKILL, "\nRode `bash scripts/automate.sh run --scope complete`.\n"),
+ "V-r5 ramo Sim sem scripts/README.md": None,
+ "V-r6 seção renomeada": lambda d: sub(d, "AGENTS.md", "## Verificação completa\n", "## Verificação total\n"),
+ "V-r7 --scope fast": lambda d: sub(d, "AGENTS.md", "run --scope complete\n", "run --scope fast\n"),
+}
+def r5(d):
+    p = d/M.SKILL; t = p.read_text(); i = t.index("- **Sim:**"); j = t.index("- **Não:**", i)
+    seg = t[i:j]; assert "`scripts/README.md`" in seg; p.write_text(t[:i]+seg.replace("`scripts/README.md`", "o README")+t[j:])
+cases["V-r5 ramo Sim sem scripts/README.md"] = r5
+for k, f in cases.items():
+    d = mk(); assert M.recipe_errors(d) == []; f(d); print(k, "->", M.recipe_errors(d)); shutil.rmtree(d)

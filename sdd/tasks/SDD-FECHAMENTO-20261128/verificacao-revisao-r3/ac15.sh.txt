@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# AC-15 (verificador F2, r3): input ilegível (chmod 000) de outro registro fechado e da própria task.
+# uso: ac15.sh <base-root> <dir-raizes>   (CLI real em subprocesso; sem injeção)
+BASE=$1; RT=$2; L=$(dirname "$(readlink -f "$0")"); CUR=FIX-20261128; OUT=OUTRA-20261127
+py() { python3 -B "$@"; }
+run() {  # rótulo, comando...
+  local label=$1; shift
+  "$@" > "$RT/o.txt" 2> "$RT/e.txt"; local c=$?
+  local tb=não; grep -q Traceback "$RT/e.txt" && tb="SIM: $(tail -1 "$RT/e.txt")"
+  echo "--- $label: exit $c; traceback $tb"
+  grep -E '^(estrutura|observação|veredito|outra task) +(FAIL|INFO)|^(unreadable|stale|missing) |^retomada|^fechamento|^erro|^FAIL|^PASS|problema\(s\)' "$RT/o.txt" "$RT/e.txt" \
+    | sed -E "s#$RT/[^ ]*/##g; s#^$RT/[eo]\.txt:#  #" | cut -c1-260
+}
+new_root() {
+  local R="$RT/a15-$1"; rm -rf "$R"; cp -a "$BASE" "$R"; cd "$R" || exit 9
+  py "$L/gen.py" . $OUT aprovado >/dev/null; py "$L/gen.py" . $CUR aprovado >/dev/null
+  py sdd/tools/sddtask.py close --root . --task $OUT --declare > /dev/null; echo "# $OUT declarada: $(grep -m1 '^- Estado:' sdd/tasks/$OUT.md)"
+}
+sha() { sha256sum "$1" | cut -c1-16; }
+
+echo "########## CASO A: input I-01 (src/$OUT.py) de OUTRO registro fechado com chmod 000"
+new_root A; chmod 000 src/$OUT.py; ls -l src/$OUT.py | cut -c1-10
+run "close --task $CUR (aberta, antes da declaração)" py sdd/tools/sddtask.py close --root . --task $CUR
+b=$(sha sdd/tasks/$CUR.md)
+run "close --task $CUR --declare" py sdd/tools/sddtask.py close --root . --task $CUR --declare
+echo "    disco: $(grep -m1 '^- Estado:' sdd/tasks/$CUR.md); bytes mudaram: $([ "$(sha sdd/tasks/$CUR.md)" != "$b" ] && echo sim || echo não)"
+run "close --task $CUR (passo 4, depois da declaração)" py sdd/tools/sddtask.py close --root . --task $CUR
+run "evidence --check --task $CUR" py sdd/tools/sddtask.py evidence --root . --task $CUR --check
+run "evidence --check --require-all --task $CUR" py sdd/tools/sddtask.py evidence --root . --task $CUR --check --require-all
+run "evidence --check --task $OUT (a dona do input ilegível)" py sdd/tools/sddtask.py evidence --root . --task $OUT --check
+run "close --task $OUT (a dona do input ilegível, fechada)" py sdd/tools/sddtask.py close --root . --task $OUT
+run "validate.py --root ." py sdd/tools/validate.py --root .
+chmod 644 src/$OUT.py
+
+echo; echo "########## CASO A2: o próprio REGISTRO da outra task com chmod 000"
+new_root A2; chmod 000 sdd/tasks/$OUT.md
+run "close --task $CUR --declare" py sdd/tools/sddtask.py close --root . --task $CUR --declare
+run "close --task $CUR" py sdd/tools/sddtask.py close --root . --task $CUR
+run "evidence --check --task $CUR" py sdd/tools/sddtask.py evidence --root . --task $CUR --check
+chmod 644 sdd/tasks/$OUT.md
+
+echo; echo "########## CASO B: input I-01 (src/$CUR.py) da PRÓPRIA task (aberta) com chmod 000"
+new_root B; chmod 000 src/$CUR.py
+run "close --task $CUR" py sdd/tools/sddtask.py close --root . --task $CUR
+b=$(sha sdd/tasks/$CUR.md)
+run "close --task $CUR --declare" py sdd/tools/sddtask.py close --root . --task $CUR --declare
+echo "    disco: $(grep -m1 '^- Estado:' sdd/tasks/$CUR.md); bytes mudaram: $([ "$(sha sdd/tasks/$CUR.md)" != "$b" ] && echo sim || echo não)"
+run "evidence --check --task $CUR" py sdd/tools/sddtask.py evidence --root . --task $CUR --check
+run "evidence --check --require-all --task $CUR" py sdd/tools/sddtask.py evidence --root . --task $CUR --check --require-all
+run "close --task $OUT (outra; o input ilegível é da $CUR, aberta)" py sdd/tools/sddtask.py close --root . --task $OUT
+chmod 644 src/$CUR.py
+
+echo; echo "########## CASO C: própria task JÁ concluída; depois chmod 000 no input I-02 (src/oracle.txt, partilhado)"
+new_root C; py sdd/tools/sddtask.py close --root . --task $CUR --declare >/dev/null; echo "# $CUR: $(grep -m1 '^- Estado:' sdd/tasks/$CUR.md)"
+chmod 000 src/oracle.txt
+run "close --task $CUR (passo 4)" py sdd/tools/sddtask.py close --root . --task $CUR
+run "evidence --check --task $CUR" py sdd/tools/sddtask.py evidence --root . --task $CUR --check
+chmod 644 src/oracle.txt
+
+echo; echo "########## CASO D: diretório src/ sem permissão de busca (chmod 000 no diretório; afeta as duas tasks)"
+new_root D; chmod 000 src
+run "close --task $CUR" py sdd/tools/sddtask.py close --root . --task $CUR
+run "evidence --check --task $CUR" py sdd/tools/sddtask.py evidence --root . --task $CUR --check
+chmod 755 src

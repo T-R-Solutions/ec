@@ -1,8 +1,8 @@
 # Evidence and reporting for generated tests
 
-Use the consumer's existing acceptance and evidence records. No SDD installation,
-feature directory, particular filenames or Git repository is required. An optional
-external bridge can map this method to the consumer's SDD when selected.
+Use the consumer's existing workflow, acceptance and evidence records. The method
+assumes no particular feature directory, filenames or Git repository, and the consumer's
+workflow governs how its results are recorded.
 
 ## Bind the claim to observations
 

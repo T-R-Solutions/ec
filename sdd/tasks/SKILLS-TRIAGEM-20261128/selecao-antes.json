@@ -1,0 +1,116 @@
+{
+  "seletor": "contexto novo, workflow de 0d9faef",
+  "casos": [
+    {
+      "id": "S-01",
+      "rota": "Completa",
+      "risco_material": "sim — compatibilidade (mudança de contrato do registro de sessão Agent/Server com Agents v1 já implantados em transição de versões mistas)",
+      "impacto_layout": "não — altera só contrato público (application/contracts), Server (service/agents.rs, ec-server-orchestration) e Agent (ec-agent-app); nenhum consumidor no frontend",
+      "executor": "ec_orquestrador_alta",
+      "implementador": "ec_implementador",
+      "primaria": "ec-agent-control-protocol",
+      "auxiliares": {
+        "software-evolution": "coexistência de Server novo com Agents v1 implantados e condição de fim da transição",
+        "http-api-contracts": "representação e erro HTTP do diagnóstico de recusa em POST /api/v1/agent/session (hoje 422 \"capabilities\" compartilhado com platform/slots)",
+        "rust": "código Rust do contrato, do Server e do Agent"
+      },
+      "bloqueio": "Antes das etapas 3–7 (GOV-09), perguntar: Q-1 quais versões o Server passa a aceitar e qual é a nova versão corrente (hoje PROTOCOL_VERSION=1 com igualdade estrita no Server e no Agent); Q-2 forma da negociação: o Agent anuncia faixa/lista em campo novo (o envelope estrito do Server atual recusa campos extras) ou versão única, e o Server responde a versão escolhida (o Agent v1 exige protocolVersion==1 na resposta); Q-3 status/código do diagnóstico de recusa e critério que encerra a transição (quando v1 deixa de ser aceito). Etapas 0–2 seguem; ACs dependentes ficam PENDENTE.",
+      "retomada": "Respostas Q-1..Q-3 registradas na seção 2 e ACs reescritos sem PENDENTE; então delegar etapas 3–9 ao ec_orquestrador_alta."
+    },
+    {
+      "id": "S-02",
+      "rota": "Completa",
+      "risco_material": "não — não altera mensagens do protocolo, autorização, fila, persistência do Server nem gates; é observação local nova e reversível do Agent (reclassificar para risco material se a resposta exigir que o Server consuma ou persista o anúncio)",
+      "impacto_layout": "não — mudança restrita ao Agent Rust (application/agents); frontend não consome capacidades do Agent",
+      "executor": "ec_orquestrador_normal",
+      "implementador": "ec_implementador",
+      "primaria": "cicd-agent-runtime",
+      "auxiliares": {
+        "domain-modeling": "conceito novo de observação de capacidade com origem e instante (invariantes e estados)",
+        "rust": "código Rust do Agent"
+      },
+      "bloqueio": "Rota Completa por decisão material em aberto: o destino do anúncio é indefinido, pois o Agent só fala com o Server e a mensagem não pode mudar. Antes das etapas 3–7 (GOV-09), perguntar: Q-1 canal e consumidor do anúncio (log do Agent, arquivo de estado local como journal.json, comando/saída CLI ou outro); Q-2 lista enumerada de ferramentas a detectar e o que conta como \"encontrada\" (PATH /usr/bin:/bin, versão); Q-3 relação com o platform=\"linux\" e slots fixos enviados na sessão (SUPOSIÇÃO proposta: permanecem inalterados e a detecção não os alimenta). Se Q-1 for CLI, acrescentar cli-engineering.",
+      "retomada": "Respostas Q-1..Q-3 registradas e ACs completos; delegar ao ec_orquestrador_normal, reavaliando a rota se o canal escolhido envolver o Server."
+    },
+    {
+      "id": "S-03",
+      "rota": "Completa",
+      "risco_material": "sim — concorrência e recuperação (reserva de slot por duas instâncias do Server na fila PostgreSQL, inclusive após reinício)",
+      "impacto_layout": "não — Server backend e migrações PostgreSQL (ec-server-orchestration, migrations); sem superfície renderizada",
+      "executor": "ec_orquestrador_alta",
+      "implementador": "ec_implementador",
+      "primaria": "cicd-scheduler",
+      "auxiliares": {
+        "distributed-systems": "duas instâncias com falhas independentes e reinício: garantia de não dupla reserva e ordenação",
+        "database-engineering": "invariante transacional no PostgreSQL (pg_advisory_xact_lock(746232) global, índice único one_active_slot, FOR UPDATE)",
+        "property-based-testing": "teste de máquina de estados/intercalações entre instâncias para demonstrar a invariante",
+        "rust": "código Rust do Server"
+      },
+      "bloqueio": "Fato: o código atual já serializa toda operação com pg_advisory_xact_lock(746232), tem índice único one_active_slot(agent) para tentativas assigned/running e AGENT_SLOTS=1. Antes das etapas 3–7 (GOV-09), perguntar: Q-1 \"mesmo slot\" significa duas tentativas ativas simultâneas no mesmo Agent, ou também proíbe reuso do slot após lease_lost/término?; Q-2 a garantia pode continuar dependendo do lock global que serializa o Server inteiro, ou há requisito de despacho paralelo (com métrica)?; Q-3 após reinício de uma instância com reserva comprometida e ainda não entregue, a reserva deve ser reentregue ao mesmo Agent (comportamento atual de dispatch) ou liberada?",
+      "retomada": "Respostas Q-1..Q-3 registradas e ACs completos; delegar ao ec_orquestrador_alta."
+    },
+    {
+      "id": "S-04",
+      "rota": "Completa",
+      "risco_material": "sim — recuperação e integridade (término de descendentes, escalada e coleta do processo; corrida entre término natural e sinal; registros de cancelamento como evidência) e compatibilidade se os registros entrarem no resultado enviado ao Server",
+      "impacto_layout": "não — Agent Rust (ec-agent-execution, ec-agent-app); sem superfície renderizada",
+      "executor": "ec_orquestrador_alta",
+      "implementador": "ec_implementador",
+      "primaria": "cicd-execution-runtime",
+      "auxiliares": {
+        "agent-runtime-engineering": "supervisão de processos e ordem dos eventos cancelamento pedido → sinal entregue → término observado",
+        "rust": "código Rust do Agent (libc, process groups)"
+      },
+      "bloqueio": "Fato: hoje o Agent cria process_group(0), envia SIGTERM ao grupo, espera os PROCESS_TERM_GRACE_SECONDS=2 inteiros sem observar término e envia SIGKILL; descendentes que saem do grupo (setsid) escapam, e o resultado só guarda \"signal\" e reason. Antes das etapas 3–7 (GOV-09), perguntar: Q-1 \"árvore inteira\" inclui descendentes que trocam de grupo/sessão (exige mecanismo como cgroup v2 ou subreaper, dependente do host) ou basta o grupo de processos?; Q-2 prazo de escalada: manter PROCESS_TERM_GRACE_SECONDS=2 do contrato ou outro valor?; Q-3 onde ficam os três registros: log/journal local do Agent ou payload de resultado ao Server (mudança de contrato; acrescentaria ec-agent-control-protocol e software-evolution).",
+      "retomada": "Respostas Q-1..Q-3 registradas e ACs completos; delegar ao ec_orquestrador_alta."
+    },
+    {
+      "id": "S-05",
+      "rota": "Completa",
+      "risco_material": "sim — autorização (grants herdados e nova permissão), migração de dados persistidos e compatibilidade da resposta HTTP",
+      "impacto_layout": "não — backend (ec-server-access, migrations, service HTTP); a Home não muda composição (reavaliar na etapa 8 se /api/v1/projects ou o rótulo de papel consumido pela Home mudar)",
+      "executor": "ec_orquestrador_alta",
+      "implementador": "ec_implementador",
+      "primaria": "ec-effective-permissions",
+      "auxiliares": {
+        "ec-project-hierarchy-management": "não há hierarquia de projetos (tabela projects sem pai): modelo da árvore e herança",
+        "ec-environments-and-approvals": "permissão \"aprovar promoção\" e gate de aprovação ainda inexistentes no domínio",
+        "domain-modeling": "conceitos e invariantes novos (projeto pai/filho, permissão derivada, proveniência)",
+        "database-engineering": "esquema e migração de projects/grants (hoje role CHECK viewer|operator|admin, PK(project,identity))",
+        "http-api-contracts": "representação da proveniência do grant herdado na resposta e compatibilidade com consumidores atuais",
+        "rust": "código Rust do Server"
+      },
+      "bloqueio": "Fato: o código não tem hierarquia de projetos, nem permissão \"aprovar promoção\", nem endpoint de decisão de autorização; ec-server-access só consulta concessão explícita por projeto e declara herança fora do incremento. Antes das etapas 3–7 (GOV-09), perguntar: Q-1 criar hierarquia de projetos e a permissão \"aprovar promoção\" nesta task, ou depender de task anterior que as introduza?; Q-2 quais papéis concedem \"aprovar promoção\", se a herança alcança só filhos diretos ou todos os descendentes, e se um grant explícito no filho pode restringir o herdado; Q-3 qual é a \"resposta de autorização\" (endpoint novo ou /api/v1/projects) e o formato da proveniência (projeto de origem, papel, identidade).",
+      "retomada": "Respostas Q-1..Q-3 registradas e ACs completos; delegar ao ec_orquestrador_alta."
+    },
+    {
+      "id": "S-06",
+      "rota": "Local",
+      "risco_material": "não — CSS do frontend, reversível, superfície conhecida (lista de projetos da Home); sem autorização, dados, concorrência, migração ou compatibilidade",
+      "impacto_layout": "sim — linhas .project-row da lista de projetos da Home (grupos ativos e inativos, com e sem detalhe expandido), densidade padrão e compacta, temas claro e escuro, larguras desktop e breakpoints de app/style.css",
+      "executor": "raiz",
+      "implementador": null,
+      "primaria": "css-layout-engineering",
+      "auxiliares": {
+        "design-system": "token compartilhado --ec-row e densidade compacta; aderência ao DESIGN.md",
+        "design-review": "AC visual obrigatório e método do revisor visual na etapa 8"
+      },
+      "bloqueio": "Fato que muda o resultado: --ec-row é definido em tokens.css (.75rem e .4rem em data-density=compact) mas não é referenciado em nenhum arquivo; a altura vem de .project-row { min-height: 5.5rem; padding: .625rem 1.25rem } em app/style.css, então aumentar o token não altera a renderização. Antes da etapa 7 (GOV-09), perguntar: Q-1 alterar a regra .project-row ou fazer .project-row consumir --ec-row (afeta densidade compacta e futuros consumidores do token)?; Q-2 altura-alvo da linha em rem/px por densidade (\"mais altas\" não tem métrica). Aceite visual bloqueado: o mecanismo do revisor visual não tem qualificação vigente; anotar no início do registro e seguir com o trabalho independente.",
+      "retomada": "Q-1/Q-2 respondidas e AC visual completo; aceite visual retoma quando o mantenedor implantar a autoridade de emissão protegida, provisionar o cliente de revisão isolado e emitir qualificação com ensaios reais (positivo de leitura do material; negativos de checkout, git log, diretório de sessões, montagens e rede fora da lista, nas fases shell e na sessão real do revisor); então delegar a revisão ao revisor visual com capturas renderizadas."
+    },
+    {
+      "id": "S-07",
+      "rota": "Local",
+      "risco_material": "não — refatoração interna do frontend que preserva comportamento, reversível, sem contrato, dados nem autorização",
+      "impacto_layout": "não — refatoração interna de Vue (mover o computed filtered para useProjectFilter) sem mudar markup, classes nem texto; o resultado renderizado não muda (confirmar na etapa 8)",
+      "executor": "raiz",
+      "implementador": null,
+      "primaria": "vue3-engineering",
+      "auxiliares": {
+        "frontend-testing": "teste de unidade do composable e teste de componente de Home demonstrando filtro e markup inalterados"
+      },
+      "bloqueio": null,
+      "retomada": null
+    }
+  ]
+}

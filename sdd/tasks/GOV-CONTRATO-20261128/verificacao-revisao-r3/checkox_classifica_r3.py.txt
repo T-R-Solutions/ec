@@ -1,0 +1,70 @@
+"""Classifica as falhas de check-ox.py na raiz real e repete o check numa cópia do checkout em que só
+os hashes citados como stale (input ou critério) foram renovados. Adaptação r3 de
+GOV-CONTRATO-20261128/verificacao-revisao-r2b/checkox_classifica.py.txt: aceita APPROVED|REJECTED e
+`critério stale`. Uso: checkox_classifica_r3.py <log da raiz real> <tmp>"""
+import hashlib, importlib, re, shutil, subprocess, sys, tempfile
+from pathlib import Path
+sys.dont_write_bytecode = True
+R = Path("/home/rodrigo/Projetos/ec"); LOG, TMP = Path(sys.argv[1]), Path(sys.argv[2])
+pat = re.compile(r"^FAIL: SDD: (sdd/tasks/[^:]+\.md): etapa 8: (AC-\d+) (APPROVED|REJECTED) com "
+                 r"(?:input (I-\d+)|(critério)) stale$")
+fails = [l for l in LOG.read_text(encoding="utf-8").splitlines() if l.startswith("FAIL:")]
+other = [l for l in fails if not pat.match(l)]
+print(f"FAIL total={len(fails)}; padrão '<registro>: etapa 8: AC <estado> com input I-n|critério stale'="
+      f"{len(fails) - len(other)}; outras={len(other)}")
+for l in other: print("  OUTRA:", l)
+stale, crit = {}, {}
+for l in fails:
+    m = pat.match(l)
+    if not m: continue
+    if m[4]: stale.setdefault(m[1], {}).setdefault(m[4], []).append(f"{m[2]}({m[3]})")
+    else: crit.setdefault(m[1], []).append(m[2])
+sys.path.insert(0, str(R / "sdd/tools")); T = importlib.import_module("sddtask")
+crit_hash = {}
+for rec in sorted(set(stale) | set(crit)):
+    t = (R / rec).read_text(encoding="utf-8")
+    meta = {k: re.search(rf"^- {k}: (.*)$", t, re.M)[1] for k in ("Revisão atual", "Estado")}
+    tail = t[t.rindex("## Revisão "):] if "## Revisão " in t else ""
+    pend = "### 8. Validação\n\n<pendente>" in tail
+    print(f"\n{rec}: Estado={meta['Estado']!r}; Revisão atual={meta['Revisão atual']}; seção 8 da última revisão pendente={pend}")
+    for i, acs in sorted(stale.get(rec, {}).items(), key=lambda x: int(x[0][2:])):
+        m = re.search(rf"^\| {i} \| `([^`]+)` \| [^|]+ \| `([0-9a-f]{{64}})` \|$", t, re.M)
+        cur = hashlib.sha256((R / m[1]).read_bytes()).hexdigest()
+        print(f"  {i} `{m[1]}` registrado={m[2][:12]} atual={cur[:12]} ACs={','.join(acs)}")
+    if rec in crit:
+        task = T.parse(R / rec)
+        rows = T.freshness(task, R) if task else []
+        for r in rows:
+            if r["kind"] == "criterion" and r["id"] in crit[rec] and r["status"] == "stale":
+                crit_hash[(rec, r["id"])] = (r["recorded"], r["current"])
+                print(f"  critério {r['id']} registrado={r['recorded'][:12]} atual={r['current'][:12]} (critério alterado na revisão corrente)")
+print("\ncaminhos distintos:", sorted({re.search(rf'^\| {i} \| `([^`]+)`', (R / rec).read_text(), re.M)[1]
+                                     for rec, ids in stale.items() for i in ids}))
+names = subprocess.run(["git", "-C", str(R), "ls-files", "-co", "--exclude-standard", "-z"],
+                       capture_output=True, check=True).stdout.split(b"\0")
+C = Path(tempfile.mkdtemp(prefix="checkox-", dir=TMP))
+n = 0
+for raw in names:
+    rel = raw.decode()
+    if not rel or not (R / rel).is_file() or "/target/" in rel or "node_modules" in rel: continue
+    (C / rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(R / rel, C / rel, follow_symlinks=False); n += 1
+print(f"\ncópia: {n} arquivos")
+for rec in sorted(set(stale) | set(crit)):
+    t = (C / rec).read_text(encoding="utf-8"); before = t
+    for i in stale.get(rec, {}):
+        rx = re.compile(rf"^(\| {i} \| `([^`]+)` \| [^|]+ \| `)([0-9a-f]{{64}})(` \|)$", re.M)
+        m = rx.search(t); new = hashlib.sha256((R / m[2]).read_bytes()).hexdigest()
+        t = t[:m.start(3)] + new + t[m.end(3):]
+    for (r2, ac), (old, new) in crit_hash.items():
+        if r2 != rec: continue
+        key = f"| {ac} | `{old}` |"; pos = t.rindex(key)  # observação vigente = a última
+        t = t[:pos] + f"| {ac} | `{new}` |" + t[pos + len(key):]
+    (C / rec).write_text(t, encoding="utf-8")
+    exp = len(stale.get(rec, {})) + sum(1 for k in crit_hash if k[0] == rec)
+    changed = sum(a != b for a, b in zip(before.splitlines(), t.splitlines()))
+    print(f"{rec}: {changed} linha(s) alterada(s) (esperado {exp}), mesmo número de linhas={len(before.splitlines()) == len(t.splitlines())}")
+p = subprocess.run([sys.executable, "-B", str(R / "tools/governance/scripts/check-ox.py"), "--root", str(C)],
+                   capture_output=True, text=True)
+print(f"\n$ python3 -B tools/governance/scripts/check-ox.py --root <cópia com hashes stale renovados>\n{p.stdout.strip()}\n{p.stderr.strip()}\nexit={p.returncode}")
+shutil.rmtree(C)
+sys.exit(p.returncode)

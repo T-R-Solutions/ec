@@ -1,0 +1,468 @@
+$ FXTMP=<W>/ev-tmp python3 -B ev/ac02.py ev
+
+======== secao repetida = conferida ========
+$ evidence  [secao repetida = conferida] exit=0
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  repeated           input      I-03         registrado=41869eb91f85 atual=41869eb91f85 — repetição conferida
+  fresh              input      I-04         registrado=2afda10f7564 atual=2afda10f7564 — bytes conferidos
+  ACs a reobservar: nenhum
+  classes: bytes conferidos 3; repetição conferida 1; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  0 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [secao repetida = conferida] exit=0
+  ACs a reobservar: nenhum
+  classes: bytes conferidos 3; repetição conferida 1; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  0 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== linhas 5-7 = conferida ========
+$ evidence  [linhas 5-7 = conferida] exit=0
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  repeated           input      I-03         registrado=5188898798d7 atual=5188898798d7 — repetição conferida
+  fresh              input      I-04         registrado=2afda10f7564 atual=2afda10f7564 — bytes conferidos
+  ACs a reobservar: nenhum
+  classes: bytes conferidos 3; repetição conferida 1; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  0 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [linhas 5-7 = conferida] exit=0
+  ACs a reobservar: nenhum
+  classes: bytes conferidos 3; repetição conferida 1; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  0 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== json /a = conferida ========
+$ evidence  [json /a = conferida] exit=0
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  repeated           input      I-03         registrado=886903e4f2f3 atual=886903e4f2f3 — repetição conferida
+  fresh              input      I-04         registrado=f2634be9116a atual=f2634be9116a — bytes conferidos
+  ACs a reobservar: nenhum
+  classes: bytes conferidos 3; repetição conferida 1; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  0 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [json /a = conferida] exit=0
+  ACs a reobservar: nenhum
+  classes: bytes conferidos 3; repetição conferida 1; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  0 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+oráculo secao:Alvo = 41869eb91f8579c72bff0440f32136708d2b654068d018b08700bc607b2dd4ef  linhas:5-7 = 5188898798d7978e626e1484eb4425dc2f7b5675b165d291eb2c52676d00bac7  json:/a = 886903e4f2f32c7482e211f7abdb42583eb14ed3597a6dd4b985524956527db4
+
+======== --write preenche secao ========
+$ evidence --write [--write preenche secao write] exit=0
+  2 célula(s) SHA-256 preenchida(s).
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  repeated           input      I-03         registrado=41869eb91f85 atual=41869eb91f85 — repetição conferida
+  fresh              input      I-04         registrado=2afda10f7564 atual=2afda10f7564 — bytes conferidos
+  ACs a reobservar: nenhum
+  classes: bytes conferidos 3; repetição conferida 1; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  0 problema(s) em 7 verificação(ões).
+  registro alterado pelo --write: True
+  | I-01 | `src/f.py` | material | `70f5c70635746354f8bbe2d700386d1d28c74082865527ac6a8a38cbdde907a4` |
+  | I-02 | `src/t.py` | oráculo | `13f2e48e7b643d9572aeb0c8eede7284103f32bbd28eb77c55a2e81df62e31ee` |
+  | I-03 | derivado `secao:Alvo` de I-04 | material | `41869eb91f8579c72bff0440f32136708d2b654068d018b08700bc607b2dd4ef` |
+  | I-04 | `doc.md` | configuração | `2afda10f7564cda887b63a2c73959ce689ec96e1e2bcb98a89442b78eb1716e6` |
+$ evidence  [--write preenche secao] exit=0
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  repeated           input      I-03         registrado=41869eb91f85 atual=41869eb91f85 — repetição conferida
+  fresh              input      I-04         registrado=2afda10f7564 atual=2afda10f7564 — bytes conferidos
+  ACs a reobservar: nenhum
+  classes: bytes conferidos 3; repetição conferida 1; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  0 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [--write preenche secao] exit=0
+  ACs a reobservar: nenhum
+  classes: bytes conferidos 3; repetição conferida 1; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  0 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== alteração dentro do trecho ========
+$ evidence  [alteração dentro do trecho] exit=1
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  stale              input      I-03         registrado=41869eb91f85 atual=f87234296db5 — repetição divergente
+  dependency-changed input      I-04         registrado=2afda10f7564 atual=fff6d08b5fd8 — dependência alterada; vale a repetição de I-03
+  retomada  AC-03 ← I-03 (repetição divergente)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [alteração dentro do trecho] exit=1
+  stale              input      I-03         registrado=41869eb91f85 atual=f87234296db5 — repetição divergente
+  retomada  AC-03 ← I-03 (repetição divergente)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== alteração fora do trecho ========
+$ evidence  [alteração fora do trecho] exit=0
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  repeated           input      I-03         registrado=41869eb91f85 atual=41869eb91f85 — repetição conferida; dependência alterada fora do trecho
+  dependency-changed input      I-04         registrado=2afda10f7564 atual=335696790c6b — dependência alterada; vale a repetição de I-03
+  ACs a reobservar: nenhum
+  classes: bytes conferidos 2; repetição conferida 1; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  0 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [alteração fora do trecho] exit=0
+  ACs a reobservar: nenhum
+  classes: bytes conferidos 2; repetição conferida 1; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  0 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== fora do trecho, dependência citada direto por AC-03 ========
+$ evidence  [fora do trecho, dependência citada direto por AC-03] exit=1
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  repeated           input      I-03         registrado=41869eb91f85 atual=41869eb91f85 — repetição conferida; dependência alterada fora do trecho
+  stale              input      I-04         registrado=2afda10f7564 atual=25d0708a205b — bytes divergentes
+  retomada  AC-03 ← I-04 (bytes divergentes)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 1; digest sem conferência 0; após o fechamento 0; divergentes 1
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [fora do trecho, dependência citada direto por AC-03] exit=1
+  stale              input      I-04         registrado=2afda10f7564 atual=25d0708a205b — bytes divergentes
+  retomada  AC-03 ← I-04 (bytes divergentes)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 1; digest sem conferência 0; após o fechamento 0; divergentes 1
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== json fora do ponteiro ========
+$ evidence  [json fora do ponteiro] exit=0
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  repeated           input      I-03         registrado=886903e4f2f3 atual=886903e4f2f3 — repetição conferida; dependência alterada fora do trecho
+  dependency-changed input      I-04         registrado=f2634be9116a atual=c6860be8c12d — dependência alterada; vale a repetição de I-03
+  ACs a reobservar: nenhum
+  classes: bytes conferidos 2; repetição conferida 1; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  0 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [json fora do ponteiro] exit=0
+  ACs a reobservar: nenhum
+  classes: bytes conferidos 2; repetição conferida 1; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  0 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== json dentro do ponteiro ========
+$ evidence  [json dentro do ponteiro] exit=1
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  stale              input      I-03         registrado=886903e4f2f3 atual=e3c77c410917 — repetição divergente
+  dependency-changed input      I-04         registrado=f2634be9116a atual=e03be27bf9fa — dependência alterada; vale a repetição de I-03
+  retomada  AC-03 ← I-03 (repetição divergente)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [json dentro do ponteiro] exit=1
+  stale              input      I-03         registrado=886903e4f2f3 atual=e3c77c410917 — repetição divergente
+  retomada  AC-03 ← I-03 (repetição divergente)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== extrator sh:ls ========
+$ evidence  [extrator sh:ls] exit=1
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  malformed          input      I-03         registrado=<64 hex> atual=— — declaração derivada inválida: extrator 'sh' fora da lista (json, linhas, secao)
+  unreferenced       input      I-04         registrado=2afda10f7564 atual=— — sem observação vigente (histórico)
+  retomada  AC-03 ← I-03 (declaração derivada inválida: extrator 'sh' fora da lista (json, linhas, secao))
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [extrator sh:ls] exit=1
+  malformed          input      I-03         registrado=<64 hex> atual=— — declaração derivada inválida: extrator 'sh' fora da lista (json, linhas, secao)
+  retomada  AC-03 ← I-03 (declaração derivada inválida: extrator 'sh' fora da lista (json, linhas, secao))
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== extrator com $(touch) no argumento ========
+$ evidence  [extrator com $(touch) no argumento] exit=1
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  stale              input      I-03         registrado=<64 hex> atual=— — trecho ausente: seção '$(touch PWNED)'
+  fresh              input      I-04         registrado=2afda10f7564 atual=2afda10f7564 — bytes conferidos
+  retomada  AC-03 ← I-03 (trecho ausente: seção '$(touch PWNED)')
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 3; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [extrator com $(touch) no argumento] exit=1
+  stale              input      I-03         registrado=<64 hex> atual=— — trecho ausente: seção '$(touch PWNED)'
+  retomada  AC-03 ← I-03 (trecho ausente: seção '$(touch PWNED)')
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 3; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== dependência inexistente I-09 ========
+$ evidence  [dependência inexistente I-09] exit=1
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  malformed          input      I-03         registrado=41869eb91f85 atual=— — dependência I-09 inexistente
+  unreferenced       input      I-04         registrado=2afda10f7564 atual=— — sem observação vigente (histórico)
+  retomada  AC-03 ← I-03 (dependência I-09 inexistente)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [dependência inexistente I-09] exit=1
+  malformed          input      I-03         registrado=41869eb91f85 atual=— — dependência I-09 inexistente
+  retomada  AC-03 ← I-03 (dependência I-09 inexistente)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== derivado de derivado ========
+$ evidence  [derivado de derivado] exit=1
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  malformed          input      I-03         registrado=41869eb91f85 atual=— — dependência I-05 é derivada (derivado de derivado)
+  unreferenced       input      I-04         registrado=2afda10f7564 atual=— — sem observação vigente (histórico)
+  unverifiable       input      I-05         registrado=41869eb91f85 atual=— — digest sem conferência automática
+  retomada  AC-03 ← I-03 (dependência I-05 é derivada (derivado de derivado))
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 1; após o fechamento 0; divergentes 0
+  próximo input livre: I-06
+  1 problema(s) em 8 verificação(ões).
+$ evidence --check --require-all [derivado de derivado] exit=1
+  malformed          input      I-03         registrado=41869eb91f85 atual=— — dependência I-05 é derivada (derivado de derivado)
+  retomada  AC-03 ← I-03 (dependência I-05 é derivada (derivado de derivado))
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 1; após o fechamento 0; divergentes 0
+  próximo input livre: I-06
+  1 problema(s) em 8 verificação(ões).
+  cmp registro: iguais
+
+======== próprio registro ========
+$ evidence  [próprio registro] exit=1
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  malformed          input      I-03         registrado=2d711642b726 atual=— — o próprio registro não é dependência
+  dependency-changed input      I-04         registrado=2d711642b726 atual=8e8622cb7d3a — dependência alterada; vale a repetição de I-03
+  retomada  AC-03 ← I-03 (o próprio registro não é dependência)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [próprio registro] exit=1
+  malformed          input      I-03         registrado=2d711642b726 atual=— — o próprio registro não é dependência
+  retomada  AC-03 ← I-03 (o próprio registro não é dependência)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== dependência fora da raiz ========
+$ evidence  [dependência fora da raiz] exit=1
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  escaping           input      I-03         registrado=41869eb91f85 atual=— — dependência I-04 fora da raiz
+  escaping           input      I-04         registrado=2d711642b726 atual=— — fora da raiz
+  retomada  AC-03 ← I-03 (dependência I-04 fora da raiz)
+  retomada  AC-03 ← I-04 (fora da raiz)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  2 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [dependência fora da raiz] exit=1
+  escaping           input      I-03         registrado=41869eb91f85 atual=— — dependência I-04 fora da raiz
+  escaping           input      I-04         registrado=2d711642b726 atual=— — fora da raiz
+  retomada  AC-03 ← I-03 (dependência I-04 fora da raiz)
+  retomada  AC-03 ← I-04 (fora da raiz)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  2 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== dependência symlink ========
+$ evidence  [dependência symlink] exit=1
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  missing            input      I-03         registrado=41869eb91f85 atual=— — dependência I-04 ausente ou symlink
+  missing            input      I-04         registrado=2afda10f7564 atual=— — arquivo ausente ou symlink
+  retomada  AC-03 ← I-03 (dependência I-04 ausente ou symlink)
+  retomada  AC-03 ← I-04 (arquivo ausente ou symlink)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 2
+  próximo input livre: I-05
+  2 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [dependência symlink] exit=1
+  missing            input      I-03         registrado=41869eb91f85 atual=— — dependência I-04 ausente ou symlink
+  missing            input      I-04         registrado=2afda10f7564 atual=— — arquivo ausente ou symlink
+  retomada  AC-03 ← I-03 (dependência I-04 ausente ou symlink)
+  retomada  AC-03 ← I-04 (arquivo ausente ou symlink)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 2
+  próximo input livre: I-05
+  2 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== dependência > 8 MiB ========
+$ evidence  [dependência > 8 MiB] exit=1
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  malformed          input      I-03         registrado=2d711642b726 atual=— — dependência I-04 acima de 8388608 bytes
+  fresh              input      I-04         registrado=4459f957d031 atual=4459f957d031 — bytes conferidos
+  retomada  AC-03 ← I-03 (dependência I-04 acima de 8388608 bytes)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 3; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [dependência > 8 MiB] exit=1
+  malformed          input      I-03         registrado=2d711642b726 atual=— — dependência I-04 acima de 8388608 bytes
+  retomada  AC-03 ← I-03 (dependência I-04 acima de 8388608 bytes)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 3; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== secao ausente ========
+$ evidence  [secao ausente] exit=1
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  stale              input      I-03         registrado=41869eb91f85 atual=— — trecho ausente: seção 'Inexistente'
+  fresh              input      I-04         registrado=2afda10f7564 atual=2afda10f7564 — bytes conferidos
+  retomada  AC-03 ← I-03 (trecho ausente: seção 'Inexistente')
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 3; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [secao ausente] exit=1
+  stale              input      I-03         registrado=41869eb91f85 atual=— — trecho ausente: seção 'Inexistente'
+  retomada  AC-03 ← I-03 (trecho ausente: seção 'Inexistente')
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 3; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== secao repetida no arquivo ========
+$ evidence  [secao repetida no arquivo] exit=1
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  stale              input      I-03         registrado=41869eb91f85 atual=— — trecho ambíguo: seção 'Alvo' 2 vezes
+  dependency-changed input      I-04         registrado=2afda10f7564 atual=aaa16516afc0 — dependência alterada; vale a repetição de I-03
+  retomada  AC-03 ← I-03 (trecho ambíguo: seção 'Alvo' 2 vezes)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [secao repetida no arquivo] exit=1
+  stale              input      I-03         registrado=41869eb91f85 atual=— — trecho ambíguo: seção 'Alvo' 2 vezes
+  retomada  AC-03 ← I-03 (trecho ambíguo: seção 'Alvo' 2 vezes)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== linhas além do fim ========
+$ evidence  [linhas além do fim] exit=1
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  stale              input      I-03         registrado=41869eb91f85 atual=— — trecho ausente: linhas 5-99 além do fim (12 linhas)
+  fresh              input      I-04         registrado=2afda10f7564 atual=2afda10f7564 — bytes conferidos
+  retomada  AC-03 ← I-03 (trecho ausente: linhas 5-99 além do fim (12 linhas))
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 3; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [linhas além do fim] exit=1
+  stale              input      I-03         registrado=41869eb91f85 atual=— — trecho ausente: linhas 5-99 além do fim (12 linhas)
+  retomada  AC-03 ← I-03 (trecho ausente: linhas 5-99 além do fim (12 linhas))
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 3; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== json ponteiro inexistente ========
+$ evidence  [json ponteiro inexistente] exit=1
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  stale              input      I-03         registrado=886903e4f2f3 atual=— — trecho ausente: ponteiro '/nada'
+  fresh              input      I-04         registrado=f2634be9116a atual=f2634be9116a — bytes conferidos
+  retomada  AC-03 ← I-03 (trecho ausente: ponteiro '/nada')
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 3; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [json ponteiro inexistente] exit=1
+  stale              input      I-03         registrado=886903e4f2f3 atual=— — trecho ausente: ponteiro '/nada'
+  retomada  AC-03 ← I-03 (trecho ausente: ponteiro '/nada')
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 3; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+======== --write com dependência divergente ========
+$ evidence --write [--write com dependência divergente write] exit=1
+  0 célula(s) SHA-256 preenchida(s).
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  malformed          input      I-03         registrado=<64 hex> atual=41869eb91f85 — hash ausente ou malformado
+  dependency-changed input      I-04         registrado=9c7883bf62d5 atual=2afda10f7564 — dependência alterada; vale a repetição de I-03
+  retomada  AC-03 ← I-03 (hash ausente ou malformado)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+  stderr: aviso: I-03 não preenchido: sha256 registrado de I-04 difere dos bytes atuais; reobservar com novos I-n
+  registro alterado pelo --write: False
+  | I-01 | `src/f.py` | material | `70f5c70635746354f8bbe2d700386d1d28c74082865527ac6a8a38cbdde907a4` |
+  | I-02 | `src/t.py` | oráculo | `13f2e48e7b643d9572aeb0c8eede7284103f32bbd28eb77c55a2e81df62e31ee` |
+  | I-03 | derivado `secao:Alvo` de I-04 | material | `<64 hex>` |
+  | I-04 | `doc.md` | configuração | `9c7883bf62d5423c3c2fc0915f81738bdec0786fbad286045b8821af0b4e1420` |
+$ evidence  [--write com dependência divergente] exit=1
+  fresh              input      I-01         registrado=70f5c7063574 atual=70f5c7063574 — bytes conferidos
+  fresh              input      I-02         registrado=13f2e48e7b64 atual=13f2e48e7b64 — bytes conferidos
+  malformed          input      I-03         registrado=<64 hex> atual=41869eb91f85 — hash ausente ou malformado
+  dependency-changed input      I-04         registrado=9c7883bf62d5 atual=2afda10f7564 — dependência alterada; vale a repetição de I-03
+  retomada  AC-03 ← I-03 (hash ausente ou malformado)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+$ evidence --check --require-all [--write com dependência divergente] exit=1
+  malformed          input      I-03         registrado=<64 hex> atual=41869eb91f85 — hash ausente ou malformado
+  retomada  AC-03 ← I-03 (hash ausente ou malformado)
+  ACs a reobservar: AC-03
+  classes: bytes conferidos 2; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+  próximo input livre: I-05
+  1 problema(s) em 7 verificação(ões).
+  cmp registro: iguais
+
+processos tentados: nenhum
+PWNED criado em algum lugar? False
+script exit=0

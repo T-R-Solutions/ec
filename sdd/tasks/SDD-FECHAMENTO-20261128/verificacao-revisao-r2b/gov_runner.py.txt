@@ -1,0 +1,13 @@
+import sys
+from pathlib import Path
+root = Path(sys.argv[1]).resolve()
+sys.path.insert(0, str(root / "sdd/tools"))
+import closure as C
+calls=[]
+def runner(argv, cwd):
+    calls.append(argv[2:3]); name = Path(argv[2]).name
+    if name == "check-ox.py":
+        return 1, "FAIL: SDD: sdd/tasks/ABRT-20261127.md: algo\nFAIL: link quebrado em X.md\n"
+    return 0, "OK\n"
+code = C.main_close(root, root/"sdd/tasks/FIX-20261128.md", mode="check", governance=True, runner=runner)
+print("exit", code, "calls", calls)

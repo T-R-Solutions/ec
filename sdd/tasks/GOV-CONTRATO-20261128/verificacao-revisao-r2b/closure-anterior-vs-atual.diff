@@ -1,0 +1,301 @@
+--- /tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/verif-r2b/f4/old/closure.py	2026-11-28 17:18:20.615418729 -0300
++++ sdd/tools/closure.py	2026-11-28 17:09:08.504499391 -0300
+@@ -12,14 +12,18 @@
+ Modos: `--check` (padrão) só lê o registro gravado e sai 0 apenas com `Estado: concluída` aceito;
+ `--declare` avalia o texto com `Estado: concluída` antes de gravar, grava por troca atômica com
+ precondição de bytes e relê o disco, revertendo se a releitura falhar ou lançar exceção (com o
+-disco alterado por outro autor ou o registro removido, conflito sem reversão). `--governance` roda
+-uma vez os checks da etapa 9, passo 2 (`GOVERNANCE_COMMANDS`), e mostra o exit bruto de cada um;
+-a releitura de registro já `concluída` não os exige. Hashes continuam em `sddtask.py evidence`
+-(etapa 8). Exit 0 aceito, 1 rejeitado ou conflito, 2 uso ou E/S.
++disco alterado por outro autor ou o registro removido, conflito sem reversão; interrupção propaga
++depois do tratamento). `--governance` roda uma vez os checks da etapa 9 (`GOVERNANCE_COMMANDS`),
++mostra o exit bruto de cada um, recusa a declaração com qualquer exit diferente de 0 e grava no
++último bloco de fechamento o recibo `- Declaração:` (`RECEIPT_RE`); a releitura de registro de
++governança já `concluída` não repete os checks e exige o recibo. Hashes continuam em
++`sddtask.py evidence` (etapa 8). Exit 0 aceito, 1 rejeitado ou conflito, 2 uso, E/S ou erro
++inesperado.
+ Python 3.11+ stdlib.
+ """
+ from __future__ import annotations
+ 
++import datetime
+ import re
+ import shlex
+ import subprocess
+@@ -42,9 +46,14 @@
+                        ("tools/governance/scripts/check-ox.py", "--root", "{root}"),
+                        ("tools/governance/scripts/run-tests.py",))
+ COMMAND_NAMES = frozenset(Path(spec[0]).name for spec in GOVERNANCE_COMMANDS)
+-# Linhas de falha de registro de task (validate.py e check-ox.py) não contam pelo exit: cada
+-# registro é julgado no bloco `estrutura` (esta task) ou `outra task` (D-03).
+-TASK_LINE_RE = re.compile(r"^FAIL: (?:SDD: )?sdd/tasks/[^/:]+\.md: ")
++# Linhas de falha de registro de task (validate.py e check-ox.py): diagnóstico INFO com o registro
++# de origem; o exit bruto do comando decide a declaração (D-14).
++TASK_LINE_RE = re.compile(r"^FAIL: (?:SDD: )?sdd/tasks/(?P<tid>[^/:]+)\.md: ")
++# Recibo da declaração com `--governance`, no último bloco de fechamento da etapa 9 (D-13).
++RECEIPT_PREFIX = "- Declaração: "
++RECEIPT_RE = re.compile(r"^- Declaração: close --declare --governance em (?P<day>\d{4}-\d{2}-\d{2}); "
++                        r"validate\.py exit (?P<v>-?\d+); check-ox\.py exit (?P<o>-?\d+); "
++                        r"run-tests\.py exit (?P<r>-?\d+)\s*$")
+ STAGE_RE = re.compile(r"^etapa (\d):")
+ OBSERVATION_DUP_RE = re.compile(r"(?:com critério \S+|com input I-\d+ [\w-]+|sem inputs I-n)$")
+ TARGET_RE = re.compile(r"\bAC-\d+\b|\bI-\d+\b")
+@@ -99,6 +108,52 @@
+     return "".join(lines)
+ 
+ 
++def today() -> str:
++    return datetime.date.today().isoformat()
++
++
++def _final_layer(text: str) -> list[tuple[int, str]]:
++    """Linhas (número, texto) do último bloco de fechamento: a camada da etapa 9 (seção 9 ou
++    `### 9.` de revisão) que tem a última linha `- Estado final:`; vazio se não houver."""
++    layers = T.parse(Path("candidato.md"), text=text).stage_layers(9)
++    with_final = [layer for layer in layers if any(line.startswith("- Estado final: ") for _, line in layer)]
++    return with_final[-1] if with_final else []
++
++
++def with_receipt(text: str, codes: dict[str, int], day: str) -> str:
++    """Texto com o recibo `- Declaração:` imediatamente antes da última `- Estado final:`; recibo
++    anterior no mesmo bloco é substituído."""
++    layer = _final_layer(text)
++    final = [n for n, line in layer if line.startswith("- Estado final: ")][-1]
++    old = {n for n, line in layer if line.startswith(RECEIPT_PREFIX)}
++    lines = text.splitlines(keepends=True)
++    raw = lines[final - 1]
++    eol = raw[len(raw.rstrip("\r\n")):] or "\n"
++    receipt = (f"{RECEIPT_PREFIX}close --declare --governance em {day}; "
++               + "; ".join(f"{Path(spec[0]).name} exit {codes[Path(spec[0]).name]}" for spec in GOVERNANCE_COMMANDS)
++               + eol)
++    out = []
++    for n, line in enumerate(lines, 1):
++        if n in old:
++            continue
++        if n == final:
++            out.append(receipt)
++        out.append(line)
++    return "".join(out)
++
++
++def _receipt(text: str, tid: str) -> list[Finding]:
++    """Releitura de registro de governança `concluída`: exige o recibo com os três exits 0."""
++    hits = [line for _, line in _final_layer(text) if line.startswith(RECEIPT_PREFIX)]
++    m = RECEIPT_RE.match(hits[-1]) if hits else None
++    if m and all(m.group(k) == "0" for k in ("v", "o", "r")):
++        return []
++    message = (f"recibo fora do formato ou com exit diferente de 0: {hits[-1].strip()}" if hits else
++               "registro de governança `concluída` sem recibo `- Declaração:` no último bloco de fechamento")
++    return [Finding("estrutura", "FAIL", "governança", message,
++                    f"declarar com `close --task {tid} --declare --governance`")]
++
++
+ def _structure(root: Path, path: Path, text: str, pattern) -> list[Finding]:
+     out = []
+     for err in V.task_errors(root, path, pattern, text=text):
+@@ -271,22 +326,38 @@
+     return out
+ 
+ 
+-def _commands(root: Path, runner) -> list[Finding]:
++def _commands(root: Path, runner) -> tuple[list[Finding], dict[str, int]]:
+     """Uma execução de cada comando de `GOVERNANCE_COMMANDS`, com linha INFO de linha de comando e
+-    exit bruto. `validate.py` e `check-ox.py`: cada `FAIL:` fora de registro de task é FAIL, e exit
+-    fora de 0/1, ou 1 sem linha `FAIL:`, também; `run-tests.py`: exit diferente de 0 é FAIL."""
+-    out = []
++    exit bruto, e o exit de cada um (para o recibo). Exit diferente de 0 é FAIL (D-14). Em
++    `validate.py` e `check-ox.py`, cada `FAIL:` fora de registro de task é FAIL; a de registro de
++    task é INFO com o registro de origem (diagnóstico; `close --task <ID>` julga o registro)."""
++    out: list[Finding] = []
++    codes: dict[str, int] = {}
+     for spec in GOVERNANCE_COMMANDS:
+         argv = [sys.executable, "-B", str(root / spec[0]), *(part.format(root=root) for part in spec[1:])]
+         name = Path(spec[0]).name
+         code, output = runner(argv, root)
++        codes[name] = code
+         out.append(Finding("estrutura", "INFO", name, f"exit {code}: {shlex.join(argv)}"))
+         lines = output.splitlines()
+         if name in ("validate.py", "check-ox.py"):
+-            rest = [line for line in lines if line.startswith("FAIL:") and not TASK_LINE_RE.match(line)]
+-            out += [Finding("estrutura", "FAIL", name, line.removeprefix("FAIL: "),
+-                            "corrigir a fonte indicada e repetir `close --declare --governance`") for line in rest]
+-            if code not in (0, 1) or (code == 1 and not any(line.startswith("FAIL:") for line in lines)):
++            fails = [line for line in lines if line.startswith("FAIL:")]
++            for line in fails:
++                m = TASK_LINE_RE.match(line)
++                if m:
++                    out.append(Finding("estrutura", "INFO", name, line.removeprefix("FAIL: "),
++                                       f"diagnóstico de {m.group('tid')}; `close --task {m.group('tid')}` julga o registro"))
++                else:
++                    out.append(Finding("estrutura", "FAIL", name, line.removeprefix("FAIL: "),
++                                       "corrigir a fonte indicada e repetir `close --declare --governance`"))
++            if code != 0 and fails and all(TASK_LINE_RE.match(line) for line in fails):
++                out.append(Finding("estrutura", "FAIL", name, f"exit {code}: só linhas de registros de task (INFO acima)",
++                                   "corrigir cada registro indicado (`close --task <ID>` de cada um) e repetir "
++                                   "`close --declare --governance`"))
++            elif code != 0 and fails:
++                out.append(Finding("estrutura", "FAIL", name, f"exit {code}: {len(fails)} linha(s) FAIL",
++                                   "corrigir as fontes indicadas e repetir `close --declare --governance`"))
++            elif code != 0:
+                 out.append(Finding("estrutura", "FAIL", name, f"exit {code} sem diagnóstico por linha",
+                                    "rodar o check à mão e corrigir"))
+         elif code != 0:
+@@ -294,7 +365,7 @@
+             detail = "; ".join(failed[:20]) or " | ".join(lines[-5:])
+             out.append(Finding("estrutura", "FAIL", name, f"exit {code}: {detail}",
+                                "corrigir os testes indicados e repetir `close --declare --governance`"))
+-    return out
++    return out, codes
+ 
+ 
+ def evaluate(root: Path, path: Path, *, text: str | None = None, governance: bool = False,
+@@ -326,8 +397,10 @@
+         findings.append(Finding("estrutura", "FAIL", "governança", "seção 7 altera " + ", ".join(paths[:5])
+                                 + (" …" if len(paths) > 5 else ""),
+                                 f"declarar com `close --task {tid} --declare --governance`"))
++    if paths and rereading:
++        findings += _receipt(raw, tid)
+     if governance and commands:
+-        findings += _commands(root, runner)
++        findings += _commands(root, runner)[0]
+     # Fase do diagnóstico pelo estado gravado no disco, não pelo candidato `concluída` julgado.
+     disk = raw if text is None or not path.is_file() else path.read_text(encoding="utf-8")
+     closed = T.parse(path, text=disk).meta.get("Estado", "").startswith(T.CLOSED_STATES)
+@@ -372,6 +445,29 @@
+     return any(f.level == "FAIL" for f in findings)
+ 
+ 
++def _undo(root: Path, path: Path, before: bytes, data: bytes, shown: list[Finding]) -> int:
++    """Releitura reprovada: reverte se o disco ainda tem os bytes gravados; caso contrário,
++    conflito sem reversão nem recriação (POL-05). Exit 1, ou 2 se a reversão falhar."""
++    try:
++        current = path.read_bytes()
++    except OSError:
++        current = None  # registro removido ou ilegível: não é o que foi gravado
++    if current == data:
++        try:
++            _atomic_replace(path, before)
++        except OSError as exc:
++            print(f"erro ao reverter: {exc}; o disco ficou com 'Estado: concluída' não verificado",
++                  file=sys.stderr)
++            return 2
++        note = Finding("estrutura", "FAIL", "registro", "releitura do disco falhou; declaração revertida",
++                       "corrigir as falhas acima e repetir `close --declare`")
++    else:
++        note = Finding("estrutura", "FAIL", "registro", "conflito: registro alterado ou removido depois da "
++                       "declaração; não revertido nem recriado (POL-05)", "conferir a versão atual e repetir `close`")
++    report(path.stem, shown + [note], _disk_state(path), 1)
++    return 1
++
++
+ def declare(root: Path, path: Path, *, governance: bool = False, runner=run_command) -> int:
+     tid = path.stem
+     try:
+@@ -380,16 +476,28 @@
+     except (OSError, UnicodeDecodeError) as exc:
+         print(f"erro de leitura: {exc}", file=sys.stderr)
+         return 2
+-    candidate = candidate_text(text)
+-    if candidate is None:
+-        findings = [Finding("estrutura", "FAIL", "registro", "sem linha '- Estado:' no cabeçalho ou "
+-                            "'- Estado final:' na etapa 9; nada escrito", "restaurar as linhas do template")]
+-        report(tid, findings, T.parse(path, text=text).meta.get("Estado", ""), 1)
+-        return 1
+-    if candidate == text:
+-        return check(root, path, governance=governance, runner=runner)
+-    findings = evaluate(root, path, text=candidate, governance=governance, runner=runner)
+-    persisted = T.parse(path, text=text).meta.get("Estado", "")
++    try:
++        candidate = candidate_text(text)
++        persisted = T.parse(path, text=text).meta.get("Estado", "")
++        if candidate is None:
++            findings = [Finding("estrutura", "FAIL", "registro", "sem linha '- Estado:' no cabeçalho ou "
++                                "'- Estado final:' na etapa 9; nada escrito", "restaurar as linhas do template")]
++            report(tid, findings, persisted, 1)
++            return 1
++        # Checks da etapa 9 uma vez, antes de avaliar: o recibo entra no candidato só com os três exits 0.
++        ran: list[Finding] = []
++        if governance:
++            ran, codes = _commands(root, runner)
++            if not _failed(ran):
++                candidate = with_receipt(candidate, codes, today())
++        # Também com o registro já `concluída` (candidato igual ao texto): a guarda de governança vale.
++        findings = ran + evaluate(root, path, text=candidate, governance=governance, runner=runner, commands=False)
++    except (OSError, UnicodeDecodeError) as exc:
++        print(f"erro de leitura: {exc}; nada escrito", file=sys.stderr)
++        return 2
++    except Exception as exc:  # noqa: BLE001 — diagnóstico sem traceback; nada foi escrito
++        print(f"erro inesperado: {type(exc).__name__}: {exc}; nada escrito", file=sys.stderr)
++        return 2
+     if _failed(findings):
+         report(tid, findings + [Finding("estrutura", "INFO", "registro", "declaração recusada; nada escrito")],
+                persisted, 1)
+@@ -398,38 +506,29 @@
+         report(tid, [Finding("estrutura", "FAIL", "registro", "registro alterado durante o fechamento; nada escrito",
+                              "reler o registro e repetir `close --declare`")], persisted, 1)
+         return 1
+-    # Linhas dos checks executados na avaliação acima (comando e exit bruto), repetidas no relatório final.
+-    ran = [f for f in findings if f.block == "estrutura" and f.target in COMMAND_NAMES]
++    if candidate == text:
++        report(tid, findings + [Finding("estrutura", "INFO", "registro", "registro já declarado; nada a gravar")],
++               persisted, 0)
++        return 0
+     data = candidate.encode("utf-8")
+     try:
+         _atomic_replace(path, data)
+     except OSError as exc:
+         print(f"erro de escrita: {exc}; registro mantido como estava", file=sys.stderr)
+         return 2
++    interrupted: BaseException | None = None
+     try:
+         recheck = evaluate(root, path, governance=governance, runner=runner, commands=False)
+-    except Exception as exc:  # noqa: BLE001 — qualquer exceção na releitura a reprova (REQ-09)
++    except BaseException as exc:  # noqa: BLE001 — qualquer exceção na releitura a reprova (REQ-09, REQ-14)
++        if not isinstance(exc, Exception):
++            interrupted = exc  # KeyboardInterrupt, SystemExit: propaga depois da reversão
+         recheck = [Finding("estrutura", "FAIL", "registro", f"releitura interrompida: {type(exc).__name__}: {exc}",
+                            "corrigir a causa e repetir `close --declare`")]
+     if _failed(recheck):
+-        try:
+-            current = path.read_bytes()
+-        except OSError:
+-            current = None  # registro removido ou ilegível: não é o que foi gravado
+-        if current == data:
+-            try:
+-                _atomic_replace(path, before)
+-            except OSError as exc:
+-                print(f"erro ao reverter: {exc}; o disco ficou com 'Estado: concluída' não verificado",
+-                      file=sys.stderr)
+-                return 2
+-            note = Finding("estrutura", "FAIL", "registro", "releitura do disco falhou; declaração revertida",
+-                           "corrigir as falhas acima e repetir `close --declare`")
+-        else:
+-            note = Finding("estrutura", "FAIL", "registro", "conflito: registro alterado ou removido depois da "
+-                           "declaração; não revertido nem recriado (POL-05)", "conferir a versão atual e repetir `close`")
+-        report(tid, ran + recheck + [note], _disk_state(path), 1)
+-        return 1
++        code = _undo(root, path, before, data, ran + recheck)
++        if interrupted is not None:
++            raise interrupted
++        return code
+     report(tid, ran + recheck, "concluída", 0)
+     return 0
+ 
+@@ -438,11 +537,15 @@
+     try:
+         text = path.read_text(encoding="utf-8")
+         findings = evaluate(root, path, text=None, governance=governance, runner=runner)
++        persisted = T.parse(path, text=text).meta.get("Estado", "")
+     except (OSError, UnicodeDecodeError) as exc:
+         print(f"erro de leitura: {exc}", file=sys.stderr)
+         return 2
++    except Exception as exc:  # noqa: BLE001 — erro do parser ou da avaliação: diagnóstico sem traceback
++        print(f"erro inesperado: {type(exc).__name__}: {exc}", file=sys.stderr)
++        return 2
+     code = 1 if _failed(findings) else 0
+-    report(path.stem, findings, T.parse(path, text=text).meta.get("Estado", ""), code)
++    report(path.stem, findings, persisted, code)
+     return code
+ 
+ 

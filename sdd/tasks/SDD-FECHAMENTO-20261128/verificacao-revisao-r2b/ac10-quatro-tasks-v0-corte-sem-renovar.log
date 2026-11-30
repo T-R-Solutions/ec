@@ -1,0 +1,88 @@
+$ EC_CODEX_BIN=/nonexistent python3 -B ac10-quatro-r2b.py $TMPDIR/ren $TMPDIR/q4
+## (A) árvore atual (cópia renovada): python3 sdd/tools/sddtask.py close --task <ID>
+GOV-CONTRATO-20261128: exit 1; fechamento GOV-CONTRATO-20261128: estrutura 2 falha(s); observação 0; veredito 6/6 aceitos; outras tasks 15 aviso(s), 0 falha(s); persistido: aberta → exit 1
+    estrutura   FAIL governança     seção 7 altera sdd/workflow.md, tools/governance/tests/test_instruction_contracts.py, tools/governance/tests/test_contract_mutations.py, tools/governance/tests/test_cod
+    estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task GOV-CONTRATO-20261128 --declare`; só se a condição não
+SDD-FECHAMENTO-20261128: exit 1; fechamento SDD-FECHAMENTO-20261128: estrutura 2 falha(s); observação 0; veredito 8/14 aceitos; outras tasks 15 aviso(s), 0 falha(s); persistido: aberta → exit 1
+    estrutura   FAIL governança     seção 7 altera sdd/tools/sddtask.py, sdd/tools/validate.py, sdd/tools/tests/test_validate.py, sdd/tools/closure.py, sdd/tools/tests/test_closure.py … → retomada: declar
+    estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task SDD-FECHAMENTO-20261128 --declare`; só se a condição n
+    veredito    FAIL AC-09          sem observação vigente → retomada: observar o AC (workflow, etapa 8, passo 1)
+SDD-EVIDENCIA-20261128: exit 1; fechamento SDD-EVIDENCIA-20261128: estrutura 2 falha(s); observação 0; veredito 6/6 aceitos; outras tasks 15 aviso(s), 0 falha(s); persistido: aberta → exit 1
+    estrutura   FAIL governança     seção 7 altera sdd/tools/sddtask.py, sdd/workflow.md, sdd/tools/tests/test_evidence_diagnostics.py → retomada: declarar com `close --task SDD-EVIDENCIA-20261128 --decla
+    estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task SDD-EVIDENCIA-20261128 --declare`; só se a condição nã
+SKILLS-TRIAGEM-20261128: exit 1; fechamento SKILLS-TRIAGEM-20261128: estrutura 2 falha(s); observação 0; veredito 5/5 aceitos; outras tasks 15 aviso(s), 0 falha(s); persistido: aberta → exit 1
+    estrutura   FAIL governança     seção 7 altera .codex/skills/, sdd/workflow.md, tools/governance/tests/test_skill_map_contract.py → retomada: declarar com `close --task SKILLS-TRIAGEM-20261128 --decla
+    estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task SKILLS-TRIAGEM-20261128 --declare`; só se a condição n
+
+## (B) fechamento r1 reconstruído, `concluída` sem recibo (como gravado na r1)
+GOV-CONTRATO-20261128: exit 1; ['estrutura   FAIL governança     registro de governança `concluída` sem recibo `- Declaração:` no último bloco de fechamento → retomada: declarar com `close --task GOV-CONTRATO-20261128 --declare --gov', 'observação  FAIL AC-02→I-24     input I-24 stale (alterado após o fechamento (bytes divergentes)) → retomada: reobservar o AC numa nova `## Revisão rN — <data>`, com novos I-n; as linhas antigas ficam']
+SDD-FECHAMENTO-20261128: exit 1; ['estrutura   FAIL governança     registro de governança `concluída` sem recibo `- Declaração:` no último bloco de fechamento → retomada: declarar com `close --task SDD-FECHAMENTO-20261128 --declare --g']
+SDD-EVIDENCIA-20261128: exit 1; ['estrutura   FAIL governança     registro de governança `concluída` sem recibo `- Declaração:` no último bloco de fechamento → retomada: declarar com `close --task SDD-EVIDENCIA-20261128 --declare --go', 'observação  FAIL AC-01→I-20     input I-20 stale (alterado após o fechamento (bytes divergentes)) → retomada: reobservar o AC numa nova `## Revisão rN — <data>`, com novos I-n; as linhas antigas ficam']
+SKILLS-TRIAGEM-20261128: exit 1; ['estrutura   FAIL governança     registro de governança `concluída` sem recibo `- Declaração:` no último bloco de fechamento → retomada: declarar com `close --task SKILLS-TRIAGEM-20261128 --declare --g', 'observação  FAIL AC-02→I-19     input I-19 stale (alterado após o fechamento (bytes divergentes)) → retomada: reobservar o AC numa nova `## Revisão rN — <data>`, com novos I-n; as linhas antigas ficam']
+
+## (C) passos 3 e 4 literais sobre o corte r1 com `Estado: aberta`
+$ python3 sdd/tools/sddtask.py close --task GOV-CONTRATO-20261128 --declare --governance -> exit 1 (132s); fechamento GOV-CONTRATO-20261128: estrutura 3 falha(s); observação 2; veredito 6/6 aceitos; outras tasks 17 aviso(s), 0 falha(s); persistido: aberta → exit 1
+    validate.py exit 1
+    check-ox.py exit 1
+    run-tests.py exit 1
+    estrutura   FAIL validate.py    exit 1: só linhas de registros de task (INFO acima) → retomada: corrigir cada registro indicado (`close --task <ID>` de cada um) e repetir `close --declare --governance
+    estrutura   FAIL check-ox.py    exit 1: só linhas de registros de task (INFO acima) → retomada: corrigir cada registro indicado (`close --task <ID>` de cada um) e repetir `close --declare --governance
+    estrutura   FAIL run-tests.py   exit 1: Falha: test_check_ox.RealRepositoryTests.test_real_repository_passes → retomada: corrigir os testes indicados e repetir `close --declare --governance`
+    observação  FAIL AC-02→I-24     input I-24 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+    observação  FAIL AC-03→I-24     input I-24 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+    gravado: - Estado: aberta
+$ python3 sdd/tools/sddtask.py close --task GOV-CONTRATO-20261128 -> exit 1 (0.1s); fechamento GOV-CONTRATO-20261128: estrutura 2 falha(s); observação 2; veredito 6/6 aceitos; outras tasks 15 aviso(s), 0 falha(s); persistido: aberta → exit 1
+    estrutura   FAIL governança     seção 7 altera sdd/workflow.md, tools/governance/tests/test_instruction_contracts.py, tools/governance/tests/test_contract_mutations.py, tools/governance/tests/test_cod
+    estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task GOV-CONTRATO-20261128 --declare`; só se a condição não
+    observação  FAIL AC-02→I-24     input I-24 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+    observação  FAIL AC-03→I-24     input I-24 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+$ python3 sdd/tools/sddtask.py close --task SDD-FECHAMENTO-20261128 --declare --governance -> exit 1 (131s); fechamento SDD-FECHAMENTO-20261128: estrutura 3 falha(s); observação 0; veredito 8/8 aceitos; outras tasks 18 aviso(s), 0 falha(s); persistido: aberta → exit 1
+    validate.py exit 1
+    check-ox.py exit 1
+    run-tests.py exit 1
+    estrutura   FAIL validate.py    exit 1: só linhas de registros de task (INFO acima) → retomada: corrigir cada registro indicado (`close --task <ID>` de cada um) e repetir `close --declare --governance
+    estrutura   FAIL check-ox.py    exit 1: só linhas de registros de task (INFO acima) → retomada: corrigir cada registro indicado (`close --task <ID>` de cada um) e repetir `close --declare --governance
+    estrutura   FAIL run-tests.py   exit 1: Falha: test_check_ox.RealRepositoryTests.test_real_repository_passes → retomada: corrigir os testes indicados e repetir `close --declare --governance`
+    gravado: - Estado: aberta
+$ python3 sdd/tools/sddtask.py close --task SDD-FECHAMENTO-20261128 -> exit 1 (0.1s); fechamento SDD-FECHAMENTO-20261128: estrutura 2 falha(s); observação 0; veredito 8/8 aceitos; outras tasks 15 aviso(s), 0 falha(s); persistido: aberta → exit 1
+    estrutura   FAIL governança     seção 7 altera sdd/tools/sddtask.py, sdd/tools/validate.py, sdd/tools/tests/test_validate.py, sdd/tools/closure.py, sdd/tools/tests/test_closure.py … → retomada: declar
+    estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task SDD-FECHAMENTO-20261128 --declare`; só se a condição n
+$ python3 sdd/tools/sddtask.py close --task SDD-EVIDENCIA-20261128 --declare --governance -> exit 1 (131s); fechamento SDD-EVIDENCIA-20261128: estrutura 3 falha(s); observação 6; veredito 5/5 aceitos; outras tasks 17 aviso(s), 0 falha(s); persistido: aberta → exit 1
+    validate.py exit 1
+    check-ox.py exit 1
+    run-tests.py exit 1
+    estrutura   FAIL validate.py    exit 1: só linhas de registros de task (INFO acima) → retomada: corrigir cada registro indicado (`close --task <ID>` de cada um) e repetir `close --declare --governance
+    estrutura   FAIL check-ox.py    exit 1: só linhas de registros de task (INFO acima) → retomada: corrigir cada registro indicado (`close --task <ID>` de cada um) e repetir `close --declare --governance
+    estrutura   FAIL run-tests.py   exit 1: Falha: test_check_ox.RealRepositoryTests.test_real_repository_passes → retomada: corrigir os testes indicados e repetir `close --declare --governance`
+    observação  FAIL AC-01→I-20     input I-20 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+    observação  FAIL AC-02→I-20     input I-20 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+    observação  FAIL AC-03→I-20     input I-20 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+    gravado: - Estado: aberta
+$ python3 sdd/tools/sddtask.py close --task SDD-EVIDENCIA-20261128 -> exit 1 (0.1s); fechamento SDD-EVIDENCIA-20261128: estrutura 2 falha(s); observação 6; veredito 5/5 aceitos; outras tasks 15 aviso(s), 0 falha(s); persistido: aberta → exit 1
+    estrutura   FAIL governança     seção 7 altera sdd/tools/sddtask.py, sdd/workflow.md, sdd/tools/tests/test_evidence_diagnostics.py → retomada: declarar com `close --task SDD-EVIDENCIA-20261128 --decla
+    estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task SDD-EVIDENCIA-20261128 --declare`; só se a condição nã
+    observação  FAIL AC-01→I-20     input I-20 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+    observação  FAIL AC-02→I-20     input I-20 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+$ python3 sdd/tools/sddtask.py close --task SKILLS-TRIAGEM-20261128 --declare --governance -> exit 1 (130s); fechamento SKILLS-TRIAGEM-20261128: estrutura 3 falha(s); observação 3; veredito 5/5 aceitos; outras tasks 17 aviso(s), 0 falha(s); persistido: aberta → exit 1
+    validate.py exit 1
+    check-ox.py exit 1
+    run-tests.py exit 1
+    estrutura   FAIL validate.py    exit 1: só linhas de registros de task (INFO acima) → retomada: corrigir cada registro indicado (`close --task <ID>` de cada um) e repetir `close --declare --governance
+    estrutura   FAIL check-ox.py    exit 1: só linhas de registros de task (INFO acima) → retomada: corrigir cada registro indicado (`close --task <ID>` de cada um) e repetir `close --declare --governance
+    estrutura   FAIL run-tests.py   exit 1: Falha: test_check_ox.RealRepositoryTests.test_real_repository_passes → retomada: corrigir os testes indicados e repetir `close --declare --governance`
+    observação  FAIL AC-02→I-19     input I-19 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+    observação  FAIL AC-03→I-19     input I-19 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+    observação  FAIL AC-04→I-19     input I-19 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+    gravado: - Estado: aberta
+$ python3 sdd/tools/sddtask.py close --task SKILLS-TRIAGEM-20261128 -> exit 1 (0.1s); fechamento SKILLS-TRIAGEM-20261128: estrutura 2 falha(s); observação 3; veredito 5/5 aceitos; outras tasks 15 aviso(s), 0 falha(s); persistido: aberta → exit 1
+    estrutura   FAIL governança     seção 7 altera .codex/skills/, sdd/workflow.md, tools/governance/tests/test_skill_map_contract.py → retomada: declarar com `close --task SKILLS-TRIAGEM-20261128 --decla
+    estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task SKILLS-TRIAGEM-20261128 --declare`; só se a condição n
+    observação  FAIL AC-02→I-19     input I-19 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+    observação  FAIL AC-03→I-19     input I-19 stale (bytes divergentes) → retomada: reobservar o AC em nova linha e mover a anterior para `### … (obsoletas)` (Evidência e retomada)
+
+## (C') passo 4 de novo nas quatro, depois das quatro declarações
+GOV-CONTRATO-20261128: exit 1; ['estrutura   FAIL governança     seção 7 altera sdd/workflow.md, tools/governance/tests/test_instruction_contracts.py, tools/governance/tests/test_contract_mutations.py, tools/governance/tests/test_cod', "estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task GOV-CONTRATO-20261128 --declare`; só se a condição não"]
+SDD-FECHAMENTO-20261128: exit 1; ['estrutura   FAIL governança     seção 7 altera sdd/tools/sddtask.py, sdd/tools/validate.py, sdd/tools/tests/test_validate.py, sdd/tools/closure.py, sdd/tools/tests/test_closure.py … → retomada: declar', "estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task SDD-FECHAMENTO-20261128 --declare`; só se a condição n"]
+SDD-EVIDENCIA-20261128: exit 1; ['estrutura   FAIL governança     seção 7 altera sdd/tools/sddtask.py, sdd/workflow.md, sdd/tools/tests/test_evidence_diagnostics.py → retomada: declarar com `close --task SDD-EVIDENCIA-20261128 --decla', "estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task SDD-EVIDENCIA-20261128 --declare`; só se a condição nã"]
+SKILLS-TRIAGEM-20261128: exit 1; ['estrutura   FAIL governança     seção 7 altera .codex/skills/, sdd/workflow.md, tools/governance/tests/test_skill_map_contract.py → retomada: declarar com `close --task SKILLS-TRIAGEM-20261128 --decla', "estrutura   FAIL registro       estado persistido 'aberta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task SKILLS-TRIAGEM-20261128 --declare`; só se a condição n"]
+exit=0

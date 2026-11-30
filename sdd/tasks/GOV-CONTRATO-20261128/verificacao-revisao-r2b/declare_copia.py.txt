@@ -1,0 +1,22 @@
+"""GOV-CONTRATO AC-02 (r2b): `close --declare --governance` pela CLI real numa cópia do checkout
+(rastreados + não rastreados não ignorados). Na cópia, só `tools/governance/scripts/run-tests.py`
+vira stub (exit 0) para não rodar a suíte inteira; validate.py e check-ox.py são os reais da cópia.
+Oráculo: exit != 0 do check-ox (só linhas de registros de task) recusa; bytes do registro iguais."""
+import hashlib, re, shutil, subprocess, sys, tempfile
+from pathlib import Path
+R = Path("/home/rodrigo/Projetos/ec"); TMP = Path(sys.argv[1]); TID = "GOV-CONTRATO-20261128"
+names = subprocess.run(["git", "-C", str(R), "ls-files", "-co", "--exclude-standard", "-z"], capture_output=True, check=True).stdout.split(b"\0")
+C = Path(tempfile.mkdtemp(prefix="declare-", dir=TMP))
+for raw in names:
+    rel = raw.decode()
+    if not rel or not (R / rel).is_file() or "/target/" in rel or "node_modules" in rel: continue
+    (C / rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(R / rel, C / rel, follow_symlinks=False)
+(C / "tools/governance/scripts/run-tests.py").write_text("print('stub do verificador: OK')\n")
+rec = C / f"sdd/tasks/{TID}.md"; before = rec.read_bytes()
+p = subprocess.run([sys.executable, "-B", str(C / "sdd/tools/sddtask.py"), "close", "--task", TID, "--declare", "--governance", "--root", str(C)], capture_output=True, text=True)
+out = (p.stdout + p.stderr).replace(str(C), "<cópia>")
+print(f"$ sddtask.py close --task {TID} --declare --governance --root <cópia>  exit={p.returncode}")
+for l in out.splitlines():
+    if l.startswith("estrutura") or l.startswith("fechamento") or "Declaração" in l: print("  ", l[:230])
+print("registro com bytes iguais:", rec.read_bytes() == before, "| recibo '- Declaração:' gravado:", "- Declaração:" in rec.read_text())
+shutil.rmtree(C)

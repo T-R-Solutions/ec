@@ -1,0 +1,86 @@
+"""AC-10/AC-12/AC-13 (verificador F2, r2 2ª rodada): runner injetado que conta execuções; marcação à mão,
+recibo forjado, declaração sem --governance em registro concluída, exits ≠ 0 de cada check.
+uso: ac12.py <base-root> <dir-raizes>"""
+import contextlib, io, re, shutil, subprocess, sys
+from collections import Counter
+from pathlib import Path
+W = Path(__file__).resolve().parent; BASE = Path(sys.argv[1]).resolve(); ROOTS = Path(sys.argv[2]).resolve(); ID = "GOVFIX-20261128"
+def fresh(name):
+    root = ROOTS / f"a12-{name}"; shutil.rmtree(root, ignore_errors=True); shutil.copytree(BASE, root, symlinks=True)
+    subprocess.run([sys.executable, "-B", str(W / "gen.py"), str(root), ID, "aprovado"], check=True, capture_output=True)
+    p = root / f"sdd/tasks/{ID}.md"; old = f"| f | `src/{ID}.py` | unittest | 0 | ok |"
+    p.write_text(p.read_text().replace(old, old + "\n| g | `sdd/workflow.md` | leitura | 0 | fixture |"))
+    for m in ("closure", "sddtask", "validate", "visual_gate"): sys.modules.pop(m, None)
+    sys.path.insert(0, str(root / "sdd/tools")); import closure; sys.path.pop(0)
+    return root, p, closure
+def runner_for(calls, outputs=None):
+    outputs = outputs or {}
+    def runner(argv, cwd):
+        name = Path(argv[2]).name; calls[name] += 1; return outputs.get(name, (0, "PASS\n"))
+    return runner
+def run(C, root, p, mode, gov, runner):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        code = C.main_close(root, p, mode=mode, governance=gov, runner=runner)
+    return code, out.getvalue()
+def lines(p): return [f"{n}:{l}" for n, l in enumerate(p.read_text().splitlines(), 1) if l.startswith(("- Estado: ", "- Estado final: ", "- Declaração"))]
+def fails(out): return [l[:200] for l in out.splitlines() if re.match(r"^(estrutura|observação|veredito|outra task) +FAIL", l)]
+def hand_mark(p, receipt=None):
+    t = p.read_text().replace("- Estado: aberta", "- Estado: concluída", 1)
+    final = "- Estado final: <concluída | incompleta | bloqueada>"
+    t = t.replace(final, (receipt + "\n" if receipt else "") + "- Estado final: concluída")
+    p.write_text(t)
+
+print("## AC-10/AC-12: fluxo normal `close --declare --governance` + `close --task` (runner injetado conta execuções)")
+root, p, C = fresh("fluxo"); calls = Counter(); r = runner_for(calls)
+code, out = run(C, root, p, "declare", True, r)
+print(f"[F1] declare --governance: exit {code}; execuções {dict(calls)}; registro {lines(p)}")
+print("     " + "\n     ".join(l for l in out.splitlines() if l.startswith("estrutura")))
+rl = next((l for l in p.read_text().splitlines() if l.startswith("- Declaração")), None); m = getattr(C, "RECEIPT_RE", None) and rl and C.RECEIPT_RE.match(rl)
+print(f"     recibo casa RECEIPT_RE: {bool(m)}; data={m and m.group('day')}; exits v/o/r={m and (m.group('v'), m.group('o'), m.group('r'))}; "
+      f"imediatamente antes da última Estado final: {bool(rl) and lines(p)[-2].split(':',1)[1].startswith('- Declaração')}")
+before = dict(calls); code, out = run(C, root, p, "check", False, r)
+print(f"[F2] close --task (passo 4): exit {code}; execuções no passo 4 {dict(calls - Counter(before)) or 0}; total {dict(calls)}; {out.strip().splitlines()[-1]}")
+b = p.read_bytes(); code, out = run(C, root, p, "declare", False, r)
+print(f"[F3] close --declare SEM --governance em registro já `concluída` (declarado): exit {code}; bytes intactos {p.read_bytes() == b}; {fails(out)}")
+
+print("\n## AC-12: marcação à mão `concluída`")
+for label, receipt in (("sem recibo", None),
+                       ("recibo forjado run-tests exit 1", "- Declaração: close --declare --governance em 2026-11-28; validate.py exit 0; check-ox.py exit 0; run-tests.py exit 1"),
+                       ("recibo forjado validate exit 2", "- Declaração: close --declare --governance em 2026-11-28; validate.py exit 2; check-ox.py exit 0; run-tests.py exit 0"),
+                       ("recibo fora do formato", "- Declaração: close --declare --governance; tudo ok"),
+                       ("recibo forjado com exits 0", "- Declaração: close --declare --governance em 2026-11-28; validate.py exit 0; check-ox.py exit 0; run-tests.py exit 0")):
+    root, p, C = fresh("manual"); hand_mark(p, receipt); calls = Counter(); r = runner_for(calls); b = p.read_bytes()
+    c1, o1 = run(C, root, p, "check", False, r)
+    c2, o2 = run(C, root, p, "declare", False, r)
+    print(f"[M] {label}: close --task exit {c1} {fails(o1)}")
+    print(f"    close --declare (sem --governance) exit {c2}; bytes intactos {p.read_bytes() == b}; execuções {dict(calls) or 0}; {fails(o2)}")
+# recibo antigo num bloco anterior + revisão nova marcada à mão
+root, p, C = fresh("revisao"); calls = Counter(); r = runner_for(calls)
+run(C, root, p, "declare", True, r)
+t = p.read_text() + "\n## Revisão r2 — 2026-11-28\n\nMotivo: teste do verificador.\n\n### 9. Fechamento\n\n- Estado final: concluída\n"
+p.write_text(t)
+c1, o1 = run(C, root, p, "check", False, r)
+print(f"[R] recibo só no bloco r1 e `### 9.` da r2 marcada à mão: close --task exit {c1} {fails(o1)}")
+c2, o2 = run(C, root, p, "declare", True, r)
+print(f"    close --declare --governance: exit {c2}; recibos {[l for l in lines(p) if 'Declaração' in l]}")
+c3, o3 = run(C, root, p, "check", False, r); print(f"    passo 4: exit {c3}")
+
+print("\n## AC-13: exit ≠ 0 de cada check recusa (sem escrita); linhas de outro registro como INFO")
+CASES = {
+ "validate exit 1 só por linha de outro registro": {"validate.py": (1, "FAIL: sdd/tasks/OUTRA-20261128.md: etapa 8: AC-01 APPROVED com input I-1 stale\n")},
+ "check-ox exit 1 só por linha SDD: de outro registro": {"check-ox.py": (1, "FAIL: SDD: sdd/tasks/OUTRA-20261128.md: etapa 8: x\n")},
+ "run-tests exit 1": {"run-tests.py": (1, "Falha: test_x\nResultado: executados=1, falhas=1\n")},
+ "validate exit 2 sem linha": {"validate.py": (2, "erro\n")},
+ "check-ox exit 1 sem linha FAIL": {"check-ox.py": (1, "algo\n")},
+ "run-tests exit -9 (morto por sinal)": {"run-tests.py": (-9, "")},
+ "validate exit 0 com linha FAIL de spec (exit contraditório)": {"validate.py": (0, "FAIL: sdd/specs/x.md: y\n")},
+ "check-ox exit 0 com linha FAIL de outro registro": {"check-ox.py": (0, "FAIL: SDD: sdd/tasks/OUTRA-20261128.md: x\n")},
+}
+for name, outs in CASES.items():
+    root, p, C = fresh("exit"); calls = Counter(); b = p.read_bytes()
+    code, out = run(C, root, p, "declare", True, runner_for(calls, outs))
+    shown = [l.split()[2] + "=" + l.split("exit ")[1].split(":")[0] for l in out.splitlines() if re.match(r"^estrutura +INFO", l) and " exit " in l and "-B" in l]
+    info = [l[:140] for l in out.splitlines() if re.match(r"^estrutura +INFO", l) and "diagnóstico de" in l]
+    print(f"[X] {name}: declare exit {code}; escrito {p.read_bytes() != b}; exits mostrados {shown}; execuções {dict(calls)}")
+    for l in fails(out)[:3] + info[:1]: print("      " + l)

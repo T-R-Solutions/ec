@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""AC-03: injeção de falha entre os passos do `close --declare`, relendo o arquivo do disco.
+
+uso: ac03.py <base-root>   (cria uma cópia por cenário ao lado de base-root)
+"""
+import contextlib
+import io
+import os
+import shutil
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+W = Path(__file__).resolve().parent
+BASE = Path(sys.argv[1]).resolve()
+ID = "FIX-20261128"
+
+
+def fresh(name: str) -> Path:
+    root = W / f"a3-{name}"
+    if root.exists():
+        raise SystemExit(f"já existe {root}")
+    shutil.copytree(BASE, root, symlinks=True)
+    subprocess.run([sys.executable, "-B", str(W / "gen.py"), str(root), ID, "aprovado"], check=True,
+                   capture_output=True)
+    return root
+
+
+def load(root: Path):
+    for m in ("closure", "sddtask", "validate", "visual_gate"):
+        sys.modules.pop(m, None)
+    sys.path.insert(0, str(root / "sdd/tools"))
+    import closure  # noqa
+    sys.path.pop(0)
+    return closure
+
+
+def run(C, root):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        code = C.main_close(root, root / f"sdd/tasks/{ID}.md", mode="declare")
+    return code, out.getvalue()
+
+
+def state(root):
+    text = (root / f"sdd/tasks/{ID}.md").read_text()
+    return [l for l in text.splitlines() if l.startswith(("- Estado: ", "- Estado final: "))]
+
+
+def leftovers(root):
+    return sorted(p.name for p in (root / "sdd/tasks").iterdir() if p.name.startswith("."))
+
+
+def report(name, code, out, root, before):
+    now = (root / f"sdd/tasks/{ID}.md").read_bytes()
+    print(f"=== {name}: exit {code}; bytes iguais aos de antes: {now == before}; disco: {state(root)}; "
+          f"temporários: {leftovers(root)}")
+    print("\n".join("    " + l for l in out.strip().splitlines()[-4:]))
+
+
+# 1. diretório sem permissão de escrita: o temporário não pode ser criado
+root = fresh("dir-ro"); C = load(root); p = root / f"sdd/tasks/{ID}.md"; before = p.read_bytes()
+d = root / "sdd/tasks"; mode = d.stat().st_mode
+os.chmod(d, mode & ~(stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH))
+try:
+    code, out = run(C, root)
+finally:
+    os.chmod(d, mode)
+report("diretório somente leitura", code, out, root, before)
+
+# 2. registro alterado entre a leitura e a gravação (escritor concorrente durante a avaliação)
+root = fresh("concorrente"); C = load(root); p = root / f"sdd/tasks/{ID}.md"; before = p.read_bytes()
+orig = C.evaluate
+def evaluate_then_edit(*a, **kw):
+    r = orig(*a, **kw)
+    if kw.get("text") is not None:
+        p.write_text(p.read_text().replace("Fixture de verificação.", "Fixture editada por outro escritor."))
+    return r
+C.evaluate = evaluate_then_edit
+code, out = run(C, root)
+concurrent = p.read_bytes()
+print(f"=== concorrente: edição preservada: {b'editada por outro escritor' in concurrent}")
+report("registro alterado entre leitura e gravação", code, out, root, concurrent)
+
+# 3. os.replace falha (disco cheio, EXDEV, ...)
+root = fresh("replace"); C = load(root); p = root / f"sdd/tasks/{ID}.md"; before = p.read_bytes()
+real = os.replace
+def boom(src, dst):
+    raise OSError(28, "No space left on device (injetado)")
+C.T.os.replace = boom
+try:
+    code, out = run(C, root)
+finally:
+    C.T.os.replace = real
+report("os.replace falha", code, out, root, before)
+
+# 4. reverificação do disco falha (input alterado logo depois da troca) → reverte
+root = fresh("releitura"); C = load(root); p = root / f"sdd/tasks/{ID}.md"; before = p.read_bytes()
+orig_replace = C.T.atomic_replace
+n = {"k": 0}
+def replace_then_drift(path, data, tag):
+    orig_replace(path, data, tag)
+    n["k"] += 1
+    if n["k"] == 1:
+        with (root / f"src/{ID}.py").open("a") as fh:
+            fh.write("# drift entre troca e releitura\n")
+C.T.atomic_replace = replace_then_drift
+code, out = run(C, root)
+report("releitura falha (input muda após a troca)", code, out, root, before)
+
+# 5. reverificação falha E o registro muda depois da troca (conflito, POL-05: não restaura)
+root = fresh("conflito"); C = load(root); p = root / f"sdd/tasks/{ID}.md"; before = p.read_bytes()
+orig_replace = C.T.atomic_replace
+n = {"k": 0}
+def replace_then_conflict(path, data, tag):
+    orig_replace(path, data, tag)
+    n["k"] += 1
+    if n["k"] == 1:
+        p.write_text(p.read_text().replace("| exit 0, f() devolve o ID | APPROVED |",
+                                           "| exit 0, f() devolve o ID | REJECTED |"))
+C.T.atomic_replace = replace_then_conflict
+code, out = run(C, root)
+report("conflito depois da troca (outro escritor muda AC-01 para REJECTED)", code, out, root, before)
+
+# 6. falha dupla: releitura falha E a reversão não consegue escrever (diretório fica somente leitura)
+root = fresh("dupla"); C = load(root); p = root / f"sdd/tasks/{ID}.md"; before = p.read_bytes()
+orig_replace = C.T.atomic_replace
+d = root / "sdd/tasks"; mode = d.stat().st_mode
+n = {"k": 0}
+def replace_then_lock(path, data, tag):
+    orig_replace(path, data, tag)
+    n["k"] += 1
+    if n["k"] == 1:
+        with (root / f"src/{ID}.py").open("a") as fh:
+            fh.write("# drift\n")
+        os.chmod(d, mode & ~(stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH))
+C.T.atomic_replace = replace_then_lock
+try:
+    code, out = run(C, root)
+finally:
+    os.chmod(d, mode)
+report("falha dupla (releitura e reversão)", code, out, root, before)
+r = subprocess.run([sys.executable, "-B", "sdd/tools/sddtask.py", "close", "--root", ".", "--task", ID], cwd=root,
+                   capture_output=True, text=True)
+print(f"    close --check depois da falha dupla: exit {r.returncode}; {r.stdout.strip().splitlines()[-1]}")

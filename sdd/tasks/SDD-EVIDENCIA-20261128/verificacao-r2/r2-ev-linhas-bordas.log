@@ -1,0 +1,10 @@
+$ bordas de fim de arquivo: extrator vs sed -n
+b'a\nb\n'        linhas:2-2  extrator=b'b\n'                                                       sed=b'b\n'  igual=True
+b'a\nb\n'        linhas:3-3  extrator='Erro(trecho ausente: linhas 3-3 além do fim (2 linhas))'    sed=b''  igual=False
+b'\n\n'          linhas:2-2  extrator=b'\n'                                                        sed=b'\n'  igual=True
+b'\n\n'          linhas:3-3  extrator='Erro(trecho ausente: linhas 3-3 além do fim (2 linhas))'    sed=b''  igual=False
+b''              linhas:1-1  extrator='Erro(trecho ausente: linhas 1-1 além do fim (0 linhas))'    sed=b''  igual=False
+b'x'             linhas:1-1  extrator=b'x'                                                         sed=b'x'  igual=True
+b'a\r\n\r\nb'    linhas:2-3  extrator=b'\r\nb'                                                     sed=b'\r\nb'  igual=True
+b'\r'            linhas:1-1  extrator=b'\r'                                                        sed=b'\r'  igual=True
+exit=0

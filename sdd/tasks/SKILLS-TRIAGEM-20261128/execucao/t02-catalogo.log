@@ -1,0 +1,17 @@
+$ git diff --stat 0d9faef -- .codex/skills
+$ python3 -I sdd/tasks/SKILLS-TRIAGEM-20261128/catalogo.py extrair . > sdd/tasks/SKILLS-TRIAGEM-20261128/catalogo-antes.json
+exit=0
+54020e1bc7002459f137425732e4c7747a3323dd79e4d46a887e4c1c9fec3dcb  sdd/tasks/SKILLS-TRIAGEM-20261128/catalogo-antes.json
+$ python3 -I sdd/tasks/SKILLS-TRIAGEM-20261128/catalogo.py comparar sdd/tasks/SKILLS-TRIAGEM-20261128/catalogo-antes.json .
+0 diferenças
+skills no mapa antes: 67; justificativas: 0
+exit=0
+$ catalogo.py extrair <git archive 0d9faef: .codex/skills + sdd/workflow.md> | diff com catalogo-antes.json
+diff exit=0
+$ python3 -I sdd/tasks/SKILLS-TRIAGEM-20261128/catalogo.py cruzar sdd/tasks/SKILLS-CATALOGO-20261127/catalogo-antes.json sdd/tasks/SKILLS-TRIAGEM-20261128/catalogo-antes.json
+0 diferenças
+skills comparadas: 67
+exit=0
+$ diff catalogo-antes.json do protótipo do planejador
+exit=0
+mapa 67 dirs 67

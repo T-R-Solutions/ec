@@ -1,0 +1,33 @@
+# contraprova: testes novos/alterados com closure.py anterior (/tmp/claude-1000/-home-rodrigo-Projetos-ec/2e670fee-dde1-47d2-b3b5-db42be3188e1/scratchpad/r2bimpl/old/closure.py); sddtask.py e testes atuais
+test_checks_run_once_and_reread_needs_no_option (test_closure.GovernanceOnceTests.test_checks_run_once_and_reread_needs_no_option) ... ok
+AC-14: o temporário já tem o modo do registro no instante de `os.replace` (pega o modo ... ok
+ERROR: test_receipt_goes_to_last_closing_block (test_closure.ReceiptTests.test_receipt_goes_to_last_closing_block)
+ERROR: test_receipt_removed_or_not_zero_fails_reread (test_closure.ReceiptTests.test_receipt_removed_or_not_zero_fails_reread)
+ERROR: test_parser_error_exits_2_without_traceback (test_closure.InterruptAndParserTests.test_parser_error_exits_2_without_traceback) (args=())
+ERROR: test_parser_error_exits_2_without_traceback (test_closure.InterruptAndParserTests.test_parser_error_exits_2_without_traceback) (args=('--declare',))
+ERROR: test_parser_error_exits_2_without_traceback (test_closure.InterruptAndParserTests.test_parser_error_exits_2_without_traceback)
+FAIL: test_hand_marked_without_receipt_fails_both_commands (test_closure.ReceiptTests.test_hand_marked_without_receipt_fails_both_commands)
+FAIL: test_normal_flow_writes_receipt_and_reread_runs_nothing (test_closure.ReceiptTests.test_normal_flow_writes_receipt_and_reread_runs_nothing)
+FAIL: test_keyboard_interrupt_on_recheck_reverts_then_propagates (test_closure.InterruptAndParserTests.test_keyboard_interrupt_on_recheck_reverts_then_propagates)
+FAIL: test_any_nonzero_exit_refuses (test_closure.GovernanceOnceTests.test_any_nonzero_exit_refuses) (falha='validate.py')
+FAIL: test_any_nonzero_exit_refuses (test_closure.GovernanceOnceTests.test_any_nonzero_exit_refuses) (falha='check-ox.py')
+FAIL: test_raw_exit_shown_and_judged (test_closure.GovernanceOnceTests.test_raw_exit_shown_and_judged) (exits={'validate.py': 1, 'check-ox.py': 1, 'run-tests.py': 0})
+FAIL: test_governance_classifies_other_tasks (test_closure.DiagnosticTests.test_governance_classifies_other_tasks)
+Ran 11 tests in 0.142s
+FAILED (failures=7, errors=5)
+ERROR: test_parser_error_exits_2_without_traceback (test_closure.InterruptAndParserTests.test_parser_error_exits_2_without_traceback) (args=())
+  File "/home/rodrigo/.cache/claude-ec-r2b-impl/old/sdd/tools/tests/test_closure.py", line 639, in test_parser_error_exits_2_without_traceback
+ValueError: falha injetada no parser
+ERROR: test_parser_error_exits_2_without_traceback (test_closure.InterruptAndParserTests.test_parser_error_exits_2_without_traceback) (args=('--declare',))
+  File "/home/rodrigo/.cache/claude-ec-r2b-impl/old/sdd/tools/tests/test_closure.py", line 639, in test_parser_error_exits_2_without_traceback
+ValueError: falha injetada no parser
+ERROR: test_parser_error_exits_2_without_traceback (test_closure.InterruptAndParserTests.test_parser_error_exits_2_without_traceback)
+  File "/home/rodrigo/.cache/claude-ec-r2b-impl/old/sdd/tools/tests/test_closure.py", line 645, in test_parser_error_exits_2_without_traceback
+ValueError: falha injetada no parser
+FAIL: test_hand_marked_without_receipt_fails_both_commands (test_closure.ReceiptTests.test_hand_marked_without_receipt_fails_both_commands)
+  File "/home/rodrigo/.cache/claude-ec-r2b-impl/old/sdd/tools/tests/test_closure.py", line 545, in test_hand_marked_without_receipt_fails_both_commands
+AssertionError: 0 != 1 : veredito    OK   AC-01          APPROVED
+FAIL: test_keyboard_interrupt_on_recheck_reverts_then_propagates (test_closure.InterruptAndParserTests.test_keyboard_interrupt_on_recheck_reverts_then_propagates)
+  File "/home/rodrigo/.cache/claude-ec-r2b-impl/old/sdd/tools/tests/test_closure.py", line 627, in test_keyboard_interrupt_on_recheck_reverts_then_propagates
+AssertionError: b'# F[246 chars]ado: conclu\xc3\xadda\n\n## 1. Prompt\n\n### 1[2406 chars]da\n' != b'# F[246 chars]ado: aberta\n\n## 1. Prompt\n\n### 1 - Objetiv[2423 chars]a>\n' : disco volta aos bytes anteriores
+FAILED (failures=2, errors=3)

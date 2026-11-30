@@ -1,6 +1,6 @@
 # Security, accessibility and product responsibility boundaries
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill. Ec-specific rules below apply only to an Ec consumer whose current contract establishes them.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task. Ec-specific rules below apply only to an Ec consumer whose current contract establishes them.
 
 **Vue-specific secure rendering** (Vue official Security Guide [V18]): `{{ string }}` and attribute interpolation use escaping, but this does not make untrusted HTML, URLs, arbitrary Vue templates or script-bearing bindings safe. Never compile user input as a template. `v-html`/`innerHTML` on untrusted content is hazardous; if authorized rich HTML is a requirement, obtain explicit threat model, upstream sanitization and an appropriate security review. Treat backend-supplied links as untrusted until validated by policy; do not rely on a client sanitizer as the sole defense. CSP and server-side authorization belong to broader security owners.
 

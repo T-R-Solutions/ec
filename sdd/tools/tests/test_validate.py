@@ -161,13 +161,47 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(self.errors(task(self.src_sha, oracle_sha=self.t_sha)), [])
 
     def test_real_task_record_passes(self) -> None:
+        # Registros fechados não podem regredir com mudança do parser ou do validador. Registro
+        # `aberta` está em trabalho e é conferido pelo próprio `sddtask.py close` (etapa 9).
         tasks = sorted((REPO / "sdd/tasks").glob("*.md"))
         pattern = V.term_pattern(V.forbidden_terms(REPO))
+        checked = 0
         for path in tasks:
             if path.name.endswith(".review.md") or path.name == "README.md":
                 continue
+            if V.T.parse(path).meta.get("Estado", "").startswith("aberta"):
+                continue
+            checked += 1
             with self.subTest(task=path.name):
                 self.assertEqual(V.task_errors(REPO, path, pattern), [])
+        self.assertGreater(checked, 0, "nenhum registro fechado conferido")
+
+    def test_closed_states_tolerate_post_close_drift(self) -> None:
+        obs = (f"| AC-01 | `{sha(AC1)}` | unittest | I-01, I-02 | exit 0 | APPROVED |\n"
+               f"| AC-02 | `{sha(AC2)}` | unittest | I-01, I-02 | exit 0 | UNVERIFIED |")
+        section9 = self.FULL9.replace("- Estado final: concluída", "- Estado final: bloqueada")
+        (self.root / "src/f.py").write_text("f = 3\n")
+        for state in ("bloqueada — falta parecer", "incompleta — AC-02 sem execução"):
+            with self.subTest(state=state):
+                text = task(self.src_sha, oracle_sha=self.t_sha, state=state, obs=obs, section9=section9)
+                self.assertEqual(self.errors(text), [], "input alterado depois do fechamento é retomada")
+        open_errs = self.errors(task(self.src_sha, oracle_sha=self.t_sha, state="aberta", obs=obs))
+        self.assertTrue(any("AC-01 APPROVED com input I-01 stale" in e for e in open_errs), open_errs)
+        (self.root / "src/f.py").unlink()
+        text = task(self.src_sha, oracle_sha=self.t_sha, state="bloqueada — x", obs=obs, section9=section9)
+        self.assertEqual(self.errors(text), [], "input removido depois do fechamento é retomada")
+
+    def test_legacy_local_with_na_sections_validates(self) -> None:
+        na = "NOT APPLICABLE — rota Local"
+        text = task(self.src_sha, oracle_sha=self.t_sha, route="Local — reparo documental")
+        for num, name in ((3, "Especificação"), (5, "Itens de trabalho"), (6, "Coerência")):
+            start = text.index(f"## {num}. {name}")
+            end = text.index("\n## ", start + 1)
+            text = text[:start] + f"## {num}. {name}\n\n{na}\n" + text[end:]
+        text = text.replace("| Decisão | REQ | Escolha | Alternativa descartada e motivo |\n|---|---|---|---|\n"
+                            "| D-01 | REQ-01, REQ-02 | x | y |\n", "")
+        self.assertIn(na, text)
+        self.assertEqual(self.errors(text), [])
 
     def test_rejects_subjective_term_without_metric(self) -> None:
         self.assertError(task(self.src_sha, oracle_sha=self.t_sha, requisitos="- A tela deve ser rápida e bonita."), "termo subjetivo")

@@ -1,0 +1,12 @@
+173,176c173,178
+<    concluído e só então grava `Estado: concluída` e `Estado final: concluída`; qualquer falha
+<    deixa o arquivo como estava. Com mudança de governança (passo 2), acrescentar `--governance`,
+<    que também roda os scripts de `tools/governance/` do passo 2, valida os demais registros e
+<    separa na saída as falhas vindas de outras tasks; não dispensa o passo 2.
+---
+>    concluído e só então grava `Estado: concluída` e `Estado final: concluída`. Falha até a
+>    troca ou na releitura deixa o arquivo como estava (a releitura reprovada desfaz a troca); se
+>    outro autor alterou o registro depois da troca (sem reversão, POL-05) ou a reversão falhou, o
+>    disco pode ficar com `concluída`, e o passo 4 sai 1. Com mudança de governança (passo 2),
+>    acrescentar `--governance`, que também roda os scripts de `tools/governance/` do passo 2, valida
+>    os demais registros e separa na saída as falhas vindas de outras tasks; não dispensa o passo 2.

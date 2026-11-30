@@ -1,0 +1,32 @@
+"""Mutações próprias sobre a correção (closure.py e sddtask.py); cada uma deve derrubar um teste novo."""
+import shutil, subprocess, sys
+from pathlib import Path
+W = Path(__file__).resolve().parent; BASE = W / "base-root"
+MUTS = {
+ "C1 retomada pós-fechamento volta a (obsoletas)": ("closure.py",
+   '        elif status == "stale" and r.get("phase") == T.POST_CLOSE:', '        elif False:'),
+ "C2 missing pós-fechamento sem Revisão": ("closure.py",
+   '        elif status == "missing" and r.get("phase") == T.POST_CLOSE:', '        elif False:'),
+ "C3 falha corrigível volta a só marcar à mão": ("closure.py",
+   '                                "corrigir antes cada falha acima pela retomada dela e repetir "\n                                f"`close --task {tid} --declare`; só se a condição não puder ser satisfeita, "\n', ''),
+ "C4 linhas: volta a splitlines": ("sddtask.py",
+   '    lines = [line + "\\n" for line in text.split("\\n")]\n    lines[-1] = lines[-1][:-1]\n    if not lines[-1]:\n        lines.pop()',
+   '    lines = text.splitlines(keepends=True)'),
+ "C5 linhas: descarta o \\r do CRLF": ("sddtask.py",
+   '    text = _decode(data)\n', '    text = _decode(data).replace("\\r\\n", "\\n")\n'),
+ "C6 linhas: sem tratar última linha vazia (conta linha fantasma)": ("sddtask.py",
+   '    if not lines[-1]:\n        lines.pop()\n', ''),
+}
+for name, (fname, old, new) in MUTS.items():
+    root = W / ("mutc-" + name.split()[0]); shutil.rmtree(root, ignore_errors=True); shutil.copytree(BASE, root, symlinks=True)
+    src = (BASE / "sdd/tools" / fname).read_text()
+    if src.count(old) != 1:
+        print(f"{name}: PADRÃO NÃO ENCONTRADO ({src.count(old)})"); continue
+    (root / "sdd/tools" / fname).write_text(src.replace(old, new))
+    r = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "sdd/tools/tests", "-t", "sdd/tools/tests"],
+                       cwd=root, capture_output=True, text=True)
+    failed = sorted({l.split()[1] for l in r.stderr.splitlines() if l.startswith(("FAIL:", "ERROR:"))}
+                    - {"test_old_validators_accept_absent_rules_contraproof", "test_real_task_record_passes"})
+    tail = [l for l in r.stderr.splitlines() if l.startswith(("FAILED", "OK"))]
+    print(f"{name}: exit {r.returncode}; {' '.join(tail)}; além do controle: {', '.join(failed) or 'NENHUM'}")
+    shutil.rmtree(root)

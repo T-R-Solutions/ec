@@ -7,17 +7,22 @@ Contrato de execução do Ec (GOV-02). Cada etapa diz **o que** entrega e **quan
 ## Rotas
 
 Toda etapa é contabilizada; a rota muda o método, não a existência da etapa. Etapa que não se
-aplica aparece como `NOT APPLICABLE — <motivo em uma linha>`.
+aplica aparece como `NOT APPLICABLE — <motivo em uma linha>`, salvo as que a tabela declara
+inferidas da rota, que ficam sem seção.
 
 | Rota | Quando | Registro |
 |---|---|---|
 | **Consulta** | Pergunta, explicação, diagnóstico ou status, sem alterar arquivos do projeto | Nenhum arquivo e nenhuma skill obrigatória. A resposta cita fontes e limites |
-| **Local** | Objetivo e aceite claros, superfície e consumidores conhecidos, mudança reversível, sem risco material | Seções 1, 2, 7, 8 e 9; seções 3, 5 e 6 em `NOT APPLICABLE`; seção 4 só com **Skills lidas** |
+| **Local** | Objetivo e aceite claros, superfície e consumidores conhecidos, mudança reversível, sem risco material | Seções 1, 2, 4 (só **Skills lidas**), 7, 8 e 9; etapas 3, 5 e 6 e o contexto do validador (a raiz) inferidos da rota. Registro anterior com essas seções em `NOT APPLICABLE — rota Local` continua válido |
 | **Completa** | Decisão material em aberto, mudança de contrato/autorização, dados persistidos, concorrência, migração, compatibilidade ou recuperação incerta | Todas as seções |
 
 Risco material é o que pode alterar autorização, evidência/gates, integridade, concorrência,
 migração, compatibilidade ou recuperação; tamanho do diff não classifica e incerteza relevante
-conta como risco. Risco novo reclassifica para a rota Completa.
+conta como risco. Risco novo reclassifica para a rota Completa. Em registro aberto,
+`python3 sdd/tools/sddtask.py elevate --task <ID> --reason "<motivo>"` troca a rota e insere, do
+template, as seções 3, 5 e 6, a tabela de decisões e o contexto do validador, sem alterar IDs,
+critérios, observações nem hashes; as etapas 3–6 são cumpridas antes de seguir. Registro fechado
+não é elevado: a correção segue [Evidência e retomada](#evidência-e-retomada).
 
 ## Identificação e revisões
 
@@ -137,31 +142,63 @@ atualiza a documentação afetada e `sdd/project.md`, ou registra o motivo de n�
 - Inputs mínimos: registre só o que sustenta o AC — o `material` julgado, o `oráculo` que decide
   (teste, script ou referência) e `configuração` (lockfile, perfil, flags) apenas quando altera o
   resultado. Um `I-n` serve a vários ACs da mesma camada; a saída de `evidence` mostra o próximo
-  livre. Input derivado (lista gerada) registra o comando e o sha256 da saída. O próprio registro
-  da task não é input.
-- Célula de caminho com um único `caminho` entre crases (relativo à raiz) ou um link é conferida
-  por bytes; outra forma não é verificável. Método e resultado nunca ficam vazios.
-- `--write` preenche só células vazias ou `<…>`, com o sha256 da linha do AC e dos bytes de cada
-  input; nunca renova hash registrado. `--check` sai com 1 se algum
-  estiver desatualizado; `--require-all` exige observação atual para cada AC.
+  livre. O próprio registro da task não é input. Escopo se prova por base identificada (SHA e
+  estado de entrada), diferença reproduzível e oráculo; inventário integral só quando o critério
+  cobre o que o Git não registra. Teste executado cita comando, resultado, exit e log versionado.
+  Exemplos: [material mínimo por AC](../docs/development/local-artifacts.md#material-mínimo-por-ac).
+- A célula `Caminho ou saída` tem três formas, cada uma com seu diagnóstico em `evidence`:
+  um único `caminho` entre crases (relativo à raiz) ou um link, conferido por bytes;
+  ``derivado `<extrator>:<argumento>` de I-n``, com extrator `linhas`, `secao` ou `json` e I-n
+  na primeira forma, que a ferramenta confere repetindo a extração sobre os bytes atuais, sem
+  executar comando (POL-10); e qualquer outra (comando com digest, caminho fora da raiz), que fica
+  como digest sem conferência automática e não conta como input conferido. Método e resultado
+  nunca ficam vazios.
+- `--write` preenche só células vazias ou `<…>`, com o sha256 da linha do AC, dos bytes de cada
+  input e da saída de cada derivado; nunca renova hash registrado. `--check` sai com 1 se algum
+  estiver desatualizado e mostra os ACs que dependem de cada input divergente; `--require-all`
+  exige observação atual para cada AC e, nos decididos, ao menos um input conferido.
 - Estados (GOV-05): `NOT APPLICABLE` exige motivo. APPROVED/REJECTED citam ao menos um input
   `material` e um `oráculo`, ou `sem oráculo separado: <motivo>`.
 
 ### 9. Fechar
 
 1. Registrar a documentação e o `sdd/project.md` atualizados na etapa 7.
-2. Se a task mudou `AGENTS.md`, `sdd/`, `.codex/` ou skills: rodar
-   `python3 sdd/tools/validate.py --root .` e `python3 tools/governance/scripts/run-tests.py`;
-   exit diferente de 0 impede a conclusão.
-3. Conferir o parecer obrigatório do [revisor visual](#papel-revisor-visual) quando houver
-   criação ou alteração de layout. Repetir `evidence --check --require-all` com exit 0.
-4. Marcar `Estado:` no cabeçalho e responder ao usuário com o resultado, os checks realmente
-   executados e as pendências, incluindo a auditoria independente ainda pendente
-   ([Evidência e retomada](#evidência-e-retomada)).
+2. Se a task mudou autoridades (`AGENTS.md`, `sdd/`), perfis e skills (`.codex/`), templates
+   (`sdd/templates/`) ou checks (`sdd/tools/`, `tools/governance/`), três checks rodam uma única
+   vez, por `close --declare --governance` (passo 3), na raiz do checkout efetivo (a árvore com a
+   mudança, não cópia nem fixture): `python3 sdd/tools/validate.py --root .`,
+   `python3 tools/governance/scripts/check-ox.py` e `python3 tools/governance/scripts/run-tests.py`.
+   A saída mostra a linha de comando e o exit bruto de cada um. Exit diferente de 0 em qualquer
+   deles impede a conclusão, também quando as linhas `FAIL:` vêm só de outros registros de task;
+   essas linhas aparecem como `INFO`, com o registro de origem, para diagnóstico.
+3. Com a seção 9 preenchida, salvo `Estado final`, e os hashes gravados ([etapa 8](#8-validar),
+   passo 2), `python3 sdd/tools/sddtask.py close --task <ID> --declare` avalia o registro como
+   concluído e só então grava `Estado: concluída` e `Estado final: concluída`. Com mudança de
+   governança (passo 2), acrescentar `--governance`; sem a opção, a declaração é recusada, também
+   em registro já `concluída`. Com os três exits 0, a declaração grava, logo antes da última
+   `- Estado final:`, o recibo `- Declaração:` com a data e o exit de cada check. Falha até a
+   troca não grava nada. Releitura reprovada, inclusive por exceção ou interrupção, com o disco
+   ainda igual aos bytes gravados, volta aos bytes anteriores (exit 1; a interrupção propaga
+   depois da reversão). Registro removido, ilegível ou alterado por outro autor depois da troca é
+   conflito: nada é revertido nem recriado (POL-05), o exit é 1 e o disco pode ficar com
+   `concluída`. Se a reversão falha, o exit é 2 e o disco pode ficar com `concluída` não
+   verificada; conferir com o passo 4.
+4. `python3 sdd/tools/sddtask.py close --task <ID>` relê o registro gravado sem repetir os checks
+   do passo 2; em task de governança `concluída`, exige o recibo `- Declaração:` no último bloco
+   de fechamento e, sem ele, sai 1 com retomada `close --declare --governance`. O recibo é texto
+   do registro (registro operacional da declaração) e não prova a execução dos checks. A saída
+   separa `estrutura`, `observação` (frescor dos hashes e parecer assinado do
+   [revisor visual](#papel-revisor-visual)) e `veredito` por AC, cada falha com alvo e retomada;
+   `outra task` só aponta retomada de outros registros fechados e não muda o exit. Erro
+   inesperado de leitura ou do parser sai 2 com diagnóstico. Sem exit 0, corrigir cada falha pela
+   retomada dela e repetir o passo 3; só quando a condição não puder ser satisfeita, marcar à mão
+   `incompleta` ou `bloqueada`, com condição e retomada. Em seguida, responder ao usuário com o
+   resultado, os checks realmente executados e as pendências, incluindo a auditoria independente
+   ainda pendente ([Evidência e retomada](#evidência-e-retomada)).
 
-**Regra de conclusão:** a da divisão `5 - Entrega`. Se um AC obrigatório não está
-APPROVED/NOT APPLICABLE, a task é reportada como **incompleta** ou **bloqueada**, com a condição
-que falta e o passo de retomada.
+**Regra de conclusão:** a da divisão `5 - Entrega`, verificada pelo passo 4 com exit 0. Se um AC
+obrigatório não está APPROVED/NOT APPLICABLE, a task é reportada como **incompleta** ou
+**bloqueada**, com a condição que falta e o passo de retomada.
 
 ## Evidência e retomada
 
@@ -175,9 +212,11 @@ que falta e o passo de retomada.
   `Motivo:` e as etapas afetadas como subseções `### <n>. <nome>`. Por ID vale a revisão mais
   recente. IDs `I-n` são únicos no registro inteiro. Blocos cercados e comentários HTML não contam
   como estrutura.
-- Retomada (GOV-03, GOV-05): `evidence --check` lista os ACs a reobservar, que ficam UNVERIFIED
-  até a nova observação. Em task concluída, input alterado depois do fechamento é retomada, não
-  falha do `validate.py`.
+- Retomada (GOV-03, GOV-05): `close --task <ID>` e `evidence --check` listam os ACs e inputs a
+  reobservar, que ficam UNVERIFIED até a nova observação. Em task fechada (`concluída`,
+  `incompleta` ou `bloqueada`), input alterado depois do fechamento é retomada, não falha do
+  `validate.py`; a nova observação entra numa revisão `rN` e a etapa 9 se repete. Só os ACs
+  indicados recebem linha nova, com novos `I-n`; as linhas antigas ficam como estão.
 - Auditoria independente: toda task fechada aguarda o parecer externo, feito por outra IA sem
   contato com o executor.
   - O executor não prepara, não seleciona e não instrui o material do auditor; quem monta o
@@ -193,9 +232,12 @@ que falta e o passo de retomada.
 
 ## Skills
 
-Catálogo e mapa etapa → skill da GOV-04, com as skills em `.codex/skills/<nome>/SKILL.md`.
+Catálogo e mapa etapa → skill da GOV-04, com as skills em `.codex/skills/<nome>/SKILL.md`. Esta
+tabela é a única fonte de seleção por etapa; o `SKILL.md` traz o método.
 
 - Uma skill primária por assunto; auxiliares só para questão distinta, sem carregamento recursivo.
+- Assuntos próximos: a primária é a dona do que muda; a vizinha que o gatilho nomeia não entra
+  como auxiliar para o que a primária já cobre.
 - Skill indisponível: registrar a lacuna; o AC dependente fica UNVERIFIED.
 
 | Skill | Área | Etapa | Usar quando |
@@ -208,14 +250,14 @@ Catálogo e mapa etapa → skill da GOV-04, com as skills em `.codex/skills/<nom
 | `ec-declarative-resource-schemas`<br>`ec-semantic-configuration-projections`<br>`ec-configuration-publication`<br>`ec-project-hierarchy-management` | Configuração e hierarquia | 4, 7 | `ec-declarative-resource-schemas`: Schema YAML, limites do parser, validação e diagnósticos<br>`ec-semantic-configuration-projections`: Projeções YAML/Formulário/Visual sem perda e sincronização de rascunho<br>`ec-configuration-publication`: Publicação, revisões imutáveis, conflitos e reconciliação<br>`ec-project-hierarchy-management`: Árvore de projetos, herança e mutações de hierarquia |
 | `ec-effective-permissions`<br>`ec-people-and-access-administration`<br>`identity-federation` | Identidade e acesso | 4, 7 | `ec-effective-permissions`: Autorização efetiva, grants herdados, proveniência e delegação<br>`ec-people-and-access-administration`: Usuários, times, grupos e administração de papéis<br>`identity-federation`: Sessão, OIDC/OAuth e interoperabilidade com provedores de identidade |
 | `cicd-pipeline-graph`<br>`cicd-scheduler` | Grafo e alocação | 4, 7 | `cicd-pipeline-graph`: Validação do grafo de dependências, ciclos, ordem determinística<br>`cicd-scheduler`: Elegibilidade, fila, reservas de capacidade, leases e recuperação |
-| `cicd-agent-runtime`<br>`ec-agent-control-protocol`<br>`cicd-execution-runtime`<br>`agent-runtime-engineering` | Agent e execução | 4, 7 | `cicd-agent-runtime`: Ciclo de vida do Agent, capacidades anunciadas, capacidade local<br>`ec-agent-control-protocol`: Autenticação Agent/Server, negociação de versão, heartbeats, leases e recibos<br>`cicd-execution-runtime`: Execução de etapas, drenagem de saída, prazos, cancelamento e isolamento<br>`agent-runtime-engineering`: Supervisão de processos, ordem de eventos e retomada quando as skills CI/CD deixam questão distinta |
+| `cicd-agent-runtime`<br>`ec-agent-control-protocol`<br>`cicd-execution-runtime`<br>`agent-runtime-engineering` | Agent e execução | 4, 7 | `cicd-agent-runtime`: Ciclo de vida do Agent, capacidades anunciadas com origem e frescor, capacidade local; o modelo dessas observações é desta skill, sem `domain-modeling`<br>`ec-agent-control-protocol`: Autenticação Agent/Server, negociação de versão, heartbeats, leases e recibos<br>`cicd-execution-runtime`: Execução de etapas, drenagem de saída, prazos, cancelamento e isolamento<br>`agent-runtime-engineering`: Supervisão de processos, ordem de eventos e retomada quando as skills CI/CD deixam questão distinta |
 | `cicd-logs-and-test-results`<br>`cicd-artifacts-and-retention`<br>`cicd-build-cache` | Logs, artefatos e cache | 4, 7 | `cicd-logs-and-test-results`: Chunks de log, replay, redação e ingestão de relatórios de teste<br>`cicd-artifacts-and-retention`: Ingestão, integridade, proveniência e retenção de artefatos<br>`cicd-build-cache`: Chaves, escopos de confiança, integridade e despejo de cache de build |
 | `cicd-vcs-event-processing`<br>`cicd-release-and-deployment`<br>`ec-environments-and-approvals`<br>`ec-integrations-and-webhooks` | Eventos e promoção | 4, 7 | `cicd-vcs-event-processing`: Webhooks VCS, normalização de eventos, resolução de revisão e triggers<br>`cicd-release-and-deployment`: Promoção de artefatos, gates de rollout e estado de implantação<br>`ec-environments-and-approvals`: Ambientes, pedidos de promoção e gates de aprovação<br>`ec-integrations-and-webhooks`: Administração de conectores, referências de credencial e webhooks |
 | `ec-plugin-manifests-and-compatibility`<br>`ec-plugin-isolation-and-lifecycle`<br>`plugin-protocol-engineering` | Plugins | 4, 7 | `ec-plugin-manifests-and-compatibility`: Manifests de plugin, contratos de extensão e compatibilidade<br>`ec-plugin-isolation-and-lifecycle`: Confiança de artefato de plugin, isolamento, capacidades e ciclo de vida<br>`plugin-protocol-engineering`: Protocolo host-plugin versionado e negociação de capacidades |
 | `ec-run-execution-operations`<br>`ec-agent-pool-console`<br>`ec-pipeline-authoring-workspace`<br>`ec-operations-and-administration-console` | Consoles e autoria | 4, 7 | `ec-run-execution-operations`: Estado de run/job/tentativa para o operador, cancelamento, retry e diagnóstico<br>`ec-agent-pool-console`: Administração de Agents e pools e elegibilidade explicável<br>`ec-pipeline-authoring-workspace`: Canvas, inspector e coordenação Formulário/YAML do pipeline<br>`ec-operations-and-administration-console`: Telas de saúde, auditoria, diagnóstico e operações administrativas |
 | `vue3-engineering`<br>`typescript-engineering`<br>`frontend-routing`<br>`frontend-state-and-cache` | Frontend e estado | 4, 7 | `vue3-engineering`: Componentes e composables Vue 3, reatividade e limpeza de ciclo de vida<br>`typescript-engineering`: Tipos, fronteiras, APIs públicas e configuração do compilador TypeScript<br>`frontend-routing`: URL, navegação, histórico e guards do Vue Router<br>`frontend-state-and-cache`: Dono do estado, cache de consultas remotas, invalidação e otimismo |
 | `frontend-form-engineering`<br>`web-realtime-streaming`<br>`internationalization` | Formulários e comunicação | 4, 7 | `frontend-form-engineering`: Estado, validação, envio e recuperação de formulários<br>`web-realtime-streaming`: SSE/WebSocket no navegador, replay e buffer limitado<br>`internationalization`: Locale, recursos de mensagem, formatação, plural e bidi |
-| `design-system`<br>`design-review`<br>`css-layout-engineering`<br>`information-architecture` | Design e navegação | 4, 7; exceções: `design-review`: 4, 8; `information-architecture`: 4 | `design-system`: Direção visual de tela, tokens e componentes compartilhados (núcleo em `references/layout-core.md`)<br>`design-review`: Crítica de fluxo e superfície visual (RQ-01); método do revisor visual<br>`css-layout-engineering`: Tamanho, Grid/Flexbox, responsividade, overflow e reflow<br>`information-architecture`: Navegação, taxonomia, rótulos e busca |
+| `design-system`<br>`design-review`<br>`css-layout-engineering`<br>`information-architecture` | Design e navegação | 4, 7; exceções: `design-review`: 4, 8; `information-architecture`: 4 | `design-system`: Direção visual de tela, tokens e componentes compartilhados (núcleo em `references/layout-core.md`)<br>`design-review`: Crítica de fluxo e superfície visual (RQ-01); método do revisor visual<br>`css-layout-engineering`: Tamanho, Grid/Flexbox, responsividade, overflow e reflow de regras locais; valor ou consumo de token compartilhado é `design-system`<br>`information-architecture`: Navegação, taxonomia, rótulos e busca |
 | `frontend-testing`<br>`web-accessibility` | Qualidade do frontend | 4, 7, 8; exceções: `frontend-testing`: 5, 7, 8 | `frontend-testing`: Testes unitários, de componente, de navegador e ponta a ponta; capturas visuais<br>`web-accessibility`: Semântica, teclado, foco, percepção e tecnologia assistiva (RQ-01) |
 | `application-security`<br>`reliability-engineering`<br>`distributed-systems` | Segurança e falhas | 4; exceções: `application-security`: 4, 7, 8 | `application-security`: Segurança, permissões, entrada não confiável, segredos<br>`reliability-engineering`: Falhas, retries limitados, degradação, retomada<br>`distributed-systems`: Processos com falhas independentes, ordenação, replay; HTTP por si só não basta |
 | `observability-and-diagnostics`<br>`performance-engineering` | Diagnóstico e desempenho | 4, 7; exceções: `performance-engineering`: 4, 8 | `observability-and-diagnostics`: Logs, métricas, diagnóstico<br>`performance-engineering`: Desempenho medido |
@@ -244,8 +286,15 @@ cada perfil aponta para o seu papel abaixo.
 
 ### Triagem
 
-Feita pela raiz, por ambiguidade, alcance, risco, reversibilidade, dependências e
-verificabilidade ([Rotas](#rotas)).
+Feita pela raiz antes da etapa 1, em três eixos que não se compensam: complexidade não rebaixa
+a rota nem o perfil que o risco escolheu, e falta de capacidade não muda a rota; só bloqueia o
+trabalho que depende dela.
+
+| Eixo | Pergunta | Decide |
+|---|---|---|
+| Risco da mudança | Ambiguidade, alcance, reversibilidade, dependências, verificabilidade; há risco material ([Rotas](#rotas))? | Rota; na Completa, o perfil do orquestrador |
+| Complexidade da execução | O item exige comparar alternativas, sustentar invariante difícil ou depurar falha intermitente? | Perfil do implementador, item a item |
+| Capacidade disponível | Há contexto independente, vaga, perfil carregável, ferramenta, skill e mecanismo visual qualificado? | Bloqueio do trabalho dependente e condição de retomada |
 
 | Situação | Quem executa |
 |---|---|
@@ -253,14 +302,45 @@ verificabilidade ([Rotas](#rotas)).
 | Rota Local | A raiz, no escopo autorizado, com verificação focada |
 | Rota Completa sem risco material | `ec_orquestrador_normal` |
 | Risco material | `ec_orquestrador_alta` |
+| Item com dificuldade registrada | `ec_implementador_extra_alto` só nesse item; os demais com `ec_implementador` ([papel](#papel-implementador)) |
 | Contexto independente indisponível | Concluir análise e plano; bloquear a execução dependente e registrar a condição de retomada |
 
 Em qualquer rota com criação ou alteração de layout, a raiz ou o orquestrador também delega
 a revisão ao [revisor visual](#papel-revisor-visual). A rota Local mantém essa exigência.
 Antes da etapa 1, com declaração “sim”, conferir a qualificação vigente do mecanismo.
-Sem qualificação, anotar no início do registro “aceite visual bloqueado” e a condição de
-retomada (autoridade, cliente isolado e ensaios reais necessários). O trabalho independente
-continua. O diagnóstico shell isolado não substitui a fase da sessão real.
+Sem qualificação, anotar no início do registro “aceite visual bloqueado” e avisar o usuário
+na mesma resposta, antes da etapa 1, nomeando o pré-requisito ausente (autoridade protegida,
+adaptador de sessão real ou ensaios reais) e a retomada
+([procedimento](../tools/governance/visual-review/README.md#autoridade-e-retomada-real)).
+O trabalho independente continua: etapas 1–7, verificação técnica e ACs não visuais. O
+diagnóstico shell isolado não substitui a fase da sessão real.
+
+Exemplos do Ec:
+
+1. **Consulta**: “quem é a autoridade da fila de tentativas?” A raiz responde com a POL-03 e
+   seus limites, sem registro.
+2. **Local**: corrigir um link quebrado em `docs/development/publication.md`; objetivo e aceite
+   claros, um arquivo, reversível.
+3. **Completa sem risco material**: o Agent anuncia as capacidades locais detectadas, com origem
+   e instante, sem mudar o protocolo; o destino do anúncio é decisão em aberto.
+   `ec_orquestrador_normal`.
+4. **Completa de risco material**: negociação de versão no registro de sessão Agent/Server com
+   Agents já implantados (compatibilidade). `ec_orquestrador_alta`, mesmo com diff pequeno.
+5. **Elevação durante a execução**: uma Local que renomeia um campo interno do Agent descobre
+   que ele vai no recibo enviado ao Server. O risco novo eleva o registro aberto com
+   `sddtask.py elevate --task <ID> --reason "compatibilidade do recibo"`, e a raiz delega a
+   `ec_orquestrador_alta`; se o risco surge com `ec_orquestrador_normal` em curso, ele devolve
+   à raiz o resumo de continuidade. Item difícil sem risco novo muda só o perfil do implementador.
+6. **Layout**: ligar `.project-row` da Home ao token `--ec-row` muda a altura renderizada;
+   declaração “sim” com AC visual. Sem qualificação, a primeira resposta anota “aceite visual
+   bloqueado” e informa o que falta (autoridade protegida instalada pelo mantenedor, adaptador
+   de sessão real, qualificação com ensaios reais) e a retomada: o comando do procedimento
+   acima e o AC visual reobservado na etapa 8. As etapas 1–7 seguem; sem parecer, a task fecha
+   **bloqueada**.
+7. **Verificador indisponível**: o host não abre o contexto novo do verificador (sem vaga ou
+   perfil carregável). Segue o que não depende dele; os ACs da verificação independente ficam
+   UNVERIFIED e a task é reportada **bloqueada**, com a retomada “contexto novo do verificador
+   com os insumos da delegação”.
 
 ### Delegação
 

@@ -1,6 +1,6 @@
 # Strictness, narrowing, discriminated unions and state-space proof
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task.
 
 **Scope:** TypeScript correctness at language type boundaries, not business rule authority. Evidence: official TypeScript [Handbook narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html), [strict](https://www.typescriptlang.org/tsconfig/strict), [exact optional types](https://www.typescriptlang.org/tsconfig/exactOptionalPropertyTypes.html), [unchecked index](https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html).
 

@@ -1,0 +1,54 @@
+S1-dependents-todos: exit=1 falhas=3
+    FAIL: test_resume_lists_only_dependents (test_evidence_diagnostics.ResumeTests.test_resume_lists_only_dependents) (state='aberta')
+    FAIL: test_resume_lists_only_dependents (test_evidence_diagnostics.ResumeTests.test_resume_lists_only_dependents) (state='concluída')
+    FAIL: test_resume_through_derived (test_evidence_diagnostics.ResumeTests.test_resume_through_derived)
+S2-digest-conferido: exit=1 falhas=1
+    FAIL: test_digest_alone_is_never_checked (test_evidence_diagnostics.InputDiagnosisTests.test_digest_alone_is_never_checked)
+S3-sem-pos-fechamento: exit=1 falhas=4
+    FAIL: test_validate_tolerates_derived_after_close (test_evidence_diagnostics.DerivedOutputTests.test_validate_tolerates_derived_after_close) (state='concluída')
+    FAIL: test_four_cases_have_distinct_diagnoses (test_evidence_diagnostics.InputDiagnosisTests.test_four_cases_have_distinct_diagnoses)
+    FAIL: test_historical_input_changed (test_evidence_diagnostics.InputDiagnosisTests.test_historical_input_changed) (state='concluída')
+    FAIL: test_historical_input_changed (test_evidence_diagnostics.InputDiagnosisTests.test_historical_input_changed) (state='bloqueada — falta parecer')
+S4-derivada-sem-repeticao: exit=1 falhas=5
+    FAIL: test_dependency_changed_inside_excerpt_is_stale (test_evidence_diagnostics.DerivedOutputTests.test_dependency_changed_inside_excerpt_is_stale)
+    FAIL: test_validate_tolerates_derived_after_close (test_evidence_diagnostics.DerivedOutputTests.test_validate_tolerates_derived_after_close) (state='concluída')
+    FAIL: test_validate_tolerates_derived_after_close (test_evidence_diagnostics.DerivedOutputTests.test_validate_tolerates_derived_after_close) (state='aberta')
+    FAIL: test_derived_output_changed (test_evidence_diagnostics.InputDiagnosisTests.test_derived_output_changed)
+    FAIL: test_resume_through_derived (test_evidence_diagnostics.ResumeTests.test_resume_through_derived)
+S5-derivada-hash-do-arquivo: exit=1 falhas=3
+    FAIL: test_dependency_changed_outside_excerpt (test_evidence_diagnostics.DerivedOutputTests.test_dependency_changed_outside_excerpt)
+    FAIL: test_repetition_without_change_is_checked (test_evidence_diagnostics.DerivedOutputTests.test_repetition_without_change_is_checked)
+    FAIL: test_resume_through_derived (test_evidence_diagnostics.ResumeTests.test_resume_through_derived)
+S6-diagnostico-unico: exit=1 falhas=22
+    FAIL: test_dependency_changed_outside_excerpt (test_evidence_diagnostics.DerivedOutputTests.test_dependency_changed_outside_excerpt)
+    FAIL: test_extractors (test_evidence_diagnostics.DerivedOutputTests.test_extractors)
+    FAIL: test_rejected_declarations (test_evidence_diagnostics.DerivedOutputTests.test_rejected_declarations) (spec='sh:ls', dep='`doc.md`', other='')
+    FAIL: test_rejected_declarations (test_evidence_diagnostics.DerivedOutputTests.test_rejected_declarations) (spec='linhas:3-1', dep='`doc.md`', other='')
+    FAIL: test_rejected_declarations (test_evidence_diagnostics.DerivedOutputTests.test_rejected_declarations) (spec='json:a', dep='`dados.json`', other='')
+    FAIL: test_rejected_declarations (test_evidence_diagnostics.DerivedOutputTests.test_rejected_declarations) (spec='secao:Alvo', dep='`doc.md`', other='I-99')
+    FAIL: test_rejected_declarations (test_evidence_diagnostics.DerivedOutputTests.test_rejected_declarations) (spec='secao:Alvo', dep='derivado `linhas:1-2` de I-03', other='')
+    FAIL: test_rejected_declarations (test_evidence_diagnostics.DerivedOutputTests.test_rejected_declarations) (spec='secao:Alvo', dep='`sdd/tasks/FIX-20261124.md`', other='')
+    FAIL: test_rejected_declarations (test_evidence_diagnostics.DerivedOutputTests.test_rejected_declarations) (spec='secao:Alvo', dep='`/etc/hostname`', other='')
+    FAIL: test_rejected_declarations (test_evidence_diagnostics.DerivedOutputTests.test_rejected_declarations) (spec='secao:Alvo', dep='`link.md`', other='')
+    FAIL: test_rejected_declarations (test_evidence_diagnostics.DerivedOutputTests.test_rejected_declarations) (spec='secao:Alvo', dep='`big.md`', other='')
+    FAIL: test_rejected_declarations (test_evidence_diagnostics.DerivedOutputTests.test_rejected_declarations) (spec='secao:Alvo', dep='saída de `cat doc.md`', other='')
+    FAIL: test_repetition_without_change_is_checked (test_evidence_diagnostics.DerivedOutputTests.test_repetition_without_change_is_checked)
+    FAIL: test_validate_tolerates_derived_after_close (test_evidence_diagnostics.DerivedOutputTests.test_validate_tolerates_derived_after_close) (state='concluída')
+    FAIL: test_derived_output_changed (test_evidence_diagnostics.InputDiagnosisTests.test_derived_output_changed)
+    FAIL: test_digest_alone_is_never_checked (test_evidence_diagnostics.InputDiagnosisTests.test_digest_alone_is_never_checked)
+    FAIL: test_digest_cell_is_reported_apart (test_evidence_diagnostics.InputDiagnosisTests.test_digest_cell_is_reported_apart)
+    FAIL: test_four_cases_have_distinct_diagnoses (test_evidence_diagnostics.InputDiagnosisTests.test_four_cases_have_distinct_diagnoses)
+    FAIL: test_historical_input_changed (test_evidence_diagnostics.InputDiagnosisTests.test_historical_input_changed) (state='concluída')
+    FAIL: test_historical_input_changed (test_evidence_diagnostics.InputDiagnosisTests.test_historical_input_changed) (state='bloqueada — falta parecer')
+    FAIL: test_relevant_input_changed (test_evidence_diagnostics.InputDiagnosisTests.test_relevant_input_changed)
+    FAIL: test_unrelated_file_changed (test_evidence_diagnostics.InputDiagnosisTests.test_unrelated_file_changed)
+S7-validate-sem-byte_source: exit=1 falhas=1
+    FAIL: test_validate_tolerates_derived_after_close (test_evidence_diagnostics.DerivedOutputTests.test_validate_tolerates_derived_after_close) (state='concluída')
+S8-extrator-com-processo: exit=1 falhas=1
+    FAIL: test_no_process_is_started (test_evidence_diagnostics.DerivedOutputTests.test_no_process_is_started)
+sem-ls-files alterado=1
+exit=0
+ nas_duas ['modo-alterado', 'rastreado-alterado', 'rastreado-removido'] so_integral ['ignorado-novo', 'nao-rastreado-novo']
+oraculo-permissivo alterado=1
+exit=0
+ nas_duas [] so_integral []

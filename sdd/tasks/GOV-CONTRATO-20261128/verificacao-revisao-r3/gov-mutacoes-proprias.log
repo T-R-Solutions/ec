@@ -1,0 +1,71 @@
+PRISTINE: check-ox exit=1 fails=['FAIL: SDD: sdd/tasks/GOV-CONTRATO-20261128.md: etapa 8: AC-02 APPROVED com input I-42 stale', 'FAIL: SDD: sdd/tasks/GOV-CONTRATO-20261128.md: etapa 8: AC-02 APPROVED com input I-43 stale', 'FAIL: SDD: sdd/tasks/GOV-CONTRATO-20261128.md: etapa 8: AC-03 APPROVED com input I-42 stale', 'FAIL: SDD: sdd/tasks/SDD-EVIDENCIA-20261128.md: etapa 8: AC-01 APPROVED com input I-33 stale', 'FAIL: SDD: sdd/tasks/SDD-EVIDENCIA-20261128.md: etapa 8: AC-01 APPROVED com input I-49 stale', 'FAIL: SDD: sdd/tasks/SDD-EVIDENCIA-20261128.md: etapa 8: AC-02 APPROVED com input I-33 stale', 'FAIL: SDD: sdd/tasks/SDD-EVIDENCIA-20261128.md: etapa 8: AC-03 APPROVED com input I-33 stale', 'FAIL: SDD: sdd/tasks/SDD-EVIDENCIA-20261128.md: etapa 8: AC-03 APPROVED com input I-49 stale', 'FAIL: SDD: sdd/tasks/SDD-EVIDENCIA-20261128.md: etapa 8: AC-05 APPROVED com input I-50 stale', 'FAIL: SDD: sdd/tasks/SDD-EVIDENCIA-20261128.md: etapa 8: AC-06 APPROVED com input I-33 stale', 'FAIL: SDD: sdd/tasks/SDD-EVIDENCIA-20261128.md: etapa 8: AC-06 APPROVED com input I-47 stale', 'FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-01 APPROVED com input I-44 stale', 'FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-01 APPROVED com input I-45 stale', 'FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-02 APPROVED com input I-44 stale', 'FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-03 APPROVED com input I-44 stale', 'FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-03 APPROVED com input I-45 stale', 'FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-04 APPROVED com input I-45 stale', 'FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-05 APPROVED com input I-45 stale', 'FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-07 APPROVED com input I-44 stale', 'FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-08 APPROVED com input I-46 stale', 'FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-09 APPROVED com input I-44 stale', 'FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-09 APPROVED com input I-45 stale', 'FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-11 APPROVED com input I-45 stale', 'FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-12 APPROVED com critério stale', 'FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-12 APPROVED com input I-44 stale', 'FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-13 REJECTED com input I-46 stale', 'FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-14 APPROVED com input I-44 stale', 'FAIL: SDD: sdd/tasks/SKILLS-TRIAGEM-20261128.md: etapa 8: AC-02 APPROVED com input I-38 stale', 'FAIL: SDD: sdd/tasks/SKILLS-TRIAGEM-20261128.md: etapa 8: AC-03 APPROVED com input I-38 stale', 'FAIL: SDD: sdd/tasks/SKILLS-TRIAGEM-20261128.md: etapa 8: AC-04 APPROVED com input I-38 stale']; contratos=todos []
+
+V-cat1 remove `api-testing` do catálogo
+  check-ox exit=1
+   + FAIL: Skill not mapped in sdd/workflow.md#skills: api-testing
+
+V-cat2 renomeia dir de skill instalada
+  check-ox exit=1
+   + FAIL: Mapped skill not installed: api-testing
+   + FAIL: Skill not mapped in sdd/workflow.md#skills: api-testes
+
+V-link1 link da constituição para arquivo ausente
+  check-ox exit=1
+   + FAIL: Broken/escaping link: sdd/constitution.md: projeto.md
+
+V-link2 link de AGENTS.md para constitution inexistente
+  check-ox exit=1
+   + FAIL: Broken/escaping link: AGENTS.md: sdd/constituicao.md#governança-do-processo
+   + FAIL: SDD: sdd/tasks/GOV-CONTRATO-20261128.md: etapa 8: AC-04 APPROVED com input I-18 stale
+   + FAIL: SDD: sdd/tasks/GOV-CONTRATO-20261128.md: etapa 8: AC-06 APPROVED com input I-18 stale
+
+V-anc1 heading Papel verificador renomeado
+  check-ox exit=1
+  profile_route_errors: ['.codex/agents/ec_verificador.toml: âncora inexistente papel-verificador', '.codex/agents/ec_verificador.toml: âncora inexistente papel-verificador']
+
+V-anc2 fragmento de AGENTS.md alterado
+  check-ox exit=1
+   + FAIL: Broken/escaping link: AGENTS.md: sdd/constitution.md#governanca-do-processo
+   + FAIL: SDD: sdd/tasks/GOV-CONTRATO-20261128.md: etapa 8: AC-04 APPROVED com input I-18 stale
+   + FAIL: SDD: sdd/tasks/GOV-CONTRATO-20261128.md: etapa 8: AC-06 APPROVED com input I-18 stale
+
+V-toml1 config.toml com string não fechada
+  check-ox exit=1
+  toml_errors: ["TOML inválido: .codex/config.toml: Illegal character '\\n' (at line 12, column 12)"]
+  agents_entry_errors: ['.codex/config.toml: developer_instructions não cita AGENTS.md', '.codex/config.toml: developer_instructions não cita sdd/workflow.md#triagem']
+
+V-toml2 name do perfil planejador divergente
+  check-ox exit=1
+  toml_errors: [".codex/agents/ec_planejador.toml: name 'ec_planner' difere do arquivo 'ec_planejador'"]
+
+V-toml3 perfil citado na seção Agentes renomeado
+  check-ox exit=1
+  profile_route_errors: ["sdd/workflow.md#agentes: perfis instalados sem citação ['ec_planejador']; citados sem TOML ['ec_planner']"]
+
+V-toml4 config.toml perde developer_instructions
+  check-ox exit=1
+  toml_errors: ['.codex/config.toml: developer_instructions vazio']
+  profile_route_errors: ['.codex/config.toml: developer_instructions sem âncora de sdd/workflow.md']
+  agents_entry_errors: ['.codex/config.toml: developer_instructions não cita AGENTS.md', '.codex/config.toml: developer_instructions não cita sdd/workflow.md#triagem']
+
+V-s8a inverte --write/--check na etapa 8
+  check-ox exit=1
+  stage8_errors: ['sdd/workflow.md#8-validar: --check --require-all precisa vir depois de --write']
+
+V-s8b validate.py --task sem --matrix no template
+  check-ox exit=1
+   + FAIL: SDD: sdd/tasks/GOV-CONTRATO-20261128.md: etapa 8: AC-03 APPROVED com input I-09 stale
+   + FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-04 APPROVED com input I-12 stale
+  stage8_errors: ['sdd/templates/task.md:113: validate.py --task sem --matrix']
+
+V-tpl1 tabela Item sem coluna Skill
+  check-ox exit=1
+   + FAIL: SDD: sdd/tasks/GOV-CONTRATO-20261128.md: etapa 8: AC-03 APPROVED com input I-09 stale
+   + FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-04 APPROVED com input I-12 stale
+  template_errors: ["sdd/templates/task.md: tabela Item da seção 5 sem ['Skill']"]
+
+V-tpl2 tabela AC da seção 8 substituída
+  check-ox exit=1
+   + FAIL: SDD: sdd/tasks/GOV-CONTRATO-20261128.md: etapa 8: AC-03 APPROVED com input I-09 stale
+   + FAIL: SDD: sdd/tasks/SDD-FECHAMENTO-20261128.md: etapa 8: AC-04 APPROVED com input I-12 stale
+  template_errors: ["sdd/templates/task.md: seção 8 com tabelas ['Input', 'Critério']; esperado ['Input', 'AC']"]

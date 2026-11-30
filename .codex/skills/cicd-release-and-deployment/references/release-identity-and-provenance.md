@@ -1,6 +1,6 @@
 # Release identity, provenance and immutability
 
-> Use the destination's existing requirements and evidence format; named workflow documents are examples, not prerequisites. Optional SDD mapping is configured outside this skill. Ec-specific rules below apply only to an Ec consumer whose current contract establishes them.
+> Use the destination's existing workflow, requirements and evidence format; workflow documents named here are examples, and the destination's own workflow governs the task. Ec-specific rules below apply only to an Ec consumer whose current contract establishes them.
 
 A release identifier must resolve to a stable tuple: artifact digest, artifact type, source revision, canonical configuration revision/hash, build run and provenance identity/verification policy. A human-friendly `v1.2.3`/container tag is a *locator*, not sufficient cryptographic identity. Bind deployment attempt to a digest or immutable artifact version; prevent a later tag update from changing the deployed bytes silently.
 

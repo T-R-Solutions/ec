@@ -1,0 +1,26 @@
+$ python3 -B ac12-ac15-extra.py <base-root> <raizes>
+## AC-12 [R]: recibo válido só no bloco r1; `### 9.` da r2 marcada à mão `concluída`
+  declare --governance (r1): exit 0
+  close --task: exit 1; ['estrutura   FAIL governança     registro de governança `concluída` sem recibo `- Declaração:` no último bloco de fechamento → retomada: declarar com `close --task GOVFIX-20261128 --declare --governance`']
+  close --declare (sem --governance): exit 1; bytes intactos True; execuções 0; ['estrutura   FAIL governança     seção 7 altera sdd/workflow.md → retomada: declarar com `close --task GOVFIX-20261128 --declare --governance`', 'estrutura   INFO registro       declaração recusada; nada escrito']
+  CLI real close --task: exit 1; traceback False; fechamento GOVFIX-20261128: estrutura 1 falha(s); observação 0; veredito 2/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: concluída → exit 1
+
+## AC-15 com --governance: input I-01 do OUTRO registro fechado com chmod 000
+  [G1] declare --governance, runner com os três exits 0: exit 1; escrito False; execuções {'validate.py': 1, 'check-ox.py': 1, 'run-tests.py': 1}
+      outra task  INFO OUTRA-20261127 I-01 unreadable (AC-01, AC-02) → retomada: restaurar a leitura do input ou reobservar AC-01, AC-02 numa revisão rN de OUTRA-20261127 — leitura falhou: PermissionError: [Errno 13] Permission denied: 
+      outra task  FAIL OUTRA-20261127 etapa 8: AC-01 APPROVED com input I-01 unreadable → retomada: restaurar a leitura do input de OUTRA-20261127
+      outra task  FAIL OUTRA-20261127 etapa 8: AC-02 APPROVED com input I-01 unreadable → retomada: restaurar a leitura do input de OUTRA-20261127
+      estrutura   INFO registro       declaração recusada; nada escrito
+  [G2] declare --governance, validate.py REAL (check-ox/run-tests injetados 0): exit 1; escrito False
+      estrutura   INFO validate.py    exit 1: /usr/bin/python3 -B <raiz>/sdd/tools/validate.py --root /home/rodrigo/.cache/claude-ec-vr3-f2/tmp/r/x-g15
+      estrutura   INFO validate.py    sdd/tasks/OUTRA-20261127.md: etapa 8: AC-01 APPROVED com input I-01 unreadable → retomada: diagnóstico de OUTRA-20261127; `close --task OUTRA-20261127` julga o registro
+      estrutura   INFO validate.py    sdd/tasks/OUTRA-20261127.md: etapa 8: AC-02 APPROVED com input I-01 unreadable → retomada: diagnóstico de OUTRA-20261127; `close --task OUTRA-20261127` julga o registro
+      estrutura   FAIL validate.py    exit 1: só linhas de registros de task (INFO acima) → retomada: corrigir cada registro indicado (`close --task <ID>` de cada um) e repetir `close --declare --governance`
+      outra task  INFO OUTRA-20261127 I-01 unreadable (AC-01, AC-02) → retomada: restaurar a leitura do input ou reobservar AC-01, AC-02 numa revisão rN de OUTRA-20261127 — leitura falhou: PermissionError: [Errno 13] Permission denied: 
+      outra task  FAIL OUTRA-20261127 etapa 8: AC-01 APPROVED com input I-01 unreadable → retomada: restaurar a leitura do input de OUTRA-20261127
+      outra task  FAIL OUTRA-20261127 etapa 8: AC-02 APPROVED com input I-01 unreadable → retomada: restaurar a leitura do input de OUTRA-20261127
+      estrutura   INFO registro       declaração recusada; nada escrito
+  [G3] controle: leitura restaurada, declare --governance: exit 0; disco ['- Estado: concluída']
+  [G4] passo 4 (close --task sem opção) com o input da OUTRA ilegível: exit 0; ['outra task  INFO OUTRA-20261127 I-01 unreadable (AC-01, AC-02) → retomada: restaurar a leitura do input ou reobservar AC-01, AC-02 numa revisão rN de OUTRA-20261127 — leitura falhou: PermissionError: [Errno 13] Permission denied: ']
+  [G5] close --task --governance (forma não documentada no passo 4): exit 1; ['outra task  INFO OUTRA-20261127 I-01 unreadable (AC-01, AC-02) → retomada: restaurar a leitura do input ou reobservar AC-01, AC-02 numa revisão rN de OUTRA-20261127 — leitura falhou: PermissionError: [Errno 13] Permission denied: ', 'outra task  FAIL OUTRA-20261127 etapa 8: AC-01 APPROVED com input I-01 unreadable → retomada: restaurar a leitura do input de OUTRA-20261127', 'outra task  FAIL OUTRA-20261127 etapa 8: AC-02 APPROVED com input I-01 unreadable → retomada: restaurar a leitura do input de OUTRA-20261127']
+exit=0

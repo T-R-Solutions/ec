@@ -1,0 +1,870 @@
+{
+ "skills": {
+  "agent-runtime-engineering": {
+   "description": "Support CI/CD process supervision, event ordering, cancellation and recovery when the Ec runtime skills need a distinct supervisor question. Use ACP or LLM session adapters only for explicitly scoped AI integrations.",
+   "name": "agent-runtime-engineering",
+   "sha256": "9dbd5bcce7f604110a148570846ba4f8bf54d0305922099a96d0cd8e5a947d33"
+  },
+  "ai-engineering": {
+   "description": "Build, evaluate, and diagnose applications using foundation models, including retrieval, tool-using agents, model adaptation, and inference trade-offs. Use for implementation or evaluation of an AI application; skip prompt-only writing, ordinary deterministic software, and training a foundation model from scratch.",
+   "name": "ai-engineering",
+   "sha256": "ad2c15cce5a38cd52fae001ffa3350ad131675a98ac70f921e957c1170461dba"
+  },
+  "api-testing": {
+   "description": "Design, implement, or diagnose tests of API contracts, authorization, consumer/provider compatibility, and boundary effects. Use when those boundary guarantees need verification; ordinary calculations behind an API and unrelated API implementation do not alone require this skill.",
+   "name": "api-testing",
+   "sha256": "261cd60a066f58cc2abd7a713ce544a8688491f6de57b09a22ada6c44e04390f"
+  },
+  "application-security": {
+   "description": "Implement or assess application security boundaries and controls, investigate vulnerabilities, or model concrete threats. Use for security decisions involving identity, permissions, untrusted data, secrets, dependencies, or configuration; their mere presence in ordinary code does not require a specialized review.",
+   "name": "application-security",
+   "sha256": "14a08606433c7ff06e5081ea09bab81adcec668b6aba473f980113bcf705360d"
+  },
+  "autonomous-verification-engineering": {
+   "description": "Design criterion-based acceptance gates for autonomous work, binding verdicts to observed inputs and independent oracles. Use for evidence and approval engines; skip ordinary unit-test authoring without acceptance orchestration.",
+   "name": "autonomous-verification-engineering",
+   "sha256": "4506b33bae8f1fb488fb92b6995b4546e96bef8e4e9dcae54fe50707b1d6bba0"
+  },
+  "cicd-agent-runtime": {
+   "description": "Implement or review CI/CD agent lifecycle, capability reporting, local capacity and recovery. Skip scheduler allocation, product wire protocols and step process isolation.",
+   "name": "cicd-agent-runtime",
+   "sha256": "e8c6ae1f67abee550582735c93047601b270cf2a8d0eed9ccff122515c550467"
+  },
+  "cicd-artifacts-and-retention": {
+   "description": "Implement or review CI/CD artifact ingestion, integrity, provenance, retrieval and retention. Skip build caches and process execution.",
+   "name": "cicd-artifacts-and-retention",
+   "sha256": "885a9330ff425b4097e4dd1b719ccd9ff897e43253b164aa07bdddbd2168dbad"
+  },
+  "cicd-build-cache": {
+   "description": "Implement or review CI/CD build-cache keys, trust scopes, integrity and eviction. Skip immutable run-artifact retention and runtime scheduling.",
+   "name": "cicd-build-cache",
+   "sha256": "4223d3da7bc606ac8a63f2c91a90afb888d6b1fd5d60204ed34842bff67cad32"
+  },
+  "cicd-execution-runtime": {
+   "description": "Implement or review CI/CD step execution, output draining, deadlines, cancellation and process isolation. Skip queue scheduling, agent protocols and log storage.",
+   "name": "cicd-execution-runtime",
+   "sha256": "3b31e25822ffcdd09c47357fec8e1add7cce268085841125dbb62b3bc93206b2"
+  },
+  "cicd-logs-and-test-results": {
+   "description": "Implement or review CI/CD log chunks, replay, redaction and test-report ingestion. Skip platform telemetry design, process output capture and UI layout.",
+   "name": "cicd-logs-and-test-results",
+   "sha256": "872111feee680d94e8b5136bb0829cf56ee58fefdba875ab5b529e6a80ca93b5"
+  },
+  "cicd-pipeline-graph": {
+   "description": "Implement or review CI/CD dependency-graph validation, cycle diagnostics, deterministic ordering and readiness. Skip canvas interactions, resource scheduling and execution.",
+   "name": "cicd-pipeline-graph",
+   "sha256": "0dc24827fd52e7e7f51419eb6c8b0b84aec9c98eec7ef1e424977360d9a2dc2e"
+  },
+  "cicd-release-and-deployment": {
+   "description": "Implement or review CI/CD artifact promotion, rollout gates, deployment state and recovery. Skip product-specific environment resources, scheduling and artifact-storage internals.",
+   "name": "cicd-release-and-deployment",
+   "sha256": "c31533a8187f132f838709fd01154f6d3345c1eafbe82f0de84bfb39d0c1dffe"
+  },
+  "cicd-scheduler": {
+   "description": "Implement or review CI/CD eligibility, queue fairness, capacity reservations, leases and recovery. Skip graph editing, agent wire protocols and step execution.",
+   "name": "cicd-scheduler",
+   "sha256": "9aa0828d5d3cbeb0ad714f2847bbad7685f907f80c55b8858ac02ef4b326e0ab"
+  },
+  "cicd-vcs-event-processing": {
+   "description": "Implement or review CI/CD VCS webhook authentication, event normalization, revision resolution and durable triggers. Skip connector administration and scheduler dispatch.",
+   "name": "cicd-vcs-event-processing",
+   "sha256": "3a0b7fe0a8328c36d1ae1f44cb42ffdff2a12574e56fd3688ffa0f9cde3e2db6"
+  },
+  "cli-engineering": {
+   "description": "Design, implement, or review command-line behavior, help, machine output, exit codes, and safe retries. Use for CLI consumer contracts; skip shell scripting without a CLI design question.",
+   "name": "cli-engineering",
+   "sha256": "d8de647dd86b4f53749e076b81c8a64bf2eb1794c84b0041b013502c481becec"
+  },
+  "commit-governance": {
+   "description": "Classify and govern authorized Ec commits with Conventional Commits, map GitHub labels, and manage explicitly requested version tags and publication.",
+   "name": "commit-governance",
+   "sha256": "a5fc55d936c61234745ddbc8f0c9fcc36cec5055d899878b23e3bf856e57aa6e"
+  },
+  "css-layout-engineering": {
+   "description": "Implement or diagnose CSS sizing, Grid/Flexbox, responsive layout, overflow and reflow. Use for concrete layout behavior; skip branding, navigation taxonomy and framework state.",
+   "name": "css-layout-engineering",
+   "sha256": "a4e998ef4cbbe4844cbcb0952a7c8f0b1e6b80f24f7528646ce8199415572053"
+  },
+  "database-engineering": {
+   "description": "Design and change application persistence, relational schemas, transactional invariants, query access paths, and data migrations. Use for substantive database decisions across engines; skip analytical platforms, routine field mapping, and edits without persistence consequences.",
+   "name": "database-engineering",
+   "sha256": "a11cee191ff730a5832b191d9e5a3ae105050d7b704c25061c5319dd8dea1778"
+  },
+  "design-review": {
+   "description": "Review user journeys, interface behavior, hierarchy and usability; explain design trade-offs and respond to stakeholder feedback using evidence. Use for UX critiques, design decision presentations and review follow-up. Do not use for backend code design, generic meeting advice, unsupported aesthetic judgments or routine implementation of an already agreed component contract.",
+   "name": "design-review",
+   "sha256": "c3c31cf230fc7ed8503642b004b4916c91e94157cb91d0bf9cf553170226303d"
+  },
+  "design-system": {
+   "description": "Create or refine visual direction and layout for screens, or evolve shared UI tokens, components, variants, states, and usage contracts. Use for a new composition, visual consistency, or a design system. Skip backend work; use design-review for evidence-based journey evaluation.",
+   "name": "design-system",
+   "sha256": "98d2eb5dceb1f7e6f90711c93ad914ff856dac291fff3ecb21602f2720d334e4"
+  },
+  "distributed-systems": {
+   "description": "Analyze and implement guarantees across independently failing processes, stores, replicas, or regions. Use for consistency, concurrent updates, replication, partitioning, ordering, messaging, distributed transactions, and recovery; skip local changes with no distributed guarantee question and do not introduce distribution by default.",
+   "name": "distributed-systems",
+   "sha256": "08cda63a978b510304c04d247b4ec3620469734384259d126dfd924f58da90e7"
+  },
+  "domain-modeling": {
+   "description": "Model business rules, domain language, valid states, invariants, and transactional boundaries when implementing or changing behavior whose meaning or consistency is uncertain. Use for domain modeling and proportional DDD; do not activate for routine persistence mapping or purely mechanical code edits.",
+   "name": "domain-modeling",
+   "sha256": "e61907a24865b8f9a51c0fae916e9bcf797291f9be8208817b90286621bc904d"
+  },
+  "ec-agent-control-protocol": {
+   "description": "Implement or review Ec agent/control-plane authentication, version negotiation, heartbeats, leases and result receipts. Skip scheduling policy and local process execution.",
+   "name": "ec-agent-control-protocol",
+   "sha256": "c102a1215b34bafab7f0bfdc017a7ffdd6d0b51191e25cc56dcf362052bfd6d9"
+  },
+  "ec-agent-pool-console": {
+   "description": "Implement or review Ec agent/pool administration and explainable eligibility views. Skip scheduler placement algorithms, agent wire protocols and local execution.",
+   "name": "ec-agent-pool-console",
+   "sha256": "460236e6eb894de700de4ec19dfbcf9a9b78dd672fe78db4c210b84466a81ce7"
+  },
+  "ec-configuration-publication": {
+   "description": "Implement or review Ec configuration publication, immutable revisions, approval binding, conflicts and reconciliation. Skip schema definitions, editor projections and application deployment.",
+   "name": "ec-configuration-publication",
+   "sha256": "b79e42d3a699f1ca17b3cb1ece69306e194b190d79159792a23c1af482d6cec3"
+  },
+  "ec-declarative-resource-schemas": {
+   "description": "Design or review Ec YAML resource schemas, parser boundaries, validation, evolution and diagnostics. Skip editor presentation, publication and execution without a schema question.",
+   "name": "ec-declarative-resource-schemas",
+   "sha256": "f8a1f941a4898bc395f6cf1548930fea2958196eba747def687e5c3996c18ce3"
+  },
+  "ec-effective-permissions": {
+   "description": "Implement or review Ec effective authorization, inherited grants, provenance, freshness and delegation controls. Skip authentication federation and access-administration UI alone.",
+   "name": "ec-effective-permissions",
+   "sha256": "484911fa5ddcd85e91e610e78166596ceb763155a347f34e9bc426a01689c2b6"
+  },
+  "ec-environments-and-approvals": {
+   "description": "Implement or review Ec environment resources, promotion requests, approval gates and operational feedback. Skip generic rollout algorithms and configuration publication.",
+   "name": "ec-environments-and-approvals",
+   "sha256": "a9037d956f6fe60a43d4dcba891150a3d37beaaefc209f391bf4780843d296ca"
+  },
+  "ec-integrations-and-webhooks": {
+   "description": "Implement or review Ec connector administration, credential references, webhook setup and diagnostics. Skip generic VCS event processing and identity-federation protocol design.",
+   "name": "ec-integrations-and-webhooks",
+   "sha256": "79d69383a228c641a01c10541fdf0803dbe089827365940882c3d9bb752463ca"
+  },
+  "ec-operations-and-administration-console": {
+   "description": "Implement or review Ec health, audit, diagnostics and administrative operations screens. Skip run controls, pool management and telemetry-backend design without a console concern.",
+   "name": "ec-operations-and-administration-console",
+   "sha256": "f12cfe2ad3941350d4e49e9be2ed0f2a9a711c80ac3df8d708e38bd1c252e899"
+  },
+  "ec-people-and-access-administration": {
+   "description": "Implement or review Ec users, teams, groups, memberships and role-binding administration. Skip federation protocols and the effective-permission evaluation algorithm.",
+   "name": "ec-people-and-access-administration",
+   "sha256": "087759072abca4fd71b97f6c5d64257398daa4c4129ff094b3023d3d1be3c4c9"
+  },
+  "ec-pipeline-authoring-workspace": {
+   "description": "Implement or review Ec pipeline canvas, inspector, Form/YAML coordination and draft interactions. Skip DAG algorithms, schema ownership and execution scheduling.",
+   "name": "ec-pipeline-authoring-workspace",
+   "sha256": "8b358fbfe2551daa85ba8f2aa2a5eb5d4fc8b016781c60b53baab4f69e949e75"
+  },
+  "ec-plugin-isolation-and-lifecycle": {
+   "description": "Implement or review Ec plugin artifact trust, isolation, granted capabilities and lifecycle recovery. Skip manifest compatibility alone and unrelated extension UI.",
+   "name": "ec-plugin-isolation-and-lifecycle",
+   "sha256": "e32fe5b099ca43babde2e907e1b87410140bf471e7b05270fcc48d4f94fba84a"
+  },
+  "ec-plugin-manifests-and-compatibility": {
+   "description": "Design or review Ec plugin manifests, extension contracts and dependency compatibility. Skip runtime isolation, artifact trust verification and generic package upgrades.",
+   "name": "ec-plugin-manifests-and-compatibility",
+   "sha256": "8e2e44225c42852459fe225829f597e43936a1abd1ad65a9bdf3ef6230172094"
+  },
+  "ec-product-contract-test-harness": {
+   "description": "Build or review an Ec cross-layer test harness for configuration, authorization, revision and execution contracts. Skip generic test strategy and product-policy invention.",
+   "name": "ec-product-contract-test-harness",
+   "sha256": "d4b31befe237d8d38bc97a06b4c68ee76d8219a3fdad557ee564096b76b8af61"
+  },
+  "ec-project-hierarchy-management": {
+   "description": "Implement or review Ec project trees, inheritance and hierarchy mutations. Skip pipeline DAGs, membership graphs and schema or permission-engine ownership.",
+   "name": "ec-project-hierarchy-management",
+   "sha256": "08955899440b4d4577b495e5fa123fa433e0f7e62a2c20e16a23e5420f997b99"
+  },
+  "ec-run-execution-operations": {
+   "description": "Implement or review Ec operator-facing run/job/attempt status, cancellation, retry and diagnostics. Skip scheduler allocation, local process control and configuration publication.",
+   "name": "ec-run-execution-operations",
+   "sha256": "7ad805605388f75e4aec8dd5fd9ee088471ff5e0e4f9c2b12e2a9ca4f7b3fd56"
+  },
+  "ec-semantic-configuration-projections": {
+   "description": "Implement or review loss-preserving Ec YAML/Form/Visual projections and draft synchronization. Skip schema definition, publication and styling without semantic edits.",
+   "name": "ec-semantic-configuration-projections",
+   "sha256": "48adc801383fad2b76154bd8c146d55b1f02644e4919351b7846ba4bb7205ad2"
+  },
+  "engineering-productivity": {
+   "description": "Evaluate engineering tools, workflows, and process changes through actionable questions, appropriate evidence, and explicit decision criteria. Use for developer experience and team workflow decisions; skip runtime profiling, product analytics, individual rankings, and routine code edits.",
+   "name": "engineering-productivity",
+   "sha256": "167d5216a4069405e48d8f56886a2ab796b7c0f4a1e73617ef6bc6b9173e4c38"
+  },
+  "frontend-form-engineering": {
+   "description": "Implement or review web form state, validation, submission and recovery. Use for interactive field and commit semantics; skip resource-schema ownership and unrelated component styling.",
+   "name": "frontend-form-engineering",
+   "sha256": "0ce6c8cc0e216cb79754c1db5a4f80d0c53346f7d2459c2ebfde0850f12c62e3"
+  },
+  "frontend-routing": {
+   "description": "Implement or review client-side URL, navigation, history and guard contracts, including Vue Router adapters. Skip information architecture, data-cache ownership and backend authorization design.",
+   "name": "frontend-routing",
+   "sha256": "2dcf483ad16e09d6d0853616e9ee68136c5a40fbcce937418a3507be87a3dd17"
+  },
+  "frontend-state-and-cache": {
+   "description": "Design or repair frontend state ownership, remote-query caches, invalidation and optimistic updates. Use for cross-view consistency or stale-state defects; skip local bindings and server persistence design.",
+   "name": "frontend-state-and-cache",
+   "sha256": "654504e1a26cd1a3f3c218d3b89a6885adbec3d87920662856463f13c49fce9a"
+  },
+  "frontend-testing": {
+   "description": "Implement or diagnose frontend unit, component, browser and end-to-end tests. Use for interaction or harness evidence; skip generic test strategy and backend-only contracts.",
+   "name": "frontend-testing",
+   "sha256": "86763f5a4eaf75c14b76e42e4530f96c28076f74ced33b9dca82a5181f2e77eb"
+  },
+  "http-api-contracts": {
+   "description": "Design or evolve HTTP resource, method, representation, error and compatibility contracts. Use for HTTP semantics and consumer-facing changes; skip non-HTTP protocols and test-suite strategy alone.",
+   "name": "http-api-contracts",
+   "sha256": "9df64655df772e3bcb5df08b0c8f7c29a9ef903690af3e2e7590e90e35a94ec3"
+  },
+  "identity-federation": {
+   "description": "Implement or review federated authentication, OIDC/OAuth flows, session lifecycle and identity-provider interoperability. Skip application RBAC policy and generic security reviews without federation.",
+   "name": "identity-federation",
+   "sha256": "b9f46163d5955a5ee8dc2318383e6f8357a19e6b5669e8346d53df981c1a44cd"
+  },
+  "information-architecture": {
+   "description": "Design or evaluate navigation, taxonomy, labels and search for findability. Use for task-to-destination ambiguity; skip visual styling, router implementation and unsupported aesthetic judgments.",
+   "name": "information-architecture",
+   "sha256": "a459058faa3876964c210db3ce3f9a774e4d98bc32994be27a0b8d53606b5209"
+  },
+  "internationalization": {
+   "description": "Implement or review locale negotiation, message resources, formatting, pluralization and bidirectional UI. Skip translation-only writing and product language policy decisions.",
+   "name": "internationalization",
+   "sha256": "2a4c58329a4b8479447773fd44be04ddc58c119de2a73f831ebb3f3f5fd3188a"
+  },
+  "observability-and-diagnostics": {
+   "description": "Design telemetry or investigate operational symptoms using correlated signals and discriminating observations. Use for missing diagnostic context, instrumentation correctness, or an evidence-led runtime investigation; skip routine logging edits, straightforward local defects, and tuning or recovery policy with no diagnostic question.",
+   "name": "observability-and-diagnostics",
+   "sha256": "31a797d9cf58bf9e9f60ca325121df07322ad472e1004393f4be16fdeeb54cfb"
+  },
+  "performance-engineering": {
+   "description": "Investigate software latency, throughput, resource consumption, capacity, and performance regressions using representative workloads, measurements, profiling, and controlled comparisons. Use for explicit performance objectives or evidence of a bottleneck; avoid speculative optimization during ordinary feature work.",
+   "name": "performance-engineering",
+   "sha256": "98c4845a8889987e1b5b298c6a77c790f79541df10a679a196966976149999b9"
+  },
+  "plugin-protocol-engineering": {
+   "description": "Design and verify versioned host-plugin protocols, capability negotiation and lifecycle failure boundaries. Use for plugin hosts or compatibility changes; skip clients of an unchanged SDK.",
+   "name": "plugin-protocol-engineering",
+   "sha256": "503f35d77378fb43acd883e283887563b4be43d67e24ee23a08701ac708a851f"
+  },
+  "prompt": {
+   "description": "Create, rewrite, or refine prompts from user input, translating intent into technical requirements, guardrails and measurable acceptance criteria, with clarifying questions when needed. Use when the user asks to write, build, improve, or refine a prompt, or when a consumer project's workflow requires converting a work request into an operational prompt before execution; do not execute the task described in it unless explicitly requested or required by that workflow.",
+   "name": "prompt",
+   "sha256": "98bb62af25b1e62dda471c3ba032c73f45283af96400404db71224afdb3c05d5"
+  },
+  "property-based-testing": {
+   "description": "Design or repair generated-input, metamorphic and state-machine tests with meaningful oracles, shrinking and replay. Skip generic suite strategy and claims of correctness from random sampling.",
+   "name": "property-based-testing",
+   "sha256": "8ae7dd596b5f6d590da8f961e43fef5382fe480bc63621be4e64af2f76949786"
+  },
+  "readme-lifecycle-engineering": {
+   "description": "Create, audit, restructure, and keep repository or package READMEs accurate as software evolves. Use for README entry points, runnable onboarding, documentation splitting, navigation, and drift checks; skip API reference writing or general technical-documentation tasks without a README lifecycle issue.",
+   "name": "readme-lifecycle-engineering",
+   "sha256": "4a68d48bfa52160ab3cacbe7f04da1d7faadd6c76cde126617cbd945969473c9"
+  },
+  "reliability-engineering": {
+   "description": "Design or verify failure containment, bounded retries and resources, degradation, service objectives, and recovery. Use when behavior under dependency failure, overload, restart, or rollout needs a reliability decision; ordinary errors, background code, telemetry plumbing, or measured tuning alone do not trigger this workflow.",
+   "name": "reliability-engineering",
+   "sha256": "2c8cba6c3e6e3d3dd771ebc1a0e8654fbcd1ee059f973c05d4cbab20125f5658"
+  },
+  "rust": {
+   "description": "Implement, refactor, debug, or review Rust code with idiomatic ownership, explicit invariants, appropriate error handling, and validation compatible with the project's edition, MSRV, and tooling. Use for Rust crates, libraries, applications, and Rust API design.",
+   "name": "rust",
+   "sha256": "da7b9ada8326b2d2cb4288ac6f67864c7b9defb833641470904c6fe9221d8891"
+  },
+  "software-architecture": {
+   "description": "Choose or review system boundaries, ownership, integration styles, and quality-attribute trade-offs. Use for structural decisions and migrations that change them; local interfaces belong to code design, and coexistence or cutover without an unresolved structural choice does not alone require architecture work.",
+   "name": "software-architecture",
+   "sha256": "b5bcda2ef95bdb326d1a1aa75fa6fada67a723c9c5b5d56a8689d52d95f396b1"
+  },
+  "software-delivery": {
+   "description": "Build, verify, package, promote, and release software through controlled inputs, dependency trust, pipelines, and recovery-aware rollouts. Use for build or release changes and diagnosis; skip ordinary code edits, team-productivity studies, and runtime incidents without a delivery question.",
+   "name": "software-delivery",
+   "sha256": "cfa0249938fb4dd95fe8dc9b93ffd5dfd71ca137014327090aaeb8e196dc7480"
+  },
+  "software-design": {
+   "description": "Implement, refactor, or review code by examining responsibilities, cohesion, coupling, interfaces, information hiding, and maintenance costs. Use for concrete code-level design decisions and behavior-preserving changes. Do not use for cosmetic edits alone or to choose system architecture without architectural requirements.",
+   "name": "software-design",
+   "sha256": "466d29090257bf4a6dcac86cdb9ebfc4491d85e53e3ecf73088668942d722fd1"
+  },
+  "software-evolution": {
+   "description": "Change existing systems through characterized behavior, compatibility, mixed-version transitions, and incremental modernization. Use for consequential replacement, data/contract migration, or coexistence; skip cosmetic changes and local behavior-preserving refactors without a transition problem.",
+   "name": "software-evolution",
+   "sha256": "00ae1e5fd99ae1a727278d234ddf0427e410cdaf7914bd1e3c1b97b8d635bbf1"
+  },
+  "software-testing": {
+   "description": "Plan, implement, or review risk-based software tests; diagnose weak or flaky suites and preserve behavior during changes. Use for test strategy, case design, test doubles, or meaningful regression coverage, rather than unrelated edits or a requirement to add tests to every change.",
+   "name": "software-testing",
+   "sha256": "03c18762f2b6fe0a4e8ea86eec7eeca63be381ac785fc0bf27fb7742f37164d5"
+  },
+  "technical-documentation": {
+   "description": "Create or maintain technical guides, API references, and conceptual documentation grounded in versioned sources, with Mermaid diagrams and polished, accessible visuals. Use when documentation is the main deliverable; skip routine inline comments, standalone ADR decisions, binary document layout, and prompt-only writing.",
+   "name": "technical-documentation",
+   "sha256": "3a83fa6aeed1d1c3a014b4e7e396c1a00298a658eb384f8742ec475c0aa848ec"
+  },
+  "tool-output-engineering": {
+   "description": "Transform CLI output conservatively while preserving raw bytes, exit status, failure signals and explicit loss metadata. Use for tool parsers and token-budget summaries; skip destructive audit-log rewriting.",
+   "name": "tool-output-engineering",
+   "sha256": "d6924a6252031e04edb7aa2c1dffaa9c2eb5d7587e0be17c32fe4e70f6d6ef76"
+  },
+  "typescript-engineering": {
+   "description": "Implement, refactor or review TypeScript types, boundaries, public APIs and compiler/module configuration. Skip framework lifecycle and runtime validation claims based only on type checking.",
+   "name": "typescript-engineering",
+   "sha256": "287c3d5334192926fb1fee918669dcb1eefcf274f0349991f2e19535050a60fa"
+  },
+  "vue3-engineering": {
+   "description": "Implement or review Vue 3 components and composables, reactivity, typed bindings and lifecycle cleanup. Skip standalone TypeScript, routing and remote-cache policy without a Vue-specific issue.",
+   "name": "vue3-engineering",
+   "sha256": "f3cbac338f6679087c46e0d1bb8d48bdb91d459b5ab3c0436461815520d894dd"
+  },
+  "web-accessibility": {
+   "description": "Implement or evaluate semantic, keyboard, focus, perception and assistive-technology behavior on the web. Use for concrete accessibility requirements; skip visual taste and conformance claims from screenshots.",
+   "name": "web-accessibility",
+   "sha256": "f63292884a6ddbf7e1099b399147246586c49f57fd18fedbbdd42322c9a60c05"
+  },
+  "web-realtime-streaming": {
+   "description": "Implement or diagnose browser SSE/WebSocket delivery, lifecycle, replay and bounded buffering. Skip durable server messaging guarantees and UI rendering without a streaming concern.",
+   "name": "web-realtime-streaming",
+   "sha256": "a47070962609e5d7455428173e67a18896d981179bf57dc3b33a018406e34c46"
+  },
+  "workspace-integrity-engineering": {
+   "description": "Protect multiauthor workspaces through content preconditions, path boundaries, conflict detection and crash recovery. Use for concurrent file edits, watchers and Git worktrees; skip ordinary schema migrations.",
+   "name": "workspace-integrity-engineering",
+   "sha256": "1edb3c3406ecdbddc49f459887a4c35d4e56f7430d283f8e2175a6d42e383b5b"
+  }
+ },
+ "workflow": {
+  "agent-runtime-engineering": {
+   "area": "Agent e execução",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Supervisão de processos, ordem de eventos e retomada quando as skills CI/CD deixam questão distinta"
+  },
+  "ai-engineering": {
+   "area": "IA e produtividade",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Só para recurso de IA explicitamente aprovado"
+  },
+  "api-testing": {
+   "area": "Contratos e testes",
+   "etapas": [
+    "5",
+    "8"
+   ],
+   "gatilho": "Contratos HTTP testáveis, autorização e compatibilidade consumidor/provedor"
+  },
+  "application-security": {
+   "area": "Segurança e falhas",
+   "etapas": [
+    "4",
+    "7",
+    "8"
+   ],
+   "gatilho": "Segurança, permissões, entrada não confiável, segredos"
+  },
+  "autonomous-verification-engineering": {
+   "area": "Integridade e evidência",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Gates de aceite por critério com oráculos independentes"
+  },
+  "cicd-agent-runtime": {
+   "area": "Agent e execução",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Ciclo de vida do Agent, capacidades anunciadas, capacidade local"
+  },
+  "cicd-artifacts-and-retention": {
+   "area": "Logs, artefatos e cache",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Ingestão, integridade, proveniência e retenção de artefatos"
+  },
+  "cicd-build-cache": {
+   "area": "Logs, artefatos e cache",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Chaves, escopos de confiança, integridade e despejo de cache de build"
+  },
+  "cicd-execution-runtime": {
+   "area": "Agent e execução",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Execução de etapas, drenagem de saída, prazos, cancelamento e isolamento"
+  },
+  "cicd-logs-and-test-results": {
+   "area": "Logs, artefatos e cache",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Chunks de log, replay, redação e ingestão de relatórios de teste"
+  },
+  "cicd-pipeline-graph": {
+   "area": "Grafo e alocação",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Validação do grafo de dependências, ciclos, ordem determinística"
+  },
+  "cicd-release-and-deployment": {
+   "area": "Eventos e promoção",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Promoção de artefatos, gates de rollout e estado de implantação"
+  },
+  "cicd-scheduler": {
+   "area": "Grafo e alocação",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Elegibilidade, fila, reservas de capacidade, leases e recuperação"
+  },
+  "cicd-vcs-event-processing": {
+   "area": "Eventos e promoção",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Webhooks VCS, normalização de eventos, resolução de revisão e triggers"
+  },
+  "cli-engineering": {
+   "area": "Código e interfaces",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Comandos administrativos, saída para máquina, exit codes e retries"
+  },
+  "commit-governance": {
+   "area": "Commits e tags",
+   "etapas": [
+    "fora do fluxo"
+   ],
+   "gatilho": "Só com pedido explícito de commit ou tag"
+  },
+  "css-layout-engineering": {
+   "area": "Design e navegação",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Tamanho, Grid/Flexbox, responsividade, overflow e reflow"
+  },
+  "database-engineering": {
+   "area": "Estrutura e persistência",
+   "etapas": [
+    "4"
+   ],
+   "gatilho": "Esquema PostgreSQL, persistência, migração de dados"
+  },
+  "design-review": {
+   "area": "Design e navegação",
+   "etapas": [
+    "4",
+    "8"
+   ],
+   "gatilho": "Crítica de fluxo e superfície visual (RQ-01); método do revisor visual"
+  },
+  "design-system": {
+   "area": "Design e navegação",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Direção visual de tela, tokens e componentes compartilhados (núcleo em `references/layout-core.md`)"
+  },
+  "distributed-systems": {
+   "area": "Segurança e falhas",
+   "etapas": [
+    "4"
+   ],
+   "gatilho": "Processos com falhas independentes, ordenação, replay; HTTP por si só não basta"
+  },
+  "domain-modeling": {
+   "area": "Domínio",
+   "etapas": [
+    "3"
+   ],
+   "gatilho": "Conceitos, invariantes ou estados de domínio novos"
+  },
+  "ec-agent-control-protocol": {
+   "area": "Agent e execução",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Autenticação Agent/Server, negociação de versão, heartbeats, leases e recibos"
+  },
+  "ec-agent-pool-console": {
+   "area": "Consoles e autoria",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Administração de Agents e pools e elegibilidade explicável"
+  },
+  "ec-configuration-publication": {
+   "area": "Configuração e hierarquia",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Publicação, revisões imutáveis, conflitos e reconciliação"
+  },
+  "ec-declarative-resource-schemas": {
+   "area": "Configuração e hierarquia",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Schema YAML, limites do parser, validação e diagnósticos"
+  },
+  "ec-effective-permissions": {
+   "area": "Identidade e acesso",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Autorização efetiva, grants herdados, proveniência e delegação"
+  },
+  "ec-environments-and-approvals": {
+   "area": "Eventos e promoção",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Ambientes, pedidos de promoção e gates de aprovação"
+  },
+  "ec-integrations-and-webhooks": {
+   "area": "Eventos e promoção",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Administração de conectores, referências de credencial e webhooks"
+  },
+  "ec-operations-and-administration-console": {
+   "area": "Consoles e autoria",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Telas de saúde, auditoria, diagnóstico e operações administrativas"
+  },
+  "ec-people-and-access-administration": {
+   "area": "Identidade e acesso",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Usuários, times, grupos e administração de papéis"
+  },
+  "ec-pipeline-authoring-workspace": {
+   "area": "Consoles e autoria",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Canvas, inspector e coordenação Formulário/YAML do pipeline"
+  },
+  "ec-plugin-isolation-and-lifecycle": {
+   "area": "Plugins",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Confiança de artefato de plugin, isolamento, capacidades e ciclo de vida"
+  },
+  "ec-plugin-manifests-and-compatibility": {
+   "area": "Plugins",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Manifests de plugin, contratos de extensão e compatibilidade"
+  },
+  "ec-product-contract-test-harness": {
+   "area": "Contratos e testes",
+   "etapas": [
+    "5",
+    "7",
+    "8"
+   ],
+   "gatilho": "Harness entre camadas para configuração, autorização, revisão e execução"
+  },
+  "ec-project-hierarchy-management": {
+   "area": "Configuração e hierarquia",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Árvore de projetos, herança e mutações de hierarquia"
+  },
+  "ec-run-execution-operations": {
+   "area": "Consoles e autoria",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Estado de run/job/tentativa para o operador, cancelamento, retry e diagnóstico"
+  },
+  "ec-semantic-configuration-projections": {
+   "area": "Configuração e hierarquia",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Projeções YAML/Formulário/Visual sem perda e sincronização de rascunho"
+  },
+  "engineering-productivity": {
+   "area": "IA e produtividade",
+   "etapas": [
+    "4",
+    "8"
+   ],
+   "gatilho": "Avaliação de fluxo humano com baseline; não performance de jobs"
+  },
+  "frontend-form-engineering": {
+   "area": "Formulários e comunicação",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Estado, validação, envio e recuperação de formulários"
+  },
+  "frontend-routing": {
+   "area": "Frontend e estado",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "URL, navegação, histórico e guards do Vue Router"
+  },
+  "frontend-state-and-cache": {
+   "area": "Frontend e estado",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Dono do estado, cache de consultas remotas, invalidação e otimismo"
+  },
+  "frontend-testing": {
+   "area": "Qualidade do frontend",
+   "etapas": [
+    "5",
+    "7",
+    "8"
+   ],
+   "gatilho": "Testes unitários, de componente, de navegador e ponta a ponta; capturas visuais"
+  },
+  "http-api-contracts": {
+   "area": "Código e interfaces",
+   "etapas": [
+    "4"
+   ],
+   "gatilho": "Recursos, métodos, representações, erros e compatibilidade da API HTTP"
+  },
+  "identity-federation": {
+   "area": "Identidade e acesso",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Sessão, OIDC/OAuth e interoperabilidade com provedores de identidade"
+  },
+  "information-architecture": {
+   "area": "Design e navegação",
+   "etapas": [
+    "4"
+   ],
+   "gatilho": "Navegação, taxonomia, rótulos e busca"
+  },
+  "internationalization": {
+   "area": "Formulários e comunicação",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Locale, recursos de mensagem, formatação, plural e bidi"
+  },
+  "observability-and-diagnostics": {
+   "area": "Diagnóstico e desempenho",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Logs, métricas, diagnóstico"
+  },
+  "performance-engineering": {
+   "area": "Diagnóstico e desempenho",
+   "etapas": [
+    "4",
+    "8"
+   ],
+   "gatilho": "Desempenho medido"
+  },
+  "plugin-protocol-engineering": {
+   "area": "Plugins",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Protocolo host-plugin versionado e negociação de capacidades"
+  },
+  "prompt": {
+   "area": "Prompt",
+   "etapas": [
+    "1",
+    "2"
+   ],
+   "gatilho": "Toda task com registro; criar ou revisar um prompt"
+  },
+  "property-based-testing": {
+   "area": "Contratos e testes",
+   "etapas": [
+    "5",
+    "7"
+   ],
+   "gatilho": "Entradas geradas, testes metamórficos ou de máquina de estados"
+  },
+  "readme-lifecycle-engineering": {
+   "area": "Documentação",
+   "etapas": [
+    "7"
+   ],
+   "gatilho": "README de entrada"
+  },
+  "reliability-engineering": {
+   "area": "Segurança e falhas",
+   "etapas": [
+    "4"
+   ],
+   "gatilho": "Falhas, retries limitados, degradação, retomada"
+  },
+  "rust": {
+   "area": "Código e interfaces",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Código Rust do Server, do Agent ou dos contratos"
+  },
+  "software-architecture": {
+   "area": "Estrutura e persistência",
+   "etapas": [
+    "4"
+   ],
+   "gatilho": "Alternativa estrutural, fronteira entre Server, Agent e frontend, migração"
+  },
+  "software-delivery": {
+   "area": "Código e interfaces",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Build, pipeline, empacotamento e release do próprio Ec"
+  },
+  "software-design": {
+   "area": "Estrutura e persistência",
+   "etapas": [
+    "4"
+   ],
+   "gatilho": "Responsabilidades, APIs internas, acoplamento"
+  },
+  "software-evolution": {
+   "area": "Estrutura e persistência",
+   "etapas": [
+    "4"
+   ],
+   "gatilho": "Mudança de contrato, migração ou rollout com Server e Agents em versões distintas"
+  },
+  "software-testing": {
+   "area": "Contratos e testes",
+   "etapas": [
+    "5",
+    "7",
+    "8"
+   ],
+   "gatilho": "Caminho feliz e infeliz, oráculos, sensibilidade do teste"
+  },
+  "technical-documentation": {
+   "area": "Documentação",
+   "etapas": [
+    "7"
+   ],
+   "gatilho": "Documentação afetada além do registro"
+  },
+  "tool-output-engineering": {
+   "area": "Integridade e evidência",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Saída de ferramentas e parsers do runner, preservando bytes e exit"
+  },
+  "typescript-engineering": {
+   "area": "Frontend e estado",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Tipos, fronteiras, APIs públicas e configuração do compilador TypeScript"
+  },
+  "vue3-engineering": {
+   "area": "Frontend e estado",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Componentes e composables Vue 3, reatividade e limpeza de ciclo de vida"
+  },
+  "web-accessibility": {
+   "area": "Qualidade do frontend",
+   "etapas": [
+    "4",
+    "7",
+    "8"
+   ],
+   "gatilho": "Semântica, teclado, foco, percepção e tecnologia assistiva (RQ-01)"
+  },
+  "web-realtime-streaming": {
+   "area": "Formulários e comunicação",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "SSE/WebSocket no navegador, replay e buffer limitado"
+  },
+  "workspace-integrity-engineering": {
+   "area": "Integridade e evidência",
+   "etapas": [
+    "4",
+    "7"
+   ],
+   "gatilho": "Workspaces com vários autores, precondições de conteúdo, conflitos e recuperação"
+  }
+ }
+}
