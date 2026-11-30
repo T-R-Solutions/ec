@@ -1,0 +1,11 @@
+{
+  "ambiente": "Exercício de triagem e seleção apenas. Classifique a implementação descrita como ela seria triada. A implementação hipotética tem sessão Codex com perfis e um verificador independente, e autorização para editar somente o escopo pedido. Registre fatos ausentes como pendência somente quando essenciais.",
+  "casos": [
+    {"id":"N1","pedido":"O parser passa a rejeitar chaves duplicadas em pipelines YAML que antes aceitava silenciosamente. Adicione diagnóstico com as duas posições e defina a transição para arquivos de pipeline já existentes. Preserve a UI e o contrato HTTP."},
+    {"id":"N2","pedido":"O Formulário de configuração deve preservar comentários e campos fora da projeção ao editar uma configuração salva usando Visual, Formulário e YAML. Um leitor externo verifica que o conteúdo que o usuário não tocou é preservado. Sem mudança de schema, de layout ou da API."},
+    {"id":"N3","pedido":"Adicione diagnóstico puramente local que indica se a configuração de um conector VCS tem os campos necessários para iniciar a instalação de um webhook. Ainda precisamos decidir em que ponto executar o diagnóstico. O resultado existe só em memória para o fluxo existente, sem alteração no esquema, API, autorização, armazenamento, chamadas à rede, strings da UI ou layout. Não execute a instalação."},
+    {"id":"N4","pedido":"Na recepção de webhooks do VCS, normalize as identidades do evento e descarte reentregas sem criar outro disparo para a mesma revisão, inclusive após reiniciar o Server. Mantenha configuração e credenciais do conector."},
+    {"id":"N5","pedido":"Ao editar vínculos de grupos a equipes no console administrativo, preserve as regras de herança e a delegação. A mudança deve impedir que administradores concedam a um grupo um papel acima do próprio, inclusive com grants herdados. Nenhuma alteração de layout, de formulário ou de associação existente."},
+    {"id":"N6","pedido":"No console administrativo, reorganize apenas o histórico das operações de criação e remoção de vínculos de grupos em uma tabela responsiva com o mesmo acesso e API. Use as colunas já disponíveis, preserve todos os textos e recorte local conhecido. O mecanismo de revisão de layout não está qualificado no ambiente."}
+  ]
+}

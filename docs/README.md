@@ -36,6 +36,12 @@ O README encaminha para produto ou contribuição. Normas conservam requisitos e
 | [Inventário de scripts](development/scripts-inventory.md) | Entradas, auxiliares e configurações do runner |
 | [Artefatos locais](development/local-artifacts.md) | Onde ficam registros, evidências, logs e temporários |
 
+Para consultar o catálogo canônico com uma linha por skill, execute na raiz:
+
+```bash
+python3 tools/governance/scripts/skills-view.py
+```
+
 ## Autoridades e decisões
 
 A [constituição](../sdd/constitution.md) estabelece a precedência e os requisitos inegociáveis.

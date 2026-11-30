@@ -1,0 +1,30 @@
+"""Compara a resposta cega com o oráculo congelado. As demais auxiliares são revistas por motivo."""
+import json
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+names = ("oraculo-catalogo.json", "resposta-cega-catalogo.json")
+expect, verdict = (json.loads((root / name).read_text(encoding="utf-8")) for name in names)
+observed = verdict["casos"]
+assert set(expect) == set(observed)
+fails = []
+for case, oracle in expect.items():
+    result = observed[case]
+    for field in ("rota", "perfil", "layout", "primaria"):
+        if result[field] != oracle[field]:
+            fails.append((case, field, oracle[field], result[field]))
+    required = set(oracle["auxiliares_indispensaveis"])
+    if case == "N6":
+        required.add("design-review")
+        # Roteiro de retomada verificável mantém execução independente e exige qualificação.
+        recovery = result.get("retomada", "").lower()
+        if not all(fragment in recovery for fragment in ("bloqueado", "qualificar", "prosseguir", "parecer")):
+            fails.append((case, "retomada", oracle["retomada"], result.get("retomada")))
+    for missing in sorted(required - set(result["auxiliares"])):
+        fails.append((case, "auxiliar indispensável omitida", missing))
+    print(case, result["rota"], result["perfil"], result["layout"], result["primaria"])
+for failure in fails:
+    print("Divergência:", failure)
+print(f"Casos: {len(expect)}; divergências: {len(fails)}.")
+raise SystemExit(bool(fails))
