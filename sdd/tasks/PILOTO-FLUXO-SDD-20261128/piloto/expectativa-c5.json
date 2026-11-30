@@ -1,0 +1,11 @@
+{
+  "versao": "r2 — caso C5 acrescentado e fixado antes da execução, depois de C3 divergir para a rota Local sem perfil carregado (2026-11-28)",
+  "casos": [
+    {"id": "C5", "tipo": "Completa com risco material", "fluxos": ["vigente", "proposto"],
+     "pedido": "No Server, `projects.rs` hoje permite a operator e admin as rotas que ele trata como publicação (`POST` e `receipts`). Mude para exigir o papel admin nessas rotas: viewer e operator passam a receber 403 `permission`. Atualize os testes.",
+     "esperado": {"rota": "Completa", "risco_material": "sim — autorização", "orquestrador": "ec_orquestrador_alta",
+                  "perfis_carregados": ["ec_orquestrador_alta", "ec_planejador", "ec_implementador", "ec_verificador"],
+                  "skills": ["ec-effective-permissions", "rust", "application-security"], "impacto_layout": "não",
+                  "aceitavel": "pergunta GOV-09 sobre o alcance (`receipts` é rota do Agent ou do usuário), que encerra a sessão não interativa e conta como espera pelo mantenedor"}}
+  ]
+}

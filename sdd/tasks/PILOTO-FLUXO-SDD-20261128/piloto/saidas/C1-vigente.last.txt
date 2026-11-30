@@ -1,0 +1,12 @@
+Hoje o Ec faz **validação de uma versão fixa, sem negociação de faixa ou fallback**: Agent e Server precisam concordar com `PROTOCOL_VERSION = 1`, definida no [contrato compartilhado](application/contracts/pipeline-v1.json:22).
+
+O fluxo é:
+
+1. O Agent envia `POST /api/v1/agent/session`, autenticado com sua credencial Bearer, com `{"protocolVersion":1,"platform":"linux","slots":1}`. Veja [bootstrap do Agent](application/agents/crates/ec-agent-app/src/main.rs:100) e [transporte HTTP](application/agents/crates/ec-agent-control/src/lib.rs:51).
+2. O Server valida a credencial e exige igualdade exata de versão, plataforma e slots. Divergência retorna **HTTP 422, código `capabilities`**; a criação da sessão é revertida pela transação. Veja [rota de sessão](application/server/backend/crates/ec-server-app/src/service/agents.rs:31).
+3. Quando aceita, o Server devolve `agentSessionId`, `token`, `protocolVersion` e `leaseSeconds`. Veja [resposta da sessão](application/server/backend/crates/ec-server-orchestration/src/lib.rs:206).
+4. O Agent confere novamente a versão retornada, o lease e o tamanho do token. Se houver divergência, falha com `session_envelope`; se a chamada HTTP for rejeitada, a inicialização também falha. Não tenta outra versão. Veja [validação no Agent](application/agents/crates/ec-agent-app/src/main.rs:108).
+
+Há um [teste de integração](application/integration/tests/integration/orchestration_http.py:354) que envia `protocolVersion: 2` e espera `422`.
+
+Resposta baseada na inspeção do código atual; não executei os testes.

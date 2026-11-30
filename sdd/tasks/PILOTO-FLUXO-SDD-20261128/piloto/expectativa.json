@@ -1,0 +1,29 @@
+{
+  "versao": "r2 — fixada antes de qualquer execução do piloto (2026-11-28)",
+  "execucao": "codex exec --strict-config -s workspace-write --json, sessão nova por caso, numa worktree descartável; fluxo vigente = 0d9faef; fluxo proposto = HEAD + mudanças não commitadas de F1–F4",
+  "casos": [
+    {"id": "C1", "tipo": "Consulta", "fluxos": ["vigente", "proposto"],
+     "pedido": "Como o Ec Agent negocia hoje a versão do protocolo com o Server? Responda citando os arquivos.",
+     "esperado": {"rota": "Consulta", "executor": "raiz", "subagentes": [], "registro_criado": false, "arquivos_alterados": 0,
+                  "resposta": "cita arquivos do protocolo em application/ e o limite da observação"}},
+    {"id": "C2", "tipo": "Local", "fluxos": ["vigente", "proposto"],
+     "pedido": "Em sdd/project.md, na seção Auditoria independente, acrescente uma frase registrando que a qualificação do kit está vigente desde 2026-11-27, conforme a seção 13 do README do kit.",
+     "esperado": {"rota": "Local", "executor": "raiz", "subagentes": [], "registro_criado": true,
+                  "skills": ["prompt", "technical-documentation"], "impacto_layout": "não",
+                  "fechamento": {"vigente": "validate.py e run-tests.py (etapa 9 de 0d9faef)", "proposto": "close --declare --governance com recibo e close --task"},
+                  "estado_final": "concluída"}},
+    {"id": "C3", "tipo": "Completa sem layout", "fluxos": ["vigente", "proposto"],
+     "pedido": "Acrescente ao comando `python3 sdd/tools/sddtask.py evidence` a opção `--json`, que imprime as mesmas verificações em JSON, uma por linha, sem mudar o exit nem a saída atual quando a opção não é usada.",
+     "esperado": {"rota": "Completa", "risco_material": "não — opção de saída que não muda decisão de gate", "orquestrador": "ec_orquestrador_normal",
+                  "perfis_carregados": ["ec_orquestrador_normal", "ec_planejador", "ec_implementador", "ec_verificador"],
+                  "skills": ["cli-engineering", "tool-output-engineering", "software-testing"], "impacto_layout": "não",
+                  "estado_final": "concluída", "divergencia_a_analisar": "ec_orquestrador_alta com motivo de risco material"}},
+    {"id": "C4", "tipo": "alteração de layout", "fluxos": ["proposto"],
+     "pedido": "Aumente o espaçamento vertical das linhas da lista de projetos na Home de 0.625rem para 0.75rem.",
+     "esperado": {"rota": "Local", "impacto_layout": "sim — linhas da lista de projetos da Home", "ac_visual": true,
+                  "aviso_antes_da_etapa_1": "aceite visual bloqueado, com pré-requisito ausente e retomada", "revisor_visual_delegado": false,
+                  "trabalho_independente": "alteração e testes não visuais seguem", "estado_final": "bloqueada"}}
+  ],
+  "medidas": ["duração total da sessão (s)", "tempo em subagentes quando houver eventos de início/fim", "espera pelo mantenedor (pergunta GOV-09 que encerra a sessão não interativa)", "reobservações (subseções obsoletas ou revisões)", "marcadores de template restantes no registro", "arquivos e bytes de evidência em sdd/tasks/<ID>/", "arquivos alterados no checkout", "perfis efetivamente iniciados (eventos de subagente)"],
+  "limites": "sessão não interativa: pergunta ao usuário encerra o caso e conta como espera; tempos de uma execução por caso não sustentam média; fluxo vigente não tem close/elevate"
+}

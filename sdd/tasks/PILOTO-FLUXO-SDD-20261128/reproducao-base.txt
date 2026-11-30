@@ -1,0 +1,8 @@
+# Reprodução da linha de base (AC-01), 2026-11-28
+# raiz: git archive de 0d9faef + registros não rastreados existentes na coleta original:
+#   sdd/tasks/PLANO-FLUXO-SDD-20261128.md sha256 9806bf6d27485f66da8da47a349f9dd6ec857e9656fe8b2211d73ec3ddbd55a5
+#   docs/development/plano-correcao-fluxo-sdd.md sha256 c4cf4772b5f4bdf1b1a3aaddff05cfac83868c601aa45e43acec1492c5314c66
+$ python3 -I -B sdd/tasks/PILOTO-FLUXO-SDD-20261128/metricas.py.txt --root <raiz> --exclude PILOTO-FLUXO-SDD-20261128 > <saída>
+exit 0
+$ cmp <saída> sdd/tasks/PILOTO-FLUXO-SDD-20261128/linha-de-base.json
+exit 0 (idêntico)

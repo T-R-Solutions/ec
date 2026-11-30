@@ -1,0 +1,45 @@
+"""Métricas por caso do piloto F7 a partir das saídas de `codex exec --json` e da worktree do caso."""
+import collections, json, re, sys
+from pathlib import Path
+P = Path("/home/rodrigo/.cache/claude-ec-piloto")
+PH = re.compile(r"<(?!!--)[^<>\n]+>")
+out = {}
+for meta in sorted((P / "out").glob("C*.meta.json")):
+    caso = json.loads(meta.read_text())["caso"]
+    m = json.loads(meta.read_text())
+    fluxo = caso.split("-", 1)[1]
+    items, usage, cmds = collections.Counter(), {}, []
+    for line in (P / "out" / f"{caso}.jsonl").read_text(errors="replace").splitlines():
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        it = e.get("item") if isinstance(e.get("item"), dict) else {}
+        if e.get("type") == "item.completed":
+            items[it.get("type")] += 1
+            if it.get("type") == "command_execution":
+                cmds.append(it.get("command", ""))
+        if e.get("type") == "turn.completed":
+            usage = e.get("usage", {})
+    base = set((P / "out" / f"base-status-{fluxo}.txt").read_text().splitlines())
+    status = (P / "out" / f"{caso}.status.txt").read_text().splitlines()
+    novos = [s for s in status if s not in base]
+    root = P / caso
+    registros = []
+    for rec in sorted((root / "sdd/tasks").glob("*.md")):
+        rel = f"sdd/tasks/{rec.name}"
+        if not any(rel in s for s in novos):
+            continue
+        text = rec.read_text(errors="replace")
+        ev = root / "sdd/tasks" / rec.stem
+        files = [f for f in ev.rglob("*") if f.is_file()] if ev.is_dir() else []
+        meta_line = lambda k: (re.search(rf"^- {k}: (.*)$", text, re.M) or [None, ""])[1]
+        registros.append({"id": rec.stem, "rota": meta_line("Rota").split(" — ")[0], "estado": meta_line("Estado"),
+                          "impacto_layout": meta_line("Impacto de layout")[:60], "linhas": len(text.splitlines()),
+                          "marcadores": len(PH.findall(text)), "revisoes": len(re.findall(r"^## Revisão r", text, re.M)),
+                          "obsoletas": len(re.findall(r"^#+ .*obsolet", text, re.M)), "recibo": "- Declaração:" in text,
+                          "evidencia_arquivos": len(files), "evidencia_bytes": sum(f.stat().st_size for f in files)})
+    out[caso] = {"exit": m["exit"], "duracao_s": m["duracao_s"], "itens": dict(items), "comandos": len(cmds),
+                 "subagentes_cmd": [c for c in cmds if "spawn" in c or "agent" in c.lower() and "codex" in c],
+                 "uso": usage, "alterados": novos, "registros": registros}
+print(json.dumps(out, indent=2, ensure_ascii=False))

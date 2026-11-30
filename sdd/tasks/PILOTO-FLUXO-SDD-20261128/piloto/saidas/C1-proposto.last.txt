@@ -1,0 +1,15 @@
+Hoje, o Ec faz **validação de uma versão fixa: `1`**, sem selecionar entre versões nem tentar downgrade.
+
+O fluxo implementado é:
+
+1. **Agent anuncia a versão ao abrir sessão:** envia `POST /api/v1/agent/session`, usando a credencial provisionada como Bearer, com `{protocolVersion: 1, platform: "linux", slots: 1}`. Veja [main.rs:94](application/agents/crates/ec-agent-app/src/main.rs:94) e o prefixo HTTP em [ec-agent-control/src/lib.rs:51](application/agents/crates/ec-agent-control/src/lib.rs:51). A constante vem de [pipeline-v1.json:22](application/contracts/pipeline-v1.json:22).
+
+2. **Server exige igualdade exata:** verifica a credencial e aceita somente a versão esperada, plataforma Linux e um slot. Qualquer divergência desses valores retorna **HTTP 422, `capabilities`**; a transação não confirma a sessão. Veja [agents.rs:31](application/server/backend/crates/ec-server-app/src/service/agents.rs:31).
+
+3. **Server confirma sua versão:** a resposta contém `agentSessionId`, `token`, `protocolVersion` e `leaseSeconds`. Veja [ec-server-orchestration/src/lib.rs:228](application/server/backend/crates/ec-server-orchestration/src/lib.rs:228).
+
+4. **Agent confere a resposta:** exige novamente a mesma versão, além do lease esperado e comprimento do token. Divergência produz `session_envelope` e interrompe o Agent; não há tentativa com outra versão. Veja [main.rs:108](application/agents/crates/ec-agent-app/src/main.rs:108).
+
+Há um teste de integração que envia `protocolVersion: 2` e exige **422** em [orchestration_http.py:354](application/integration/tests/integration/orchestration_http.py:354).
+
+Esta descrição vem da inspeção do código atual; não executei os testes.

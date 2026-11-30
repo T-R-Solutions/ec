@@ -1,0 +1,73 @@
+"""Métricas do fluxo SDD do Ec (linha de base e repetição no piloto). Somente leitura.
+
+Uso, da raiz do Ec:
+  python3 -I -B sdd/tasks/PILOTO-FLUXO-SDD-20261128/metricas.py.txt --root . \
+    --exclude PILOTO-FLUXO-SDD-20261128
+Imprime JSON determinístico em stdout. Tempos de sessão não são observáveis nos registros:
+saem como null e ficam como lacuna da coleta.
+"""
+import argparse
+import collections
+import json
+import re
+import sys
+from pathlib import Path
+
+PLACEHOLDER_RE = re.compile(r"<(?!!--)[^<>\n]+>")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", type=Path, default=Path("."))
+    parser.add_argument("--exclude", action="append", default=[], help="ID de task fora da medida (repetível)")
+    args = parser.parse_args()
+    root = args.root.resolve()
+    sys.path.insert(0, str(root / "sdd/tools"))
+    import sddtask as T
+
+    template = (root / "sdd/templates/task.md").read_text(encoding="utf-8")
+    templates = {}
+    for route in ("Local", "Completa"):
+        text = T.new_record(template, "MEDIDA-20000101", route, "medida", "2000-01-01")
+        lines = text.splitlines()
+        sections = [l for l in lines if re.match(r"^## \d\. ", l)]
+        templates[route] = {
+            "lines": len(lines),
+            "bytes": len(text.encode("utf-8")),
+            "placeholders": len(PLACEHOLDER_RE.findall(text)),
+            "sections": len(sections),
+            "sections_not_applicable": text.count("NOT APPLICABLE — rota Local"),
+            "table_header_rows": sum(1 for l in lines if l.startswith("|") and not l.startswith("|---")
+                                     and lines[lines.index(l) + 1].startswith("|---")),
+        }
+    tasks = {}
+    for path in T.find_tasks(root):
+        task = T.parse(path)
+        if task.id in args.exclude:
+            continue
+        evid = path.parent / task.id if task.id else None
+        files = sorted((p for p in evid.rglob("*") if p.is_file()), key=lambda p: -p.stat().st_size) if evid and evid.is_dir() else []
+        sizes = [p.stat().st_size for p in files]
+        status = collections.Counter(r["status"] for r in T.freshness(task, root))
+        inputs, _ = T.recorded_inputs(task)
+        observations, _ = T.effective_observations(task)
+        tasks[task.id] = {
+            "route": task.meta.get("Rota", "").split(" — ")[0],
+            "state": task.meta.get("Estado", "").split(" — ")[0],
+            "revisions": len(task.revisions),
+            "record_bytes": path.stat().st_size,
+            "criteria": len(task.criteria),
+            "inputs_recorded": len(inputs),
+            "observations_effective": len(observations),
+            "freshness": dict(sorted(status.items())),
+            "evidence_files": len(files),
+            "evidence_bytes": sum(sizes),
+            "evidence_top6_bytes": sum(sizes[:6]),
+        }
+    print(json.dumps({"templates": templates, "tasks": tasks,
+                      "session_times": {"active_s": None, "subagent_wait_s": None, "maintainer_wait_s": None}},
+                     indent=2, ensure_ascii=False, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,10 @@
+#!/bin/bash
+# uso: run.sh <caso-dir> <timeout_s> <pedido>
+P=/home/rodrigo/.cache/claude-ec-piloto; C=$1; T=$2; shift 2
+cd "$P/$C" || exit 2
+start=$(date +%s.%N)
+timeout "$T" codex exec --strict-config -s workspace-write --color never --json -o "$P/out/$C.last.txt" "$*" > "$P/out/$C.jsonl" 2> "$P/out/$C.stderr"
+rc=$?
+end=$(date +%s.%N)
+echo "{\"caso\":\"$C\",\"exit\":$rc,\"inicio\":$start,\"fim\":$end,\"duracao_s\":$(python3 -c "print(round($end-$start,1))")}" > "$P/out/$C.meta.json"
+git -C "$P/$C" status --short > "$P/out/$C.status.txt"

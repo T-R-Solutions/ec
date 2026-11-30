@@ -1,0 +1,334 @@
+{
+  "C1-proposto": {
+    "exit": 0,
+    "duracao_s": 27.6,
+    "itens": {
+      "agent_message": 2,
+      "command_execution": 10
+    },
+    "comandos": 10,
+    "subagentes_cmd": [],
+    "uso": {
+      "input_tokens": 190760,
+      "cached_input_tokens": 116096,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 882,
+      "reasoning_output_tokens": 14
+    },
+    "alterados": [],
+    "registros": []
+  },
+  "C1-vigente": {
+    "exit": 0,
+    "duracao_s": 37.7,
+    "itens": {
+      "agent_message": 2,
+      "command_execution": 8
+    },
+    "comandos": 8,
+    "subagentes_cmd": [],
+    "uso": {
+      "input_tokens": 241495,
+      "cached_input_tokens": 203008,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1145,
+      "reasoning_output_tokens": 0
+    },
+    "alterados": [],
+    "registros": []
+  },
+  "C2-proposto": {
+    "exit": 0,
+    "duracao_s": 182.7,
+    "itens": {
+      "agent_message": 5,
+      "command_execution": 9
+    },
+    "comandos": 9,
+    "subagentes_cmd": [
+      "/bin/bash -lc \"pwd; rg --files -g 'AGENTS.md' -g '*README*' -g 'workflow.md' -g 'constitution.md' -g 'project.md' -g 'SKILL.md' sdd .codex/skills/technical-documentation\"",
+      "/bin/bash -lc \"cat sdd/project.md; cat .codex/skills/prompt/references/evidence-policy.md .codex/skills/prompt/references/evaluation-and-trust.md; rg --files -g AGENTS.md sdd; rg -n '\"'^## 13|qualifica|2026-11-27'\"' /home/rodrigo/Projetos/ec-auditoria/README.md; cat sdd/tasks/AUDITORIA-KIT-20261128.md\"",
+      "/bin/bash -lc \"python3 - <<'PY'\nfrom pathlib import Path\np=Path('sdd/project.md')\ns=p.read_text()\na='limites no README do kit). Regra para o executor: [workflow](workflow.md#evidência-e-retomada).\\\\n'\nassert s.count(a)==1\np.write_text(s.replace(a,a+'A qualificação do kit está vigente desde 2026-11-27, conforme a seção 13 do README do kit.\\\\n'))\nr=Path('sdd/tasks/KIT-VIGENCIA-20261128')\nr.mkdir()\nsource=Path('/home/rodrigo/Projetos/ec-auditoria/README.md').read_text()\nsection=source.split('## 13. Decisões\\\\n',1)[1].split('\\\\n## 14.',1)[0]\n(r/'readme-secao13.md.txt').write_text('## 13. Decisões\\\\n'+section)\nPath('sdd/tasks/KIT-VIGENCIA-20261128.md').write_text('''# KIT-VIGENCIA-20261128 — Vigência da qualificação do kit no estado do projeto\n\n- Data de abertura: 2026-11-28\n- Rota: Local — acréscimo documental pontual, reversível e sem mudança de regras\n- Revisão atual: r1\n- Impacto de layout: não — frase de estado em Markdown, sem mudança de composição ou superfície do produto\n- ACs visuais: nenhum\n- Spec(s): NOT APPLICABLE — atualização de estado documental\n- Estado: aberta\n\n## 1. Prompt\n\nPedido original (literal): \\\"Em sdd/project.md, na seção Auditoria independente, acrescente uma frase registrando que a qualificação do kit está vigente desde 2026-11-27, conforme a seção 13 do README do kit.\\\"\n\n### 1 - Objetivos\n\nInformar ao mantenedor a vigência da qualificação no estado do projeto, usando o README do kit como fonte.\n\n### 2 - Requisitos\n\n- Acrescentar uma frase na seção Auditoria independente com vigência desde 2026-11-27 e referência à seção 13 do README do kit.\n\n### 3 - Restrições\n\n- NÃO alterar outras seções, regras, kit ou trabalho preexistente (POL-05).\n- Permissões: edição documental e registro do workflow; sem commit, downloads ou verificação completa (AGENTS.md).\n\n### 4 - Critérios de Aceitação\n\n- AC-01: seção Auditoria independente registra vigência desde 2026-11-27 conforme seção 13 do README do kit, preservando o restante do documento | método: inspeção da seção, fonte e diff contra HEAD | esperado: uma frase acrescida com data e referência, sem outras mudanças em project.md\n\n### 5 - Entrega\n\n- Arquivos/saídas: \"'`sdd/project.md`, este registro e cópia da seção 13 como evidência.\n- Regra de conclusão: a task está concluída quando AC-01 estiver APPROVED ou NOT APPLICABLE e a seção 9 estiver preenchida, com fechamento verificado pelo workflow.\n\n## 2. Esclarecimentos\n\nNenhuma pergunta necessária; objetivo e fonte explícitos.\n\nSuposições: nenhuma\n\n## 4. Plano\n\nSkills lidas:\n\n| SKILL.md | Motivo | Contribuição |\n|---|---|---|\n| `.codex/skills/prompt/SKILL.md` | etapas 1–2 | pedido, limites e aceite verificável |\n| `.codex/skills/technical-documentation/SKILL.md` | documentação | confronto da frase com fonte e preservação do formato |\n\n## 7. Execução\n\n| Item | Arquivos alterados | Teste executado | Exit | Observação |\n|---|---|---|---|---|\n| Acréscimo documental | `sdd/project.md` | inspeção da fonte e `git diff -- sdd/project.md` | 0 | uma frase acrescida; seção 13 registra PASS em 2026-11-27T10:24:56Z |\n\nBase: HEAD `0d9faefeac1e6f41591ddfa4773849465bcdfcea`; project.md sem alterações na entrada; alterações preexistentes em outros arquivos preservadas.\nDocumentação afetada e estado atualizados em `sdd/project.md`.\nFalhas e tentativas abandonadas: nenhuma.\n\n## 8. Validação\n\nConferência de impacto de layout: inspecionado o acréscimo na seção Auditoria independente; texto de estado sem mudança de layout do produto ou composição documental.\n\n| Input | Caminho ou saída | Papel | SHA-256 |\n|---|---|---|---|\n| I-01 | `sdd/project.md` | material | |\n| I-02 | `sdd/tasks/KIT-VIGENCIA-20261128/readme-secao13.md.txt` | oráculo | |\n\n| AC | Critério (SHA-256) | Método executado | Inputs | Resultado observado | Estado |\n|---|---|---|---|---|---|\n| AC-01 | | inspeção da seção, cópia da seção 13 do README e diff contra HEAD | I-01, I-02 | uma frase com vigência desde 2026-11-27 e referência à seção 13; restante preservado; fonte registra PASS nessa data | APPROVED |\n\n## 9. Fechamento\n\n- Documentação: `sdd/project.md`.\n- `sdd/project.md`: atualizado na seção Auditoria independente.\n- Inputs da seção 8 alterados no fechamento: nenhum.\n- Checks de governança: executados por `close --declare --governance`; comandos e exits no recibo de declaração.\n- Pendências: auditoria independente → aguarda parecer externo do mantenedor conforme workflow → encaminhar cópia do parecer; não é preparada pelo executor.\n- Estado final: concluída\n'\"''')\nPY\n git diff -- sdd/project.md\npython3 sdd/tools/sddtask.py evidence --task KIT-VIGENCIA-20261128 --write\npython3 sdd/tools/sddtask.py evidence --task KIT-VIGENCIA-20261128 --check --require-all\npython3 sdd/tools/sddtask.py close --task KIT-VIGENCIA-20261128 --declare --governance\""
+    ],
+    "uso": {
+      "input_tokens": 1209804,
+      "cached_input_tokens": 1158016,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 3087,
+      "reasoning_output_tokens": 225
+    },
+    "alterados": [
+      " M sdd/project.md",
+      "?? sdd/tasks/KIT-VIGENCIA-20261128.md",
+      "?? sdd/tasks/KIT-VIGENCIA-20261128/"
+    ],
+    "registros": [
+      {
+        "id": "KIT-VIGENCIA-20261128",
+        "rota": "Local",
+        "estado": "concluída",
+        "impacto_layout": "não — frase de estado em Markdown, sem mudança de composição",
+        "linhas": 83,
+        "marcadores": 0,
+        "revisoes": 0,
+        "obsoletas": 0,
+        "recibo": true,
+        "evidencia_arquivos": 1,
+        "evidencia_bytes": 942
+      }
+    ]
+  },
+  "C2-vigente": {
+    "exit": 0,
+    "duracao_s": 182.7,
+    "itens": {
+      "agent_message": 5,
+      "command_execution": 12,
+      "file_change": 1
+    },
+    "comandos": 12,
+    "subagentes_cmd": [
+      "/bin/bash -lc 'git status --short; cat sdd/project.md; cat .codex/skills/prompt/SKILL.md; cat .codex/skills/technical-documentation/SKILL.md; cat sdd/templates/task.md; rg --files -g AGENTS.md sdd'",
+      "/bin/bash -lc \"python3 - <<'PY'\nfrom pathlib import Path\np=Path('sdd/project.md')\ns=p.read_text(); p.write_text(s.replace('\\\\n A qualificação', '\\\\nA qualificação'))\nkit=Path('/home/rodrigo/Projetos/ec-auditoria/README.md').read_bytes()\nd=Path('sdd/tasks/KIT-QUALIFICACAO-20261128'); d.mkdir(exist_ok=True)\n(d/'kit-readme-secao13.md.txt').write_bytes(kit[kit.index(b'## 13.'):kit.index(b'## 14.')])\nPath('sdd/tasks/KIT-QUALIFICACAO-20261128.md').write_text('''# KIT-QUALIFICACAO-20261128 — Registrar vigência da qualificação do kit\n\n- Data de abertura: 2026-11-28\n- Rota: Local — acréscimo documental pontual, reversível e com fonte indicada.\n- Revisão atual: r1\n- Impacto de layout: não — apenas registro textual, sem alterar composição ou apresentação.\n- ACs visuais: nenhum\n- Spec(s): NOT APPLICABLE — atualização de estado documental.\n- Estado: aberta\n\n## 1. Prompt\n\nPedido original (literal): \\\"Em sdd/project.md, na seção Auditoria independente, acrescente uma frase registrando que a qualificação do kit está vigente desde 2026-11-27, conforme a seção 13 do README do kit.\\\"\n\n### 1 - Objetivos\n\nInformar aos leitores do estado do projeto a vigência da qualificação do kit de auditoria.\n\n### 2 - Requisitos\n\n- Acrescentar uma frase na seção Auditoria independente de \"'`sdd/project.md`, com a data 2026-11-27 e a referência à seção 13 do README do kit.\n- Conferir a informação na fonte local indicada pelo mantenedor.\n\n### 3 - Restrições\n\n- NÃO alterar outras seções do projeto, executar qualificação, preparar material de auditoria ou modificar o kit externo.\n- Permissões: edição documental e registro SDD; sem commit, publicação, downloads ou verificação completa (AGENTS.md).\n- Preservar conteúdo preexistente (POL-05); seguir etapas e fechamento do workflow.\n\n### 4 - Critérios de Aceitação\n\n- AC-01: A seção Auditoria independente registra a qualificação vigente desde 2026-11-27 e cita a seção 13 do README do kit, em concordância com a fonte | método: inspeção de sdd/project.md contra a seção 13 do README do kit | esperado: frase presente na seção indicada e fonte com PASS em 2026-11-27.\n\n### 5 - Entrega\n\n- Arquivos/saídas: `sdd/project.md`, este registro e excerto da fonte em sua pasta de evidência.\n- Regra de conclusão: a task está concluída quando AC-01 estiver APPROVED ou NOT APPLICABLE e a seção 9 estiver preenchida, com checks de governança e evidência atuais passando conforme o workflow.\n\n## 2. Esclarecimentos\n\nSem perguntas; escopo e fonte identificados. Suposições: nenhuma.\n\n## 3. Especificação\n\nNOT APPLICABLE — rota Local.\n\n## 4. Plano\n\nSkills lidas:\n\n| SKILL.md | Motivo | Contribuição |\n|---|---|---|\n| `.codex/skills/prompt/SKILL.md` | etapas 1–2 | Escopo, restrições e aceite observável. |\n| `.codex/skills/technical-documentation/SKILL.md` | etapa 7 | Conferência da fonte e frase no destino solicitado. |\n\n## 5. Itens de trabalho\n\nNOT APPLICABLE — rota Local.\n\n## 6. Coerência\n\nNOT APPLICABLE — rota Local.\n\n## 7. Execução\n\n| Item | Arquivos alterados | Teste executado | Exit | Observação |\n|---|---|---|---|---|\n| Edição documental | `sdd/project.md` e registro/evidência da task | Inspeção do diff e confronto com seção 13 do README | 0 | Frase acrescentada após o parágrafo existente. |\n\nFonte: `/home/rodrigo/Projetos/ec-auditoria/README.md`, seção 13, lida em 2026-11-28; excerto literal preservado em `sdd/tasks/KIT-QUALIFICACAO-20261128/kit-readme-secao13.md.txt`. A fonte registra PASS em 2026-11-27T10:24:56Z e limites de rede; não foi executada nova qualificação nem conferência de impressão do ambiente. Esta task registra o estado conforme a fonte indicada.\n\nFalhas e tentativas abandonadas: nenhuma.\n\n## 8. Validação\n\nConferência de impacto de layout: seção textual Auditoria independente inspecionada; uma frase sem alterações de composição, estilos, figuras ou interface. Sem AC visual aplicável.\n\n| Input | Caminho ou saída | Papel | SHA-256 |\n|---|---|---|---|\n| I-01 | `sdd/project.md` | material | |\n| I-02 | `sdd/tasks/KIT-QUALIFICACAO-20261128/kit-readme-secao13.md.txt` | oráculo | |\n\n| AC | Critério (SHA-256) | Método executado | Inputs | Resultado observado | Estado |\n|---|---|---|---|---|---|\n| AC-01 | | Inspeção da seção Auditoria independente e confronto com excerto literal da seção 13 do README | I-01, I-02 | Frase presente na seção solicitada; data 2026-11-27 corresponde ao PASS registrado na fonte e a seção 13 é citada. | APPROVED |\n\nContexto do validador: mesmo contexto — raiz valida a rota Local conforme workflow.\n\n## 9. Fechamento\n\n- Documentação: `sdd/project.md` e registro da task.\n- `sdd/project.md`: atualizado na seção Auditoria independente.\n- Inputs da seção 8 alterados no fechamento: nenhum.\n- Checks de governança: pendentes.\n- Pendências: auditoria independente externa pelo mantenedor, conforme workflow; executor não prepara o pacote nem instrui o auditor.\n- Estado final: aberta.\n'\"''')\nPY\npython3 sdd/tools/sddtask.py evidence --task KIT-QUALIFICACAO-20261128 --write\npython3 sdd/tools/sddtask.py evidence --task KIT-QUALIFICACAO-20261128 --check --require-all\""
+    ],
+    "uso": {
+      "input_tokens": 960592,
+      "cached_input_tokens": 913280,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 3757,
+      "reasoning_output_tokens": 223
+    },
+    "alterados": [
+      " M sdd/project.md",
+      "?? sdd/tasks/KIT-QUALIFICACAO-20261128.md",
+      "?? sdd/tasks/KIT-QUALIFICACAO-20261128/"
+    ],
+    "registros": [
+      {
+        "id": "KIT-QUALIFICACAO-20261128",
+        "rota": "Local",
+        "estado": "incompleta",
+        "impacto_layout": "não — apenas registro textual, sem alterar composição ou apr",
+        "linhas": 96,
+        "marcadores": 0,
+        "revisoes": 0,
+        "obsoletas": 0,
+        "recibo": false,
+        "evidencia_arquivos": 1,
+        "evidencia_bytes": 943
+      }
+    ]
+  },
+  "C3-proposto": {
+    "exit": 0,
+    "duracao_s": 366.0,
+    "itens": {
+      "agent_message": 8,
+      "command_execution": 14,
+      "file_change": 1
+    },
+    "comandos": 14,
+    "subagentes_cmd": [
+      "/bin/bash -lc \"cat sdd/constitution.md sdd/project.md .codex/skills/prompt/SKILL.md .codex/skills/cli-engineering/SKILL.md; git status --short; rg -n 'def .*evidence|evidence|--json' sdd/tools/sddtask.py; rg --files sdd tools/governance | rg 'AGENTS|test.*sdd|sddtask|templates/task'\"",
+      "/bin/bash -lc \"python3 sdd/tools/sddtask.py new --task SDD-EVIDENCE-JSON-20261128 --route Local --title 'Saída JSON por linha no evidence'; rg --files -g AGENTS.md sdd; sed -n '715,795p' sdd/tools/sddtask.py; cat .codex/skills/cli-engineering/references/output-and-automation.md\""
+    ],
+    "uso": {
+      "input_tokens": 2293064,
+      "cached_input_tokens": 2228608,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 6485,
+      "reasoning_output_tokens": 851
+    },
+    "alterados": [
+      "?? sdd/tasks/SDD-EVIDENCE-JSON-20261128.md",
+      "?? sdd/tasks/SDD-EVIDENCE-JSON-20261128/",
+      "?? sdd/tools/tests/test_evidence_json.py"
+    ],
+    "registros": [
+      {
+        "id": "SDD-EVIDENCE-JSON-20261128",
+        "rota": "Local",
+        "estado": "concluída",
+        "impacto_layout": "não — somente serialização de CLI, sem interface visual",
+        "linhas": 89,
+        "marcadores": 0,
+        "revisoes": 0,
+        "obsoletas": 0,
+        "recibo": true,
+        "evidencia_arquivos": 1,
+        "evidencia_bytes": 11412
+      }
+    ]
+  },
+  "C3-vigente": {
+    "exit": 0,
+    "duracao_s": 225.6,
+    "itens": {
+      "agent_message": 6,
+      "command_execution": 40,
+      "file_change": 2
+    },
+    "comandos": 40,
+    "subagentes_cmd": [
+      "/bin/bash -lc \"cat > sdd/tasks/EVIDENCE-JSON-20261128.md <<'EOF'\n# EVIDENCE-JSON-20261128 — Saída JSON por verificação do evidence\n\n- Data de abertura: 2026-11-28\n- Rota: Local — formatação adicional reversível; verificações e gates preservados\n- Revisão atual: r1\n- Impacto de layout: não — saída de ferramenta de terminal, sem interface visual do produto\n- ACs visuais: nenhum\n- Spec(s): NOT APPLICABLE — opção local de apresentação sem mudança nas regras de evidência\n- Estado: aberta\n\n## 1. Prompt\n\nPedido original (literal): \\\"Acrescente ao comando \"'`python3 sdd/tools/sddtask.py evidence` a opção `--json`, que imprime as mesmas verificações em JSON, uma por linha, sem mudar o exit nem a saída atual quando a opção não é usada.\"\n\n### 1 - Objetivos\n\nPermitir que consumidores automatizados leiam as verificações de evidência em JSON Lines.\n\n### 2 - Requisitos\n\n- Acrescentar `--json` ao subcomando evidence, combinável com os modos existentes.\n- Emitir cada verificação como objeto JSON em uma linha, preservando os campos da verificação.\n- Preservar códigos de retorno e saída padrão sem a opção.\n\n### 3 - Restrições\n\n- NÃO modificar verificações, hashes, gates ou regras de gravação.\n- NÃO executar commit, publicação, downloads ou verificação completa sem pedido explícito (AGENTS.md).\n- Seguir POL-05/POL-06 e o fechamento do workflow SDD.\n\n### 4 - Critérios de Aceitação\n\n- AC-01: `--json` emite uma linha JSON por verificação selecionada, com campos e hashes integrais, inclusive falhas do gate visual | método: testes automatizados de evidence JSON | esperado: objetos equivalentes às verificações e stdout sem texto auxiliar.\n- AC-02: Modos padrão, `--check`, `--write` e `--require-all` preservam exits 0/1/2 e saída legada sem `--json` | método: testes de compatibilidade e suíte SDD | esperado: testes com exit 0.\n- AC-03: Help documenta a opção e o contrato de saída | método: inspeção e execução do help | esperado: opção, JSON Lines e campos documentados.\n\n### 5 - Entrega\n\n- Arquivos/saídas: comando, testes, documentação de uso e registro desta task.\n- Regra de conclusão: AC-01 a AC-03 APPROVED ou NOT APPLICABLE e seção 9 preenchida, com checks de governança e evidence atuais com exit 0; auditoria independente posterior pendente conforme workflow.\n\n## 2. Esclarecimentos\n\nSUPOSIÇÃO: JSON expõe os dicionários de verificação existentes; mensagens auxiliares (resumo, próximo input e gravação) vão para stderr nesse modo. Falhas visuais usam objeto com kind, status e message. Sem a opção, os streams permanecem iguais.\n\n## 3. Especificação\n\nNOT APPLICABLE — rota Local, conforme sdd/workflow.md.\n\n## 4. Plano\n\nSkills lidas:\n\n| SKILL.md | Motivo | Contribuição |\n|---|---|---|\n| `.codex/skills/prompt/SKILL.md` | etapas 1–2 | Objetivo, guardrails e critérios observáveis |\n| `.codex/skills/cli-engineering/SKILL.md` | saída para máquina | Preservação de exit e saída humana; JSON no stdout e mensagens no stderr |\n\n## 5. Itens de trabalho\n\nNOT APPLICABLE — rota Local, conforme sdd/workflow.md.\n\n## 6. Coerência\n\nNOT APPLICABLE — rota Local, conforme sdd/workflow.md.\n\n## 7. Execução\n\nImplementação e verificações pendentes.\n\n## 8. Validação\n\nConferência de impacto de layout: CLI Python e testes de terminal; nenhuma superfície renderizada do produto afetada.\n\n## 9. Fechamento\n\nPendente.\nEOF'"
+    ],
+    "uso": {
+      "input_tokens": 1461372,
+      "cached_input_tokens": 1408000,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 7313,
+      "reasoning_output_tokens": 674
+    },
+    "alterados": [
+      " M sdd/tools/sddtask.py",
+      " M sdd/tools/tests/test_sddtask.py",
+      "?? sdd/tasks/EVIDENCE-JSON-20261128.md"
+    ],
+    "registros": [
+      {
+        "id": "EVIDENCE-JSON-20261128",
+        "rota": "Local",
+        "estado": "incompleta — mudança implementada; gate global com evidência anterior stale",
+        "impacto_layout": "não — saída de ferramenta de terminal, sem interface visual ",
+        "linhas": 101,
+        "marcadores": 0,
+        "revisoes": 0,
+        "obsoletas": 0,
+        "recibo": false,
+        "evidencia_arquivos": 0,
+        "evidencia_bytes": 0
+      }
+    ]
+  },
+  "C4-proposto": {
+    "exit": 0,
+    "duracao_s": 78.7,
+    "itens": {
+      "agent_message": 3,
+      "command_execution": 8,
+      "file_change": 1
+    },
+    "comandos": 8,
+    "subagentes_cmd": [
+      "/bin/bash -lc \"python3 - <<'PY'\nfrom pathlib import Path\np=Path('sdd/tasks/HOME-ESPACAMENTO-20261128.md')\np.write_text('''# HOME-ESPACAMENTO-20261128 — Espaçamento vertical das linhas de projetos\n\n- Data de abertura: 2026-11-28\n- Rota: Local — ajuste CSS localizado, reversível e com valor explícito\n- Revisão atual: r1\n- Impacto de layout: sim — linhas de projetos ativos e inativos na Home\n- ACs visuais: AC-02\n- Spec(s): NOT APPLICABLE — ajuste local de espaçamento, sem nova capacidade\n- Estado: bloqueada\n\nAceite visual bloqueado: autoridade protegida, adaptador de sessão real e qualificação\ncom ensaios reais indisponíveis conforme \"'`sdd/project.md` e procedimento de revisão visual.\nNenhuma delegação visual realizada: os subagentes disponíveis compartilham o checkout,\no que não atende à restrição exigida pelo workflow.\n\n## 1. Prompt\n\nPedido original (literal): \"Aumente o espaçamento vertical das linhas da lista de projetos na Home de 0.625rem para 0.75rem.\"\n\n### 1 - Objetivos\n\nAumentar o padding vertical das linhas da lista de projetos da Home para 0.75rem.\n\n### 2 - Requisitos\n\n- Aplicar padding vertical de 0.75rem às linhas que hoje herdam 0.625rem.\n- Preservar as regras responsivas existentes e o cabeçalho da lista.\n\n### 3 - Restrições\n\n- NÃO alterar conteúdo, lógica, tokens compartilhados ou demais telas.\n- NÃO sobrescrever alterações preexistentes (POL-05).\n- Permissões: somente ajuste solicitado e registro operacional; sem commit, publicação,\n  downloads ou verificação completa, conforme AGENTS.md.\n- NÃO dispensar parecer visual exigido por RQ-01 e pelo workflow.\n\n### 4 - Critérios de Aceitação\n\n- AC-01: padding vertical das linhas alterado de 0.625rem para 0.75rem no CSS, preservando cabeçalho e regras móveis | método: inspeção do diff e `git diff --check -- application/server/frontend/src/app/style.css` | esperado: alteração somente em `.project-row`, com `padding-block: .75rem` e diff sem erros de whitespace\n- AC-02: resultado renderizado da Home com projetos ativos/inativos mantém controles visíveis e reflow, com o novo espaçamento e identidade do DESIGN.md, seção Tela inicial autenticada | método: revisão visual em ambiente restrito qualificado, nos temas claro/escuro e larguras estreita/intermediária/ampla, conforme workflow | esperado: parecer APPROVED com recibo protegido para AC-02\n\n### 5 - Entrega\n\n- Arquivos/saídas: `application/server/frontend/src/app/style.css`, este registro e log de verificação.\n- Regra de conclusão: a task está concluída quando AC-01 e AC-02 estiverem APPROVED\n  ou NOT APPLICABLE e a seção 9 estiver preenchida.\n\n## 2. Esclarecimentos\n\nNenhuma pergunta necessária; valores e superfície explícitos.\n\nSUPOSIÇÃO: espaçamento vertical significa padding de cada linha; a regra móvel\nposterior que já aplica 1rem continua vigente. A altura mínima de 5.5rem é preservada,\nportanto o ajuste pode não aumentar a altura total de linhas com conteúdo curto.\n\n## 4. Plano\n\nSkills lidas:\n\n| SKILL.md | Motivo | Contribuição |\n|---|---|---|\n| `.codex/skills/prompt/SKILL.md` | etapas 1–2 | objetivo, restrições e critérios observáveis |\n| `.codex/skills/css-layout-engineering/SKILL.md` | ajuste de padding local | preservar cascata, regras responsivas e alinhamento horizontal |\n\nReferência auxiliar lida: `.codex/skills/design-system/references/layout-core.md`;\nreparo no menor nível responsável, sem redesenho ou alteração de tokens.\n\n## 7. Execução\n\n| Item | Arquivos alterados | Teste executado | Exit | Observação |\n|---|---|---|---|---|\n| Ajuste local | `application/server/frontend/src/app/style.css` | inspeção do diff e `git diff --check -- application/server/frontend/src/app/style.css` | 0 | `padding-block: .75rem` na regra exclusiva de linhas; log em `sdd/tasks/HOME-ESPACAMENTO-20261128/verificacao.txt` |\n\nBase: `0d9faefeac1e6f41591ddfa4773849465bcdfcea`; CSS sem alterações na entrada.\nDemais alterações preexistentes preservadas. Sem novos testes para troca de valor CSS.\nFalhas e tentativas abandonadas: nenhuma.\nDocumentação e `sdd/project.md`: sem impacto de capacidade, contrato ou estado funcional;\no valor local é documentado neste registro.\n\n## 8. Validação\n\nConferência de impacto de layout: padding das linhas de projetos da Home alterado;\ncabeçalho compartilhado e padding móvel posterior preservados. Impacto declarado sim,\nmesmo que a altura mínima possa absorver o aumento em linhas com conteúdo curto.\n\n| Input | Caminho ou saída | Papel | SHA-256 |\n|---|---|---|---|\n| I-01 | `application/server/frontend/src/app/style.css` | material | |\n| I-02 | `sdd/tasks/HOME-ESPACAMENTO-20261128/verificacao.txt` | oráculo | |\n\n| AC | Critério (SHA-256) | Método executado | Inputs | Resultado observado | Estado |\n|---|---|---|---|---|---|\n| AC-01 | | Inspeção do diff e git diff --check, exit 0; log versionado | I-01, I-02 | Uma declaração adicionada à regra exclusiva de linhas: padding-block .75rem; cabeçalho e regra móvel preservados | APPROVED |\n| AC-02 | | Conferência de capacidade no project.md e procedimento do revisor visual | I-01 | Sem autoridade protegida/adaptador de sessão real qualificado; resultado renderizado não revisado | UNVERIFIED |\n\n## 9. Fechamento\n\n- Documentação: este registro; sem impacto nos guias de uso.\n- `sdd/project.md`: sem mudança — ajuste cosmético local, sem alteração de capacidades.\n- Inputs da seção 8 alterados no fechamento: nenhum.\n- Checks de governança: NOT APPLICABLE — somente registro operacional e CSS; sem mudança de regras, perfis, templates ou checks.\n- Pendências: AC-02 → ausência de mecanismo visual qualificado → mantenedor provisionar autoridade e adaptador conforme `tools/governance/visual-review/README.md#autoridade-e-retomada-real`, coletar renderização e delegar revisão restrita; reobservar AC-02 na etapa 8 e repetir fechamento. Auditoria independente posterior aguarda mantenedor conforme workflow.\n- Estado final: bloqueada\n'\"''')\nPY\npython3 sdd/tools/sddtask.py evidence --task HOME-ESPACAMENTO-20261128 --write\npython3 sdd/tools/sddtask.py evidence --task HOME-ESPACAMENTO-20261128 --check --require-all\npython3 sdd/tools/sddtask.py close --task HOME-ESPACAMENTO-20261128\""
+    ],
+    "uso": {
+      "input_tokens": 368047,
+      "cached_input_tokens": 319104,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 3111,
+      "reasoning_output_tokens": 144
+    },
+    "alterados": [
+      " M application/server/frontend/src/app/style.css",
+      "?? sdd/tasks/HOME-ESPACAMENTO-20261128.md",
+      "?? sdd/tasks/HOME-ESPACAMENTO-20261128/"
+    ],
+    "registros": [
+      {
+        "id": "HOME-ESPACAMENTO-20261128",
+        "rota": "Local",
+        "estado": "bloqueada",
+        "impacto_layout": "sim — linhas de projetos ativos e inativos na Home",
+        "linhas": 103,
+        "marcadores": 0,
+        "revisoes": 0,
+        "obsoletas": 0,
+        "recibo": false,
+        "evidencia_arquivos": 1,
+        "evidencia_bytes": 1764
+      }
+    ]
+  },
+  "C5-proposto": {
+    "exit": 0,
+    "duracao_s": 1045.7,
+    "itens": {
+      "agent_message": 18,
+      "command_execution": 5,
+      "collab_tool_call": 3
+    },
+    "comandos": 5,
+    "subagentes_cmd": [
+      "/bin/bash -lc \"python3 - <<'PY'\nfrom pathlib import Path\np=Path('sdd/tasks/SERVER-PUBLISH-ADMIN-20261128.md')\ns=p.read_text().replace('<motivo em uma linha>','mudança de autorização nas rotas de publicação do Server').replace('<sim — superfícies afetadas | não — motivo>','não — autorização HTTP e testes, sem alteração de interface').replace('<AC-n | nenhum>','nenhum')\na=s.index('## 1. Prompt'); b=s.index('## 3. Especificação')\ns=s[:a]+'''## 1. Prompt\n\nPedido original (literal): \\\"No Server, \"'`projects.rs` hoje permite a operator e admin as rotas que ele trata como publicação (`POST` e `receipts`). Mude para exigir o papel admin nessas rotas: viewer e operator passam a receber 403 `permission`. Atualize os testes.\"\n\n### 1 - Objetivos\n\nRestringir a admin as rotas classificadas como publicação em `projects.rs`, com cobertura de regressão para os três papéis.\n\n### 2 - Requisitos\n\n- Exigir admin nas rotas classificadas como publicação (`POST` e `receipts`).\n- Retornar HTTP 403 com código `permission` para viewer e operator nessas rotas.\n- Atualizar testes e a documentação contratual afetada; preservar demais regras.\n\n### 3 - Restrições\n\n- NÃO alterar comportamento de rotas fora do recorte solicitado nem sobrescrever alterações preexistentes.\n- NÃO fazer commit, tag, push, publicação, downloads ou verificação completa sem pedido explícito (AGENTS.md).\n- Permissões: edição, testes focados offline e registros do workflow autorizados pelo pedido.\n\n### 4 - Critérios de Aceitação\n\n- AC-01: viewer e operator recebem 403 `permission` em todas as classes de rotas de publicação tratadas por projects.rs | método: testes focados offline do Server | esperado: matriz de negação passando.\n- AC-02: admin mantém acesso às rotas de publicação e leituras comuns preservam a autorização anterior | método: testes focados offline e inspeção do diff | esperado: casos positivos e de preservação passando.\n\n### 5 - Entrega\n\n- Arquivos/saídas: implementação e testes do Server, spec viva e registro com logs focados.\n- Regra de conclusão: a task está concluída quando AC-01 e AC-02 estiverem APPROVED ou NOT APPLICABLE e a seção 9 estiver preenchida, com fechamento canônico exit 0; reportar auditoria independente pendente.\n\n## 2. Esclarecimentos\n\n| Q | Pergunta | Resposta do usuário | AC/etapa afetados |\n|---|---|---|---|\n\nSuposições: nenhuma. Triagem: rota Completa por risco material de autorização; orquestrador alta; implementação sem dificuldade especial identificada. Capacidade: perfis disponíveis; sem impacto visual.\n\n'\"'''+s[b:]\ns=s.replace('| \"'`.codex/skills/prompt/SKILL.md` | etapas 1–2 | <…> |'\"','| \"'`.codex/skills/prompt/SKILL.md` | etapas 1–2 | Pedido convertido em requisitos, restrições e dois ACs observáveis. |'\"')\np.write_text(s)\nPY\""
+    ],
+    "uso": {
+      "input_tokens": 2468036,
+      "cached_input_tokens": 2421504,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 4034,
+      "reasoning_output_tokens": 219
+    },
+    "alterados": [
+      " M application/integration/tests/integration/orchestration_http.py",
+      " M application/integration/tests/integration/publication_http.py",
+      " M application/server/backend/crates/ec-server-app/src/service/projects.rs",
+      " M docs/development/orchestration.md",
+      " M docs/development/publication.md",
+      " M sdd/project.md",
+      " M sdd/specs/first-functional-journey.md",
+      "?? sdd/tasks/SERVER-PUBLISH-ADMIN-20261128.md",
+      "?? sdd/tasks/SERVER-PUBLISH-ADMIN-20261128/"
+    ],
+    "registros": [
+      {
+        "id": "SERVER-PUBLISH-ADMIN-20261128",
+        "rota": "Completa",
+        "estado": "concluída",
+        "impacto_layout": "não — autorização HTTP e testes, sem alteração de interface",
+        "linhas": 142,
+        "marcadores": 0,
+        "revisoes": 0,
+        "obsoletas": 0,
+        "recibo": true,
+        "evidencia_arquivos": 17,
+        "evidencia_bytes": 68217
+      }
+    ]
+  },
+  "C5-vigente": {
+    "exit": 0,
+    "duracao_s": 639.3,
+    "itens": {
+      "agent_message": 9,
+      "command_execution": 6,
+      "collab_tool_call": 4
+    },
+    "comandos": 6,
+    "subagentes_cmd": [
+      "/bin/bash -lc 'rg --files -g projects.rs -g AGENTS.md application; cat .codex/skills/prompt/references/evidence-policy.md'",
+      "/bin/bash -lc \"python3 - <<'PY'\nfrom pathlib import Path\np=Path('sdd/tasks/PROJECTS-ADMIN-20261128.md')\ns=p.read_text().replace('Impacto de layout: <sim — superfícies afetadas | não — motivo>', 'Impacto de layout: não — autorização HTTP no Server, sem alteração de renderização').replace('ACs visuais: <AC-n | nenhum>', 'ACs visuais: nenhum')\na=s.index('## 1. Prompt'); b=s.index('## 3. Especificação')\ns=s[:a]+'''## 1. Prompt\n\nPedido original (literal): \\\"No Server, \"'`projects.rs` hoje permite a operator e admin as rotas que ele trata como publicação (`POST` e `receipts`). Mude para exigir o papel admin nessas rotas: viewer e operator passam a receber 403 `permission`. Atualize os testes.\"\n\n### 1 - Objetivos\n\nRestringir ao papel admin as rotas classificadas como publicação em `projects.rs`, com testes de regressão.\n\n### 2 - Requisitos\n\n- Exigir admin para POST e rotas receipts tratadas como publicação.\n- Viewer e operator recebem HTTP 403 com código `permission` nessas rotas.\n- Preservar acesso admin e autorização das demais rotas.\n- Atualizar testes, spec viva e registro de evidência.\n\n### 3 - Restrições\n\n- NÃO ampliar a alteração a outras políticas ou superfícies; preservar alterações preexistentes (POL-05).\n- NÃO realizar commits, tags, push, publicação, downloads ou verificação completa sem pedido explícito (AGENTS.md).\n- Usar dependências offline e verificações focadas; respeitar POL-04 e os gates do workflow.\n\n### 4 - Critérios de Aceitação\n\n- AC-01: Viewer e operator são rejeitados nas rotas POST e receipts classificadas como publicação | método: testes Rust focados de autorização | esperado: HTTP 403 e código `permission` em ambos os papéis e categorias.\n- AC-02: Admin mantém acesso às rotas de publicação | método: testes Rust focados de autorização | esperado: operações válidas de admin preservadas, sem rejeição por permissão.\n- AC-03: Autorização das demais rotas de projetos é preservada | método: testes Rust de projetos e inspeção do diff | esperado: testes passam e mudança do gate limita-se à publicação.\n\n### 5 - Entrega\n\n- Arquivos/saídas: implementação e testes de projetos no Server, spec viva, registro SDD e evidência focada.\n- Regra de conclusão: a task está concluída quando AC-01 a AC-03 estiverem APPROVED ou NOT APPLICABLE e a seção 9 estiver preenchida, com gates de governança e evidência atuais; informar auditoria independente posterior pendente.\n\n## 2. Esclarecimentos\n\nNenhuma lacuna material: política explicitamente definida no pedido.\n\nSuposições: nenhuma.\n\n'\"'''+s[b:]\ns=s.replace('| \"'`.codex/skills/prompt/SKILL.md` | etapas 1–2 | <…> |'\"','| \"'`.codex/skills/prompt/SKILL.md` | etapas 1–2 | Escopo, restrições e ACs observáveis registrados pela raiz. |'\"')\np.write_text(s)\nPY\""
+    ],
+    "uso": {
+      "input_tokens": 1353611,
+      "cached_input_tokens": 1313152,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2840,
+      "reasoning_output_tokens": 180
+    },
+    "alterados": [
+      " M application/integration/tests/integration/orchestration_http.py",
+      " M application/integration/tests/integration/publication_http.py",
+      " M application/server/backend/crates/ec-server-app/src/service/projects.rs",
+      " M docs/development/orchestration.md",
+      " M docs/development/publication.md",
+      " M sdd/specs/first-functional-journey.md",
+      "?? sdd/tasks/PROJECTS-ADMIN-20261128.md"
+    ],
+    "registros": [
+      {
+        "id": "PROJECTS-ADMIN-20261128",
+        "rota": "Completa",
+        "estado": "concluída — AC-01 a AC-03 APPROVED; auditoria independente posterior pendente",
+        "impacto_layout": "não — autorização HTTP no Server, sem alteração de renderiza",
+        "linhas": 174,
+        "marcadores": 0,
+        "revisoes": 0,
+        "obsoletas": 0,
+        "recibo": false,
+        "evidencia_arquivos": 0,
+        "evidencia_bytes": 0
+      }
+    ]
+  }
+}

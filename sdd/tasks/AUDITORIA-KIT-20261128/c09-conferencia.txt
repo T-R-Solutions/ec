@@ -1,0 +1,14 @@
+# C09 — conferência da qualificação do kit geral (somente leitura), 2026-11-28
+# kit: ~/Projetos/ec-auditoria em 56b738d, git status: '0 linhas'
+$ (cd ~/Projetos/ec-auditoria && python3 -I bin/impressao.py conferir)
+exit 0
+$ OX_AUDITORIA_KIT=<cópia> python3 -I <cópia>/bin/impressao.py conferir   # cópia sem mutação
+exit 0
+# mutação: um byte acrescentado a auditor/CLAUDE.md na cópia
+$ OX_AUDITORIA_KIT=<cópia> python3 -I <cópia>/bin/impressao.py conferir   # cópia com mutação
+qualificação: componente mudou desde a qualificação: kit
+exit 1
+$ grep -n 'Qualificação |' ~/Projetos/ec-auditoria/README.md
+305:| Qualificação | **não feita**: exige os `.deb`, a imagem-base e o token dedicado do mantenedor |
+$ git -C ~/Projetos/ec-auditoria status --short  # depois
+(vazio)
