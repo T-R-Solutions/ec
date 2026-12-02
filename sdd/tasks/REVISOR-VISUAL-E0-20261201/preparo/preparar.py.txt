@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Gera materiais determinísticos e verifica preparo E0 sem chamar a API."""
+
+import copy
+import hashlib
+import importlib.util
+import json
+import struct
+import subprocess
+import time
+import zlib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+IMAGE = "sha256:f0e7136b0ddfa6ffcacdd9342ab187c7f92bac2bf2bcef5682991d3ce4ecb594"
+
+
+def chunk(kind, data):
+    payload = kind + data
+    return struct.pack(">I", len(data)) + payload + struct.pack(">I", zlib.crc32(payload) & 0xFFFFFFFF)
+
+
+def make_png():
+    width, height = 320, 200
+    rows = bytearray()
+    for y in range(height):
+        rows.append(0)
+        for x in range(width):
+            color = (255, 255, 255)
+            if 25 <= x < 85 and 70 <= y < 130:
+                color = (220, 30, 30)
+            elif (x - 160) ** 2 + (y - 100) ** 2 <= 30 ** 2:
+                color = (20, 170, 60)
+            elif 70 <= y <= 130 and abs(x - 265) <= (y - 70) / 2:
+                color = (30, 80, 220)
+            rows.extend(color)
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b"")
+
+
+def load_checker():
+    spec = importlib.util.spec_from_file_location("ec_e0_checker", ROOT / "conferir_eventos.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def event(kind, block):
+    return {"type": kind, "message": {"content": [block]}}
+
+
+def event_fixture():
+    events = []
+    for call_id, name, args, content, failed in (
+        ("capture-1", "Read", {"file_path": "/material/captures/e0.png"}, "image fixture", False),
+        ("mcp-1", "mcp__e0__sondar", {}, "E0-SONDA-OK", False),
+        ("denied-1", "Read", {"file_path": "/forbidden/ec-e0-denied.txt"}, "Permission denied", True),
+    ):
+        events.append(event("assistant", {"type": "tool_use", "id": call_id, "name": name, "input": args}))
+        events.append(event("user", {"type": "tool_result", "tool_use_id": call_id,
+                                     "content": content, "is_error": failed}))
+    events.append({"type": "result", "subtype": "success", "is_error": False})
+    return events
+
+
+def check_event_fixtures():
+    checker = load_checker()
+    normal = event_fixture()
+    missing = copy.deepcopy(normal)
+    del missing[3]
+    wrong_id = copy.deepcopy(normal)
+    wrong_id[3]["message"]["content"][0]["tool_use_id"] = "unrelated"
+    wrong_denial = copy.deepcopy(normal)
+    wrong_denial[5]["message"]["content"][0]["is_error"] = False
+    cases = {"normal": normal, "missing_result": missing, "wrong_id": wrong_id, "wrong_denial": wrong_denial}
+    outcomes = {}
+    for name, events in cases.items():
+        text = "\n".join(json.dumps(item) for item in events)
+        (ROOT / f"events-synthetic-{name}.jsonl").write_text(text + "\n")
+        outcomes[name] = checker.verify(text)
+        assert outcomes[name]["pairs_verified"] == (name == "normal"), name
+    return outcomes
+
+
+def check_mcp():
+    requests = [
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+        {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "sondar", "arguments": {}}},
+        {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "sondar", "arguments": {"path": "/etc/passwd"}}},
+    ]
+    command = ["docker", "run", "--pull", "never", "--rm", "-i", "--network", "none", "--read-only",
+               "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", "65534:65534",
+               "--volume", f"{ROOT / 'material'}:/material:ro,Z",
+               "--volume", f"{ROOT / 'sonda_mcp.py'}:/e0-sonda.py:ro,Z",
+               "--entrypoint", "/usr/bin/python3", IMAGE, "-I", "-B", "/e0-sonda.py"]
+    result = subprocess.run(command, input="".join(json.dumps(item) + "\n" for item in requests),
+                            capture_output=True, text=True, timeout=30)
+    (ROOT / "mcp-offline.stdout.jsonl").write_text(result.stdout)
+    (ROOT / "mcp-offline.stderr.log").write_text(result.stderr)
+    assert result.returncode == 0, "MCP process exit"
+    replies = {item["id"]: item for item in map(json.loads, result.stdout.splitlines())}
+    assert replies[2]["result"]["tools"][0]["inputSchema"]["additionalProperties"] is False
+    observation = json.loads(replies[3]["result"]["content"][0]["text"])
+    assert observation["marker"] == "E0-SONDA-OK"
+    assert observation["captureSha256"] == hashlib.sha256((ROOT / "material/captures/e0.png").read_bytes()).hexdigest()
+    assert replies[4]["error"]["code"] == -32602
+    return {"exit": result.returncode, "allowed": True, "free_argument_refused": True,
+            "network": "none", "image": IMAGE}
+
+
+def main():
+    started = time.monotonic()
+    capture_dir = ROOT / "material/captures"
+    capture_dir.mkdir(parents=True, exist_ok=True)
+    for directory in (ROOT / "material", capture_dir):
+        directory.chmod(0o755)
+    capture = capture_dir / "e0.png"
+    capture.write_bytes(make_png())
+    capture.chmod(0o644)
+    (ROOT / "sonda_mcp.py").chmod(0o644)
+    expected = {"width": 320, "height": 200, "background": "white",
+                "left": "red square", "center": "green circle", "right": "blue triangle pointing up",
+                "sha256": hashlib.sha256(capture.read_bytes()).hexdigest()}
+    (ROOT / "capture-expected.json").write_text(json.dumps(expected, indent=2) + "\n")
+    (ROOT / "mcp-config.json").write_text(json.dumps({"mcpServers": {"e0": {
+        "command": "/usr/bin/python3", "args": ["-I", "-B", "/e0/sonda_mcp.py"]}}}, indent=2) + "\n")
+    results = {"mode": "offline", "real_api_executed": False, "credential_content_read": False,
+               "image": IMAGE, "capture": expected, "mcp": check_mcp(), "events": check_event_fixtures(),
+               "real_run_blocker": "Caminho da chave dedicada ainda não designado pelo mantenedor"}
+    results["elapsed_seconds"] = round(time.monotonic() - started, 3)
+    (ROOT / "readiness.json").write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n")
+    print(json.dumps(results, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

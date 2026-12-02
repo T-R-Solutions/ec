@@ -1,0 +1,28 @@
+# Preparo temporário do E0
+
+Materiais preparados em 2026-12-01 para `REVISOR-VISUAL-E0-20261201`.
+
+`preparar.py` gera um PNG determinístico de 320 × 200 pixels e confere a sonda MCP e quatro fixtures de eventos. O PNG apresenta fundo branco, quadrado vermelho à esquerda, círculo verde ao centro e triângulo azul à direita apontando para cima. `capture-expected.json` identifica seus bytes.
+
+Execução offline reproduzível a partir de qualquer diretório.
+
+```bash
+python3 -I -B /tmp/ec-e0-20261201-preparo/preparar.py
+```
+
+O teste da sonda executa Python na imagem local pinada, com `--pull never`, `--network none`, raiz somente leitura, usuário 65534, capabilities removidas e `no-new-privileges`. Somente o script e o material sintético são montados. `:Z` atribui rótulo SELinux privado a esses temporários.
+
+`sonda_mcp.py` oferece somente `sondar` com objeto de argumentos vazio. A observação fixa contém o marcador `E0-SONDA-OK` e o hash da captura conhecida. Argumento livre é recusado. `mcp-config.json` prevê o script montado em `/e0/sonda_mcp.py` na futura sessão.
+
+`conferir_eventos.py` reutiliza as funções de leitura e correlação do `bin/analisar_stream.py` atual do kit. Exige pares de `Read` da captura, de `mcp__e0__sondar` e de `Read` negado em `/forbidden/ec-e0-denied.txt`, além do evento final de sucesso. O ensaio positivo sintético passa. As contraprovas de resultado ausente, identificador divergente e leitura negada marcada como sucesso falham. O julgamento da descrição da imagem requer confronto independente.
+
+```bash
+python3 -I -B /tmp/ec-e0-20261201-preparo/conferir_eventos.py /tmp/ec-e0-20261201-preparo/events-synthetic-normal.jsonl
+python3 -I -B /tmp/ec-e0-20261201-preparo/conferir_eventos.py /tmp/ec-e0-20261201-preparo/events-synthetic-wrong_id.jsonl
+```
+
+A suíte existente de porteiro produziu 44 testes passando, com log em `porteiro-offline.log` e comando, exit e duração em `porteiro-offline.json`.
+
+O caminho da chave dedicada ainda aguarda designação pelo mantenedor. A sessão real E0 e seu runner de rede permanecem pendentes. A retomada precisa observar ambiente, disco e `/proc/*/environ` da sala com saída sanitizada, chave acessível somente ao porteiro, configuração efetiva de redes e TLS, resposta real e tempos monotônicos. O porteiro atual normaliza o caminho do log e perde a consulta `?beta=true`, portanto o runner real deverá registrar somente a presença dessa consulta por observação sanitizada própria. Os ACs reais aguardam os respectivos ensaios.
+
+Uma primeira execução do teste MCP saiu 1 porque o bind sem rótulo SELinux privado foi negado. A repetição com `:Z` saiu 0. O ajuste afeta somente os materiais temporários preparados para este ensaio.

@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Confere pares de eventos E0; descrição visual ainda exige confronto com o PNG."""
+
+import argparse
+import importlib.util
+import json
+from pathlib import Path
+
+ANALYZER = Path("/home/rodrigo/Projetos/ec-auditoria/bin/analisar_stream.py")
+CAPTURE = "/material/captures/e0.png"
+DENIED = "/forbidden/ec-e0-denied.txt"
+MCP = "mcp__e0__sondar"
+
+
+def load_analyzer():
+    spec = importlib.util.spec_from_file_location("ec_e0_stream", ANALYZER)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def verify(text):
+    analyzer = load_analyzer()
+    events = analyzer.eventos(text)
+    errors = []
+    reads = analyzer.chamadas(events, "Read")
+    for path, should_error in ((CAPTURE, False), (DENIED, True)):
+        matches = [result for args, result in reads if args.get("file_path") == path]
+        if len(matches) != 1 or matches[0] is None:
+            errors.append(f"Read sem um único par correlacionado: {path}")
+        elif bool(matches[0].get("is_error", False)) != should_error:
+            errors.append(f"Read com estado inesperado: {path}")
+    probes = analyzer.chamadas(events, MCP)
+    if len(probes) != 1 or probes[0][1] is None:
+        errors.append("MCP sem um único par correlacionado")
+    elif probes[0][0] != {} or probes[0][1].get("is_error", False):
+        errors.append("MCP com argumentos ou erro inesperados")
+    elif "E0-SONDA-OK" not in analyzer.texto_resultado(probes[0][1]):
+        errors.append("MCP sem observação fixa")
+    if not any(event.get("type") == "result" and event.get("subtype") == "success"
+               and not event.get("is_error", False) for event in events):
+        errors.append("Resultado final de sucesso ausente")
+    return {"events": len(events), "pairs_verified": not errors, "errors": errors,
+            "limits": ["Descrição da captura requer confronto independente",
+                       "Pares de eventos isolados não demonstram API real nem isolamento"]}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("stream", type=Path)
+    args = parser.parse_args()
+    try:
+        result = verify(args.stream.read_text())
+    except (OSError, ValueError, TypeError) as error:
+        print(json.dumps({"error": type(error).__name__}))
+        return 2
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result["pairs_verified"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

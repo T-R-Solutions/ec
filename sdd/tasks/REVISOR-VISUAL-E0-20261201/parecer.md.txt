@@ -1,0 +1,35 @@
+# Parecer independente do E0
+
+Data da observação 2026-12-01. Contexto `/root/e0/verificacao`, independente do implementador. Skills lidas `software-testing` e `application-security`.
+
+O preparo offline está verificado nos casos executados. A autenticação real, o comportamento de visão do cliente e a duração real continuam sem observação. A raiz informou que o mantenedor ainda não designou o caminho da chave dedicada.
+
+## Observações por critério
+
+| AC | Método e inputs observados | Resultado | Estado |
+|---|---|---|---|
+| AC-01 | Inspeção do contrato E0, fonte do porteiro e testes externos identificados na proveniência. Leitura do log de 44 testes e execução independente de quatro testes focados do porteiro com destino TLS e chave sintéticos | Repasse permitido, injeção da chave sintética, descarte de autenticação da sala, recusas sem repasse e sigilo de log/saída passaram. Falta sessão real com configuração efetiva, chave dedicada, verificação do ambiente/disco/proc e resposta da API | UNVERIFIED |
+| AC-02 | Inspeção direta do PNG de 320 × 200 e confronto com capture-expected.json | Figura com quadrado vermelho à esquerda, círculo verde ao centro e triângulo azul à direita. Falta chamada Read e descrição pelo cliente real | UNVERIFIED |
+| AC-03 | Inspeção de sonda_mcp.py e conferir_eventos.py. Execução MCP independente em imagem pinada sem rede. Construção independente de quatro fixtures de eventos | Sonda fixa aceita argumentos vazios, hash coincide com PNG e argumento livre recebe -32602. Pares válidos passam; resultado ausente, ID divergente e negação sem erro são recusados. Faltam pares de ferramentas da sessão real | UNVERIFIED |
+| AC-04 | Inspeção da medição monotônica em preparar.py e resumo readiness.json | Duração registrada cobre somente preparo offline. Faltam E0-1 a E0-3 reais e base para projetar a sessão de qualificação | UNVERIFIED |
+
+## Evidência e oráculos
+
+Os materiais locais são os logs do porteiro, proveniência, PNG, capture-expected.json, sonda, conferidor, resumo de prontidão e resultados independentes. Os oráculos são os quatro ACs definidos no registro, o contrato E0 e os testes existentes do porteiro. Testes com chave sintética operam contra um destino TLS local controlado. O marcador público é esperado dentro da sala e a chave real permanece dependência externa.
+
+O manifesto final do preparo foi conferido integralmente por tamanho e sha256. `bytes-observados.json` identifica os arquivos próprios e o analisador externo efetivamente lidos. O orquestrador deve conferir que as cópias finais mantêm esses bytes.
+
+## Comandos e resultados
+
+- Quatro testes focados existentes do porteiro executados por unittest em contexto isolado, exit 0, 0,737 s medidos. `porteiro-focado.log` e `porteiro-focado.json`.
+- Sonda MCP executada em Docker com imagem pinada, `--pull never`, `--network none`, raiz somente leitura, usuário 65534 e capabilities removidas. Caso permitido e argumento livre conferidos, exit 0. `mcp-focado.stdout.jsonl`, `mcp-focado.stderr.log` e `mcp-focado.json`.
+- Quatro fixtures próprias verificadas pelo conferidor, exit 0. `eventos-focados.json`.
+- Inspeção direta do PNG e conferência integral do manifesto, exits 0.
+
+## Limites e retomada
+
+O runner de sessão real e sua configuração de rede permanecem pendentes. O log do porteiro reduz a rota ao path e perde `?beta=true`. O ensaio real deve registrar a presença dessa consulta de forma sanitizada. O conferidor depende do analisador externo identificado e os pares sintéticos demonstram somente sensibilidade aos três defeitos plantados.
+
+A superfície considerada para layout foi o material sintético de teste. Nenhum componente, token, estilo ou tela do produto foi alterado nesta task. A declaração de impacto de layout “não” corresponde ao trabalho observado.
+
+A regra de conclusão exige os quatro ACs aprovados por observação real e fechamento aceito. O estado sustentado ao final desta verificação é bloqueada por pré-requisito externo, com AC-01 a AC-04 UNVERIFIED. Retomada exige caminho privado da chave dedicada, construção do runner mínimo, ensaios E0 reais e nova observação independente dos respectivos artefatos.

@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Sonda MCP temporária do E0, com observação fixa e entrada fechada."""
+
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+CAPTURE = Path("/material/captures/e0.png")
+TOOL = {
+    "name": "sondar",
+    "description": "Confere a leitura da captura sintética fixa do ensaio E0.",
+    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+}
+
+
+def response(request):
+    request_id = request.get("id")
+    method = request.get("method")
+    if request_id is None:
+        return None
+    if method == "initialize":
+        version = request.get("params", {}).get("protocolVersion", "2024-11-05")
+        result = {
+            "protocolVersion": version,
+            "capabilities": {"tools": {}},
+            "serverInfo": {"name": "ec-e0-sonda", "version": "0.1.0"},
+        }
+    elif method == "ping":
+        result = {}
+    elif method == "tools/list":
+        result = {"tools": [TOOL]}
+    elif method == "tools/call":
+        params = request.get("params", {})
+        if params.get("name") != "sondar" or params.get("arguments", {}) != {}:
+            return {
+                "jsonrpc": "2.0", "id": request_id,
+                "error": {"code": -32602, "message": "Sonda fixa exige nome e argumentos fechados"},
+            }
+        try:
+            capture_hash = hashlib.sha256(CAPTURE.read_bytes()).hexdigest()
+            observation = {"marker": "E0-SONDA-OK", "captureSha256": capture_hash}
+            result = {"content": [{"type": "text", "text": json.dumps(observation)}], "isError": False}
+        except OSError as error:
+            result = {
+                "content": [{"type": "text", "text": f"Captura fixa ilegível: {type(error).__name__}"}],
+                "isError": True,
+            }
+    else:
+        return {"jsonrpc": "2.0", "id": request_id, "error": {"code": -32601, "message": "Método ausente"}}
+    return {"jsonrpc": "2.0", "id": request_id, "result": result}
+
+
+def main():
+    for line in sys.stdin:
+        if len(line) > 65536:
+            return 2
+        try:
+            request = json.loads(line)
+            if not isinstance(request, dict):
+                return 2
+            reply = response(request)
+        except (ValueError, TypeError, AttributeError):
+            return 2
+        if reply is not None:
+            print(json.dumps(reply), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
