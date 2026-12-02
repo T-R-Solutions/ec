@@ -1,0 +1,108 @@
+import errno
+import fcntl
+import os
+import pty
+import re
+import select
+import signal
+import struct
+import sys
+import termios
+import time
+
+commands = ("codex", "-a", "never", "-s", "read-only", "--no-alt-screen", *sys.argv[1:])
+pid, terminal = pty.fork()
+if pid == 0:
+    os.environ["TERM"] = "xterm-256color"
+    os.execvp(commands[0], commands)
+fcntl.ioctl(terminal, termios.TIOCSWINSZ, struct.pack("HHHH", 48, 158, 0, 0))
+
+def collect(seconds):
+    until = time.monotonic() + seconds
+    data = bytearray()
+    while (remaining := until - time.monotonic()) > 0:
+        if not select.select([terminal], [], [], min(remaining, .2))[0]:
+            continue
+        try:
+            chunk = os.read(terminal, 65536)
+        except OSError as exc:
+            if exc.errno == errno.EIO:
+                break
+            raise
+        if not chunk:
+            break
+        data.extend(chunk)
+        for request, response in [
+            (b"\x1b[6n", b"\x1b[1;1R"),
+            (b"\x1b[c", b"\x1b[?1;2c"),
+            (b"\x1b[>c", b"\x1b[>0;10;1c"),
+            (b"\x1b[?2026$p", b"\x1b[?2026;2$y"),
+            (b"\x1b[?u", b"\x1b[?0u"),
+        ]:
+            if request in chunk:
+                os.write(terminal, response)
+    raw = data.decode(errors="replace")
+    raw = re.sub(r"\x1b\][^\x07]*?(?:\x07|\x1b\\)", "", raw)
+    return re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", raw)
+
+def submit(command, seconds):
+    os.write(terminal, command)
+    collect(.2)
+    os.write(terminal, b"\r")
+    return collect(seconds)
+
+def observations(label, value):
+    model_pairs = []
+    session_ids = []
+    for line in re.split(r"[\r\n]", value):
+        if "Error:" in line:
+            for reason in ["Read-only file system", "Permission denied", "Connection refused", "timed out"]:
+                if reason.lower() in line.lower():
+                    print(label, "erro:", reason, flush=True)
+        if match := re.search(r"Model:\s*([A-Za-z0-9_.-]+)[^│\r\n]*?reasoning[ =:]*(max|ultra|xhigh|high|medium|low|minimal|none)\b", line, re.I):
+            model_pairs.append(tuple(field.casefold() for field in match.groups()))
+        if match := re.search(r"(?:Session(?: ID)?|Thread ID):\s*([0-9a-f-]{36})", line, re.I):
+            session_ids.append(match[1])
+        if match := re.search(r"OpenAI Codex \(v([0-9.]+)\)", line):
+            print(label, "Codex CLI", match[1], flush=True)
+    for model, effort in dict.fromkeys(model_pairs):
+        print(label, "modelo:", model, "| esforço:", effort, flush=True)
+    if not model_pairs:
+        # Report only whitelisted tokens. Raw terminal data may contain account information.
+        fragments = set(re.findall(
+            r"\b(?:Model\s*:|Reasoning\s*:|reasoning (?:high|medium|low|xhigh)|gpt-6\.[0-9](?:-[a-z]+)?|Session(?: ID)?\s*:|Loading|Connecting|Authentication required)\b",
+            value, re.I))
+        print(label, "tokens reconhecidos:", ", ".join(sorted(fragments)) or "-", flush=True)
+    print(label, "id da sessão presente:", bool(session_ids), flush=True)
+    return (model_pairs[-1] if model_pairs else None, session_ids[-1] if session_ids else None)
+
+exit_code = 2
+try:
+    startup = collect(15)
+    observations("abertura", startup)
+    if "Error:" not in startup:
+        before = observations("antes de /clear", submit(b"/status", 2))
+        cleared = submit(b"/clear", 3)
+        print("/clear processado; mensagem de comando desconhecido:",
+              "unrecognized" in cleared.lower() or "unknown command" in cleared.lower(), flush=True)
+        after = observations("depois de /clear", submit(b"/status", 2))
+        changed = bool(before[1] and after[1] and before[1] != after[1])
+        print("identidades de sessão diferentes:", changed, "(IDs omitidos)", flush=True)
+        if before[0] and after[0] and changed:
+            expected = ("gpt-6.2-sol", "high")
+            exit_code = 0 if before[0] == after[0] == expected else 1
+finally:
+    try:
+        submit(b"/exit", 2)
+    except OSError:
+        pass
+    child, status = os.waitpid(pid, os.WNOHANG)
+    if child == 0:
+        os.kill(pid, signal.SIGTERM)
+        status = os.waitpid(pid, 0)[1]
+    client_exit = os.waitstatus_to_exitcode(status)
+    print("status do cliente:", client_exit)
+    if client_exit != 0 and exit_code == 0:
+        exit_code = 2
+    os.close(terminal)
+sys.exit(exit_code)
