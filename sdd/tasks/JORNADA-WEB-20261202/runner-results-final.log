@@ -1,0 +1,227 @@
+{
+  "root": "/home/rodrigo/Projetos/ec",
+  "scope": "default",
+  "surfaces": [
+    "e2e"
+  ],
+  "tasks": [
+    {
+      "project": "docs",
+      "name": "sdd",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "docs",
+      "name": "governance",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "docs",
+      "name": "governance-tests",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "prepare",
+      "name": "server-cargo",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "server",
+      "name": "harness-build",
+      "cwd": "application/server/backend",
+      "depends": [
+        "prepare:server-cargo"
+      ],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "prepare",
+      "name": "agent-cargo",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "agent",
+      "name": "harness-build",
+      "cwd": "application/agents",
+      "depends": [
+        "prepare:agent-cargo"
+      ],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "frontend",
+      "name": "build",
+      "cwd": "application/server/frontend",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "prepare",
+      "name": "postgres",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "e2e",
+      "name": "chromium",
+      "cwd": ".",
+      "depends": [
+        "server:harness-build",
+        "agent:harness-build",
+        "frontend:build",
+        "prepare:postgres"
+      ],
+      "executor": "browser",
+      "timeout": 900
+    },
+    {
+      "project": "e2e",
+      "name": "firefox",
+      "cwd": ".",
+      "depends": [
+        "server:harness-build",
+        "agent:harness-build",
+        "frontend:build",
+        "prepare:postgres"
+      ],
+      "executor": "browser",
+      "timeout": 900
+    }
+  ],
+  "executed": true,
+  "acceptance_inventory_version": 1,
+  "configuration_sha256": "5666f932746b5e1cd92e2163ce56680d3860e16bee57fc13ff032a8ac283c190",
+  "schema": 1,
+  "results": [
+    {
+      "project": "docs",
+      "task": "sdd",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "."
+    },
+    {
+      "project": "docs",
+      "task": "governance",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "."
+    },
+    {
+      "project": "docs",
+      "task": "governance-tests",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "."
+    },
+    {
+      "project": "prepare",
+      "task": "server-cargo",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "."
+    },
+    {
+      "project": "server",
+      "task": "harness-build",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "application/server/backend",
+      "tool": {
+        "launcher": "/home/rodrigo/.cargo/bin/rustup",
+        "launcher_sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55",
+        "version": "cargo 1.99.1 (5f94df478 2026-08-27)"
+      }
+    },
+    {
+      "project": "prepare",
+      "task": "agent-cargo",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "."
+    },
+    {
+      "project": "agent",
+      "task": "harness-build",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "application/agents",
+      "tool": {
+        "launcher": "/home/rodrigo/.cargo/bin/rustup",
+        "launcher_sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55",
+        "version": "cargo 1.99.1 (5f94df478 2026-08-27)"
+      }
+    },
+    {
+      "project": "frontend",
+      "task": "build",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "application/server/frontend",
+      "tool": {
+        "launcher": "/home/rodrigo/.config/nvm/versions/node/v26.13.0/bin/npm",
+        "launcher_sha256": "8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7",
+        "version": "11.20.0; Node v26.13.0"
+      }
+    },
+    {
+      "project": "prepare",
+      "task": "postgres",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "."
+    },
+    {
+      "project": "e2e",
+      "task": "chromium",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "."
+    },
+    {
+      "project": "e2e",
+      "task": "firefox",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "."
+    }
+  ],
+  "inputs_sha256": "3e8acb4ff3d41330a7e3864339362b7c18508677b718181fade526768e775c26",
+  "complete": true,
+  "exit_code": 0,
+  "changed_inputs": [],
+  "updated_lockfiles": [],
+  "cancelled": false,
+  "finished_at": 1796240880
+}

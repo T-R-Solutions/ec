@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App.vue'
+import { useSession } from '../domains/access/src'
+import { configurationWorkspace } from '../domains/configuration/src'
+import { useSubmissions } from '../domains/runs/src/submission'
+import { yamlHash } from '../domains/configuration/src/publication'
 import { all, button, deferred, event, input, mount, settle } from '../../test-support/renderer'
 
 let cleanup: (() => void) | undefined
@@ -224,4 +228,72 @@ test('401 ao carregar projetos limpa contexto privado e volta ao login', async (
   expect(wrapper.root.text).not.toContain('viewer')
   expect(all(wrapper.root, 'nav')).toHaveLength(0)
   expect(vi.getTimerCount()).toBe(0)
+})
+
+
+test('URL de projeto dirige conteúdo autenticado; hash de skip não descarta contexto e hashchange volta à home', async () => {
+  Object.assign(window, { location: { hash: '#/projects/ec' } })
+  vi.stubGlobal('fetch',vi.fn(async(url:string)=>response(url==='/api/v1/session'?{token:'opaque',identity:'viewer',expires:'2030-01-01'}:url==='/api/v1/projects'?{projects:[{project:'ec',role:'viewer',published:2,effective:1}]}:{project:'ec',published:2,effective:1})))
+  const wrapper=mount(App);cleanup=wrapper.unmount;await enter(wrapper.root)
+  expect(wrapper.root.text).toContain('Publicada: r2 · Efetiva: r1');expect(wrapper.root.text).not.toContain('Buscar projetos pelo nome')
+  window.location.hash='#workspace-content';window.dispatchEvent(new Event('hashchange'));await settle()
+  expect(wrapper.root.text).toContain('Publicada: r2 · Efetiva: r1')
+  window.location.hash='#/';window.dispatchEvent(new Event('hashchange'));await settle()
+  expect(wrapper.root.text).toContain('Acompanhe os projetos aos quais você tem acesso');expect(all(wrapper.root,'h1')[0].focused).toBe(true)
+})
+
+
+test('composição limpa rascunho e pedidos no mesmo turno da sessão; respostas tardias não os restauram', async () => {
+  const { root } = setup()
+  await enter(root)
+  const session = useSession(), drafts = configurationWorkspace(), submissions = useSubmissions()
+  const d = drafts.open('ec'), original = '# privado\r\nproject: ec\r\n'
+  d.initialized = true; d.yaml = original; d.baseline = original; d.base = 3
+  d.validation = { yaml:original,base:3,value:{valid:true} }
+  const publication = deferred(), submission = deferred()
+  const published = drafts.publish(vi.fn().mockReturnValue(publication.promise),'ec',true)
+  const submitted = submissions.submit(vi.fn().mockReturnValue(submission.promise),'ec',3,true)
+  const publicationRequest = d.pending!, submissionRequest = submissions.open('ec').pending!
+  session.clear()
+  // Sem nextTick/settle: a geração invalida ambos os domínios sincronamente.
+  expect(drafts.open('ec').yaml).toBe('')
+  expect(drafts.open('ec').pending).toBeUndefined()
+  expect(submissions.open('ec').pending).toBeUndefined()
+  publication.resolve({requestId:publicationRequest.requestId,baseRevision:3,revision:4,sha256:await yamlHash(original)})
+  submission.resolve({...submissionRequest,runId:7,configHash:'a'.repeat(64),commit:'b'.repeat(40)})
+  await Promise.all([published,submitted]);await settle()
+  expect(drafts.open('ec').receipt).toBeUndefined();expect(submissions.open('ec').receipt).toBeUndefined()
+  expect(root.text).toContain('Acessar sua conta');expect(root.text).not.toContain('privado')
+  drafts.open('ec').yaml='texto da sessão anterior';submissions.open('ec').message='recibo privado'
+  await enter(root,'nova-identidade')
+  expect(drafts.open('ec').yaml).toBe('');expect(submissions.open('ec').message).toBe('')
+})
+
+test('desmontagem da composição descarta pedidos e invalida suas respostas mesmo com sessão ainda ativa', async () => {
+  const { root } = setup()
+  await enter(root)
+  const drafts=configurationWorkspace(),submissions=useSubmissions(),pending=deferred()
+  drafts.open('ec').yaml='rascunho privado'
+  const post=submissions.submit(vi.fn().mockReturnValue(pending.promise),'ec',3,true)
+  const sent=submissions.open('ec').pending!
+  cleanup!();cleanup=undefined
+  expect(drafts.open('ec').yaml).toBe('');expect(submissions.open('ec').pending).toBeUndefined()
+  pending.resolve({...sent,runId:7,configHash:'a'.repeat(64),commit:'b'.repeat(40)})
+  await post
+  expect(submissions.open('ec').receipt).toBeUndefined()
+})
+
+
+test('App compõe YAML e execuções somente depois do contexto autorizado de Project', async () => {
+  Object.assign(window,{location:{hash:'#/projects/ec/configuration'}})
+  const fetch=vi.fn(async(url:string)=>response(url==='/api/v1/session'?{token:'opaque',identity:'operator',expires:'2030-01-01'}:url==='/api/v1/projects'?{projects:[{project:'ec',role:'operator',published:2,effective:1}]}:url.endsWith('/revisions/2')?{revision:2,yaml:'# original\r\nproject: ec\r\n',sha256:'a'.repeat(64)}:url.endsWith('/runs')?{runs:[]}:{project:'ec',published:2,effective:1}))
+  vi.stubGlobal('fetch',fetch)
+  const wrapper=mount(App);cleanup=wrapper.unmount;await enter(wrapper.root)
+  expect(all(wrapper.root,'textarea')[0].value).toBe('# original\r\nproject: ec\r\n')
+  expect(wrapper.root.text).toContain('base r2 · publicada r2 · efetiva r1')
+  expect(button(wrapper.root,'Publicar configuração')).toBeDefined()
+  window.location.hash='#/projects/ec/runs';window.dispatchEvent(new Event('hashchange'));await settle()
+  expect(wrapper.root.text).toContain('Nenhuma execução registrada');expect(button(wrapper.root,'Executar revisão publicada').props.disabled).toBe(false)
+  expect(all(wrapper.root,'textarea')).toHaveLength(0)
+  expect(fetch.mock.calls.some(([url])=>url==='/api/v1/projects/ec/runs')).toBe(true)
 })

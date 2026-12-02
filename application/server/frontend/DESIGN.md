@@ -83,3 +83,66 @@ TeamCity Sakura orienta listas e divulgação progressiva; GitLab orienta separa
 entre navegação e ações pessoais no topo. Marca, tokens, fontes e conteúdo são Ec.
 Temas claro/escuro e reflow conservam controles. Sem métricas fictícias ou novos
 fluxos de criação/publicação. Contratos e evidências: `sdd/tasks/post-login-home/`.
+
+
+## Jornada de projeto, YAML e execuções — 02/12/2026
+
+As rotas hash compartilham a home como shell: sidebar e barra superior mantêm
+identidade, sessão e preferências da aba. Breadcrumb e abas nativas levam à visão
+geral, configuração e execuções; Back/Forward recuperam o contexto, e o título
+recebe foco ao entrar no projeto ou mudar de seção. O skip link continua sendo
+âncora de foco e conserva a rota atual.
+
+Modo Operate: projeto lidera nome e ponteiros publicada/efetiva; YAML lidera o
+rascunho e sua base; execução lidera estado observado e revisão imutável. Ações
+ficam próximas ao texto/estado que afetam. Estado textual acompanha cores dos
+tokens, com conteúdo técnico em Mono e quebra de hashes/caminhos. Tabs e ações
+refluem; editor e logs têm rolagem própria, mantendo os controles no fluxo.
+
+O editor nativo preserva a string da revisão e oferece validação remota. A vista
+somente de leitura apresenta realce lexical de chave/comentário e números de
+linha; o seletor de campos ausentes insere uma chave por ação explícita. Schema e
+campos vêm do contrato v1. Diagnóstico aponta mensagem e localização recebidas.
+Comparação por posição mostra base/remota e rascunho com sinais −/+, sem merge
+automático; não é um algoritmo de diff mínimo nem um parser YAML local. Histórico
+consulta revisões publicadas por número sem substituir o rascunho. Preview mostra
+a projeção do texto validado; referências e permissões ainda são decididas na
+publicação. O autocomplete fica limitado à inserção explícita de chaves; não há
+completação contextual de valores nem editor de código de terceiros.
+
+Publicação e submissão conservam snapshot do pedido enviado, independente das
+edições atuais. Resposta perdida mantém confirmação pendente com consulta de
+recibo/reenvio do mesmo ID. Conflito mantém texto e exige escolha de base e nova
+validação. Recibo confirma publicação ou execução; só a consulta do Server informa
+os ponteiros. Nenhum clique declara aplicação efetiva.
+
+Execuções exibem lista, tentativas, agente, lease e logs da etapa 1 com sequência e
+canal. Estados literais vêm do Server. Atualização é sequencial, com limpeza ao
+navegar/sair; falha de consulta informa observação desatualizada. Staging,
+truncamento, erro de artefato e saída ainda ausente têm mensagens distintas.
+Download requer recibo de upload e verificação de sequência/tamanho/SHA-256. URLs
+de Blob são revogadas ao trocar contexto. Cancelamento/retry e os modos de edição
+Formulário/Visual não integram este incremento.
+
+O gate AC-07 continua dependente do revisor isolado qualificado e sua autoridade
+protegida. Testes e capturas técnicas não substituem esse parecer nem certificam
+WCAG integral ou leitura por tecnologia assistiva.
+
+
+## Formulário de pipeline — 02/12/2026
+
+A configuração inicia em YAML e oferece os modos por botões nativos com estado pressionado.
+O Formulário apresenta os nove campos do contrato; identidade do recurso fica somente de
+leitura, valores editáveis conservam seu tipo textual. Rótulos e ajuda identificam os
+campos e o estado da projeção. YAML inválido e última projeção válida são identificados
+separadamente; não se oferece substituição silenciosa do texto inválido.
+
+A comparação apresenta original e candidato antes da ação **Aplicar ao rascunho**, com
+aviso explícito sobre comentários, aspas e quebras CRLF. **Cancelar alteração** conserva a
+fonte. Textos técnicos quebram linhas preservando espaços e têm rolagem local quando
+necessária; controles permanecem no fluxo e usam os tokens e foco existentes. Validação,
+aplicação local e publicação são ações e estados distintos.
+
+O AC-06 de FORMULARIO-PIPELINE-20261202 cobre essas superfícies e estados. Seu aceite visual
+permanece bloqueado até parecer isolado qualificado; observações técnicas não certificam
+WCAG integral, leitor de tela ou zoom nativo.

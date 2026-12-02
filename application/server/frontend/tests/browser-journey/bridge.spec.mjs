@@ -17,7 +17,7 @@ test('jornada real controlada pelo harness Server/Agent/PostgreSQL', async ({ pa
       if (basename(name) !== name) throw new Error('Nome de download fora do diretório privado');
       await download.saveAs(`/bridge/downloads/${name}.partial`);
       await rename(`/bridge/downloads/${name}.partial`, `/bridge/downloads/${name}`);
-      return true;
+      return name;
     })().catch(() => false));
   });
   await publish('ready', { browser: browser.browserType().name(), version: browser.version() });
@@ -44,8 +44,14 @@ test('jornada real controlada pelo harness Server/Agent/PostgreSQL', async ({ pa
           value = await page.evaluate(({ script, args }) => Function(script).apply(null, args), operation.args);
           break;
         case 'navigate': await page.goto(operation.args.url); break;
+        case 'reload': await page.reload(); break;
         case 'viewport': await page.setViewportSize(operation.args); break;
         case 'click': await page.getByRole('button', { name: operation.args.text, exact: true }).click(); break;
+        case 'link': await page.getByRole('link', { name: operation.args.text, exact: true }).click(); break;
+        case 'downloads':
+          await expect.poll(() => downloads.length).toBeGreaterThanOrEqual(operation.args.minimum);
+          value = await Promise.all(downloads);
+          break;
         case 'input':
           await page.locator(operation.args.selector).evaluate((element, value) => {
             element.value = value;
@@ -59,7 +65,7 @@ test('jornada real controlada pelo harness Server/Agent/PostgreSQL', async ({ pa
         case 'close':
           // Sempre aguardar downloads, inclusive depois de uma operação falhar.
           const completed = await Promise.all(downloads);
-          failed = failed || completed.some(success => !success);
+          failed = failed || completed.some(success => success === false);
           failed = failed || operation.args.failed;
           finished = true;
           break;

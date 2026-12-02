@@ -122,6 +122,12 @@ class Browser:
     def click(self, text):
         return self.request("click", {"text": text})
 
+    def link(self, text):
+        return self.request("link", {"text": text})
+
+    def downloaded_files(self, minimum=1):
+        return self.request("downloads", {"minimum": minimum})
+
     def input(self, selector, value):
         return self.request("input", {"selector": selector, "value": value})
 
@@ -133,6 +139,9 @@ class Browser:
 
     def navigate(self, url):
         return self.request("navigate", {"url": url})
+
+    def reload(self):
+        return self.request("reload")
 
     def screenshot(self):
         return self.request("screenshot")

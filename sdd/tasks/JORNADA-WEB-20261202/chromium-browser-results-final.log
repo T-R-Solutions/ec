@@ -1,0 +1,493 @@
+{
+  "browser": {
+    "browser": "chromium",
+    "version": "158.0.8127.18"
+  },
+  "results": [
+    "HTTP real rejeita sessão ausente/inválida/expirada/revogada e mantém escopo de projeto sem publicação",
+    "Formulário vazio mantém foco e rejeita envio antes de autenticar",
+    "Navegador recebe recusa genérica para usuário desconhecido/senha incorreta, limpa senha e permite nova tentativa",
+    "Home real agrupa ativos/inativos, filtra autorização, recolhe/reabre via teclado e mantém reflow/temas",
+    "Login e senha confirmam identidade e validade reais; credencial ausente de DOM, URL e storages",
+    "Recarregar remove sessão da aba sem inventar revogação remota",
+    "Sair revoga sessão no Server e retorna formulário vazio com foco",
+    "Troca de identidade usa nova sessão e revoga somente seu token",
+    "Expiração real no PostgreSQL é detectada ao retornar à janela e remove identidade e confirmação",
+    "Revogação administrativa real é detectada ao retornar à janela e remove identidade e confirmação",
+    "Desktop/tablet/mobile e reflow 320 CSS px sem overflow; skip link e Tab alcançam o campo",
+    "AC-01/02: dois projetos, 404 sem grant, URL/histórico/recarga, YAML CRLF original, validação real e rascunhos por projeto",
+    "AC-03: conflito 409 preserva texto; resposta perdida e recibo 404 recuperam o mesmo pedido sem duplicar revisão",
+    "AC-04: resposta de submissão perdida e replay idêntico mantêm um run fixado à revisão 4 após publicação 5",
+    "AC-05: Agent/Git reais, run succeeded, streams sequenciados e download iguais aos bytes e SHA-256 independentes da fixture",
+    "AC-03/04: viewer não recebe escrita; Server devolve 403 sem revisão/run novos"
+  ],
+  "viewports": {
+    "login-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "login-refused.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "home-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "home-dark.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "home-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "home-mobile.png": {
+      "width": 390,
+      "height": 844,
+      "dpr": 1,
+      "route": "",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "home-reflow.png": {
+      "width": 320,
+      "height": 640,
+      "dpr": 1,
+      "route": "",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "login-ended.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "login-expired.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "login-revoked.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "login-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "login-mobile.png": {
+      "width": 390,
+      "height": 844,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "login-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "login-short.png": {
+      "width": 320,
+      "height": 480,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "project-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#/projects/ec",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "run-output-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#/projects/ec/runs/1",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "project-light-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#/projects/ec",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "project-light-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "project-light-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "project-dark-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "project-dark-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "project-dark-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "yaml-light-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "yaml-light-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "yaml-light-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "yaml-dark-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "yaml-dark-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "yaml-dark-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "runs-light-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#/projects/ec/runs/1",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "runs-light-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "runs-light-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "runs-dark-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "runs-dark-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "runs-dark-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    }
+  },
+  "oracles": {
+    "sessionEndpoint": "/api/v1/session",
+    "logoutStatus": 401,
+    "sessionOnlyStateUnchanged": true,
+    "journey": {
+      "seedSha256": "498ebfc6425f33fe65bf7f1a30d9f9783a36081a374bdd2015ac72e8c7833b74",
+      "publication": {
+        "baseRevision": 3,
+        "requestId": "c20ebdd7-721e-4714-aa36-7a7a49f0e86c",
+        "revision": 4,
+        "sha256": "37335be87ada799afc0fd30263cff18a665ea37856a5a557599cccba578fa4ee"
+      },
+      "submission": {
+        "commit": "db6e93b434d2736adcfa94867d7af4c4ad7b6403",
+        "configHash": "37335be87ada799afc0fd30263cff18a665ea37856a5a557599cccba578fa4ee",
+        "requestId": "64c0cf6e-c8fc-4d27-a477-20cbc0d688bc",
+        "revisionId": 4,
+        "runId": 1
+      },
+      "artifactSha256": "7b818a8fb8d904bb9bd4d4e3d97b89e4f17e07b7a591a3e4e9cc178c52f68b9e",
+      "keyboard": [
+        {
+          "route": "#workspace-content",
+          "width": 1440,
+          "focus": "workspace-content",
+          "theme": "light"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 768,
+          "focus": "workspace-content",
+          "theme": "light"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 320,
+          "focus": "workspace-content",
+          "theme": "light"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 1440,
+          "focus": "workspace-content",
+          "theme": "dark"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 768,
+          "focus": "workspace-content",
+          "theme": "dark"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 320,
+          "focus": "workspace-content",
+          "theme": "dark"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 1440,
+          "focus": "workspace-content",
+          "theme": "light"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 768,
+          "focus": "workspace-content",
+          "theme": "light"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 320,
+          "focus": "workspace-content",
+          "theme": "light"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 1440,
+          "focus": "workspace-content",
+          "theme": "dark"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 768,
+          "focus": "workspace-content",
+          "theme": "dark"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 320,
+          "focus": "workspace-content",
+          "theme": "dark"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 1440,
+          "focus": "workspace-content",
+          "theme": "light"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 768,
+          "focus": "workspace-content",
+          "theme": "light"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 320,
+          "focus": "workspace-content",
+          "theme": "light"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 1440,
+          "focus": "workspace-content",
+          "theme": "dark"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 768,
+          "focus": "workspace-content",
+          "theme": "dark"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 320,
+          "focus": "workspace-content",
+          "theme": "dark"
+        }
+      ],
+      "visualVerdict": "BLOCKED: capturas técnicas sem parecer visual qualificado"
+    }
+  },
+  "limitations": [
+    "Campos usam eventos DOM; envio por Enter, cliques e teclado via Playwright. Sem leitor de tela.",
+    "Reflow observado em 320 CSS px; não demonstra zoom nativo 400% nem certificação WCAG completa.",
+    "Capturas e trilhas são técnicas; AC-07 bloqueado sem autoridade/adaptador/parecer visual qualificados.",
+    "Revalidação exercitada pelo evento de foco da janela; intervalo periódico não é acelerado por este harness."
+  ]
+}

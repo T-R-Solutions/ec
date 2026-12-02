@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/application/integration/tests/e2e/frontend_browser.py", line 643, in <module>
+    main(sys.argv[1])
+    ~~~~^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/application/integration/tests/e2e/frontend_browser.py", line 607, in main
+    journey = workflow(browser, journey_tokens, tmp, login, screenshot, passed)
+  File "/home/rodrigo/Projetos/ec/application/integration/tests/e2e/frontend_browser.py", line 157, in workflow
+    browser.wait("return !!document.querySelector('#login')")
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/application/integration/tests/e2e/browser_driver.py", line 120, in wait
+    raise AssertionError("Condição no browser não observada: " + script)
+AssertionError: Condição no browser não observada: return !!document.querySelector('#login')

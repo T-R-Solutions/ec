@@ -50,8 +50,8 @@ Limites do parser: Parser aceita um documento UTF-8 até 64 KiB, profundidade at
 - AC-03 → REQ-03: API real autentica e rejeita acesso sem produzir efeitos; credenciais não entram no YAML. (herdado)
 - AC-04 → REQ-04: reservas concorrentes em PostgreSQL real, leases/fencing, replay, desconexão/reconexão, reinício e corrida cancelamento/conclusão demonstrados. (herdado)
 - AC-05 → REQ-05: Agent real executa checkout fixo, sucesso, nonzero, preparação falha, volume, timeout e cancelamento de descendentes; logs e artefatos reais com integridade e acesso. (herdado)
-- AC-06 → REQ-06: frontend real demonstra três modos equivalentes, teclado e estados de erro com Server/PostgreSQL/Agent reais. (herdado)
-- AC-07 → REQ-04: jornada integrada publica, submete e consulta resultado/artefato com revisões fixadas mesmo após alterações posteriores. (herdado)
+- AC-06 → REQ-06: frontend demonstra três modos equivalentes, teclado e estados de erro | método: navegador com Server/PostgreSQL/Agent reais, alternância Visual/Formulário/YAML e revisor visual isolado | esperado: campos e revisão equivalentes, estados honestos e parecer qualificado sem bloqueante. O incremento YAML é observado separadamente em JORNADA-WEB-20261202.
+- AC-07 → REQ-04: jornada integrada publica, submete e consulta resultado/artefato com revisões fixadas mesmo após alterações posteriores | método: navegador e API reais com Server/PostgreSQL/Agent/Git local, comparar recibo, execução persistida e bytes de saída após nova publicação | esperado: execução mantém revisionId/configHash/commit do recibo e artefato coincide com a fixture.
 - AC-08 → REQ-07: testes de contrato e arquitetura rejeitam deriva de campos, limites, dependências e imports; regressões reais mantêm publicação, replay, concorrência, execução e projeções. Revisão manual confirma responsabilidade única e documentação atual. A suíte deve concluir com sucesso nos inputs finais. (herdado)
 
 ## Estado atual
@@ -63,8 +63,8 @@ Limites do parser: Parser aceita um documento UTF-8 até 64 KiB, profundidade at
 | AC-03 | UNVERIFIED | modelo anterior (herdado) | ≤ 2026-11-26 |
 | AC-04 | UNVERIFIED | modelo anterior (herdado) | ≤ 2026-11-26 |
 | AC-05 | UNVERIFIED | modelo anterior (herdado) | ≤ 2026-11-26 |
-| AC-06 | UNVERIFIED | modelo anterior (herdado) | ≤ 2026-11-26 |
-| AC-07 | UNVERIFIED | modelo anterior (herdado) | ≤ 2026-11-26 |
+| AC-06 | UNVERIFIED | JORNADA-WEB-20261202 — recorte YAML, demais modos e revisão visual pendentes | 2026-12-02 |
+| AC-07 | APPROVED | JORNADA-WEB-20261202 — AC-04/05, Chromium e Firefox reais, run r4 preservado após publicação r5 | 2026-12-02 |
 | AC-08 | APPROVED | modelo anterior (herdado) | ≤ 2026-11-26 |
 
 ## Contratos detalhados
@@ -123,11 +123,50 @@ POST /api/v1/projects/{project}/validation recebe exatamente {yaml}; viewer tamb
 
 A tarefa `login-rebuild` (modelo anterior; `0dd3fc6:sdd/tasks/login-rebuild/spec.md`) substitui a UI existente por login e confirmação de sessão. REQ-06 e AC-06 continuam requisitos da jornada completa e ficam sem implementação de telas operacionais nesta reconstrução; não são removidos nem aprovados por aceite parcial de login. Backend, API e modelos preservados não equivalem à jornada visual.
 
+### Incremento web YAML — 2026-12-02
+
+A task [JORNADA-WEB-20261202](../tasks/JORNADA-WEB-20261202.md) implementa o recorte
+home → projeto → configuração YAML → execução. A interface usa os contratos v1 existentes:
+texto original da revisão, validação no Server, base explícita e pedido de publicação imutável;
+submissão fixa revisão e recebe runId/hash/commit pelo recibo. Resposta incerta mantém o mesmo
+requestId e payload até consulta/repetição; conflito preserva rascunho e exige resolução explícita.
+Rascunhos e pedidos privados pertencem à sessão e são descartados quando ela termina.
+
+O acompanhamento distingue status observado, tentativa, logs, ausência e erro de consulta.
+Artefato só é disponibilizado depois do recibo de upload e da verificação local de sequência,
+tamanho e SHA-256. Nenhum estado de UI substitui a autorização do backend.
+
+O aceite específico está nos AC-01 a AC-07 da task. Formulário/Visual, Console de Agents,
+cancelamento/retry manual e segredos por referência estão fora deste incremento. O AC-06
+agregado desta spec permanece UNVERIFIED; sua implementação parcial e capturas técnicas
+não substituem a revisão visual isolada, atualmente bloqueada por pré-requisitos externos.
+
+### Incremento Formulário/YAML — FORMULARIO-PIPELINE-20261202
+
+Os nove campos textuais de ProjectPipeline v1alpha1 são projetados pelo `/validation` do
+Server. YAML permanece canônico e modo inicial; abrir ou alternar sem edição preserva texto
+e base. Projeto sem revisão pode iniciar campos sem dados ilustrativos de repositório,
+commit ou script. Identidade conhecida não substitui validação remota.
+
+Edição de campos prepara um candidato separado. Antes de aplicar, o Server valida o texto e
+a UI compara exatamente a projeção recebida aos valores pretendidos. Comparação e confirmação
+explícitas permitem revisar a reserialização, inclusive comentários e CRLF; cancelar mantém
+a fonte. YAML inválido conserva diagnóstico e última projeção válida distinguíveis, sem
+reaplicação implícita. Operações antigas não atravessam troca de texto, base, projeto ou sessão.
+Publicação reutiliza o pedido imutável, base e recibos existentes.
+
+Critérios incrementais: AC-01 a AC-05 APPROVED após Chromium/Firefox reais e testes focados; evidências na
+[task](../tasks/FORMULARIO-PIPELINE-20261202.md); AC-06 visual UNVERIFIED por falta do mecanismo
+qualificado. O AC-06 agregado desta spec continua UNVERIFIED: modo Visual, outros consoles e
+parecer visual não estão cobertos por este incremento.
+
 ## Limites e questões abertas
 
 - AC-01 mantém a pendência de segredos por referência; não há detecção genérica de segredo em
   script arbitrário (POL-04).
-- AC-06 depende das telas operacionais ainda não implementadas; o acesso web está em
-  [web-access](web-access.md) e não aprova a jornada agregada.
+- AC-06 permanece pendente para equivalência dos três modos, consoles fora do recorte e
+  parecer visual qualificado; o incremento YAML com execução real está implementado e
+  verificado tecnicamente em JORNADA-WEB-20261202. O acesso em [web-access](web-access.md)
+  e esse incremento não aprovam a jornada agregada.
 - Recorte operacional: Linux e Git locais confiáveis, loopback; sem isolamento hostil,
   exactly-once externo, escala ou administração completa (RQ-03).

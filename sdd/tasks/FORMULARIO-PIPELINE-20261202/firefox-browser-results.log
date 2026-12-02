@@ -1,0 +1,812 @@
+{
+  "browser": {
+    "browser": "firefox",
+    "version": "159.0"
+  },
+  "results": [
+    "HTTP real rejeita sessão ausente/inválida/expirada/revogada e mantém escopo de projeto sem publicação",
+    "Formulário vazio mantém foco e rejeita envio antes de autenticar",
+    "Navegador recebe recusa genérica para usuário desconhecido/senha incorreta, limpa senha e permite nova tentativa",
+    "Home real agrupa ativos/inativos, filtra autorização, recolhe/reabre via teclado e mantém reflow/temas",
+    "Login e senha confirmam identidade e validade reais; credencial ausente de DOM, URL e storages",
+    "Recarregar remove sessão da aba sem inventar revogação remota",
+    "Sair revoga sessão no Server e retorna formulário vazio com foco",
+    "Troca de identidade usa nova sessão e revoga somente seu token",
+    "Expiração real no PostgreSQL é detectada ao retornar à janela e remove identidade e confirmação",
+    "Revogação administrativa real é detectada ao retornar à janela e remove identidade e confirmação",
+    "Desktop/tablet/mobile e reflow 320 CSS px sem overflow; skip link e Tab alcançam o campo",
+    "AC-01/02: dois projetos, 404 sem grant, URL/histórico/recarga, YAML CRLF original, validação real e rascunhos por projeto",
+    "AC-03: conflito 409 preserva texto; resposta perdida e recibo 404 recuperam o mesmo pedido sem duplicar revisão",
+    "AC-04: resposta de submissão perdida e replay idêntico mantêm um run fixado à revisão 4 após publicação 5",
+    "AC-05: Agent/Git reais, run succeeded, streams sequenciados e download iguais aos bytes e SHA-256 independentes da fixture",
+    "AC-03/04: viewer não recebe escrita; Server devolve 403 sem revisão/run novos",
+    "FORM AC-01: nove campos, strings 0030/escapes/Unicode, comentários e CRLF; alternância por clique/teclado conserva bytes e base",
+    "FORM AC-02: comparação explicita comentários/CRLF; cancelar conserva bytes/base e aplicar muda só pipeline/artifact sem publicação",
+    "FORM AC-03: válido→inválido→corrigido mostra diagnóstico/última projeção readonly, bloqueia publicação e recupera projeção atual",
+    "FORM AC-04: publicação por Formulário envia YAML exibido/base original; HTTP e SQL conferem nove campos, bytes, hash e recibo únicos",
+    "FORM AC-01/02: projeto sem revisão inicia só identidade, alterna vazio sem gerar YAML e aplica primeiro rascunho validado sem publicar"
+  ],
+  "viewports": {
+    "login-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "login-refused.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "home-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "home-dark.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "home-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "home-mobile.png": {
+      "width": 390,
+      "height": 844,
+      "dpr": 1,
+      "route": "",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "home-reflow.png": {
+      "width": 320,
+      "height": 640,
+      "dpr": 1,
+      "route": "",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "login-ended.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "login-expired.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "login-revoked.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "login-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "login-mobile.png": {
+      "width": 390,
+      "height": 844,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "login-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "login-short.png": {
+      "width": 320,
+      "height": 480,
+      "dpr": 1,
+      "route": "",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "project-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#/projects/ec",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "run-output-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#/projects/ec/runs/1",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "project-light-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#/projects/ec",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "project-light-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "project-light-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "project-dark-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "project-dark-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "project-dark-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "yaml-light-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "yaml-light-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "yaml-light-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "yaml-dark-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "yaml-dark-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "yaml-dark-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "runs-light-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#/projects/ec/runs/1",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "runs-light-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "runs-light-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "runs-dark-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "runs-dark-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "runs-dark-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "#workspace-content",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "form-valid-light-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "form-valid-light-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "form-valid-light-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "form-valid-dark-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "form-valid-dark-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "form-valid-dark-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "form-confirmation-light-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "form-confirmation-light-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "form-confirmation-light-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "form-confirmation-dark-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "form-confirmation-dark-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "form-confirmation-dark-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "form-invalid-light-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "form-invalid-light-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "form-invalid-light-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "light",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "form-invalid-dark-desktop.png": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "form-invalid-dark-tablet.png": {
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    },
+    "form-invalid-dark-reflow.png": {
+      "width": 320,
+      "height": 900,
+      "dpr": 1,
+      "route": "#/projects/ec/configuration",
+      "theme": "dark",
+      "locale": "en-US",
+      "platform": "Linux x86_64",
+      "zoom": "unknown"
+    }
+  },
+  "oracles": {
+    "sessionEndpoint": "/api/v1/session",
+    "logoutStatus": 401,
+    "sessionOnlyStateUnchanged": true,
+    "journey": {
+      "seedSha256": "1396c88e065958e9051f7b223ce37092b6c43ff444586fb623d5028fbafe9f48",
+      "publication": {
+        "baseRevision": 3,
+        "requestId": "979fd379-748f-413f-8646-b9c1f7d1c26d",
+        "revision": 4,
+        "sha256": "3d32d1241c57896df4010c0bebab9a33891b05cc932266c50a3aed6607ef092f"
+      },
+      "submission": {
+        "commit": "5442724a29d3871503d865825b96725062a8f1f4",
+        "configHash": "3d32d1241c57896df4010c0bebab9a33891b05cc932266c50a3aed6607ef092f",
+        "requestId": "5c409d96-04c0-462b-a452-5e90c93ed7f1",
+        "revisionId": 4,
+        "runId": 1
+      },
+      "artifactSha256": "7b818a8fb8d904bb9bd4d4e3d97b89e4f17e07b7a591a3e4e9cc178c52f68b9e",
+      "keyboard": [
+        {
+          "route": "#workspace-content",
+          "width": 1440,
+          "focus": "workspace-content",
+          "theme": "light"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 768,
+          "focus": "workspace-content",
+          "theme": "light"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 320,
+          "focus": "workspace-content",
+          "theme": "light"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 1440,
+          "focus": "workspace-content",
+          "theme": "dark"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 768,
+          "focus": "workspace-content",
+          "theme": "dark"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 320,
+          "focus": "workspace-content",
+          "theme": "dark"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 1440,
+          "focus": "workspace-content",
+          "theme": "light"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 768,
+          "focus": "workspace-content",
+          "theme": "light"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 320,
+          "focus": "workspace-content",
+          "theme": "light"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 1440,
+          "focus": "workspace-content",
+          "theme": "dark"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 768,
+          "focus": "workspace-content",
+          "theme": "dark"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 320,
+          "focus": "workspace-content",
+          "theme": "dark"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 1440,
+          "focus": "workspace-content",
+          "theme": "light"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 768,
+          "focus": "workspace-content",
+          "theme": "light"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 320,
+          "focus": "workspace-content",
+          "theme": "light"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 1440,
+          "focus": "workspace-content",
+          "theme": "dark"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 768,
+          "focus": "workspace-content",
+          "theme": "dark"
+        },
+        {
+          "route": "#workspace-content",
+          "width": 320,
+          "focus": "workspace-content",
+          "theme": "dark"
+        }
+      ],
+      "visualVerdict": "BLOCKED: capturas técnicas sem parecer visual qualificado"
+    },
+    "pipelineForm": {
+      "baseRevision": 6,
+      "seedSha256": "2691ae665bd734e90f6cd043f372fc417f0ef0082f63c21307f119d4f0a32fc0",
+      "publication": {
+        "baseRevision": 6,
+        "requestId": "5c2a1b42-a8c1-4041-85f7-0fecc47c7dbe",
+        "revision": 7,
+        "sha256": "4863522f7ec888b7b238dd29d6b3a4181af1b06fd5e50a342e694c3b39814a30"
+      },
+      "publishedSha256": "4863522f7ec888b7b238dd29d6b3a4181af1b06fd5e50a342e694c3b39814a30",
+      "fields": [
+        "apiVersion",
+        "kind",
+        "project",
+        "pipeline",
+        "repository",
+        "commit",
+        "script",
+        "timeoutSeconds",
+        "artifact"
+      ],
+      "captures": [
+        {
+          "state": "valid",
+          "theme": "light",
+          "width": 1440,
+          "artifact": "form-valid-light-desktop.png"
+        },
+        {
+          "state": "valid",
+          "theme": "light",
+          "width": 768,
+          "artifact": "form-valid-light-tablet.png"
+        },
+        {
+          "state": "valid",
+          "theme": "light",
+          "width": 320,
+          "artifact": "form-valid-light-reflow.png"
+        },
+        {
+          "state": "valid",
+          "theme": "dark",
+          "width": 1440,
+          "artifact": "form-valid-dark-desktop.png"
+        },
+        {
+          "state": "valid",
+          "theme": "dark",
+          "width": 768,
+          "artifact": "form-valid-dark-tablet.png"
+        },
+        {
+          "state": "valid",
+          "theme": "dark",
+          "width": 320,
+          "artifact": "form-valid-dark-reflow.png"
+        },
+        {
+          "state": "confirmation",
+          "theme": "light",
+          "width": 1440,
+          "artifact": "form-confirmation-light-desktop.png"
+        },
+        {
+          "state": "confirmation",
+          "theme": "light",
+          "width": 768,
+          "artifact": "form-confirmation-light-tablet.png"
+        },
+        {
+          "state": "confirmation",
+          "theme": "light",
+          "width": 320,
+          "artifact": "form-confirmation-light-reflow.png"
+        },
+        {
+          "state": "confirmation",
+          "theme": "dark",
+          "width": 1440,
+          "artifact": "form-confirmation-dark-desktop.png"
+        },
+        {
+          "state": "confirmation",
+          "theme": "dark",
+          "width": 768,
+          "artifact": "form-confirmation-dark-tablet.png"
+        },
+        {
+          "state": "confirmation",
+          "theme": "dark",
+          "width": 320,
+          "artifact": "form-confirmation-dark-reflow.png"
+        },
+        {
+          "state": "invalid",
+          "theme": "light",
+          "width": 1440,
+          "artifact": "form-invalid-light-desktop.png"
+        },
+        {
+          "state": "invalid",
+          "theme": "light",
+          "width": 768,
+          "artifact": "form-invalid-light-tablet.png"
+        },
+        {
+          "state": "invalid",
+          "theme": "light",
+          "width": 320,
+          "artifact": "form-invalid-light-reflow.png"
+        },
+        {
+          "state": "invalid",
+          "theme": "dark",
+          "width": 1440,
+          "artifact": "form-invalid-dark-desktop.png"
+        },
+        {
+          "state": "invalid",
+          "theme": "dark",
+          "width": 768,
+          "artifact": "form-invalid-dark-tablet.png"
+        },
+        {
+          "state": "invalid",
+          "theme": "dark",
+          "width": 320,
+          "artifact": "form-invalid-dark-reflow.png"
+        }
+      ],
+      "emptyProjectPublishedRevision": 0,
+      "visualVerdict": "BLOCKED: capturas técnicas sem parecer visual qualificado"
+    }
+  },
+  "limitations": [
+    "Campos usam eventos DOM; envio por Enter, cliques e teclado via Playwright. Sem leitor de tela.",
+    "Reflow observado em 320 CSS px; não demonstra zoom nativo 400% nem certificação WCAG completa.",
+    "Capturas e trilhas são técnicas; AC-07 bloqueado sem autoridade/adaptador/parecer visual qualificados.",
+    "Revalidação exercitada pelo evento de foco da janela; intervalo periódico não é acelerado por este harness."
+  ]
+}

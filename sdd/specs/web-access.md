@@ -28,8 +28,9 @@ REQ-06 de [first-functional-journey](first-functional-journey.md), sem aprovar a
 | Consultar projetos | usuário autenticado | grants em projetos | abre a home | só projetos autorizados, ativos antes de inativos |
 | Sair ou expirar | usuário autenticado | sessão ativa | sai, ou a API responde 401 | dados da sessão limpos e volta à entrada |
 
-Cenários rejeitados: senha tratada como token, autenticação fictícia, cadastro, recuperação de
-conta, SSO e telas operacionais além da home não fazem parte desta capacidade.
+Cenários rejeitados: senha tratada como token e autenticação fictícia. Cadastro, recuperação de
+conta e SSO não fazem parte desta capacidade. O incremento operacional além da home está
+vinculado à primeira jornada funcional, conforme a extensão abaixo.
 
 ## Requisitos
 
@@ -71,3 +72,14 @@ conta, SSO e telas operacionais além da home não fazem parte desta capacidade.
   administração local, sem endpoint de mutação.
 - A aprovação herdada dependia do runner e do gate anteriores; a próxima task visual reavalia
   os ACs que tocar, com o revisor visual do workflow.
+
+## Extensão da navegação — 2026-12-02
+
+[JORNADA-WEB-20261202](../tasks/JORNADA-WEB-20261202.md) liga os projetos autorizados da
+home ao detalhe, configuração YAML e execuções. O shell, busca e classificação ativo/inativo
+permanecem; links e histórico carregam o contexto pela API e não concedem acesso. Projeto
+sem grant recebe 404 sem reapresentar dados anteriores. Recarga mantém a sessão somente em
+memória e exige nova entrada; encerramento limpa rascunhos e pedidos privados.
+
+AC-01 e AC-06 da task reobservam navegação e regressões; seu AC-07 exige revisão visual
+qualificada. Os aceites herdados acima não aprovam as novas superfícies nem a jornada agregada.

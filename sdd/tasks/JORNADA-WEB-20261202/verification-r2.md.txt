@@ -1,0 +1,77 @@
+# Verificação independente — JORNADA-WEB-20261202
+
+Contexto: verificador `/root/jornada_web/verificar`, independente dos autores das fontes e do harness. Revisão da árvore real em 2026-12-02 após congelamento anunciado pelo orquestrador. Não alterei implementação, critérios, registro, gates ou fontes normativas. Este relatório não é parecer visual qualificado.
+
+## Método e autoridades
+
+Li `sdd/constitution.md`, `sdd/workflow.md` (incluindo papel verificador e etapa 8), `sdd/project.md`, a task integral, `sdd/procedures/evidence-and-closure.md`, as specs `first-functional-journey.md` e `web-access.md` e o guia de frontend nos trechos afetados. Confrontei o diff real e os arquivos novos, inclusive os não rastreados. Alterações de outras tasks presentes no workspace não foram atribuídas a esta jornada.
+
+Skills lidas: `software-testing` (incluindo `references/boundary-evidence.md`), `frontend-testing`, `frontend-routing`, `frontend-state-and-cache`, `frontend-form-engineering`, `ec-configuration-publication`, `ec-run-execution-operations`, `vue3-engineering`, `http-api-contracts`, `api-testing`, `web-accessibility`, `design-system` e sua dependência `references/layout-core.md`. Cada auxiliar resolveu uma questão distinta: protocolo/autorização, ciclo de vida, edição/confirmação, identidade de consultas ou composição afetada. Não executei uma revisão visual pela leitura dessas skills.
+
+Método: inspeção dos consumidores Vue/Pinia e testes Vitest contra REQs/contrato v1; rastreamento independente dos handlers reais `service/http.rs`, `service/projects.rs` e domínio `ec-server-projects/src/publication.rs`; inspeção do harness de navegador e seus oráculos HTTP/SQL/Git; leitura dos logs atuais de typecheck/Vitest/build. Não iniciei processos de navegador, Server, Agent, Docker ou portas porque o coordenador reservou a execução ao runner em andamento.
+
+## Inputs para o escritor registrar
+
+Sem hashes neste parecer, conforme o procedimento. Registrar os arquivos efetivos, e derivados por trecho quando desejável, em vez deste relatório como substituto do material.
+
+| Conjunto | Papel | Caminhos |
+|---|---|---|
+| M1 | material AC-01, AC-06 | `application/server/frontend/src/app/App.vue`, `app/navigation.ts`, `domains/projects/src/Home.vue`, `domains/projects/src/Project.vue` sob o frontend |
+| M2 | material AC-02, AC-03, AC-06 | `application/server/frontend/src/domains/configuration/src/{drafts.ts,publication.ts,Configuration.vue}`; `domains/access/src/index.ts` |
+| M3 | material AC-04, AC-05, AC-06 | `application/server/frontend/src/domains/runs/src/{submission.ts,Runs.vue,output.ts,bytes.ts}` |
+| M4 | material AC-07 | M1–M3, `application/server/frontend/src/app/style.css` e `DESIGN.md` |
+| O1 | oráculo AC-01–05 | `sdd/specs/first-functional-journey.md`, `sdd/specs/web-access.md`; contratos reais em `application/server/backend/crates/ec-server-app/src/service/{http.rs,projects.rs}` e `application/server/backend/crates/ec-server-projects/src/publication.rs` |
+| O2 | oráculo AC-01–06 | testes `navigation.test.ts`, `Project.test.ts`, `Configuration.test.ts`, `drafts.test.ts`, `session.test.ts`, `submission.test.ts`, `Runs.test.ts`, `output.test.ts`, `bytes.test.ts`, `App.test.ts`, `Home.test.ts` nos respectivos diretórios das fontes |
+| O3 | oráculo AC-01–05 / parte browser AC-06 | `application/integration/tests/e2e/frontend_browser.py`, `browser_driver.py`, `application/server/frontend/tests/browser-journey/bridge.spec.mjs` |
+| R1 | material de resultado AC-06 | `sdd/tasks/JORNADA-WEB-20261202/frontend-typecheck.log`, `frontend-test.log`, `frontend-build.log` |
+| C1 | configuração AC-06 | `application/server/frontend/package.json`, `package-lock.json`, `vite.config.ts`, `test-support/environment.ts` (renderer Node, sem DOM) |
+| R2 | material de lacuna AC-07 | `sdd/tasks/JORNADA-WEB-20261202/visual-prerequisites.txt` |
+| O4 | oráculo AC-07 | RQ-01, `application/server/frontend/DESIGN.md`, regras de telas citadas pelo AC; qualificação/configuração/recibo/parecer visual reais ainda ausentes |
+
+Os agrupamentos `{...}` acima são inventário legível; na tabela de evidência da task cada input conferido deve usar um caminho real por célula ou um derivado admitido.
+
+## Resultado por AC
+
+| AC | Método executado e resultado | Estado nesta observação |
+|---|---|---|
+| AC-01 | Inspecionei parser restrito, links nativos, detalhe e papel recebidos do Server, AbortController/sequência por consulta, key de geração da sessão e testes de projeto/URL. O harness escrito observa dois projetos autorizados, vazio, terceiro invisível com 404, Back/Forward e recarga sem sessão. Nenhum resultado de navegador atual foi disponibilizado a este verificador. | UNVERIFIED — falta execução observada do método browser/API exigido |
+| AC-02 | Store conserva a string original e base; validação envia `{yaml}` e só confirma texto/base ainda atuais; troca de sessão incrementa geração e elimina entradas privadas. Testes exercitam CRLF/comentários, texto editado durante validação e respostas antigas. Harness compara também o POST original com CRLF apesar da normalização visual nativa do textarea. Falta resultado real de backend/navegador. | UNVERIFIED |
+| AC-03 | Payload congelado `{requestId,baseRevision,yaml}`; recibo comparado com ID/base/revisão sucessora/hash dos bytes; rascunho posterior permanece separado; 409 mantém texto/base até escolha explícita e nova validação; recuperação 404/replay conserva payload. Handler real nega viewer antes dos efeitos e recibos são consultados por identidade/projeto. Harness inclui conflito concorrente real, resposta perdida após commit, interrupção anterior ao envio, recibo/replay e contagem SQL. Falta a execução real observada. | UNVERIFIED |
+| AC-04 | Pedido congelado `{requestId,revisionId}` exige revisão positiva e papel; confirmação exige recibo com identidade do pedido/revisão, run positivo e proveniência estruturalmente válida. Limpeza da sessão impede recibo tardio. Harness compara único run/recibo SQL e revisionId/hash/commit depois de publicação posterior. Falta resultado real observado. | UNVERIFIED |
+| AC-05 | Poll sequencial com cleanup e epoch impede atualização tardia; saída por tentativa conserva estado/proveniência; falha de consulta distingue vazio; staging não libera download; verificação calcula tamanho/ordem/SHA-256 antes de Blob e revoga URL na troca/desmontagem. Logs são interpolação textual com controles escapados. Testes Node/renderer cobrem negativos e timer. Harness real usa Git temporário admitido, Agent, Server/PostgreSQL, stdout/stderr conhecidos e compara bytes baixados com fixture Git. Falta esse resultado runtime. | UNVERIFIED |
+| AC-06 | Li logs atuais dos três comandos informados pelo coordenador como exit 0 e as fontes dos testes descobertos: 14 arquivos, 62 testes, build Vite concluído (45 módulos). Cobertura nova tem oráculos de estado/race/contrato observáveis e mantém testes de sessão/lista. O harness de browser contém os cenários novos, cuja execução permanece pendente nos ACs dependentes. | APPROVED para os checks focados e cobertura escrita exigidos por este AC; não atesta e2e |
+| AC-07 | Confrontei impacto declarado com diff e composição real: home ganha abertura de projeto/contexto; projeto, editor YAML e execuções são novas superfícies; CSS adiciona abas, agrupamento de ações, campos, comparação, logs, reflow e quebra de hashes. Impacto `sim` está correto. Registro local aponta ausência de trust.json, service.json e session-adapter protegidos; não há os quatro artefatos qualificados. Não inspecionei renderização nem emiti parecer visual. | UNVERIFIED — autoridade/adaptador/qualificação/parecer ausentes |
+
+## Checks e limites
+
+- Comandos cujo resultado foi observado pelos logs (execução do coordenador, sem reprodução pelo verificador): `npm --prefix application/server/frontend run typecheck`, `npm --prefix application/server/frontend test`, `npm --prefix application/server/frontend run build`; exit 0 informado pelo coordenador para cada um. Os logs versionados sustentam conclusão normal, 14/62 e build; não contêm por si sós um recibo de exit autenticado.
+- Comandos deste verificador: `git status --short`, `git diff --stat`/`git diff -- <escopo>`, `rg`, `cat`, `sed` para leitura e inspeção, com exit 0 nas leituras bem-sucedidas. Busca inicial em `frontend/` e `e2e/` inexistentes reportou exit 2, corrigida para os caminhos reais em `application/`; busca de endpoints em `service/http.rs` teve exit 1 porque são delegados a `service/projects.rs`, depois inspecionado diretamente. Não são falhas do produto.
+- Nenhum defeito bloqueante concreto foi confirmado nesta revisão estática. Isso não transforma os ACs de integração pendentes em aprovação.
+- Simulações de transporte ficam exclusivamente no wrapper fetch do harness. Persistência/autorização/execução são exercidas pelos serviços reais quando esse harness for efetivamente executado. A perda após resposta real demonstra reconciliação de reconhecimento perdido, sem alegar queda do Server durante o commit.
+- Tests renderer/Node não provam comportamento DOM, navegador, leitor de tela ou WCAG. Staging, corrompimento, resposta tardia e limpeza de sessão são cobertos nesses limites, sem alegar que todos foram reproduzidos em browser.
+- Capturas técnicas e teste de overflow, mesmo quando o runner os produzir, não qualificam AC-07 nem fornecem parecer isolado protegido.
+- Não houve downloads, commit, push, publicação, verificação completa ou subdelegação pelo verificador.
+
+Retomada: disponibilizar logs/resultados atuais do runner focado Chromium/Firefox, contexto/configuração e artefatos da jornada; reobservar AC-01–05 e a parte runtime da cobertura AC-06 com esses inputs. AC-07 depende do mantenedor e do mecanismo qualificado já registrado; não pode ser dispensado por NOT APPLICABLE.
+
+## Limites concretos do §14
+
+Li também `docs/EC-REGRAS-CRIACAO-DE-TELAS-E-IMAGENS.md` §§13–17 e `docs/EC-REGRAS-DE-DESIGN-E-PRODUTO.md` §14. A inspeção não estabelece atendimento integral do editor prescrito:
+
+- O campo editável é um textarea. Realce lexical e números de linha existem numa vista de leitura expansível separada; não acompanham a edição no próprio controle.
+- A ação chamada de autocomplete no contrato local é um seletor que insere uma chave ausente. Não há completação contextual no cursor nem sugestões de valores/tipos guiadas pelo schema.
+- O diff é comparação por posição, sem merge; existe histórico por número e comparação remota explícita. O preview mostra a projeção validada, sem simular efeito operacional ou comparar permissões/referências antes da tentativa de publicação.
+- Sintaxe/schema são validados no endpoint de validation. Referências admitidas e autorização permanecem na fronteira de publicação, conforme o backend vigente, e o texto da UI declara essa distinção. Não há ciclos/DAG ou negociação de versões novos neste recorte.
+- Busca, formatação e folding do editor amplo da norma de produto não estão implementados neste incremento. Não inferir paridade integral dos três modos nem atendimento integral dessas capacidades a partir dos controles auxiliares existentes.
+
+Esses limites estão parcialmente documentados no `DESIGN.md` e na spec do incremento; precisam permanecer explícitos no registro e na retomada. AC-07 já está UNVERIFIED pelo método qualificado ausente, e minha inspeção de fonte não promove essas capacidades limitadas a conformidade visual/funcional integral do §14.
+
+## Retomada r2 — fronteiras e sessões do harness
+
+Reobservação das fontes congeladas r2: helper puro de URL foi extraído para shared/navigation.ts; ProjectPage, Configuration e Runs são exportados explicitamente pelos índices; stores privados ficaram encapsulados por funções de cleanup. Li adicionalmente a skill software-design, os contratos de composição em frontend/README.md e src/{app,shared}/README.md, tools/quality/application_boundaries.py e scripts/tests/test_application_boundaries.py.
+
+Achado confirmado: a correção r2 satisfaz os imports públicos, mas Project.vue ainda importa Runs e access/index.ts ainda importa clearRunSession. frontend/README.md reserva cruzamentos diferentes de configuration à composição em app/ ou a consultas backend. O guard só verifica imports profundos, shared→domains e domains→app; seus dez testes passarem não demonstra toda essa regra textual. D-01/fronteiras REJECTED nesta observação r2; AC-06 tem os checks npm verdes, mas conformidade técnica permanece parcial até correção e nova observação. Coordenação aceitou o achado e anunciou scoped slot em Project, composição das páginas/cleanup em App, sem mudar guard ou norma.
+
+O harness agora emite journey_tokens por POST /session depois dos testes de regressão e verifica GET /session para cada identidade. Confrontei com service/admin.rs: set_password revoga sessões, justificando a falha 401 inicial. Novas sessões dos oráculos são independentes das sessões do navegador. Isso corrige a preparação escrita; só o runner confirma a execução.
+
+Logs r2 observados: /tmp/jornada-frontend-{typecheck,test,build}-r2.log e /tmp/jornada-frontend-boundaries-r2.log; npm14 arquivos/62 testes, Vite48 módulos, guard10 testes OK; exits0 informados pelo coordenador. Não reproduzi comandos ou abri portas. AC01–05 continuam UNVERIFIED até resultados runtime finais; AC07 continua UNVERIFIED com os limites §14 já descritos.

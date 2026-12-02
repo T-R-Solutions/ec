@@ -1,0 +1,104 @@
+# Verificação independente — FORMULARIO-PIPELINE-20261202
+
+Contexto: `/root/formulario/verificador`, independente do implementador, somente leitura do projeto. Skills lidas: software-testing, ec-semantic-configuration-projections, frontend-form-engineering, frontend-testing. Não houve edição do produto, testes, critérios, registro ou gate.
+
+Estado do relatório: final técnico. AC-01 a AC-05 APPROVED; AC-06 UNVERIFIED. Nenhum bloqueante técnico restante. A task permanece incompleta/bloqueada para conclusão porque o AC visual obrigatório não foi aprovado. Logs do implementador observados: typecheck, 87 testes em 15 arquivos, build e 10 testes de fronteiras com sucesso/exit 0 informado pela execução. Não repeti npm durante o inventário/runner concorrente. Integração real run-JZz7LqmE observada independentemente pelos logs retidos, resultados e hashes.
+
+## Impacto de layout
+
+Confirmado: controles YAML/Formulário, nove campos, estados de diagnóstico/última projeção válida, comparação original/candidato e ações de revisão/aplicação/cancelamento. O CSS acrescenta grids responsivas e reflow. AC-06 continua aplicável; revisão técnica não substitui parecer visual isolado.
+
+## Observação estática
+
+- Oráculo do contrato: `application/contracts/pipeline-v1.json` e `/validation` em `application/server/backend/crates/ec-server-app/src/service/protocol.rs`: nove valores textuais, envelope exato `{yaml}`, projeto vinculado à rota, projeção produzida pelo parser/schema do Server.
+- `model.ts` exige exatamente os nove campos textuais, compara campo a campo e conserva strings numéricas como `0030`. Serialização usa escapes para controles/C1/BOM/LS/PS; candidato só fica aplicável depois de validação remota e equivalência exata.
+- `form.ts` conserva original/candidato separados; cancelar conserva texto/base; inválido conserva lastValid somente leitura; origem usa projeto/API/objeto de rascunho/versão e token monotônico. Testes determinísticos cobrem ABA de campos/texto/base/projeto/API, sessão, desmontagem e publicação pendente.
+- `drafts.ts` guarda versão monotônica e sequência de validação, com watchers em effectScope destacado, limpeza na sessão e parada do scope no descarte Pinia. Snapshot de publicação é congelado; confirmação valida ID/base/revisão/hash e conserva edição posterior.
+- Harness `pipeline_form.py`: seletores alinhados com Configuration.vue; não confunde normalização do DOM com bytes enviados, pois confere payload de `/validation` e bytes HTTP/SQL. Fixture inclui nove campos, comentário/CRLF, `0030`, controles e Unicode. Cancelamento/no-op verificam ausência de publicação; revisão persistida e recibo têm oráculos HTTP/SQL independentes.
+- SQL alinhado com migrations/001_publication.sql: revisions.yaml bytea, hash, projection text; receipts.base e revision. Não há ampliação de schema/contrato/backend nesta task.
+- Docs do frontend, README configuration, DESIGN, spec e project descrevem projeção remota, YAML canônico, confirmação antes da reserialização e bloqueio visual.
+
+## Checks executados pelo verificador
+
+Da raiz `/home/rodrigo/Projetos/ec`:
+
+- `python3 -m unittest discover -s scripts/tests -p test_application_boundaries.py` — exit 0, 10 testes.
+- `python3 -c 'from pathlib import Path; from tools.quality.application_boundaries import violations; findings=violations(Path.cwd()); print("\n".join(findings) if findings else "PASS application boundaries: 0 violations"); raise SystemExit(bool(findings))'` — exit 0, 0 violações.
+- AST Python de `pipeline_form.py` e `frontend_browser.py` via `ast.parse` — exit 0.
+
+Tentativas de descoberta: caminho antigo backend/src não existia; invocação direta do módulo de fronteiras não configurava import; chamada com raiz relativa contrariava sua precondição de raiz absoluta. Corrigidas sem edição; não são evidência de falha do produto.
+
+## Achados comunicados
+
+- Watch criado em action precisava sobreviver à rota e parar no descarte do store: correção observada por effectScope destacado/onScopeDispose, com regressão route.stop/ABA.
+- Inicial vazio deve exigir base zero, baseline vazia, texto vazio e ausência de lastValid: correção observada.
+- Descarte silencioso do buffer/candidato em alternância e em revalidação manual: corrigido em Configuration.setMode (sem reset) e form.refresh (preserva quando origem e modelo original coincidem). Testes UI finais cobrem edição e candidato através de alternância/revalidação.
+- Publicar novo pedido com edição de Formulário pendente deve ser impedido com orientação para aplicar/cancelar: corrigido no handler e botão (form.changed), aviso e ação Cancelar. Teste UI mantém consulta/replay pending com o snapshot enviado.
+
+## ACs — observação final
+
+| AC | Método executado | Inputs e papéis | Resultado observado | Estado |
+|---|---|---|---|---|
+| AC-01 | Inspeção de contrato/código, testes e Chromium/Firefox reais; conferir payloads de validação, projeção e ausência de efeito | material: model/form/drafts/Configuration + harness; oráculo: contrato v1 + parser/schema Server; evidência: frontend-test.log, chromium/firefox-browser-results/stdout/result/sources/native-exit.log | Nove campos exibidos, `0030` e escapes/Unicode preservados; comentário e CRLF enviados sem alteração ao alternar; base 6 preservada; projeto vazio inicial só com identidade, primeiro candidato aplicado sem publicar, projeto segue r0 | APPROVED |
+| AC-02 | Inspeção de candidato/confirmar/cancelar; asserções UI determinísticas e cenários reais cancelar/repetir/aplicar/alternar | material: form/Configuration/testes/harness; oráculo: comparação exata dos nove valores com `/validation`; evidência: logs frontend e dos dois browsers | Cancelar conserva bytes/base; original/candidato e aviso de comentários/CRLF exibidos; aplicar muda semanticamente pipeline/artifact e conserva demais campos; troca não publica; testes protegem edição/candidato na alternância e revalidação | APPROVED |
+| AC-03 | Inspeção de tokens monotônicos/versão; testes determinísticos ABA de campos/YAML/base/projeto/API, sessão/clear/dispose e publicação pendente; browser válido→inválido→corrigido | material: form/drafts/testes/harness; oráculo: REQ-03, origem da operação e modelo validado pelo Server; evidência: frontend-test.log e logs dos dois browsers | Inválido conserva texto/diagnóstico e lastValid identificada readonly; publicação bloqueada; correção atualiza projeção; respostas/confirmar antigas recusadas. Guardas sobrevivem à saída da rota e param no dispose | APPROVED |
+| AC-04 | Inspeção snapshot/recibo; UI com edição pendente/replay; browser com Server/PostgreSQL e oráculos HTTP/SQL, regressões viewer/conflito/perda de resposta | material: drafts/publication/Configuration/testes/harness; oráculo: contrato HTTP, migration SQL e SHA-256 independente; evidência: logs frontend e Chromium/Firefox | Cada browser envia YAML exibido com base6, persiste revisão7 e recibo único; nove campos/bytes/hash conferidos. Novo pedido fica bloqueado com edição pendente, replay usa snapshot anterior; viewer403 sem efeito; conflito409, perda depois do commit e recibo404/replay recuperam sem duplicação | APPROVED |
+| AC-05 | Observar typecheck/test/build do implementador, executar fronteiras/AST, inspecionar docs finais e runner e2e | material: fontes/docs/specs; oráculo: critérios e guard de fronteiras; evidência: frontend-{typecheck,test,build,boundaries}.log e runner-{results,exit,inputs,inputs-after}.log | Typecheck/build passam, Vitest87/15 e fronteiras10 passam, AST válida; runner11 etapas passed/exit0; inputs antes/depois idênticos; docs finais frontend/spec/project reobservadas com rodada própria, confirmação e limites corretos | APPROVED |
+| AC-06 | Confrontar impacto real com declaração e conferir pré-requisitos via Path.exists; nenhum parecer isolado executado | material: Configuration/style/DESIGN; oráculo: RQ-01 + método do revisor isolado; evidência: visual-prerequisites.txt e observação independente de ausência | Layout aplicável: campos/modos/estados/comparação. trust.json, service.json e session-adapter ausentes. 18 capturas por browser em claro/escuro/1440/768/320 são técnicas; não existe parecer qualificado ou certificação WCAG integral | UNVERIFIED |
+
+Retomada AC-06: mantenedor provisiona/qualifica autoridade, adaptador e sessão real conforme task REVISOR-VISUAL-E0-20261201 e procedimento visual.
+
+## Rodada real e integridade
+
+- Runner da raiz: `TOOLBOX_BIN=/home/rodrigo/Projetos/dev_audit/shared-toolbox/bin/toolbox TOOLBOX_SELINUX_LABEL=shared bash scripts/automate.sh run --surface e2e --check chromium --check firefox`; superfície e2e, scope default, run-JZz7LqmE; exit0, 11 etapas passed, changed_inputs=[], cleanup_error=null. Não é verificação completa.
+- Chromium158.0.8127.18: result passed/returncode0; Playwright1.65.0 exit nativo0; cinco casos FORM e 18 capturas técnicas. Publicação base6→r7, SHA-256 e65e9c947487c47d9a6ad19108a6d326e6b506e950e46ecf636e259ff45ae97e.
+- Firefox159.0: result passed/returncode0; Playwright1.65.0 exit nativo0; cinco casos FORM e 18 capturas técnicas. Publicação base6→r7, SHA-256 4863522f7ec888b7b238dd29d6b3a4181af1b06fd5e50a342e694c3b39814a30.
+- Hashes publicados diferem entre browsers porque cada um usa sua própria fixture Git/repositório temporário. Em cada rodada, payload/HTTP/SQL/recibo e hash independente coincidem.
+- Script independente do verificador comparou runner inputs antes/depois (iguais) e os 11 arquivos de produto/testes/harness em sources de cada browser com a árvore congelada (todos iguais), exit0.
+- Cópias versionadas de logs conferidas contra originais retidos sem transformação. Docs pós-rodada reobservadas: docs/development/frontend.md, sdd/specs/first-functional-journey.md e sdd/project.md; alterações só documentam resultados e limites, sem ampliar aprovação agregada/visual.
+- Limites: respostas atrasadas/ABA/sessão são testes determinísticos com API simulada; persistência é observada nos browsers reais. Sem leitor de tela, zoom nativo400%, parecer visual qualificado, modoVisual ou certificação WCAG integral.
+
+## Inputs finais inspecionados (caminhos absolutos e SHA-256)
+
+- `/home/rodrigo/Projetos/ec/application/server/frontend/src/domains/configuration/src/Configuration.vue` — `66d8b8a7982bd0551cecc340fa5e918ba1d0b0beb93df90ebb2e466fbc02356d`
+- `/home/rodrigo/Projetos/ec/application/server/frontend/src/domains/configuration/src/Configuration.test.ts` — `5e3fc016e4ac57d51ba5d459b066c0df8260295c54a53315132dce48899c4b6e`
+- `/home/rodrigo/Projetos/ec/application/server/frontend/src/domains/configuration/src/drafts.ts` — `4b879c39cb5a57201355d7b616194b9b9b502038d499436e87e61b68cfa88634`
+- `/home/rodrigo/Projetos/ec/application/server/frontend/src/domains/configuration/src/drafts.test.ts` — `57ff1b2cbf9dc323cac40c9a10fb939e20eedb0d6eea0d79e3a30ae7c1e6f3f6`
+- `/home/rodrigo/Projetos/ec/application/server/frontend/src/domains/configuration/src/form.ts` — `9b643e3a5c1255d4c4ad73c18cd008dafad2055878baee3390a7c7cda38e8947`
+- `/home/rodrigo/Projetos/ec/application/server/frontend/src/domains/configuration/src/form.test.ts` — `ee96d5cd69aeb8aa4a85cc0186137cb3422f718014b99c13ef179d5e36c32a11`
+- `/home/rodrigo/Projetos/ec/application/server/frontend/src/domains/configuration/src/model.ts` — `8ad4aec438f236132403729bbcb9c1182a58bee538d40026956f5e0e33ab27e0`
+- `/home/rodrigo/Projetos/ec/application/server/frontend/src/domains/configuration/src/model.test.ts` — `47de7d4512d765e1100154d5020e9c10a8edae5bd52b9d88f6b3964b5b9525bb`
+- `/home/rodrigo/Projetos/ec/application/server/frontend/src/domains/configuration/src/publication.ts` — `f734af0dde977426764b970f3a39275afe20f6a91f0895804a8dc109d6b239f7`
+- `/home/rodrigo/Projetos/ec/application/server/frontend/src/app/style.css` — `60d462230e36c5b7dbcd89fce0dd07c736b8b7a91a6c31e7e37bccd5add94a7b`
+- `/home/rodrigo/Projetos/ec/application/integration/tests/e2e/pipeline_form.py` — `a473337259e853bae0ff36ec0c2df5ca4d21d69b06375fd7c9630e1ea1cf59e5`
+- `/home/rodrigo/Projetos/ec/application/integration/tests/e2e/frontend_browser.py` — `91b131ac9bc2eb126c8e96a1eb3cfc67e50198dc8fd4b866cc24d3ff027b5ceb`
+- `/home/rodrigo/Projetos/ec/application/contracts/pipeline-v1.json` — `e30c3b38a1002ebf67efba4bbb46b4a842b79fdd87a0cf0b1dfce794230f3f9d`
+- `/home/rodrigo/Projetos/ec/application/server/backend/crates/ec-server-app/src/service/protocol.rs` — `06bf32c38471cecf534a309571e9374d301acc0de2b850de5beb92f4682ac987`
+- `/home/rodrigo/Projetos/ec/application/server/backend/migrations/001_publication.sql` — `5c88172bc0fd0e4ce06356b508c2ff51e2b6d0870e69587d4bc8044405525a71`
+- `/home/rodrigo/Projetos/ec/docs/development/frontend.md` — `baee971df2575f38217f389619b8359113effb72354235464012c7d6a0aa37fd`
+- `/home/rodrigo/Projetos/ec/application/server/frontend/README.md` — `5289ca8e9fe0c8b2c0e42dfa99e9a06b498d5cfc3be853fb03fce8b0e37fec8e`
+- `/home/rodrigo/Projetos/ec/application/server/frontend/src/domains/configuration/README.md` — `7164979f8b29641c974c5abe9882337455c44088709acfc72998893c5c51c953`
+- `/home/rodrigo/Projetos/ec/application/server/frontend/DESIGN.md` — `e68774344d9246f1d47c11ed5c113a5c37f6fe6118ded6865ff7642978c46111`
+- `/home/rodrigo/Projetos/ec/sdd/specs/first-functional-journey.md` — `3884ff566bc5e24d2ab19cf688edce1bd2d84b13345beae9ca8d2347b576c926`
+- `/home/rodrigo/Projetos/ec/sdd/project.md` — `263e3487130405aac89c112fc0e0863ef157f9de4b9de9cf94d341231c02e89c`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/chromium-browser-results.log` — `ab644e83f46ac9045c9f093f25aca9e0a301ee1cc377db14d60f0d367cef34cc`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/chromium-native-exit.log` — `28ba942544e1cffa99ee8e79e8bbf3726d7a811e82b6f9a08a36f0db5b46c7a3`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/chromium-result.log` — `2e77c28d57005344a8808fe10c6bc5661cd999adc5001eb487a3a3b448a9a68d`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/chromium-sources.log` — `d77661162939acf4b88af7e864ccd033c0c647a4308cf501892f9aad4ea0e67d`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/chromium-stderr.log` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/chromium-stdout.log` — `6b509e8a8d5f349a73e2135a4e087638579d7381ddfb89a18774fc5610348490`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/firefox-browser-results.log` — `531a191bc027012e19d9a209ecf4c34caf34c8badb6f3f6936c02638a10adc1d`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/firefox-native-exit.log` — `b8c1ff5cb580255e0eb244d070be00f7867019e4836f7dae43668e50b89fb50c`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/firefox-result.log` — `3328e3b86b6f9c412bcc55153cc37bfff8a033d3b1949649e901067310f9178b`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/firefox-sources.log` — `d77661162939acf4b88af7e864ccd033c0c647a4308cf501892f9aad4ea0e67d`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/firefox-stderr.log` — `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/firefox-stdout.log` — `6b509e8a8d5f349a73e2135a4e087638579d7381ddfb89a18774fc5610348490`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/frontend-boundaries.log` — `2d407504d003cfe404f23be48347e686ae1f67393860d4067d9a0bf06b1ddd60`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/frontend-build.log` — `882fa48ec093e5a43419cda468c614641e18cb2f8be967ebf282910dc9db6602`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/frontend-test.log` — `af600cd48de39d485d0f31e447a1e835b5b8902e733c6dd1a6c8f59ca055752a`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/frontend-typecheck.log` — `cd7512cbdbb587e93db2f25aa3601d10383a820133d0ebe1262ea612468a9252`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/runner-exit.log` — `902829f44fabf30068aad8e6a9630482ce521ef01410d8a2d27c0a619c6f6366`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/runner-inputs-after.log` — `a8eb0b0f5c9b9ee534830f2e40569bda7285acd6a48527708673644a40b8d563`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/runner-inputs.log` — `a8eb0b0f5c9b9ee534830f2e40569bda7285acd6a48527708673644a40b8d563`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/runner-results.log` — `886a0fc562cd9fae24509f8de2c7117aaeb37b3ede9035ab0ec2eaf311a4cc4e`
+- `/home/rodrigo/Projetos/ec/sdd/tasks/FORMULARIO-PIPELINE-20261202/visual-prerequisites.txt` — `2b503d14c73ea9d47d7d0d378b26f0ae6ca2447d208af0a23122887a158b488a`

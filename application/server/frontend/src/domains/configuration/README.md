@@ -1,39 +1,32 @@
-Atualização de 15/11/2026: Estado atual: modelo e rascunhos preservados; Editor.vue e sua apresentação foram retirados por pedido de reconstrução. Autoria visual continua pendente. O texto de baseline abaixo descreve organização/escopo histórico, não disponibilidade atual.
-
 # configuration — Edição e publicação de configuração
 
-**Estado:** módulo planejado; somente documentação e diretórios `src/` e `tests/`, sem código ou testes executáveis.
+O domínio implementa o rascunho de `ProjectPipeline ec/v1alpha1` de uma etapa, os modos
+YAML/Formulário, validação remota, comparação, publicação e recuperação por recibo.
+O [guia frontend](../../../../../../docs/development/frontend.md) descreve o uso, as
+permissões e os limites. O modo Visual permanece pendente.
 
-## Mapa de responsabilidades
+## Responsabilidades e integração
 
-[![Onde termina o domínio e como ele se integra? O domínio exporá uma interface pública mínima e consumirá apenas os limites indicados. app não é dependência do domínio; stores e clientes privados permanecem internos. Código e fiscalização de imports ainda não existem.](../../../../../../docs/assets/diagrams/frontend-configuration.svg)](../../../../../../docs/assets/diagrams/frontend-configuration.svg)
+`src/index.ts` é a entrada pública consumida pela composição. Componentes, modelo e store
+ficam privados ao domínio; dependências técnicas usam `shared`, sem importar `app` ou
+implementações privadas de outros domínios. O guard de fronteiras verifica esses limites.
 
-O domínio exporá uma interface pública mínima e consumirá apenas os limites indicados. app não é dependência do domínio; stores e clientes privados permanecem internos. Código e fiscalização de imports ainda não existem.
+YAML é canônico. O Formulário recebe os nove campos textuais de `/validation`, conserva o
+texto original ao alternar e só substitui o rascunho após candidato validado, comparação e
+confirmação explícita. Diagnóstico atual, última projeção válida e alterações preparadas
+são estados distintos. Base e snapshot do pedido de publicação pertencem ao store;
+edições posteriores não alteram consulta/reenvio do pedido já enviado.
 
-[Ampliar figura](../../../../../../docs/assets/diagrams/frontend-configuration.svg) · [Fonte Mermaid](../../../../../../docs/assets/diagrams/frontend-configuration.mmd)
+## Verificação e limites
 
-## Escopo
+Testes de modelo, store e componente em `src/` usam oráculos e respostas simuladas; não
+comprovam persistência real. O harness em `application/integration/tests/e2e/` observa
+navegador, Server e PostgreSQL com os contratos reais. Execute comandos focados conforme o
+[guia](../../../../../../docs/development/frontend.md#verificação), a partir da raiz do Ec.
 
-Modelo de rascunho, projeções Visual/Formulário/YAML, diagnósticos, diff, conflito e estado de publicação.
+A [task do Formulário](../../../../../../sdd/tasks/FORMULARIO-PIPELINE-20261202.md)
+registra critérios e resultados próprios. Aceite visual depende de parecer isolado qualificado;
+capturas técnicas não o substituem. Não há parser YAML alternativo no navegador nem suporte
+adicional de schema, DAG, segredos ou administração de Agents.
 
-Os modos compartilham semântica; a UI não substitui validação e autorização do backend.
-
-Fontes: [norma de produto](../../../../../../docs/EC-REGRAS-DE-DESIGN-E-PRODUTO.md), §§14–16; [norma de interface](../../../../../../docs/EC-REGRAS-CRIACAO-DE-TELAS-E-IMAGENS.md).
-
-## Integração planejada
-
-Pode consumir **shared**, sem importar `app/` ou implementações privadas de outros domínios. Dependências externas adicionais ainda não foram escolhidas.
-
-Interface de edição configurável por descritores, preservação de campos e resultados confirmados pelo backend. A entrada pública futura será `src/index.ts`, com exportações explícitas e mínimas, sem expor stores e clientes internos por conveniência. Nenhum arquivo TypeScript é criado nesta etapa.
-
-## Onde implementar e verificar
-
-`src/` receberá páginas, componentes, composables, stores Pinia e acesso à API pertencentes ao domínio, conforme a necessidade. Testes unitários ficarão junto desses arquivos. `tests/` receberá integração entre partes do domínio pela interface pública; integração entre domínios e jornadas de interface ficam em `application/server/frontend/tests/`.
-
-**Verificação futura:** round-trip semântico, YAML inválido, campos desconhecidos e conflito de revisão. Casos com API simulada serão identificados como testes de interface, sem alegar ponta a ponta da plataforma.
-
-## Referências
-
-[Organização da aplicação](../../../../../../docs/architecture/application-layout.md) · [Política de testes](../../../../../../docs/development/testing.md) · [Autoridades](../../../../../../sdd/constitution.md).
-
-[Voltar ao componente](../../../README.md). Mantenha este escopo junto de mudanças de responsabilidade, interface, dependências ou verificação; publique comandos somente após executá-los.
+[Voltar ao componente](../../../README.md) · [Autoridades](../../../../../../sdd/constitution.md).

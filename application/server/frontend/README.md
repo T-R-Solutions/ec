@@ -9,7 +9,7 @@ descreve as jornadas implementadas e limitações. Verificação e scanners segu
 [contrato Toolbox/Ec](../../../scripts/README.md); não instalar
 ferramentas ou alterar a Toolbox como efeito de execução dos testes.
 
-Estado atual (16/11/2026): login por usuário e senha, seguido da home de projetos autorizados com grupos ativos/inativos recolhíveis, navegação global e opções pessoais. As demais áreas operacionais aparecem como indisponíveis enquanto sua reconstrução está pendente. O aceite deste incremento está em `sdd/tasks/post-login-home/`; não implica aceite da jornada agregada.
+Estado atual (02/12/2026): login por usuário e senha, home de projetos autorizados com grupos ativos/inativos, detalhe de projeto, configuração em YAML/Formulário e execuções de uma etapa. A ação **Abrir projeto** inicia o percurso; o nome na lista expande seus detalhes. O [guia](../../../docs/development/frontend.md) descreve publicação, recuperação por recibo e consulta de saída. A [task JORNADA-WEB-20261202](../../../sdd/tasks/JORNADA-WEB-20261202.md) registra verificação técnica e aceite visual bloqueado. O Formulário usa a mesma projeção do Server e exige comparação e confirmação antes de reserializar; sua verificação está em [FORMULARIO-PIPELINE-20261202](../../../sdd/tasks/FORMULARIO-PIPELINE-20261202.md). Visual e demais consoles permanecem pendentes; este incremento não aprova a jornada agregada.
 
 ## Mapa de responsabilidades
 

@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/application/integration/tests/e2e/frontend_browser.py", line 637, in <module>
+    main(sys.argv[1])
+    ~~~~^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/application/integration/tests/e2e/frontend_browser.py", line 601, in main
+    journey = workflow(browser, tokens, tmp, login, screenshot, passed)
+  File "/home/rodrigo/Projetos/ec/application/integration/tests/e2e/frontend_browser.py", line 65, in workflow
+    first = api("POST", "/projects/ec/publications", tokens["admin"],
+                dict(requestId="browser-seed", baseRevision=0, yaml=original))
+  File "/home/rodrigo/Projetos/ec/application/integration/tests/e2e/frontend_browser.py", line 34, in api
+    assert status == 200, (method, path, status, value)
+           ^^^^^^^^^^^^^
+AssertionError: ('POST', '/projects/ec/publications', 401, {'code': 'session', 'message': 'session', 'requestId': '3a0baf0ad93d1d8be29be54718c4751683f125f4a20eec43eb41106fd0cbaf83'})

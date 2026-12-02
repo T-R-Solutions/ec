@@ -1,0 +1,16 @@
+PASS HTTP real rejeita sessão ausente/inválida/expirada/revogada e mantém escopo de projeto sem publicação
+PASS Formulário vazio mantém foco e rejeita envio antes de autenticar
+PASS Navegador recebe recusa genérica para usuário desconhecido/senha incorreta, limpa senha e permite nova tentativa
+PASS Home real agrupa ativos/inativos, filtra autorização, recolhe/reabre via teclado e mantém reflow/temas
+PASS Login e senha confirmam identidade e validade reais; credencial ausente de DOM, URL e storages
+PASS Recarregar remove sessão da aba sem inventar revogação remota
+PASS Sair revoga sessão no Server e retorna formulário vazio com foco
+PASS Troca de identidade usa nova sessão e revoga somente seu token
+PASS Expiração real no PostgreSQL é detectada ao retornar à janela e remove identidade e confirmação
+PASS Revogação administrativa real é detectada ao retornar à janela e remove identidade e confirmação
+PASS Desktop/tablet/mobile e reflow 320 CSS px sem overflow; skip link e Tab alcançam o campo
+PASS AC-01/02: dois projetos, 404 sem grant, URL/histórico/recarga, YAML CRLF original, validação real e rascunhos por projeto
+PASS AC-03: conflito 409 preserva texto; resposta perdida e recibo 404 recuperam o mesmo pedido sem duplicar revisão
+PASS AC-04: resposta de submissão perdida e replay idêntico mantêm um run fixado à revisão 4 após publicação 5
+PASS AC-05: Agent/Git reais, run succeeded, streams sequenciados e download iguais aos bytes e SHA-256 independentes da fixture
+PASS AC-03/04: viewer não recebe escrita; Server devolve 403 sem revisão/run novos

@@ -1,9 +1,16 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { SignIn, useSession, signInMessages } from '../domains/access/src'
-import { Home } from '../domains/projects/src'
+import { useNavigation } from './navigation'
+import { Home, ProjectPage as Project } from '../domains/projects/src'
+import { Configuration, clearConfigurationSession } from '../domains/configuration/src'
+import { Runs, clearRunSession } from '../domains/runs/src'
 
 const session = useSession()
+const route = useNavigation()
+function clearPrivateWorkspaces() { clearConfigurationSession(); clearRunSession() }
+// Invalida pedidos no mesmo turno em que a sessão muda, antes de qualquer resposta tardia.
+watch(() => session.generation, clearPrivateWorkspaces, { flush: 'sync', immediate: true })
 const ended = ref(false)
 const leaving = ref(false)
 const warning = ref('')
@@ -11,7 +18,7 @@ const verification = ref<'current' | 'checking' | 'stale'>('current')
 let requestCheck: (() => Promise<void>) | undefined
 const onFocus = () => { void requestCheck?.() }
 onMounted(() => { if (typeof window !== 'undefined') window.addEventListener('focus', onFocus) })
-onBeforeUnmount(() => { if (typeof window !== 'undefined') window.removeEventListener('focus', onFocus) })
+onBeforeUnmount(() => { clearPrivateWorkspaces(); if (typeof window !== 'undefined') window.removeEventListener('focus', onFocus) })
 
 watch(() => session.api, async (api, previous, cleanup) => {
   if (api) {
@@ -68,7 +75,17 @@ async function leave() {
 </script>
 
 <template>
-  <Home v-if="session.api" :api="session.api" :identity="session.identity" :expires="session.expires" :verification="verification" :leaving="leaving" @leave="leave" />
+  <Home v-if="session.api" :api="session.api" :identity="session.identity" :expires="session.expires" :verification="verification" :leaving="leaving" :context="'project' in route ? route.project : undefined" @leave="leave">
+    <template v-if="route.view !== 'home'" #default>
+      <Project v-if="'project' in route" :key="session.generation" :api="session.api" :project="route.project" :section="route.view">
+        <template v-if="route.view === 'configuration' || route.view === 'runs'" #default="context">
+          <Configuration v-if="route.view === 'configuration'" :key="route.project + ':' + session.generation" :api="session.api" :project="route.project" :published="context.published" :effective="context.effective" :allowed="context.allowed" :refresh="context.refresh" />
+          <Runs v-else :key="route.project + ':' + session.generation" :api="session.api" :project="route.project" :published="context.published" :allowed="context.allowed" :run-id="route.runId" />
+        </template>
+      </Project>
+      <section v-else-if="route.view === 'missing'"><h1>Página indisponível</h1><a href="#/">Voltar aos projetos</a></section>
+    </template>
+  </Home>
   <div v-else class="access-page">
     <a class="skip" href="#access-content">Ir ao conteúdo</a>
     <main id="access-content" class="access-main" tabindex="-1">

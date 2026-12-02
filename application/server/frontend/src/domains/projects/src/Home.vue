@@ -4,8 +4,9 @@ import type { Api } from '../../../shared/api'
 import { ApiError } from '../../../shared/api'
 import type { Project } from './index'
 import Icon from '../../../shared/ui/Icon.vue'
+import { projectHref } from '../../../shared/navigation'
 
-const props = defineProps<{ api: Api; identity: string; expires: string; verification: 'current' | 'checking' | 'stale'; leaving: boolean }>()
+const props = defineProps<{ api: Api; identity: string; expires: string; verification: 'current' | 'checking' | 'stale'; leaving: boolean; context?: string }>()
 const emit = defineEmits<{ leave: [] }>()
 const projects = ref<Project[]>([])
 const query = ref('')
@@ -60,6 +61,7 @@ onMounted(() => {
   title.value?.focus()
 })
 onBeforeUnmount(() => { sequence++; controller?.abort(); projects.value = [] })
+watch(() => props.context, async (context, previous) => { if (!context && previous) { await nextTick(); title.value?.focus() } })
 function toggleGroup(id: string) { if (id === 'active') activeOpen.value = !activeOpen.value; else inactiveOpen.value = !inactiveOpen.value }
 function setTheme(value: string) {
   theme.value = value
@@ -82,14 +84,14 @@ function roleLabel(role: string) { return ({ viewer: 'Leitura', editor: 'Ediçã
       <div class="workspace-brand"><span class="brand" aria-hidden="true">Ec<span class="brand-dot">.</span></span><div><strong>Ec Server</strong><span>Integração e entrega</span></div></div>
       <nav aria-label="Navegação principal">
         <p class="nav-caption">Área de trabalho</p>
-        <a class="nav-item selected" href="#workspace-content" aria-current="page" @click="navigationOpen = false"><Icon name="projects" /><span>Projetos</span></a>
+        <a class="nav-item selected" href="#/" :aria-current="context ? undefined : 'page'" @click="navigationOpen = false"><Icon name="projects" /><span>Projetos</span></a>
         <div v-for="item in navItems" :key="item.label" class="nav-item unavailable" aria-disabled="true"><Icon :name="item.icon" /><span>{{ item.label }}</span><span class="nav-soon">Em breve</span></div>
       </nav>
       <div class="sidebar-foot"><span class="sidebar-mark" aria-hidden="true"></span><div><strong>Ec Server</strong><span>Workspace autenticado</span></div></div>
     </aside>
     <div class="workspace-body">
       <header class="workspace-topbar">
-        <div class="topbar-location"><button class="icon-button navigation-toggle" type="button" aria-label="Alternar navegação" :aria-expanded="navigationOpen" aria-controls="workspace-navigation" @click="navigationOpen = !navigationOpen"><Icon name="menu" /></button><span>Workspace</span><span class="breadcrumb-slash" aria-hidden="true">/</span><strong>Projetos</strong></div>
+        <div class="topbar-location"><button class="icon-button navigation-toggle" type="button" aria-label="Alternar navegação" :aria-expanded="navigationOpen" aria-controls="workspace-navigation" @click="navigationOpen = !navigationOpen"><Icon name="menu" /></button><span>Workspace</span><span class="breadcrumb-slash" aria-hidden="true">/</span><strong>{{ context ?? 'Projetos' }}</strong></div>
         <div class="topbar-actions"><button ref="settingsButton" type="button" class="icon-button" aria-label="Configurações" :aria-expanded="panel === 'settings'" aria-controls="workspace-settings" @click="panel = panel === 'settings' ? undefined : 'settings'"><Icon name="settings" /></button><span class="topbar-divider" aria-hidden="true"></span><button ref="userButton" class="user-button" type="button" aria-label="Opções do usuário" :aria-expanded="panel === 'user'" aria-controls="workspace-user" @click="panel = panel === 'user' ? undefined : 'user'"><span class="user-avatar" aria-hidden="true">{{ identity.slice(0, 1).toLocaleUpperCase() }}</span><span class="topbar-identity">{{ identity }}</span><Icon name="chevron" /></button></div>
       </header>
       <section v-if="panel" :id="panel === 'user' ? 'workspace-user' : 'workspace-settings'" class="workspace-popover" :aria-label="panel === 'user' ? 'Sua sessão' : 'Preferências da interface'">
@@ -99,7 +101,7 @@ function roleLabel(role: string) { return ({ viewer: 'Leitura', editor: 'Ediçã
       </section>
       <main id="workspace-content" class="workspace-main" tabindex="-1">
         <div v-if="verification !== 'current'" class="workspace-warning" role="status">{{ verification === 'checking' ? 'Verificando sessão…' : 'Não foi possível confirmar a sessão. Uma nova verificação será feita automaticamente.' }}</div>
-        <div class="page-heading"><div><p class="eyebrow">Área de trabalho</p><h1 ref="title" tabindex="-1">Projetos</h1><p>Acompanhe os projetos aos quais você tem acesso.</p></div><button class="secondary refresh-button" type="button" :disabled="status === 'loading'" @click="load"><Icon name="refresh" />{{ status === 'loading' ? 'Carregando…' : 'Atualizar' }}</button></div>
+        <slot><div class="page-heading"><div><p class="eyebrow">Área de trabalho</p><h1 ref="title" tabindex="-1">Projetos</h1><p>Acompanhe os projetos aos quais você tem acesso.</p></div><button class="secondary refresh-button" type="button" :disabled="status === 'loading'" @click="load"><Icon name="refresh" />{{ status === 'loading' ? 'Carregando…' : 'Atualizar' }}</button></div>
         <div class="projects-toolbar"><label class="project-search"><span class="sr-only">Buscar projetos</span><Icon name="search" /><input v-model="query" type="search" placeholder="Buscar projetos pelo nome…" /></label><p v-if="status === 'ready'" class="project-totals">{{ projects.length }} {{ projects.length === 1 ? 'projeto' : 'projetos' }}<span aria-hidden="true">·</span>{{ totalActive }} {{ totalActive === 1 ? 'ativo' : 'ativos' }}</p></div>
         <div v-if="status === 'loading'" class="project-feedback" role="status"><span class="loading-indicator" aria-hidden="true"></span><p>Carregando seus projetos…</p></div>
         <div v-else-if="status === 'error'" class="project-feedback project-error" role="alert"><h2>Projetos indisponíveis</h2><p>{{ error }}</p><button class="secondary" type="button" @click="load">Tentar novamente</button></div>
@@ -111,14 +113,14 @@ function roleLabel(role: string) { return ({ viewer: 'Leitura', editor: 'Ediçã
             <div v-if="group.open" :id="group.id + '-projects'" class="project-list">
               <div v-if="group.projects.length" class="project-columns" aria-hidden="true"><span>Projeto</span><span>Seu acesso</span><span>Publicada</span><span>Efetiva</span><span></span></div>
               <template v-for="project in group.projects" :key="project.project">
-                <div class="project-row"><div class="project-name"><span class="project-symbol" aria-hidden="true"><Icon name="projects" /></span><div><button class="project-title" type="button" :aria-expanded="expanded === project.project" @click="expanded = expanded === project.project ? undefined : project.project">{{ project.project }}</button><span class="project-state" :class="{ inactive: project.active === false }"><span aria-hidden="true"></span>{{ project.active === false ? 'Inativo' : 'Ativo' }}</span></div></div><span class="project-role"><span class="mobile-label">Seu acesso</span>{{ roleLabel(project.role) }}</span><span class="project-revision"><span class="mobile-label">Publicada</span>{{ project.published ? 'r' + project.published : '—' }}</span><span class="project-revision"><span class="mobile-label">Efetiva</span>{{ project.effective ? 'r' + project.effective : '—' }}</span><button class="icon-button project-expand" type="button" :aria-label="(expanded === project.project ? 'Ocultar detalhes de ' : 'Ver detalhes de ') + project.project" :aria-expanded="expanded === project.project" @click="expanded = expanded === project.project ? undefined : project.project"><Icon name="chevron" :class="{ rotated: expanded === project.project }" /></button></div>
+                <div class="project-row"><div class="project-name"><span class="project-symbol" aria-hidden="true"><Icon name="projects" /></span><div><button class="project-title" type="button" :aria-expanded="expanded === project.project" @click="expanded = expanded === project.project ? undefined : project.project">{{ project.project }}</button><a :href="projectHref(project.project)" :aria-label="'Abrir projeto ' + project.project">Abrir projeto</a><span class="project-state" :class="{ inactive: project.active === false }"><span aria-hidden="true"></span>{{ project.active === false ? 'Inativo' : 'Ativo' }}</span></div></div><span class="project-role"><span class="mobile-label">Seu acesso</span>{{ roleLabel(project.role) }}</span><span class="project-revision"><span class="mobile-label">Publicada</span>{{ project.published ? 'r' + project.published : '—' }}</span><span class="project-revision"><span class="mobile-label">Efetiva</span>{{ project.effective ? 'r' + project.effective : '—' }}</span><button class="icon-button project-expand" type="button" :aria-label="(expanded === project.project ? 'Ocultar detalhes de ' : 'Ver detalhes de ') + project.project" :aria-expanded="expanded === project.project" @click="expanded = expanded === project.project ? undefined : project.project"><Icon name="chevron" :class="{ rotated: expanded === project.project }" /></button></div>
                 <div v-if="expanded === project.project" class="project-detail"><strong>{{ project.project }}</strong><p>{{ project.published === 0 ? 'Este projeto ainda não tem uma configuração publicada.' : project.effective === project.published ? 'A revisão publicada é a revisão efetiva.' : 'A revisão publicada difere da revisão efetiva.' }}</p><p>O estado {{ project.active === false ? 'inativo' : 'ativo' }} organiza a lista de projetos; não representa o resultado de uma execução.</p></div>
               </template>
               <p v-if="group.projects.length === 0" class="group-empty">{{ query.trim() ? 'Nenhum projeto nesta área corresponde à busca.' : group.id === 'active' ? 'Nenhum projeto ativo.' : 'Nenhum projeto inativo.' }}</p>
             </div>
           </section>
           <p class="projects-footnote">Somente projetos autorizados para sua conta são exibidos.</p>
-        </template>
+        </template></slot>
       </main>
     </div>
   </div>
