@@ -1,0 +1,66 @@
+# AC-01 — suíte sdd/tools/tests sem sdd/tasks/ (2026-12-01T17:03:30-03:00)
+## Montagem da cópia: git ls-files -co --exclude-standard, excluindo sdd/tasks/**
+git ls-files exit=0
+copiados=2889 excluidos_sdd_tasks=1019 ausentes_no_disco=0
+copia exit=0
+sdd/tasks existe na cópia? NAO
+## Execução
+$ (cd <copia>; python3 -m unittest discover -s sdd/tools/tests -t sdd/tools/tests -v)
+unittest exit=0
+## Resumo
+ACs a reobservar: nenhum
+classes: bytes conferidos 1; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-02
+0 problema(s) em 2 verificação(ões).
+## Pulados (grep skipped)
+317:test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) ... skipped 'sdd/tasks/ ausente (pacote sem registros); ver test_frozen_closed_record_passes'
+362:OK (skipped=1)
+grep exit=0
+## FAIL/ERROR (grep ^FAIL|^ERROR| ... FAIL$| ... ERROR$)
+grep exit=1 (1 = nenhuma ocorrência)
+## test_frozen_closed_record_passes / test_real_task_record_passes
+100:test_legacy_exact_identity_and_new_revision_without_base (test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base) ... ok
+311:test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... ok
+317:test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) ... skipped 'sdd/tasks/ ausente (pacote sem registros); ver test_frozen_closed_record_passes'
+352:test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof) ... ok
+grep exit=0
+## Contagem de linhas 'ok'
+212
+
+# Complemento AC-01: pacote montado com as regras de inclusão do kit (somente leitura de ~/Projetos/ec-auditoria/regras-inclusao.json) (2026-12-01T17:06:44-03:00)
+$ git ls-files -z -co --exclude-per-directory=.gitignore; exclusões de regras-inclusao.json["exclui"][*].padrao via PurePosixPath.full_match
+git ls-files exit=0
+padroes=28 copiados=2075 excluidos=1837 ausentes=0 fixtures_excluidas=[]
+sdd/tasks no pacote? False
+fixtures no pacote: 15
+copia exit=0
+$ (cd <pacote-kit>; python3 -m unittest discover -s sdd/tools/tests -t sdd/tools/tests -v)
+unittest exit=0
+317:test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) ... skipped 'sdd/tasks/ ausente (pacote sem registros); ver test_frozen_closed_record_passes'
+360:Ran 215 tests in 6.054s
+362:OK (skipped=1)
+grep exit=0
+grep FAIL/ERROR exit=1 (1 = nenhuma)
+311:test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... ok
+317:test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) ... skipped 'sdd/tasks/ ausente (pacote sem registros); ver test_frozen_closed_record_passes'
+grep exit=0
+
+# Contraprova AC-01: mesma cópia sem sdd/tasks/, com os três testes na versão anterior à task (git show HEAD:<arquivo>) (2026-12-01T17:07:58-03:00)
+git show HEAD:sdd/tools/tests/test_validate.py exit=0
+git show HEAD:sdd/tools/tests/test_visual_gate.py exit=0
+git show HEAD:sdd/tools/tests/test_governance_inventory.py exit=0
+HEAD das versões anteriores igual à base da task? (sha256 x base-r1.json)
+test_validate.py True
+test_visual_gate.py True
+test_governance_inventory.py True
+$ (cd <copia-contraprova>; python3 -m unittest discover -s sdd/tools/tests -t sdd/tools/tests -v)
+unittest exit=1 (esperado 1)
+400:Ran 214 tests in 5.552s
+402:FAILED (failures=1, errors=2)
+359:ERROR: test_legacy_exact_identity_and_new_revision_without_base (test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base)
+376:ERROR: test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof)
+391:FAIL: test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes)
+grep exit=0
+373:FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-1000/-home-rodrigo-Projetos-ec/ebfd7fb9-88b5-45fe-93c5-433444a51831/scratchpad/verificador/ac01c/sdd/tasks/SDD-ESCOPO-20261130/verificacao/legado/ADOCAO-SDD-20261126.md.txt'
+388:FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-1000/-home-rodrigo-Projetos-ec/ebfd7fb9-88b5-45fe-93c5-433444a51831/scratchpad/verificador/ac01c/sdd/tasks/REVISOR-VISUAL-20261127/antes-sddtask.py'
+397:AssertionError: 0 not greater than 0 : nenhum registro fechado conferido

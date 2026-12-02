@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""Verificação independente r2; só escreve em diretório descartável /tmp."""
+import ast
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+R = Path('/home/rodrigo/Projetos/ec')
+W = Path(tempfile.mkdtemp(prefix='ec-testes-r2-verificador-', dir='/tmp'))
+L = W / 'logs'
+L.mkdir()
+print('WORKDIR=' + str(W), flush=True)
+ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
+RESULTS = []
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+def run(label, argv, cwd, expected=0, assertions=()):
+    start = time.time()
+    p = subprocess.run(argv, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=ENV)
+    meta = {'label': label, 'command': argv, 'cwd': str(cwd), 'exit': p.returncode,
+            'expected_exit': expected, 'seconds': round(time.time()-start, 3)}
+    header = (json.dumps(meta, ensure_ascii=False) + '\n--- RAW STDOUT/STDERR (merged) ---\n').encode()
+    (L / (label + '.log')).write_bytes(header + p.stdout)
+    assert len(header + p.stdout) <= 1024*1024
+    RESULTS.append(meta)
+    print(label, 'exit=' + str(p.returncode), flush=True)
+    assert p.returncode == expected, meta
+    decoded = p.stdout.decode(errors='replace')
+    for check in assertions:
+        assert check(decoded), (label, decoded[-2000:])
+    return p.stdout
+
+def fixture_pairs():
+    f = R / 'sdd/tools/tests/fixtures'
+    pairs = []
+    for p in sorted((f / 'legado').glob('*.txt')):
+        pairs.append((p, R / 'sdd/tasks/SDD-ESCOPO-20261130/verificacao/legado' / p.name))
+    for p in sorted((f / 'validadores-antigos').glob('*.txt')):
+        pairs.append((p, R / 'sdd/tasks/REVISOR-VISUAL-20261127' / p.name[:-4]))
+    for p in sorted((f / 'registro-fechado').rglob('*')):
+        if p.is_file():
+            pairs.append((p, R / 'sdd/tasks' / p.relative_to(f / 'registro-fechado')))
+    assert len(pairs) == 15
+    assert set(p for p in f.rglob('*') if p.is_file()) == {p for p, _ in pairs}
+    return pairs
+
+PAIRS = fixture_pairs()
+WATCH = {p for pair in PAIRS for p in pair}
+for rel in ['sdd/tools/tests/test_visual_gate.py', 'sdd/tools/tests/test_validate.py',
+            'sdd/tools/tests/test_governance_inventory.py', 'sdd/tools/validate.py',
+            'sdd/tools/sddtask.py', 'sdd/tools/governance_legacy.json', 'sdd/workflow.md',
+            '.gitignore', 'sdd/tasks/TESTES-PACOTE-20261201/r2/antes-test_visual_gate.py.txt',
+            'sdd/tasks/TESTES-PACOTE-20261201/r2/kit-isolamento.sh.txt',
+            'sdd/tasks/TESTES-PACOTE-20261201/isolamento-resultados.txt',
+            'tools/governance/tests/test_check_ox.py']:
+    WATCH.add(R / rel)
+BEFORE = {str(p.relative_to(R)): sha(p.read_bytes()) for p in sorted(WATCH)}
+(W / 'inputs-before.json').write_text(json.dumps(BEFORE, indent=2) + '\n')
+
+def hashes(phase):
+    lines = []
+    legacy = json.loads((R / 'sdd/tools/governance_legacy.json').read_bytes())['records']
+    for p, source in PAIRS:
+        b, s = p.read_bytes(), source.read_bytes()
+        assert b == s and sha(b) == sha(s), (p, source)
+        lines.append(f'IGUAL {p.relative_to(R)} <-> {source.relative_to(R)} {sha(b)} bytes={len(b)}')
+        if p.parent.name == 'legado':
+            entry = legacy[p.name.removesuffix('.md.txt')]
+            assert entry == {'bytes': len(b), 'sha256': sha(b)}
+            lines.append('IGUAL governance_legacy.json ' + p.name)
+    assert len(legacy) == 10
+    lines.append('RESULTADO: 15/15 fixtures idênticas às fontes; 10/10 legado conferem bytes/SHA256 JSON; exit=0')
+    (L / ('ac03-' + phase + '.log')).write_text('\n'.join(lines) + '\n')
+hashes('antes')
+
+run('revisao-diff', ['diff', '-u', 'sdd/tasks/TESTES-PACOTE-20261201/r2/antes-test_visual_gate.py.txt',
+                    'sdd/tools/tests/test_visual_gate.py'], R, 1)
+run('git-status-antes', ['git', 'status', '--short'], R)
+names_bytes = run('copy-git-ls-files', ['git', 'ls-files', '-co', '--exclude-standard', '-z'], R)
+names = [os.fsdecode(n) for n in names_bytes.split(b'\0') if n]
+PKG = W / 'sem-tasks'
+PKG.mkdir()
+count = 0
+for name in names:
+    if name.startswith('sdd/tasks/') or name == 'sdd/tasks':
+        continue
+    source = R / name
+    target = PKG / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if source.is_symlink():
+        target.symlink_to(os.readlink(source))
+    else:
+        assert source.is_file(), source
+        shutil.copy2(source, target)
+    count += 1
+assert not (PKG / 'sdd/tasks').exists()
+(W / 'copy-count.txt').write_text(f'{count} arquivos; git ls-files -co --exclude-standard -z; exclusão sdd/tasks/**\n')
+print('COPIED=' + str(count), flush=True)
+
+SUITE = ['python3', '-m', 'unittest', 'discover', '-s', 'sdd/tools/tests', '-t', 'sdd/tools/tests', '-v']
+REAL = 'test_validate.ValidatorTests.test_real_task_record_passes'
+FROZEN = 'test_validate.ValidatorTests.test_frozen_closed_record_passes'
+LEGACY = 'test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base'
+OLD = 'test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof'
+if '--without-real' not in sys.argv:
+    run('ac02-checkout', SUITE, R, assertions=[lambda x: 'Ran 215 tests' in x,
+        lambda x: '\nOK\n' in x, lambda x: 'skipped' not in x,
+        lambda x: re.search(r'test_real_task_record_passes .* \.\.\. ok', x) is not None])
+run('ac01-sem-tasks', SUITE, PKG, assertions=[lambda x: 'Ran 215 tests' in x,
+    lambda x: 'OK (skipped=1)' in x,
+    lambda x: re.search(r'test_real_task_record_passes .*skipped .*sdd/tasks/', x) is not None,
+    lambda x: re.search(r'test_frozen_closed_record_passes .* \.\.\. ok', x) is not None])
+
+def fresh(label, tasks=False):
+    d = W / 'cases' / label
+    shutil.copytree(PKG, d, symlinks=True)
+    if tasks:
+        for name in names:
+            if not name.startswith('sdd/tasks/'):
+                continue
+            source = R / name
+            target = d / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target, follow_symlinks=False)
+    return d
+
+def focused(label, d, test, expected=0, assertions=()):
+    return run(label, ['python3', '-m', 'unittest', '-v', test], d / 'sdd/tools/tests', expected, assertions)
+
+FX = 'sdd/tools/tests/fixtures/'
+REC = FX + 'registro-fechado/SDD-ESTADO-20261130.md'
+BASE = FX + 'registro-fechado/SDD-ESTADO-20261130/base-r1.json'
+for label, test in [('legado', LEGACY), ('registro', FROZEN), ('manifesto', FROZEN), ('old', OLD)]:
+    d = fresh('controle-' + label)
+    focused('ac04-controle-' + label, d, test)
+if '--without-real' not in sys.argv:
+    d = fresh('controle-real', tasks=True)
+    focused('ac04-controle-real', d, REAL, assertions=[lambda x: 'skipped' not in x])
+
+d = fresh('mutacao-legado')
+p = d / (FX + 'legado/ADOCAO-SDD-20261126.md.txt')
+p.write_bytes(p.read_bytes() + b'\n')
+focused('ac04-mutacao-legado', d, LEGACY, 1, [lambda x: 'FAIL:' in x])
+
+d = fresh('mutacao-registro')
+p = d / REC
+b = p.read_text()
+match = re.search(r'Base de governança: `[^`]+` \| SHA-256: `([0-9a-f]{64})`', b)
+assert match
+digest = match.group(1)
+p.write_text(b.replace(digest, ('0' if digest[0] != '0' else '1') + digest[1:], 1))
+focused('ac04-mutacao-registro', d, FROZEN, 1, [lambda x: 'digest divergente' in x])
+
+d = fresh('mutacao-manifesto')
+p = d / BASE
+p.write_bytes(p.read_bytes() + b' ')
+focused('ac04-mutacao-manifesto', d, FROZEN, 1, [lambda x: 'digest divergente' in x])
+
+d = fresh('mutacao-tasks-vazio')
+(d / 'sdd/tasks').mkdir()
+focused('ac04-mutacao-tasks-vazio', d, REAL, 1, [lambda x: 'nenhum registro fechado conferido' in x,
+    lambda x: 'skipped' not in x])
+
+baseline = (R / 'sdd/tasks/TESTES-PACOTE-20261201/r2/antes-test_visual_gate.py.txt').read_bytes()
+for name in ('sddtask.py', 'validate.py'):
+    fixture = FX + 'validadores-antigos/antes-' + name + '.txt'
+    mutated = (PKG / fixture).read_bytes() + b'\n# Comentario inofensivo da contraprova independente r2.\n'
+    assert ast.dump(ast.parse(mutated)) == ast.dump(ast.parse((PKG / fixture).read_bytes()))
+    tag = name.removesuffix('.py')
+    before = fresh('comentario-' + tag + '-anterior')
+    (before / fixture).write_bytes(mutated)
+    (before / 'sdd/tools/tests/test_visual_gate.py').write_bytes(baseline)
+    focused('ac04-comentario-' + tag + '-anterior', before, OLD, 0)
+    after = fresh('comentario-' + tag + '-corrigido')
+    (after / fixture).write_bytes(mutated)
+    focused('ac04-comentario-' + tag + '-corrigido', after, OLD, 1, [
+        lambda x, n=name: 'antes-' + n + '.txt: SHA-256' in x,
+        lambda x: 'FAIL:' in x and 'ERROR:' not in x and 'SyntaxError' not in x])
+(L / 'ac04-mutations-descriptions.json').write_text(json.dumps({
+    'legado': 'append LF à fixture ADOCAO', 'registro': 'trocar primeiro dígito SHA-256 Base no registro',
+    'manifesto': 'append espaço ao JSON válido base-r1', 'tasks-vazio': 'criar sdd/tasks presente vazio',
+    'comentarios': 'append LF + comentário nas duas fixtures, separadamente; AST idêntico; mesmos bytes mutados em baseline e corrigido'
+}, ensure_ascii=False, indent=2) + '\n')
+
+kit = (R / 'sdd/tasks/TESTES-PACOTE-20261201/r2/kit-isolamento.sh.txt').read_text()
+start = kit.index('  # I-2 pelo caminho real:')
+end = kit.index('  # I-11:', start)
+i2 = kit[start:end]
+assert 'check_ox' not in i2 and 'check-ox' not in i2
+assert 'python3 -m unittest discover -s sdd/tools/tests -t sdd/tools/tests' in i2
+historical = (R / 'sdd/tasks/TESTES-PACOTE-20261201/isolamento-resultados.txt').read_text()
+i2_result = next(line for line in historical.splitlines() if line.startswith('I-2|'))
+assert 'I-2|PASS|' in i2_result and all(x in i2_result for x in ('py=ok', 'cargo=ok', 'npm=ok', 'Ran 215 tests'))
+full_test = (R / 'tools/governance/tests/test_check_ox.py').read_text()
+assert 'res = subprocess.run([sys.executable, "-B", str(SCRIPT)]' in full_test
+(L / 'c1-inspecao.log').write_text('INSPEÇÃO SEM EXECUÇÃO DA BATERIA\n' + i2 + '\nRESULTADO HISTÓRICO r1\n' + i2_result + '\nCHECK INTEGRAL\n' + full_test[full_test.index('class RealRepositoryTests'):])
+
+hashes('depois')
+AFTER = {str(p.relative_to(R)): sha(p.read_bytes()) for p in sorted(WATCH)}
+(W / 'inputs-after.json').write_text(json.dumps(AFTER, indent=2) + '\n')
+assert BEFORE == AFTER, 'input alterado concorrentemente durante a observação'
+run('git-status-depois', ['git', 'status', '--short'], R)
+(W / 'results.json').write_text(json.dumps(RESULTS, indent=2, ensure_ascii=False) + '\n')
+print('VEREDICT: expected exits and assertions all matched; checkout inputs unchanged', flush=True)
+print('RESULTS=' + str(W / 'results.json'), flush=True)

@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 import contextlib
 import copy
+import hashlib
 import importlib.util
 import io
 import json
@@ -217,11 +218,24 @@ class VisualGateTests(TV.ValidatorTests):
                     G.verify_envelope(self.sign(self.receipt))
 
     def test_old_validators_accept_absent_rules_contraproof(self):
-        old_dir = REPO / 'sdd/tasks/REVISOR-VISUAL-20261127'
+        # Cópias com bytes idênticos aos de sdd/tasks/REVISOR-VISUAL-20261127/antes-*.py, que o pacote
+        # da auditoria independente exclui; o sufixo .txt evita importação e lint como módulo.
+        old_dir = Path(__file__).resolve().parent / 'fixtures/validadores-antigos'
+        expected_hashes = {
+            'sddtask.py': '09b626af60d3ecf77153016eb03093c3ea2595f690b613bd7f0d9551292563e2',
+            'validate.py': '3908e9d5371cf52a90f8e43846647498e6af9ed9ed41d6d47162da61a243e503',
+        }
+        fixture_bytes = {
+            name: (old_dir / ('antes-' + name + '.txt')).read_bytes()
+            for name in expected_hashes
+        }
+        for name, expected_hash in expected_hashes.items():
+            self.assertEqual(hashlib.sha256(fixture_bytes[name]).hexdigest(), expected_hash,
+                             f'antes-{name}.txt: SHA-256 da fixture histórica diverge')
         with tempfile.TemporaryDirectory(prefix='visual-old-validators-') as temp:
             copied = Path(temp)
-            for name in ('sddtask.py', 'validate.py'):
-                (copied / name).write_bytes((old_dir / ('antes-' + name)).read_bytes())
+            for name, content in fixture_bytes.items():
+                (copied / name).write_bytes(content)
             for number in (1, 4, 5, 6, 7, 8):
                 self.reset_fixture()
                 if number == 1: self.binding = ''

@@ -1,0 +1,104 @@
+import os, re, shutil, subprocess, sys, pathlib
+S = pathlib.Path(sys.argv[1]); R = pathlib.Path('/home/rodrigo/Projetos/ec')
+PKG = S/'ac01/pkg'; W = S/'ac04'; shutil.rmtree(W, ignore_errors=True); W.mkdir()
+FX = 'sdd/tools/tests/fixtures'
+LEG = 'test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base'
+FROZ = 'test_validate.ValidatorTests.test_frozen_closed_record_passes'
+OLD = 'test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof'
+REAL = 'test_validate.ValidatorTests.test_real_task_record_passes'
+# pacote com sdd/tasks (cópia do checkout com registros)
+names = [n for n in subprocess.run(['git','-C',str(R),'ls-files','-z','-co','--exclude-standard','--','sdd/tasks'],capture_output=True,check=True).stdout.decode().split('\0') if n]
+PKGT = W/'base-com-tasks'; shutil.copytree(PKG, PKGT, symlinks=True)
+for n in names:
+    out = PKGT/n; out.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(R/n, out)
+print(f'base-com-tasks: {len(names)} arquivos de sdd/tasks copiados')
+def closed(root):
+    res=[]
+    for p in sorted((root/'sdd/tasks').glob('*.md')):
+        if p.name.endswith('.review.md') or p.name=='README.md': continue
+        m=re.search(r'^- Estado: (.*)$', p.read_text(encoding='utf-8', errors='replace'), re.M)
+        if not (m and m.group(1).startswith('aberta')): res.append(p)
+    return res
+def run(label, base, test, mutate, expect):
+    d = W/label; shutil.copytree(base, d, symlinks=True)
+    desc = mutate(d) if mutate else 'sem mutação (controle)'
+    r = subprocess.run([sys.executable,'-m','unittest','-v',test], cwd=d/'sdd/tools/tests', capture_output=True, text=True)
+    out = r.stdout + r.stderr
+    status = [l for l in out.splitlines() if l.startswith(test.split('.')[-1]) or re.match(r'^(FAIL|ERROR|OK|FAILED)', l) or l.startswith('AssertionError') or 'Error:' in l]
+    ok = (r.returncode == 0) if expect=='pass' else (r.returncode != 0)
+    print(f'=== {label} | teste: {test}\n    mutação: {desc}\n    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v {test})\n    exit={r.returncode} esperado={"0" if expect=="pass" else "!=0 (falha)"} -> {"CONFORME" if ok else "NAO CONFORME"}')
+    for l in status[:8]: print('    | '+l[:300])
+    shutil.rmtree(d)
+    return ok
+def append(rel, data):
+    def f(d):
+        p=d/rel; p.write_bytes(p.read_bytes()+data); return f'acrescenta {data!r} ao fim de {rel}'
+    return f
+def flip(rel):
+    def f(d):
+        p=d/rel; b=bytearray(p.read_bytes()); i=len(b)//2
+        while not chr(b[i]).isalpha(): i+=1
+        old=b[i]; b[i]= ord('x') if b[i]!=ord('x') else ord('y'); p.write_bytes(bytes(b)); return f'troca 1 byte (mesmo tamanho) no offset {i} ({chr(old)!r}->{chr(b[i])!r}) em {rel}'
+    return f
+def delete(rel):
+    def f(d): (d/rel).unlink(); return f'apaga {rel}'
+    return f
+def sub(rel, old, new, desc):
+    def f(d):
+        p=d/rel; t=p.read_text(encoding='utf-8'); assert t.count(old)>=1, (rel, old); p.write_text(t.replace(old,new,1), encoding='utf-8'); return desc
+    return f
+REC = f'{FX}/registro-fechado/SDD-ESTADO-20261130.md'
+BASE = f'{FX}/registro-fechado/SDD-ESTADO-20261130/base-r1.json'
+FIN = f'{FX}/registro-fechado/SDD-ESTADO-20261130/final-r1-c911777afa4c4cd08059c5c66a535c81.json'
+cases = []
+cases += [('C0-leg-controle', PKG, LEG, None, 'pass'), ('C0-froz-controle', PKG, FROZ, None, 'pass'), ('C0-old-controle', PKG, OLD, None, 'pass'), ('C0-real-controle-com-tasks', PKGT, REAL, None, 'pass'), ('C0-real-sem-tasks-pula', PKG, REAL, None, 'pass')]
+cases += [('M1a-legado-acrescimo', PKG, LEG, append(f'{FX}/legado/ADOCAO-SDD-20261126.md.txt', b'\n'), 'fail'),
+          ('M1b-legado-byte-trocado', PKG, LEG, flip(f'{FX}/legado/SKILLS-TRIAGEM-20261128.md.txt'), 'fail'),
+          ('M1c-legado-ausente', PKG, LEG, delete(f'{FX}/legado/GOV-CONTRATO-20261128.md.txt'), 'fail')]
+rec_text = (PKG/REC).read_text(encoding='utf-8')
+m = re.search(r'Base de governança: `[^`]+` \| SHA-256: `([0-9a-f]{64})`', rec_text); bsha = m.group(1)
+cases += [('M2a-registro-digest-base', PKG, FROZ, sub(REC, bsha, ('0' if bsha[0]!='0' else '1')+bsha[1:], 'troca 1 dígito do SHA-256 da Base de governança no registro congelado'), 'fail'),
+          ('M2b-registro-byte-trocado', PKG, FROZ, flip(REC), 'fail'),
+          ('M2c-registro-sem-final', PKG, FROZ, sub(REC, '- Final de governança:', '- Final removido:', 'renomeia a linha "Final de governança" do registro congelado'), 'fail'),
+          ('M2d-registro-estado-aberta', PKG, FROZ, sub(REC, '- Estado: concluída', '- Estado: aberta', 'Estado: concluída -> aberta'), 'fail')]
+cases += [('M3a-base-acrescimo', PKG, FROZ, append(BASE, b' '), 'fail'),
+          ('M3b-base-byte-trocado', PKG, FROZ, flip(BASE), 'fail'),
+          ('M3c-final-acrescimo', PKG, FROZ, append(FIN, b' '), 'fail'),
+          ('M3d-base-ausente', PKG, FROZ, delete(BASE), 'fail')]
+def cur_validator(d):
+    shutil.copy2(d/'sdd/tools/validate.py', d/f'{FX}/validadores-antigos/antes-validate.py.txt'); return 'substitui antes-validate.py.txt pelo validate.py atual (validador que exige as regras)'
+def cur_sddtask(d):
+    shutil.copy2(d/'sdd/tools/sddtask.py', d/f'{FX}/validadores-antigos/antes-sddtask.py.txt'); return 'substitui antes-sddtask.py.txt pelo sddtask.py atual'
+def exit1(rel):
+    def f(d):
+        p=d/rel; t=p.read_text(encoding='utf-8'); lines=t.split('\n'); idx=next(i for i,l in enumerate(lines) if l.startswith('import ') or l.startswith('from '))
+        lines.insert(idx, 'import sys as _m; _m.exit(1)'); p.write_text('\n'.join(lines), encoding='utf-8'); return f'insere saída com exit 1 antes do primeiro import em {rel}'
+    return f
+cases += [('M4a-validador-antigo-atual', PKG, OLD, cur_validator, 'fail'),
+          ('M4b-sddtask-antigo-atual', PKG, OLD, cur_sddtask, 'fail'),
+          ('M4c-validador-antigo-exit1', PKG, OLD, exit1(f'{FX}/validadores-antigos/antes-validate.py.txt'), 'fail'),
+          ('M4d-validador-antigo-ausente', PKG, OLD, delete(f'{FX}/validadores-antigos/antes-sddtask.py.txt'), 'fail')]
+def empty_closed(d):
+    c=closed(d)
+    for p in c: p.write_bytes(b'')
+    return f'esvazia (0 bytes) os {len(c)} registros fechados reais de sdd/tasks/'
+def remove_closed(d):
+    c=closed(d)
+    for p in c: p.unlink()
+    return f'remove os {len(c)} registros fechados reais (restam só registros abertos)'
+def empty_tasks_dir(d):
+    shutil.rmtree(d/'sdd/tasks'); (d/'sdd/tasks').mkdir(); return 'sdd/tasks/ existe vazio'
+def one_closed_mut(d):
+    c=closed(d); p=c[0]; t=p.read_text(encoding='utf-8'); m=re.search(r'Base de governança: `[^`]+` \| SHA-256: `([0-9a-f]{64})`', t)
+    if m:
+        s=m.group(1); p.write_text(t.replace(s, ('0' if s[0]!='0' else '1')+s[1:],1), encoding='utf-8'); return f'troca 1 dígito do digest de Base em {p.name}'
+    p.write_text(t.replace('## 8. Validação','## 8. Validacao',1), encoding='utf-8'); return f'renomeia seção 8 em {p.name}'
+cases += [('M5a-reais-esvaziados', PKGT, REAL, empty_closed, 'fail'),
+          ('M5b-reais-removidos', PKGT, REAL, remove_closed, 'fail'),
+          ('M5c-tasks-vazio', PKGT, REAL, empty_tasks_dir, 'fail'),
+          ('M5d-um-real-adulterado', PKGT, REAL, one_closed_mut, 'fail')]
+bad = 0
+for c in cases: bad += not run(*c)
+print(f'casos={len(cases)} nao_conformes={bad}')
+shutil.rmtree(PKGT)
+sys.exit(1 if bad else 0)

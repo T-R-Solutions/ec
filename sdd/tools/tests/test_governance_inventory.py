@@ -197,7 +197,9 @@ class InventoryTests(unittest.TestCase):
 
     def test_legacy_exact_identity_and_new_revision_without_base(self):
         legacy = json.loads(G.LEGACY_PATH.read_text())["records"]
-        fixtures = REPO / "sdd/tasks/SDD-ESCOPO-20261130/verificacao/legado"
+        # Cópias com bytes idênticos aos de sdd/tasks/SDD-ESCOPO-20261130/verificacao/legado/, que o
+        # pacote da auditoria independente exclui; a identidade vem de governance_legacy.json.
+        fixtures = TOOLS / "tests/fixtures/legado"
         for task in legacy:
             # Uma revisão real atualiza o cabeçalho, então o corte deve ser
             # conferido contra os bytes históricos, sem depender do registro ativo.

@@ -1,0 +1,22 @@
+{"label": "ac04-comentario-sddtask-corrigido", "command": ["python3", "-m", "unittest", "-v", "test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof"], "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/comentario-sddtask-corrigido/sdd/tools/tests", "exit": 1, "expected_exit": 1, "seconds": 0.125}
+--- RAW STDOUT/STDERR (merged) ---
+test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof) ... FAIL
+
+======================================================================
+FAIL: test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-testes-r2-verificador-pmp4544h/cases/comentario-sddtask-corrigido/sdd/tools/tests/test_visual_gate.py", line 233, in test_old_validators_accept_absent_rules_contraproof
+    self.assertEqual(hashlib.sha256(fixture_bytes[name]).hexdigest(), expected_hash,
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     f'antes-{name}.txt: SHA-256 da fixture histórica diverge')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'c5afc026602141a4f98efd8a92b7f8857ba3b65f54fb2f097e281b6cc784db2e' != '09b626af60d3ecf77153016eb03093c3ea2595f690b613bd7f0d9551292563e2'
+- c5afc026602141a4f98efd8a92b7f8857ba3b65f54fb2f097e281b6cc784db2e
++ 09b626af60d3ecf77153016eb03093c3ea2595f690b613bd7f0d9551292563e2
+ : antes-sddtask.py.txt: SHA-256 da fixture histórica diverge
+
+----------------------------------------------------------------------
+Ran 1 test in 0.044s
+
+FAILED (failures=1)

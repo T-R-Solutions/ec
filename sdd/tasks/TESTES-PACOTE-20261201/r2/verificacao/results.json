@@ -1,0 +1,239 @@
+[
+  {
+    "label": "revisao-diff",
+    "command": [
+      "diff",
+      "-u",
+      "sdd/tasks/TESTES-PACOTE-20261201/r2/antes-test_visual_gate.py.txt",
+      "sdd/tools/tests/test_visual_gate.py"
+    ],
+    "cwd": "/home/rodrigo/Projetos/ec",
+    "exit": 1,
+    "expected_exit": 1,
+    "seconds": 0.001
+  },
+  {
+    "label": "git-status-antes",
+    "command": [
+      "git",
+      "status",
+      "--short"
+    ],
+    "cwd": "/home/rodrigo/Projetos/ec",
+    "exit": 0,
+    "expected_exit": 0,
+    "seconds": 0.02
+  },
+  {
+    "label": "copy-git-ls-files",
+    "command": [
+      "git",
+      "ls-files",
+      "-co",
+      "--exclude-standard",
+      "-z"
+    ],
+    "cwd": "/home/rodrigo/Projetos/ec",
+    "exit": 0,
+    "expected_exit": 0,
+    "seconds": 0.018
+  },
+  {
+    "label": "ac01-sem-tasks",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "sdd/tools/tests",
+      "-t",
+      "sdd/tools/tests",
+      "-v"
+    ],
+    "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/sem-tasks",
+    "exit": 0,
+    "expected_exit": 0,
+    "seconds": 5.674
+  },
+  {
+    "label": "ac04-controle-legado",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "-v",
+      "test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base"
+    ],
+    "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/controle-legado/sdd/tools/tests",
+    "exit": 0,
+    "expected_exit": 0,
+    "seconds": 0.102
+  },
+  {
+    "label": "ac04-controle-registro",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "-v",
+      "test_validate.ValidatorTests.test_frozen_closed_record_passes"
+    ],
+    "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/controle-registro/sdd/tools/tests",
+    "exit": 0,
+    "expected_exit": 0,
+    "seconds": 0.087
+  },
+  {
+    "label": "ac04-controle-manifesto",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "-v",
+      "test_validate.ValidatorTests.test_frozen_closed_record_passes"
+    ],
+    "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/controle-manifesto/sdd/tools/tests",
+    "exit": 0,
+    "expected_exit": 0,
+    "seconds": 0.086
+  },
+  {
+    "label": "ac04-controle-old",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "-v",
+      "test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof"
+    ],
+    "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/controle-old/sdd/tools/tests",
+    "exit": 0,
+    "expected_exit": 0,
+    "seconds": 0.659
+  },
+  {
+    "label": "ac04-mutacao-legado",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "-v",
+      "test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base"
+    ],
+    "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/mutacao-legado/sdd/tools/tests",
+    "exit": 1,
+    "expected_exit": 1,
+    "seconds": 0.096
+  },
+  {
+    "label": "ac04-mutacao-registro",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "-v",
+      "test_validate.ValidatorTests.test_frozen_closed_record_passes"
+    ],
+    "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/mutacao-registro/sdd/tools/tests",
+    "exit": 1,
+    "expected_exit": 1,
+    "seconds": 0.082
+  },
+  {
+    "label": "ac04-mutacao-manifesto",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "-v",
+      "test_validate.ValidatorTests.test_frozen_closed_record_passes"
+    ],
+    "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/mutacao-manifesto/sdd/tools/tests",
+    "exit": 1,
+    "expected_exit": 1,
+    "seconds": 0.081
+  },
+  {
+    "label": "ac04-mutacao-tasks-vazio",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "-v",
+      "test_validate.ValidatorTests.test_real_task_record_passes"
+    ],
+    "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/mutacao-tasks-vazio/sdd/tools/tests",
+    "exit": 1,
+    "expected_exit": 1,
+    "seconds": 0.063
+  },
+  {
+    "label": "ac04-comentario-sddtask-anterior",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "-v",
+      "test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof"
+    ],
+    "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/comentario-sddtask-anterior/sdd/tools/tests",
+    "exit": 0,
+    "expected_exit": 0,
+    "seconds": 0.719
+  },
+  {
+    "label": "ac04-comentario-sddtask-corrigido",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "-v",
+      "test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof"
+    ],
+    "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/comentario-sddtask-corrigido/sdd/tools/tests",
+    "exit": 1,
+    "expected_exit": 1,
+    "seconds": 0.125
+  },
+  {
+    "label": "ac04-comentario-validate-anterior",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "-v",
+      "test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof"
+    ],
+    "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/comentario-validate-anterior/sdd/tools/tests",
+    "exit": 0,
+    "expected_exit": 0,
+    "seconds": 0.654
+  },
+  {
+    "label": "ac04-comentario-validate-corrigido",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "-v",
+      "test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof"
+    ],
+    "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/comentario-validate-corrigido/sdd/tools/tests",
+    "exit": 1,
+    "expected_exit": 1,
+    "seconds": 0.127
+  },
+  {
+    "label": "git-status-depois",
+    "command": [
+      "git",
+      "status",
+      "--short"
+    ],
+    "cwd": "/home/rodrigo/Projetos/ec",
+    "exit": 0,
+    "expected_exit": 0,
+    "seconds": 0.019
+  }
+]

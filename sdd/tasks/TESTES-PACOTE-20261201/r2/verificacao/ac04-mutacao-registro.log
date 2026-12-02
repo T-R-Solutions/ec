@@ -1,0 +1,25 @@
+{"label": "ac04-mutacao-registro", "command": ["python3", "-m", "unittest", "-v", "test_validate.ValidatorTests.test_frozen_closed_record_passes"], "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/mutacao-registro/sdd/tools/tests", "exit": 1, "expected_exit": 1, "seconds": 0.082}
+--- RAW STDOUT/STDERR (merged) ---
+test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... FAIL
+
+======================================================================
+FAIL: test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-testes-r2-verificador-pmp4544h/cases/mutacao-registro/sdd/tools/tests/test_validate.py", line 201, in test_frozen_closed_record_passes
+    self.assertEqual(V.task_errors(root, path, pattern), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['inventário: r1 Base: digest divergente d[51 chars]son'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'inventário: r1 Base: digest divergente do manifesto sdd/tasks/SDD-ESTADO-20261130/base-r1.json'
+
++ []
+- ['inventário: r1 Base: digest divergente do manifesto '
+-  'sdd/tasks/SDD-ESTADO-20261130/base-r1.json']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.022s
+
+FAILED (failures=1)

@@ -1,0 +1,25 @@
+# Casos complementares: refaz M5d (mutação anterior só renomeou o título, mantendo "## 8.") e acrescenta mutações estruturais.
+import re, runpy, shutil, subprocess, sys, pathlib
+S = pathlib.Path(sys.argv[1]); R = pathlib.Path('/home/rodrigo/Projetos/ec')
+PKG = S/'ac01/pkg'; W = S/'ac04b'; shutil.rmtree(W, ignore_errors=True); W.mkdir()
+FX='sdd/tools/tests/fixtures'; REC=f'{FX}/registro-fechado/SDD-ESTADO-20261130.md'
+FROZ='test_validate.ValidatorTests.test_frozen_closed_record_passes'; REAL='test_validate.ValidatorTests.test_real_task_record_passes'
+names=[n for n in subprocess.run(['git','-C',str(R),'ls-files','-z','-co','--exclude-standard','--','sdd/tasks'],capture_output=True,check=True).stdout.decode().split('\0') if n]
+PKGT=W/'base-com-tasks'; shutil.copytree(PKG,PKGT,symlinks=True)
+for n in names:
+    o=PKGT/n; o.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(R/n,o)
+def run(label, base, test, rel, old, new, expect):
+    d=W/label; shutil.copytree(base,d,symlinks=True)
+    p=d/rel; t=p.read_text(encoding='utf-8'); n=t.count(old); assert n>=1,(rel,old)
+    p.write_text(t.replace(old,new,1),encoding='utf-8')
+    r=subprocess.run([sys.executable,'-m','unittest','-v',test],cwd=d/'sdd/tools/tests',capture_output=True,text=True); out=r.stdout+r.stderr
+    ok=(r.returncode==0) if expect=='pass' else (r.returncode!=0)
+    print(f'=== {label} | teste: {test}\n    mutação: em {rel}: {old!r} -> {new!r} (1ª ocorrência)\n    exit={r.returncode} esperado={"0" if expect=="pass" else "!=0"} -> {"CONFORME" if ok else "NAO CONFORME"}')
+    for l in [l for l in out.splitlines() if re.match(r'^(FAIL|ERROR|OK|FAILED)',l) or l.startswith('AssertionError') or ' ... ' in l][:6]: print('    | '+l[:300])
+    shutil.rmtree(d); return ok
+cat=R/'sdd/tasks/SDD-CATALOGO-20261130.md'; m=re.search(r'Base de governança: `[^`]+` \| SHA-256: `([0-9a-f]{64})`',cat.read_text()); s=m.group(1)
+cases=[('M2e-registro-sem-secao-8',PKG,FROZ,REC,'\n## 8. Validação','\n## Validação','fail'),
+       ('M2f-registro-sem-regra-conclusao',PKG,FROZ,REC,'Regra de conclusão','Regra final','fail'),
+       ('M5d2-real-nao-legado-digest-base',PKGT,REAL,'sdd/tasks/SDD-CATALOGO-20261130.md',s,('0' if s[0]!='0' else '1')+s[1:],'fail'),
+       ('M5d3-real-legado-sem-secao-8',PKGT,REAL,'sdd/tasks/ADOCAO-SDD-20261126.md','\n## 8. Validação','\n## Validação','fail')]
+bad=sum(not run(*c) for c in cases); print(f'casos={len(cases)} nao_conformes={bad}'); shutil.rmtree(PKGT); sys.exit(1 if bad else 0)

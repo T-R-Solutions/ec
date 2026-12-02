@@ -1,0 +1,20 @@
+# AC-02 — suíte no checkout com sdd/tasks/ (2026-12-01T17:04:01-03:00)
+$ cd /home/rodrigo/Projetos/ec && python3 -m unittest discover -s sdd/tools/tests -t sdd/tools/tests -v
+unittest exit=0
+360:Ran 215 tests in 6.169s
+362:OK
+grep exit=0
+## skipped
+grep exit=1 (1 = nenhum pulado)
+## FAIL/ERROR
+grep exit=1 (1 = nenhuma)
+## testes alterados
+100:test_legacy_exact_identity_and_new_revision_without_base (test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base) ... ok
+311:test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... ok
+317:test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) ... ok
+352:test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof) ... ok
+grep exit=0
+## registros fechados reais em sdd/tasks (Estado: concluída*)
+13
+## checkout inalterado pela execução (diff status antes/depois)
+diff exit=0

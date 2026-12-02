@@ -1,0 +1,26 @@
+import hashlib
+from pathlib import Path
+import re
+
+R = Path('/home/rodrigo/Projetos/ec')
+task = (R / 'sdd/tasks/TESTES-PACOTE-20261201.md').read_text().split('## Revisão r2')[0]
+rows = {}
+for line in task.splitlines():
+    m = re.fullmatch(r'\| (I-\d+) \| (.*?) \| (.*?) \|\s*`([0-9a-f]{64})`\s*\|', line)
+    if m:
+        rows[m[1]] = (m[2].strip('`'), m[3], m[4])
+ac03 = list(range(4, 20)) + list(range(21, 26)) + [30]
+ac05 = [35, 36, 37, 38, 34, 39]
+for ac, ids in [('AC-03', ac03), ('AC-05', ac05)]:
+    for n in ids:
+        i = f'I-{n:02}'
+        path, role, expected = rows[i]
+        if path.startswith('~/'):
+            path = path.split(' (fora da raiz;')[0]
+            p = Path(path).expanduser()
+        else:
+            p = R / path
+        digest = hashlib.sha256(p.read_bytes()).hexdigest()
+        assert digest == expected, (ac, i, path, digest, expected)
+        print(f'{ac} {i} {role}: SHA-256 atual igual à observação r1: {path}')
+print('AC-03 22 inputs preservados; AC-05 6 inputs preservados; sem nova bateria do kit; exit=0')

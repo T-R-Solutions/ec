@@ -163,6 +163,11 @@ class ValidatorTests(unittest.TestCase):
     def test_real_task_record_passes(self) -> None:
         # Registros fechados não podem regredir com mudança do parser ou do validador. Registro
         # `aberta` está em trabalho e é conferido pelo próprio `sddtask.py close` (etapa 9).
+        # O pacote da auditoria independente exclui sdd/tasks/: sem o diretório não há registro
+        # real a observar, e o pulo fica visível; test_frozen_closed_record_passes roda sempre.
+        # Com o diretório presente e nenhum registro fechado, o teste falha.
+        if not (REPO / "sdd/tasks").is_dir():
+            self.skipTest("sdd/tasks/ ausente (pacote sem registros); ver test_frozen_closed_record_passes")
         tasks = sorted((REPO / "sdd/tasks").glob("*.md"))
         pattern = V.term_pattern(V.forbidden_terms(REPO))
         checked = 0
@@ -175,6 +180,25 @@ class ValidatorTests(unittest.TestCase):
             with self.subTest(task=path.name):
                 self.assertEqual(V.task_errors(REPO, path, pattern), [])
         self.assertGreater(checked, 0, "nenhum registro fechado conferido")
+
+    def test_frozen_closed_record_passes(self) -> None:
+        # Registro fechado real congelado com os manifestos de base e final, em raiz temporária:
+        # exercita parser, validador e inventário mesmo onde sdd/tasks/ não existe.
+        frozen = TOOLS / "tests/fixtures/registro-fechado"
+        task_id = "SDD-ESTADO-20261130"
+        pattern = V.term_pattern(V.forbidden_terms(REPO))
+        with tempfile.TemporaryDirectory(prefix="registro-fechado-") as temp:
+            root = Path(temp)
+            (root / "sdd/tasks" / task_id).mkdir(parents=True)
+            path = root / f"sdd/tasks/{task_id}.md"
+            path.write_bytes((frozen / f"{task_id}.md").read_bytes())
+            manifests = sorted((frozen / task_id).glob("*.json"))
+            self.assertEqual([m.name for m in manifests][:1], ["base-r1.json"])
+            self.assertEqual(len(manifests), 2, manifests)
+            for manifest in manifests:
+                (root / "sdd/tasks" / task_id / manifest.name).write_bytes(manifest.read_bytes())
+            self.assertTrue(V.T.parse(path).meta.get("Estado", "").startswith("concluída"))
+            self.assertEqual(V.task_errors(root, path, pattern), [])
 
     def test_closed_states_tolerate_post_close_drift(self) -> None:
         obs = (f"| AC-01 | `{sha(AC1)}` | unittest | I-01, I-02 | exit 0 | APPROVED |\n"

@@ -1,0 +1,200 @@
+
+=== ac04-comentario-sddtask-anterior.log ===
+{"label": "ac04-comentario-sddtask-anterior", "command": ["python3", "-m", "unittest", "-v", "test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof"], "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/comentario-sddtask-anterior/sdd/tools/tests", "exit": 0, "expected_exit": 0, "seconds": 0.719}
+--- RAW STDOUT/STDERR (merged) ---
+test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.639s
+
+OK
+
+=== ac04-comentario-sddtask-corrigido.log ===
+{"label": "ac04-comentario-sddtask-corrigido", "command": ["python3", "-m", "unittest", "-v", "test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof"], "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/comentario-sddtask-corrigido/sdd/tools/tests", "exit": 1, "expected_exit": 1, "seconds": 0.125}
+--- RAW STDOUT/STDERR (merged) ---
+test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof) ... FAIL
+
+======================================================================
+FAIL: test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-testes-r2-verificador-pmp4544h/cases/comentario-sddtask-corrigido/sdd/tools/tests/test_visual_gate.py", line 233, in test_old_validators_accept_absent_rules_contraproof
+    self.assertEqual(hashlib.sha256(fixture_bytes[name]).hexdigest(), expected_hash,
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     f'antes-{name}.txt: SHA-256 da fixture histórica diverge')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'c5afc026602141a4f98efd8a92b7f8857ba3b65f54fb2f097e281b6cc784db2e' != '09b626af60d3ecf77153016eb03093c3ea2595f690b613bd7f0d9551292563e2'
+- c5afc026602141a4f98efd8a92b7f8857ba3b65f54fb2f097e281b6cc784db2e
++ 09b626af60d3ecf77153016eb03093c3ea2595f690b613bd7f0d9551292563e2
+ : antes-sddtask.py.txt: SHA-256 da fixture histórica diverge
+
+----------------------------------------------------------------------
+Ran 1 test in 0.044s
+
+FAILED (failures=1)
+
+=== ac04-comentario-validate-anterior.log ===
+{"label": "ac04-comentario-validate-anterior", "command": ["python3", "-m", "unittest", "-v", "test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof"], "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/comentario-validate-anterior/sdd/tools/tests", "exit": 0, "expected_exit": 0, "seconds": 0.654}
+--- RAW STDOUT/STDERR (merged) ---
+test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.574s
+
+OK
+
+=== ac04-comentario-validate-corrigido.log ===
+{"label": "ac04-comentario-validate-corrigido", "command": ["python3", "-m", "unittest", "-v", "test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof"], "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/comentario-validate-corrigido/sdd/tools/tests", "exit": 1, "expected_exit": 1, "seconds": 0.127}
+--- RAW STDOUT/STDERR (merged) ---
+test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof) ... FAIL
+
+======================================================================
+FAIL: test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-testes-r2-verificador-pmp4544h/cases/comentario-validate-corrigido/sdd/tools/tests/test_visual_gate.py", line 233, in test_old_validators_accept_absent_rules_contraproof
+    self.assertEqual(hashlib.sha256(fixture_bytes[name]).hexdigest(), expected_hash,
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     f'antes-{name}.txt: SHA-256 da fixture histórica diverge')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'a86cffc2ac00ed7769910bd5af27d8ed712d47bfe133cc0b583c74ef7b97cf6b' != '3908e9d5371cf52a90f8e43846647498e6af9ed9ed41d6d47162da61a243e503'
+- a86cffc2ac00ed7769910bd5af27d8ed712d47bfe133cc0b583c74ef7b97cf6b
++ 3908e9d5371cf52a90f8e43846647498e6af9ed9ed41d6d47162da61a243e503
+ : antes-validate.py.txt: SHA-256 da fixture histórica diverge
+
+----------------------------------------------------------------------
+Ran 1 test in 0.047s
+
+FAILED (failures=1)
+
+=== ac04-controle-legado.log ===
+{"label": "ac04-controle-legado", "command": ["python3", "-m", "unittest", "-v", "test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base"], "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/controle-legado/sdd/tools/tests", "exit": 0, "expected_exit": 0, "seconds": 0.102}
+--- RAW STDOUT/STDERR (merged) ---
+test_legacy_exact_identity_and_new_revision_without_base (test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+OK
+
+=== ac04-controle-manifesto.log ===
+{"label": "ac04-controle-manifesto", "command": ["python3", "-m", "unittest", "-v", "test_validate.ValidatorTests.test_frozen_closed_record_passes"], "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/controle-manifesto/sdd/tools/tests", "exit": 0, "expected_exit": 0, "seconds": 0.086}
+--- RAW STDOUT/STDERR (merged) ---
+test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.026s
+
+OK
+
+=== ac04-controle-old.log ===
+{"label": "ac04-controle-old", "command": ["python3", "-m", "unittest", "-v", "test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof"], "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/controle-old/sdd/tools/tests", "exit": 0, "expected_exit": 0, "seconds": 0.659}
+--- RAW STDOUT/STDERR (merged) ---
+test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.576s
+
+OK
+
+=== ac04-controle-registro.log ===
+{"label": "ac04-controle-registro", "command": ["python3", "-m", "unittest", "-v", "test_validate.ValidatorTests.test_frozen_closed_record_passes"], "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/controle-registro/sdd/tools/tests", "exit": 0, "expected_exit": 0, "seconds": 0.087}
+--- RAW STDOUT/STDERR (merged) ---
+test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.026s
+
+OK
+
+=== ac04-mutacao-legado.log ===
+{"label": "ac04-mutacao-legado", "command": ["python3", "-m", "unittest", "-v", "test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base"], "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/mutacao-legado/sdd/tools/tests", "exit": 1, "expected_exit": 1, "seconds": 0.096}
+--- RAW STDOUT/STDERR (merged) ---
+test_legacy_exact_identity_and_new_revision_without_base (test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base) ... FAIL
+
+======================================================================
+FAIL: test_legacy_exact_identity_and_new_revision_without_base (test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-testes-r2-verificador-pmp4544h/cases/mutacao-legado/sdd/tools/tests/test_governance_inventory.py", line 207, in test_legacy_exact_identity_and_new_revision_without_base
+    self.assertTrue(G.legacy(original, task), task)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ADOCAO-SDD-20261126
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+
+=== ac04-mutacao-manifesto.log ===
+{"label": "ac04-mutacao-manifesto", "command": ["python3", "-m", "unittest", "-v", "test_validate.ValidatorTests.test_frozen_closed_record_passes"], "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/mutacao-manifesto/sdd/tools/tests", "exit": 1, "expected_exit": 1, "seconds": 0.081}
+--- RAW STDOUT/STDERR (merged) ---
+test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... FAIL
+
+======================================================================
+FAIL: test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-testes-r2-verificador-pmp4544h/cases/mutacao-manifesto/sdd/tools/tests/test_validate.py", line 201, in test_frozen_closed_record_passes
+    self.assertEqual(V.task_errors(root, path, pattern), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['inventário: r1 Base: digest divergente d[51 chars]son'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'inventário: r1 Base: digest divergente do manifesto sdd/tasks/SDD-ESTADO-20261130/base-r1.json'
+
++ []
+- ['inventário: r1 Base: digest divergente do manifesto '
+-  'sdd/tasks/SDD-ESTADO-20261130/base-r1.json']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.019s
+
+FAILED (failures=1)
+
+=== ac04-mutacao-registro.log ===
+{"label": "ac04-mutacao-registro", "command": ["python3", "-m", "unittest", "-v", "test_validate.ValidatorTests.test_frozen_closed_record_passes"], "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/mutacao-registro/sdd/tools/tests", "exit": 1, "expected_exit": 1, "seconds": 0.082}
+--- RAW STDOUT/STDERR (merged) ---
+test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... FAIL
+
+======================================================================
+FAIL: test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-testes-r2-verificador-pmp4544h/cases/mutacao-registro/sdd/tools/tests/test_validate.py", line 201, in test_frozen_closed_record_passes
+    self.assertEqual(V.task_errors(root, path, pattern), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['inventário: r1 Base: digest divergente d[51 chars]son'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'inventário: r1 Base: digest divergente do manifesto sdd/tasks/SDD-ESTADO-20261130/base-r1.json'
+
++ []
+- ['inventário: r1 Base: digest divergente do manifesto '
+-  'sdd/tasks/SDD-ESTADO-20261130/base-r1.json']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.022s
+
+FAILED (failures=1)
+
+=== ac04-mutacao-tasks-vazio.log ===
+{"label": "ac04-mutacao-tasks-vazio", "command": ["python3", "-m", "unittest", "-v", "test_validate.ValidatorTests.test_real_task_record_passes"], "cwd": "/tmp/ec-testes-r2-verificador-pmp4544h/cases/mutacao-tasks-vazio/sdd/tools/tests", "exit": 1, "expected_exit": 1, "seconds": 0.063}
+--- RAW STDOUT/STDERR (merged) ---
+test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) ... FAIL
+
+======================================================================
+FAIL: test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ec-testes-r2-verificador-pmp4544h/cases/mutacao-tasks-vazio/sdd/tools/tests/test_validate.py", line 182, in test_real_task_record_passes
+    self.assertGreater(checked, 0, "nenhum registro fechado conferido")
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 not greater than 0 : nenhum registro fechado conferido
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (failures=1)

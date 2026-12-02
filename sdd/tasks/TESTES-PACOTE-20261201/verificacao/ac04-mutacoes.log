@@ -1,0 +1,227 @@
+# AC-04 — sensibilidade dos oráculos por mutação em cópias descartáveis (2026-12-01T17:05:39-03:00)
+Base sem sdd/tasks: cópia do AC-01 (git ls-files -co --exclude-standard, sem sdd/tasks/**). Base com tasks: mesma cópia + sdd/tasks do checkout. Cada caso usa cópia própria, apagada após a execução.
+$ python3 -I scratchpad/verificador/scripts/mut.py <scratch>
+base-com-tasks: 1022 arquivos de sdd/tasks copiados
+=== C0-leg-controle | teste: test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base
+    mutação: sem mutação (controle)
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base)
+    exit=0 esperado=0 -> CONFORME
+    | test_legacy_exact_identity_and_new_revision_without_base (test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base) ... ok
+    | OK
+=== C0-froz-controle | teste: test_validate.ValidatorTests.test_frozen_closed_record_passes
+    mutação: sem mutação (controle)
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_validate.ValidatorTests.test_frozen_closed_record_passes)
+    exit=0 esperado=0 -> CONFORME
+    | test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... ok
+    | OK
+=== C0-old-controle | teste: test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof
+    mutação: sem mutação (controle)
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof)
+    exit=0 esperado=0 -> CONFORME
+    | test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof) ... ok
+    | OK
+=== C0-real-controle-com-tasks | teste: test_validate.ValidatorTests.test_real_task_record_passes
+    mutação: sem mutação (controle)
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_validate.ValidatorTests.test_real_task_record_passes)
+    exit=0 esperado=0 -> CONFORME
+    | test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) ... ok
+    | OK
+=== C0-real-sem-tasks-pula | teste: test_validate.ValidatorTests.test_real_task_record_passes
+    mutação: sem mutação (controle)
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_validate.ValidatorTests.test_real_task_record_passes)
+    exit=0 esperado=0 -> CONFORME
+    | test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) ... skipped 'sdd/tasks/ ausente (pacote sem registros); ver test_frozen_closed_record_passes'
+    | OK (skipped=1)
+=== M1a-legado-acrescimo | teste: test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base
+    mutação: acrescenta b'\n' ao fim de sdd/tools/tests/fixtures/legado/ADOCAO-SDD-20261126.md.txt
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base)
+    exit=1 esperado=!=0 (falha) -> CONFORME
+    | test_legacy_exact_identity_and_new_revision_without_base (test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base) ... FAIL
+    | FAIL: test_legacy_exact_identity_and_new_revision_without_base (test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base)
+    | AssertionError: False is not true : ADOCAO-SDD-20261126
+    | FAILED (failures=1)
+=== M1b-legado-byte-trocado | teste: test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base
+    mutação: troca 1 byte (mesmo tamanho) no offset 24702 ('s'->'x') em sdd/tools/tests/fixtures/legado/SKILLS-TRIAGEM-20261128.md.txt
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base)
+    exit=1 esperado=!=0 (falha) -> CONFORME
+    | test_legacy_exact_identity_and_new_revision_without_base (test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base) ... FAIL
+    | FAIL: test_legacy_exact_identity_and_new_revision_without_base (test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base)
+    | AssertionError: False is not true : SKILLS-TRIAGEM-20261128
+    | FAILED (failures=1)
+=== M1c-legado-ausente | teste: test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base
+    mutação: apaga sdd/tools/tests/fixtures/legado/GOV-CONTRATO-20261128.md.txt
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base)
+    exit=1 esperado=!=0 (falha) -> CONFORME
+    | test_legacy_exact_identity_and_new_revision_without_base (test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base) ... ERROR
+    | ERROR: test_legacy_exact_identity_and_new_revision_without_base (test_governance_inventory.InventoryTests.test_legacy_exact_identity_and_new_revision_without_base)
+    | FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-1000/-home-rodrigo-Projetos-ec/ebfd7fb9-88b5-45fe-93c5-433444a51831/scratchpad/verificador/ac04/M1c-legado-ausente/sdd/tools/tests/fixtures/legado/GOV-CONTRATO-20261128.md.txt'
+    | FAILED (errors=1)
+=== M2a-registro-digest-base | teste: test_validate.ValidatorTests.test_frozen_closed_record_passes
+    mutação: troca 1 dígito do SHA-256 da Base de governança no registro congelado
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_validate.ValidatorTests.test_frozen_closed_record_passes)
+    exit=1 esperado=!=0 (falha) -> CONFORME
+    | test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... FAIL
+    | FAIL: test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes)
+    | AssertionError: Lists differ: ['inventário: r1 Base: digest divergente d[51 chars]son'] != []
+    | FAILED (failures=1)
+=== M2b-registro-byte-trocado | teste: test_validate.ValidatorTests.test_frozen_closed_record_passes
+    mutação: troca 1 byte (mesmo tamanho) no offset 1913 ('Ã'->'x') em sdd/tools/tests/fixtures/registro-fechado/SDD-ESTADO-20261130.md
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_validate.ValidatorTests.test_frozen_closed_record_passes)
+    exit=1 esperado=!=0 (falha) -> CONFORME
+    | test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... ERROR
+    | ERROR: test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes)
+    | UnicodeDecodeError: 'utf-8' codec can't decode byte 0xa7 in position 1914: invalid start byte
+    | FAILED (errors=1)
+=== M2c-registro-sem-final | teste: test_validate.ValidatorTests.test_frozen_closed_record_passes
+    mutação: renomeia a linha "Final de governança" do registro congelado
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_validate.ValidatorTests.test_frozen_closed_record_passes)
+    exit=0 esperado=!=0 (falha) -> NAO CONFORME
+    | test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... ok
+    | OK
+=== M2d-registro-estado-aberta | teste: test_validate.ValidatorTests.test_frozen_closed_record_passes
+    mutação: Estado: concluída -> aberta
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_validate.ValidatorTests.test_frozen_closed_record_passes)
+    exit=1 esperado=!=0 (falha) -> CONFORME
+    | test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... FAIL
+    | FAIL: test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes)
+    | AssertionError: False is not true
+    | FAILED (failures=1)
+=== M3a-base-acrescimo | teste: test_validate.ValidatorTests.test_frozen_closed_record_passes
+    mutação: acrescenta b' ' ao fim de sdd/tools/tests/fixtures/registro-fechado/SDD-ESTADO-20261130/base-r1.json
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_validate.ValidatorTests.test_frozen_closed_record_passes)
+    exit=1 esperado=!=0 (falha) -> CONFORME
+    | test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... FAIL
+    | FAIL: test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes)
+    | AssertionError: Lists differ: ['inventário: r1 Base: digest divergente d[51 chars]son'] != []
+    | FAILED (failures=1)
+=== M3b-base-byte-trocado | teste: test_validate.ValidatorTests.test_frozen_closed_record_passes
+    mutação: troca 1 byte (mesmo tamanho) no offset 79013 ('d'->'x') em sdd/tools/tests/fixtures/registro-fechado/SDD-ESTADO-20261130/base-r1.json
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_validate.ValidatorTests.test_frozen_closed_record_passes)
+    exit=1 esperado=!=0 (falha) -> CONFORME
+    | test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... FAIL
+    | FAIL: test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes)
+    | AssertionError: Lists differ: ['inventário: r1 Base: digest divergente d[51 chars]son'] != []
+    | FAILED (failures=1)
+=== M3c-final-acrescimo | teste: test_validate.ValidatorTests.test_frozen_closed_record_passes
+    mutação: acrescenta b' ' ao fim de sdd/tools/tests/fixtures/registro-fechado/SDD-ESTADO-20261130/final-r1-c911777afa4c4cd08059c5c66a535c81.json
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_validate.ValidatorTests.test_frozen_closed_record_passes)
+    exit=1 esperado=!=0 (falha) -> CONFORME
+    | test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... FAIL
+    | FAIL: test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes)
+    | AssertionError: Lists differ: ['inventário: r1 Final: digest divergente [86 chars]son'] != []
+    | FAILED (failures=1)
+=== M3d-base-ausente | teste: test_validate.ValidatorTests.test_frozen_closed_record_passes
+    mutação: apaga sdd/tools/tests/fixtures/registro-fechado/SDD-ESTADO-20261130/base-r1.json
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_validate.ValidatorTests.test_frozen_closed_record_passes)
+    exit=1 esperado=!=0 (falha) -> CONFORME
+    | test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... FAIL
+    | FAIL: test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes)
+    | AssertionError: Lists differ: ['final-r1-c911777afa4c4cd08059c5c66a535c81.json'] != ['base-r1.json']
+    | FAILED (failures=1)
+=== M4a-validador-antigo-atual | teste: test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof
+    mutação: substitui antes-validate.py.txt pelo validate.py atual (validador que exige as regras)
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof)
+    exit=1 esperado=!=0 (falha) -> CONFORME
+    | test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof) ... FAIL
+    | FAIL: test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof)
+    | AssertionError: 1 != 0 : case=1 validate.py: Traceback (most recent call last):
+    | AttributeError: module 'sddtask' has no attribute 'CLOSED_STATES'
+    | FAILED (failures=1)
+=== M4b-sddtask-antigo-atual | teste: test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof
+    mutação: substitui antes-sddtask.py.txt pelo sddtask.py atual
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof)
+    exit=1 esperado=!=0 (falha) -> CONFORME
+    | test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof) ... FAIL
+    | FAIL: test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof)
+    | AssertionError: 1 != 0 : case=1 sddtask.py: Traceback (most recent call last):
+    | ModuleNotFoundError: No module named 'visual_gate'
+    | FAILED (failures=1)
+=== M4c-validador-antigo-exit1 | teste: test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof
+    mutação: insere saída com exit 1 antes do primeiro import em sdd/tools/tests/fixtures/validadores-antigos/antes-validate.py.txt
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof)
+    exit=1 esperado=!=0 (falha) -> CONFORME
+    | test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof) ... FAIL
+    | FAIL: test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof)
+    | AssertionError: 1 != 0 : case=1 validate.py:   File "/tmp/visual-old-validators-kp0mtrmo/validate.py", line 20
+    | SyntaxError: from __future__ imports must occur at the beginning of the file
+    | FAILED (failures=1)
+=== M4d-validador-antigo-ausente | teste: test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof
+    mutação: apaga sdd/tools/tests/fixtures/validadores-antigos/antes-sddtask.py.txt
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof)
+    exit=1 esperado=!=0 (falha) -> CONFORME
+    | test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof) ... ERROR
+    | ERROR: test_old_validators_accept_absent_rules_contraproof (test_visual_gate.VisualGateTests.test_old_validators_accept_absent_rules_contraproof)
+    | FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-1000/-home-rodrigo-Projetos-ec/ebfd7fb9-88b5-45fe-93c5-433444a51831/scratchpad/verificador/ac04/M4d-validador-antigo-ausente/sdd/tools/tests/fixtures/validadores-antigos/antes-sddtask.py.txt'
+    | FAILED (errors=1)
+=== M5a-reais-esvaziados | teste: test_validate.ValidatorTests.test_real_task_record_passes
+    mutação: esvazia (0 bytes) os 16 registros fechados reais de sdd/tasks/
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_validate.ValidatorTests.test_real_task_record_passes)
+    exit=1 esperado=!=0 (falha) -> CONFORME
+    | test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) ... 
+    | FAIL: test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) (task='ADOCAO-SDD-20261126.md')
+    | AssertionError: Lists differ: ["primeira linha deve ser '# <ID> — <títul[735 chars]vo)'] != []
+    | FAIL: test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) (task='AUDITORIA-KIT-20261128.md')
+    | AssertionError: Lists differ: ["primeira linha deve ser '# <ID> — <títul[735 chars]vo)'] != []
+    | FAIL: test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) (task='CODEX-MODELO-20261201.md')
+    | AssertionError: Lists differ: ["primeira linha deve ser '# <ID> — <títul[735 chars]vo)'] != []
+    | FAIL: test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) (task='COESAO-SDD-20261201.md')
+=== M5b-reais-removidos | teste: test_validate.ValidatorTests.test_real_task_record_passes
+    mutação: remove os 16 registros fechados reais (restam só registros abertos)
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_validate.ValidatorTests.test_real_task_record_passes)
+    exit=1 esperado=!=0 (falha) -> CONFORME
+    | test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) ... FAIL
+    | FAIL: test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes)
+    | AssertionError: 0 not greater than 0 : nenhum registro fechado conferido
+    | FAILED (failures=1)
+=== M5c-tasks-vazio | teste: test_validate.ValidatorTests.test_real_task_record_passes
+    mutação: sdd/tasks/ existe vazio
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_validate.ValidatorTests.test_real_task_record_passes)
+    exit=1 esperado=!=0 (falha) -> CONFORME
+    | test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) ... FAIL
+    | FAIL: test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes)
+    | AssertionError: 0 not greater than 0 : nenhum registro fechado conferido
+    | FAILED (failures=1)
+=== M5d-um-real-adulterado | teste: test_validate.ValidatorTests.test_real_task_record_passes
+    mutação: renomeia seção 8 em ADOCAO-SDD-20261126.md
+    $ (cd <copia>/sdd/tools/tests; python3 -m unittest -v test_validate.ValidatorTests.test_real_task_record_passes)
+    exit=0 esperado=!=0 (falha) -> NAO CONFORME
+    | test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) ... ok
+    | OK
+casos=24 nao_conformes=2
+script exit=1
+
+# Casos complementares (2026-12-01T17:06:27-03:00)
+Motivo: M5d acima renomeou só o título da seção 8 de um registro legado (o número '## 8.' foi mantido, então o registro continuou estruturalmente válido): mutação inadequada do verificador, não falha do teste. M2c (linha Final renomeada) passou porque validate.task_errors/reference_errors não exige a linha Final em registro fechado (comportamento do validador de produção, fora do escopo da task).
+$ python3 -I scratchpad/verificador/scripts/mut2.py <scratch>
+=== M2e-registro-sem-secao-8 | teste: test_validate.ValidatorTests.test_frozen_closed_record_passes
+    mutação: em sdd/tools/tests/fixtures/registro-fechado/SDD-ESTADO-20261130.md: '\n## 8. Validação' -> '\n## Validação' (1ª ocorrência)
+    exit=1 esperado=!=0 -> CONFORME
+    | test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... FAIL
+    | FAIL: test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes)
+    | AssertionError: Lists differ: ['seções ausentes: ## 8.', "etapa 9: task [36 chars]ão'"] != []
+    | FAILED (failures=1)
+=== M2f-registro-sem-regra-conclusao | teste: test_validate.ValidatorTests.test_frozen_closed_record_passes
+    mutação: em sdd/tools/tests/fixtures/registro-fechado/SDD-ESTADO-20261130.md: 'Regra de conclusão' -> 'Regra final' (1ª ocorrência)
+    exit=1 esperado=!=0 -> CONFORME
+    | test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes) ... FAIL
+    | FAIL: test_frozen_closed_record_passes (test_validate.ValidatorTests.test_frozen_closed_record_passes)
+    | AssertionError: Lists differ: ["etapa 1: '5 - Entrega' sem 'Regra de conclusão'"] != []
+    | FAILED (failures=1)
+=== M5d2-real-nao-legado-digest-base | teste: test_validate.ValidatorTests.test_real_task_record_passes
+    mutação: em sdd/tasks/SDD-CATALOGO-20261130.md: 'b484815a76d85683e4533f176d53f197334fb069fb1ff9cc5f3a72557d80e4c2' -> '0484815a76d85683e4533f176d53f197334fb069fb1ff9cc5f3a72557d80e4c2' (1ª ocorrência)
+    exit=1 esperado=!=0 -> CONFORME
+    | test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) ... 
+    |   test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) (task='SDD-CATALOGO-20261130.md') ... FAIL
+    | FAIL: test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) (task='SDD-CATALOGO-20261130.md')
+    | AssertionError: Lists differ: ['inventário: r1 Base: digest divergente d[53 chars]son'] != []
+    | FAILED (failures=1)
+=== M5d3-real-legado-sem-secao-8 | teste: test_validate.ValidatorTests.test_real_task_record_passes
+    mutação: em sdd/tasks/ADOCAO-SDD-20261126.md: '\n## 8. Validação' -> '\n## Validação' (1ª ocorrência)
+    exit=1 esperado=!=0 -> CONFORME
+    | test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) ... 
+    |   test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) (task='ADOCAO-SDD-20261126.md') ... FAIL
+    | FAIL: test_real_task_record_passes (test_validate.ValidatorTests.test_real_task_record_passes) (task='ADOCAO-SDD-20261126.md')
+    | AssertionError: Lists differ: ['seções ausentes: ## 8.', 'etapa 8: AC-01[629 chars]ing'] != []
+    | FAILED (failures=1)
+casos=4 nao_conformes=0
+script exit=0

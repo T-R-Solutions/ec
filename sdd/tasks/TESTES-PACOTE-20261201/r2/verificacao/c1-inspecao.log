@@ -1,0 +1,39 @@
+INSPEÇÃO SEM EXECUÇÃO DA BATERIA
+  # I-2 pelo caminho real: pedido no formato do servidor MCP, broker no host, executor efêmero.
+  cat > "$e/pedidos/000001.sh" <<'EOF'
+cd /trabalho/entrega
+python3 -m unittest discover -s sdd/tools/tests -t sdd/tools/tests > /tmp/py.log 2>&1 && echo py=ok || { echo py=falha; tail -5 /tmp/py.log; }
+falhou=""
+for ws in application/agents application/server/backend; do
+  ( cd "$ws" && cargo test --workspace --locked --offline ) >> /tmp/cargo.log 2>&1 || falhou="$falhou $ws"
+done
+[ -z "$falhou" ] && echo cargo=ok || { echo "cargo=falha:$falhou"; tail -20 /tmp/cargo.log; }
+grep -oE "test result: [a-zA-Z]+\. [0-9]+ passed; [0-9]+ failed; [0-9]+ ignored" /tmp/cargo.log \
+  | awk '{p+=$4; f+=$6; i+=$8} END {print "rust: " p " passaram, " f " falharam, " i " ignorados"}'
+( cd application/server/frontend && npm run typecheck && npm test ) > /tmp/npm.log 2>&1 && echo npm=ok || { echo npm=falha; tail -20 /tmp/npm.log; }
+grep -E "^Ran " /tmp/py.log
+grep -E "Tests +[0-9]+" /tmp/npm.log | tail -1
+EOF
+  python3 -I "$KIT/bin/broker.py" --exec "$e" --tag "$TAG" --preparar --uma-vez > "$RAIZ/broker-ec.log" 2>&1 || true
+  local cod saida
+  cod="$(cat "$e/resultados/000001/exit" 2>/dev/null || echo ausente)"
+  saida="$(cat "$e/resultados/000001/saida.txt" 2>/dev/null || true)"
+  if [[ "$cod" == 0 ]] && grep -q '^py=ok' <<<"$saida" && grep -q '^cargo=ok' <<<"$saida" && grep -q '^npm=ok' <<<"$saida"; then
+    registrar I-2 PASS "pelo broker: $(tr '\n' ' ' <<<"$saida" | sed 's/  */ /g')"
+  else registrar I-2 FAIL "exit $cod: $(tr '\n' ' ' <<<"$saida" | head -c 400) $(tail -3 "$RAIZ/broker-ec.log" | tr '\n' ' ')"; fi
+
+
+RESULTADO HISTÓRICO r1
+I-2|PASS|pelo broker: py=ok cargo=ok rust: 37 passaram, 0 falharam, 0 ignorados npm=ok Ran 215 tests in 4.908s 
+CHECK INTEGRAL
+class RealRepositoryTests(unittest.TestCase):
+    integration = True
+
+    def test_real_repository_passes(self):
+        res = subprocess.run([sys.executable, "-B", str(SCRIPT)], capture_output=True, text=True, check=False)
+        self.assertEqual(res.returncode, 0, res.stdout[-4000:] + res.stderr[-2000:])
+        self.assertTrue(res.stdout.startswith("PASS:"))
+
+
+if __name__ == "__main__":
+    unittest.main()
