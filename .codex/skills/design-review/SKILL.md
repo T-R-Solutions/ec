@@ -27,8 +27,7 @@ condições controladas” de [método de revisão](references/review-method.md)
 orienta o brief proporcional, as duas leituras e o registro de achados.
 
 Ao avaliar composição ou direção visual, leia o
-núcleo de layout em `.codex/skills/design-system/references/layout-core.md`
-(caminho desde a raiz Ec; em outro consumidor, localize a skill design-system) para precedência,
+núcleo de layout em [núcleo compartilhado](../design-system/references/layout-core.md) para precedência,
 modo da superfície e critérios de hierarquia. Confronte sugestões estéticas
 com o brief e a tarefa antes de recomendá-las.
 

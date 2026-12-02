@@ -1,13 +1,11 @@
 ---
 name: cicd-logs-and-test-results
-description: Implement or review CI/CD log chunks, replay, redaction and test-report ingestion. Skip platform telemetry design, process output capture and UI layout.
+description: Implement or review CI/CD log chunks, replay, redaction and test-report ingestion. Skip routine local log messages, platform telemetry design, process output capture and UI layout.
 ---
 
 # CI/CD Logs and Test Results
 
-## Aplicação no Ec
-
-Identificar chunks por job/attempt/stream/offset; testar duplicatas, gaps, replay e redaction entre chunks. Controlar volume sem impedir cancelamento; truncamento nunca silencioso.
+Identify chunks by job/attempt/stream/offset and cover duplicates, gaps, replay and cross-chunk redaction. Volume limits must preserve cancellation and disclose truncation.
 
 ## Scope and inputs
 

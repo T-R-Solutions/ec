@@ -15,6 +15,7 @@ Uso, da raiz do Ox:
   python3 sdd/tools/sddtask.py evidence --task <ID>           # mostra o estado dos hashes
   python3 sdd/tools/sddtask.py evidence --task <ID> --write   # grava os hashes atuais
   python3 sdd/tools/sddtask.py evidence --task <ID> --check   # exit 1 se algum não estiver atual
+  python3 sdd/tools/sddtask.py view --task <ID> [--json]      # visão de retomada, somente leitura
 
 Regras de leitura (sdd/workflow.md):
 - Linhas dentro de blocos cercados (``` ou ~~~) e de comentários HTML iniciados no
@@ -1260,6 +1261,12 @@ def main(argv: list[str] | None = None) -> int:
     br.add_argument("--root", default=".", type=Path)
     br.add_argument("--task", required=True, help="ID da task")
     br.add_argument("--reason", required=True, help="motivo em uma linha")
+    vw = sub.add_parser("view", help="visão de retomada somente leitura; pendências não alteram o exit 0",
+                        description="Lê critérios, observações vigentes, frescor e pendências sem executar checks "
+                                    "nem gravar. Exit 0: leitura concluída; exit 2: uso ou erro de leitura.")
+    vw.add_argument("--root", default=".", type=Path)
+    vw.add_argument("--task", required=True, help="ID da task")
+    vw.add_argument("--json", action="store_true", help="JSON UTF-8 com schema_version=1 no stdout")
     args = ap.parse_args(argv)
     root = args.root.resolve()
     if args.command == "new":
@@ -1267,6 +1274,10 @@ def main(argv: list[str] | None = None) -> int:
     path = task_path(root, args.task)
     if path is None:
         return 2
+    if args.command == "view":
+        # A consulta também não deve criar caches Python ao carregar a apresentação.
+        sys.dont_write_bytecode = True
+        return _tool_module("task_view").main_view(root, path, as_json=args.json)
     if args.command == "begin-revision":
         return begin_revision(root, path, args.reason)
     if args.command == "close":

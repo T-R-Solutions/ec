@@ -1,0 +1,460 @@
+{
+  "schema_version": 1,
+  "task": {
+    "id": "PILOTO-FLUXO-SDD-20261128",
+    "title": "Linha de base e piloto do fluxo SDD",
+    "path": "sdd/tasks/PILOTO-FLUXO-SDD-20261128.md",
+    "route": "Local — coleta de métricas e registro de casos, sem alterar regras, ferramentas ou produto",
+    "recorded_state": "concluída",
+    "declared_revision": "r3",
+    "observed_revision": "r3",
+    "revision_matches": true
+  },
+  "layers": [
+    {
+      "revision": "r1",
+      "kind": "initial",
+      "line": 1,
+      "stages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "revision": "r2",
+      "kind": "revision",
+      "line": 133,
+      "stages": [
+        2,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "revision": "r3",
+      "kind": "revision",
+      "line": 198,
+      "stages": [
+        2,
+        8,
+        9
+      ]
+    }
+  ],
+  "criteria": [
+    {
+      "id": "AC-01",
+      "text": "- AC-01: linha de base de F7 capturada antes de F1–F4 | método: rodar `metricas.py.txt` sobre worktree destacada de `0d9faef` e comparar com `linha-de-base.json`; ler `checks-base.txt` | esperado: saída byte a byte igual ao arquivo versionado; os três checks com exit 0 em `0d9faef`",
+      "sha256": "607a247aecf013b3566ebdc600c80163f8ce70b5c5c9bada8ba5afbd78de33d1",
+      "line": 43,
+      "origin": {
+        "layer": "initial",
+        "revision": "r1",
+        "line": 43,
+        "inherited": true
+      },
+      "method": "rodar `metricas.py.txt` sobre worktree destacada de `0d9faef` e comparar com `linha-de-base.json`; ler `checks-base.txt`",
+      "expected": "saída byte a byte igual ao arquivo versionado; os três checks com exit 0 em `0d9faef`",
+      "pending_question": null,
+      "recorded_state": "APPROVED",
+      "observation": {
+        "AC": "AC-01",
+        "Critério (SHA-256)": "`607a247aecf013b3566ebdc600c80163f8ce70b5c5c9bada8ba5afbd78de33d1`",
+        "Método executado": "`metricas.py.txt` sobre `git archive 0d9faef` com `PLANO-FLUXO-SDD-20261128.md` e o plano de correção (os dois não rastreados presentes na coleta original) e `cmp` com o versionado; leitura de `checks-base.txt`",
+        "Inputs": "I-01, I-02, I-03, I-04",
+        "Resultado observado": "saída byte a byte igual a `linha-de-base.json`; em worktree destacada de `0d9faef`, `validate.py` e `check-ox.py` PASS e 341 testes OK, todos exit 0",
+        "Estado": "APPROVED",
+        "origin": {
+          "layer": "initial",
+          "revision": "r1",
+          "line": 117,
+          "inherited": true
+        }
+      },
+      "freshness": [
+        {
+          "kind": "criterion",
+          "id": "AC-01",
+          "recorded": "607a247aecf013b3566ebdc600c80163f8ce70b5c5c9bada8ba5afbd78de33d1",
+          "current": "607a247aecf013b3566ebdc600c80163f8ce70b5c5c9bada8ba5afbd78de33d1",
+          "status": "fresh",
+          "state": "APPROVED",
+          "layer": "r0",
+          "diagnosis": "critério atual",
+          "phase": ""
+        }
+      ],
+      "needs_reobservation": false
+    },
+    {
+      "id": "AC-02",
+      "text": "- AC-02: coleta repetida depois de F1–F4 com o mesmo script | método: rodar `metricas.py.txt` no checkout final e comparar com a linha de base | esperado: arquivo `apos-f1-f4.json` versionado e diferenças por campo relatadas na seção 8",
+      "sha256": "9c861320c27685ac55e364832d3e90643bcb8eb68b45b2e36769e6f6359c1c3c",
+      "line": 44,
+      "origin": {
+        "layer": "initial",
+        "revision": "r1",
+        "line": 44,
+        "inherited": true
+      },
+      "method": "rodar `metricas.py.txt` no checkout final e comparar com a linha de base",
+      "expected": "arquivo `apos-f1-f4.json` versionado e diferenças por campo relatadas na seção 8",
+      "pending_question": null,
+      "recorded_state": "APPROVED",
+      "observation": {
+        "AC": "AC-02",
+        "Critério (SHA-256)": "`9c861320c27685ac55e364832d3e90643bcb8eb68b45b2e36769e6f6359c1c3c`",
+        "Método executado": "o mesmo script na árvore final (depois das correções e dos fechamentos de F1–F4); comparação campo a campo",
+        "Inputs": "I-01, I-02, I-05, I-06",
+        "Resultado observado": "`apos-f1-f4.json` versionado; Local 94 → 80 linhas, 24 → 23 marcadores, 9 → 6 seções, 3 → 0 NA; `Completa` igual; históricas com +1 a +4 inputs alterados depois do fechamento; quatro tasks novas `Completa` com 53–82 arquivos e 232–489 KB de evidência cada",
+        "Estado": "APPROVED",
+        "origin": {
+          "layer": "initial",
+          "revision": "r1",
+          "line": 118,
+          "inherited": true
+        }
+      },
+      "freshness": [
+        {
+          "kind": "criterion",
+          "id": "AC-02",
+          "recorded": "9c861320c27685ac55e364832d3e90643bcb8eb68b45b2e36769e6f6359c1c3c",
+          "current": "9c861320c27685ac55e364832d3e90643bcb8eb68b45b2e36769e6f6359c1c3c",
+          "status": "fresh",
+          "state": "APPROVED",
+          "layer": "r0",
+          "diagnosis": "critério atual",
+          "phase": ""
+        }
+      ],
+      "needs_reobservation": false
+    },
+    {
+      "id": "AC-03",
+      "text": "- AC-03: casos C13 (Consulta, Local, `Completa` sem layout, layout) com rota, critérios, perfil acionado, duração e evidência por fase | método: inspeção dos registros dos casos | esperado: quatro casos registrados com perfil Codex efetivamente carregado em execução autorizada",
+      "sha256": "dad34a5bbb8aa56bba9d0c443bf4d579787239cfde8665843fb5d4bada60b4ff",
+      "line": 45,
+      "origin": {
+        "layer": "initial",
+        "revision": "r1",
+        "line": 45,
+        "inherited": true
+      },
+      "method": "inspeção dos registros dos casos",
+      "expected": "quatro casos registrados com perfil Codex efetivamente carregado em execução autorizada",
+      "pending_question": null,
+      "recorded_state": "APPROVED",
+      "observation": {
+        "AC": "AC-03",
+        "Critério (SHA-256)": "`dad34a5bbb8aa56bba9d0c443bf4d579787239cfde8665843fb5d4bada60b4ff`",
+        "Método executado": "sessões reais do Codex com expectativa fixada antes; coleta de rota, estado, perfis iniciados (logs de sessão), modelo e esforço, duração por sessão e por subagente, linhas do registro, arquivos e bytes de evidência",
+        "Inputs": "I-08, I-09, I-10, I-11, I-12, I-13, I-14, I-15",
+        "Resultado observado": "quatro tipos observados. C1 Consulta sem registro nem arquivo nos dois fluxos. C2 Local: vigente `incompleta` (a edição desatualizou a REVISOR-VISUAL bloqueada e o gate global falhou), proposto `concluída` com recibo. C4 layout: Local, impacto “sim”, aviso de aceite visual bloqueado antes da alteração, `bloqueada`. C5 `Completa` com risco material nos dois fluxos: raiz → `ec_orquestrador_alta` (gpt-6-astra/high) → `ec_planejador`, `ec_implementador`, `ec_verificador` (gpt-6.1-sol/high), valores iguais aos TOMLs; ambos `concluída`. Divergência: C3 (opção `--json`) triado como Local nos dois fluxos, contra a expectativa `Completa`/`ec_orquestrador_normal`; o perfil normal não foi observado",
+        "Estado": "APPROVED",
+        "origin": {
+          "layer": "revision",
+          "revision": "r2",
+          "line": 187,
+          "inherited": true
+        }
+      },
+      "freshness": [
+        {
+          "kind": "criterion",
+          "id": "AC-03",
+          "recorded": "dad34a5bbb8aa56bba9d0c443bf4d579787239cfde8665843fb5d4bada60b4ff",
+          "current": "dad34a5bbb8aa56bba9d0c443bf4d579787239cfde8665843fb5d4bada60b4ff",
+          "status": "fresh",
+          "state": "APPROVED",
+          "layer": "r2",
+          "diagnosis": "critério atual",
+          "phase": ""
+        }
+      ],
+      "needs_reobservation": false
+    },
+    {
+      "id": "AC-04",
+      "text": "- AC-04: decisão do mantenedor sobre adoção, ajustes e política de auditoria das Locais (C14) | método: inspeção de decisão registrada | esperado: decisão registrada pelo mantenedor ou ADR",
+      "sha256": "74859aa31f33288938b664dff3331d37b2ae11ba3f5c121ed60c72c0086625b1",
+      "line": 46,
+      "origin": {
+        "layer": "initial",
+        "revision": "r1",
+        "line": 46,
+        "inherited": true
+      },
+      "method": "inspeção de decisão registrada",
+      "expected": "decisão registrada pelo mantenedor ou ADR",
+      "pending_question": null,
+      "recorded_state": "APPROVED",
+      "observation": {
+        "AC": "AC-04",
+        "Critério (SHA-256)": "`74859aa31f33288938b664dff3331d37b2ae11ba3f5c121ed60c72c0086625b1`",
+        "Método executado": "inspeção da decisão do mantenedor, guardada literalmente",
+        "Inputs": "I-16; sem oráculo separado: o critério pede a própria decisão registrada",
+        "Resultado observado": "decisão registrada: adoção nas tasks sem layout, nos limites do piloto (sem atribuir a diferença de tempo à suíte nem projetar ganho geral); política de auditoria das Locais mantida, sem ADR por não haver mudança de política; C3 confirmado como Local no recorte (Q-6); perfil `ec_orquestrador_normal` a observar num caso próprio de `Completa` sem risco material; aceite visual dependente de F6 até o recibo real de E8",
+        "Estado": "APPROVED",
+        "origin": {
+          "layer": "revision",
+          "revision": "r3",
+          "line": 217,
+          "inherited": false
+        }
+      },
+      "freshness": [
+        {
+          "kind": "criterion",
+          "id": "AC-04",
+          "recorded": "74859aa31f33288938b664dff3331d37b2ae11ba3f5c121ed60c72c0086625b1",
+          "current": "74859aa31f33288938b664dff3331d37b2ae11ba3f5c121ed60c72c0086625b1",
+          "status": "fresh",
+          "state": "APPROVED",
+          "layer": "r3",
+          "diagnosis": "critério atual",
+          "phase": ""
+        }
+      ],
+      "needs_reobservation": false
+    }
+  ],
+  "freshness": [
+    {
+      "kind": "criterion",
+      "id": "AC-01",
+      "recorded": "607a247aecf013b3566ebdc600c80163f8ce70b5c5c9bada8ba5afbd78de33d1",
+      "current": "607a247aecf013b3566ebdc600c80163f8ce70b5c5c9bada8ba5afbd78de33d1",
+      "status": "fresh",
+      "state": "APPROVED",
+      "layer": "r0",
+      "diagnosis": "critério atual",
+      "phase": ""
+    },
+    {
+      "kind": "criterion",
+      "id": "AC-02",
+      "recorded": "9c861320c27685ac55e364832d3e90643bcb8eb68b45b2e36769e6f6359c1c3c",
+      "current": "9c861320c27685ac55e364832d3e90643bcb8eb68b45b2e36769e6f6359c1c3c",
+      "status": "fresh",
+      "state": "APPROVED",
+      "layer": "r0",
+      "diagnosis": "critério atual",
+      "phase": ""
+    },
+    {
+      "kind": "criterion",
+      "id": "AC-03",
+      "recorded": "dad34a5bbb8aa56bba9d0c443bf4d579787239cfde8665843fb5d4bada60b4ff",
+      "current": "dad34a5bbb8aa56bba9d0c443bf4d579787239cfde8665843fb5d4bada60b4ff",
+      "status": "fresh",
+      "state": "APPROVED",
+      "layer": "r2",
+      "diagnosis": "critério atual",
+      "phase": ""
+    },
+    {
+      "kind": "criterion",
+      "id": "AC-04",
+      "recorded": "74859aa31f33288938b664dff3331d37b2ae11ba3f5c121ed60c72c0086625b1",
+      "current": "74859aa31f33288938b664dff3331d37b2ae11ba3f5c121ed60c72c0086625b1",
+      "status": "fresh",
+      "state": "APPROVED",
+      "layer": "r3",
+      "diagnosis": "critério atual",
+      "phase": ""
+    },
+    {
+      "kind": "input",
+      "id": "I-01",
+      "recorded": "dafc9d6b0d6745d9ad2253574a4e771e5cf2cf71085bd110f478df13a3e7e210",
+      "layer": "r0",
+      "current": "dafc9d6b0d6745d9ad2253574a4e771e5cf2cf71085bd110f478df13a3e7e210",
+      "status": "fresh",
+      "diagnosis": "bytes conferidos",
+      "phase": ""
+    },
+    {
+      "kind": "input",
+      "id": "I-02",
+      "recorded": "4a83ca489315c6ccabc8dcf39d7781ea136c47515e7de045f23e9a1075af163c",
+      "layer": "r0",
+      "current": "4a83ca489315c6ccabc8dcf39d7781ea136c47515e7de045f23e9a1075af163c",
+      "status": "fresh",
+      "diagnosis": "bytes conferidos",
+      "phase": ""
+    },
+    {
+      "kind": "input",
+      "id": "I-03",
+      "recorded": "ace2a1c7f1e3757ac816467a817da4bcc5d83b26dc9796a823ecb58c15fdc04c",
+      "layer": "r0",
+      "current": "ace2a1c7f1e3757ac816467a817da4bcc5d83b26dc9796a823ecb58c15fdc04c",
+      "status": "fresh",
+      "diagnosis": "bytes conferidos",
+      "phase": ""
+    },
+    {
+      "kind": "input",
+      "id": "I-04",
+      "recorded": "c83fabe62d27799dc18be5630e4ffd0461becd07392009bda02add2a035f8761",
+      "layer": "r0",
+      "current": "c83fabe62d27799dc18be5630e4ffd0461becd07392009bda02add2a035f8761",
+      "status": "fresh",
+      "diagnosis": "bytes conferidos",
+      "phase": ""
+    },
+    {
+      "kind": "input",
+      "id": "I-05",
+      "recorded": "57b2186e38badbd87e39e10bf68d9253b08995a80b6fcc487fb7dda1680427a9",
+      "layer": "r0",
+      "current": "57b2186e38badbd87e39e10bf68d9253b08995a80b6fcc487fb7dda1680427a9",
+      "status": "fresh",
+      "diagnosis": "bytes conferidos",
+      "phase": ""
+    },
+    {
+      "kind": "input",
+      "id": "I-06",
+      "recorded": "42076c4962b71580f3ae63cc3c1d54cc7f1b536d23ae77262debd3271485ec3c",
+      "layer": "r0",
+      "current": "42076c4962b71580f3ae63cc3c1d54cc7f1b536d23ae77262debd3271485ec3c",
+      "status": "fresh",
+      "diagnosis": "bytes conferidos",
+      "phase": ""
+    },
+    {
+      "kind": "input",
+      "id": "I-07",
+      "recorded": "7ea8472b456554357202129b5fe10bcf582d2a13167ece692f59a741ab62b301",
+      "layer": "r0",
+      "current": "",
+      "status": "unreferenced",
+      "diagnosis": "sem observação vigente (histórico)",
+      "phase": ""
+    },
+    {
+      "kind": "input",
+      "id": "I-08",
+      "recorded": "62cdda6ae8c3367fe313d885b95d264674c0d8ea159861033c6e77e21d02f787",
+      "layer": "r2",
+      "current": "62cdda6ae8c3367fe313d885b95d264674c0d8ea159861033c6e77e21d02f787",
+      "status": "fresh",
+      "diagnosis": "bytes conferidos",
+      "phase": ""
+    },
+    {
+      "kind": "input",
+      "id": "I-09",
+      "recorded": "af293536e68cb0b2929b9d66459bc572872d479b9e8bcbe5401bad4bf0453a16",
+      "layer": "r2",
+      "current": "af293536e68cb0b2929b9d66459bc572872d479b9e8bcbe5401bad4bf0453a16",
+      "status": "fresh",
+      "diagnosis": "bytes conferidos",
+      "phase": ""
+    },
+    {
+      "kind": "input",
+      "id": "I-10",
+      "recorded": "0df61e157faa432df9315a6c0b895cc5de5031e0a3b1fe744351fc4d3a6235c2",
+      "layer": "r2",
+      "current": "0df61e157faa432df9315a6c0b895cc5de5031e0a3b1fe744351fc4d3a6235c2",
+      "status": "fresh",
+      "diagnosis": "bytes conferidos",
+      "phase": ""
+    },
+    {
+      "kind": "input",
+      "id": "I-11",
+      "recorded": "774c9f72cb82ba6b58a8fd1271e9088f3434b612273be45abda8664fe2a1a51c",
+      "layer": "r2",
+      "current": "774c9f72cb82ba6b58a8fd1271e9088f3434b612273be45abda8664fe2a1a51c",
+      "status": "fresh",
+      "diagnosis": "bytes conferidos",
+      "phase": ""
+    },
+    {
+      "kind": "input",
+      "id": "I-12",
+      "recorded": "f3af2be49d493eddae86a4f4f3386738506ede59da009fdab25a12c40a0a8a22",
+      "layer": "r2",
+      "current": "f3af2be49d493eddae86a4f4f3386738506ede59da009fdab25a12c40a0a8a22",
+      "status": "fresh",
+      "diagnosis": "bytes conferidos",
+      "phase": ""
+    },
+    {
+      "kind": "input",
+      "id": "I-13",
+      "recorded": "b8c6c0318cc819f518ce82191510b7c10d4032482768fe7c332a89b96bec8778",
+      "layer": "r2",
+      "current": "b8c6c0318cc819f518ce82191510b7c10d4032482768fe7c332a89b96bec8778",
+      "status": "fresh",
+      "diagnosis": "bytes conferidos",
+      "phase": ""
+    },
+    {
+      "kind": "input",
+      "id": "I-14",
+      "recorded": "68f251880df29f224c9f648af9919eb3601e0bcc3f926d09aecadef9f60905e2",
+      "layer": "r2",
+      "current": "68f251880df29f224c9f648af9919eb3601e0bcc3f926d09aecadef9f60905e2",
+      "status": "fresh",
+      "diagnosis": "bytes conferidos",
+      "phase": ""
+    },
+    {
+      "kind": "input",
+      "id": "I-15",
+      "recorded": "9c8fb75386f156e168f9eb8e2fed71a2ddccfc4ccd8b9f2c5bf88714dae7dc35",
+      "layer": "r2",
+      "current": "9c8fb75386f156e168f9eb8e2fed71a2ddccfc4ccd8b9f2c5bf88714dae7dc35",
+      "status": "fresh",
+      "diagnosis": "bytes conferidos",
+      "phase": ""
+    },
+    {
+      "kind": "input",
+      "id": "I-16",
+      "recorded": "5657aebb4b5a6b669d0508edfef0ea50f9431086321c067968ed0e8082e16595",
+      "layer": "r3",
+      "current": "5657aebb4b5a6b669d0508edfef0ea50f9431086321c067968ed0e8082e16595",
+      "status": "fresh",
+      "diagnosis": "bytes conferidos",
+      "phase": ""
+    }
+  ],
+  "pending": {
+    "questions": [],
+    "unobserved": [],
+    "without_accepted_state": [],
+    "dependents": {},
+    "evidence_problems": []
+  },
+  "closure": {
+    "origin": {
+      "layer": "revision",
+      "revision": "r3",
+      "line": 222,
+      "inherited": false
+    },
+    "lines": [
+      "",
+      "- Documentação: sem impacto — a decisão mantém as regras de F1–F4 como estão; sem ADR (nenhuma política de auditoria mudou).",
+      "- `sdd/project.md`: sem mudança.",
+      "- Inputs da seção 8 alterados no fechamento: nenhum.",
+      "- Checks de governança: NOT APPLICABLE — esta task não alterou autoridades, perfis, templates ou checks.",
+      "- Pendências: perfil `ec_orquestrador_normal` → não observado → caso próprio de `Completa` sem risco material numa sessão `codex --strict-config` autorizada; caso visual assinado → depende de F6 (E0: autorização de rede/API e chave dedicada; recibo real de E8); auditoria independente → aguarda parecer externo; rodada externa de SDD-FECHAMENTO-20261128 → acionada pelo mantenedor.",
+      "- Estado final: concluída"
+    ]
+  }
+}

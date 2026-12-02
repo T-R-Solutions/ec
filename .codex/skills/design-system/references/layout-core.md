@@ -89,7 +89,7 @@ Escolha o modo pelo sucesso esperado nesta superfície:
 | Persuade | Tomar uma decisão | Proposta, evidências verdadeiras e ação organizam a composição. |
 | Experience | Explorar o trabalho | O artefato lidera, com acesso e orientação preservados. |
 
-Login e telas de operação do Ec usam Operate; uma página de marketing pode
+Login e telas de operação normalmente usam Operate; uma página de marketing pode
 usar Persuade. O tipo do produto não determina todas as suas superfícies.
 Não adicione hero, fotos ou seções de marketing a uma operação para satisfazer
 uma referência genérica.
@@ -127,8 +127,7 @@ projeto. Cubra tamanhos estreito, intermediário e amplo, breakpoints afetados,
 zoom, conteúdo longo e estados conforme risco real; uma lista fixa de viewports
 não prova qualidade universal. Verifique teclado, foco e movimento reduzido
 quando afetados. Para condições de captura e limites por camada, consulte
-a referência `.codex/skills/frontend-testing/references/visual-capture-evidence.md`
-(caminho desde a raiz Ec; em outro consumidor, localize a skill frontend-testing).
+a referência [condições de captura](../../frontend-testing/references/visual-capture-evidence.md).
 
 Relate condições observadas, conflitos resolvidos e lacunas. Um detector sem
 achados não comprova qualidade; captura não comprova interação. Scripts, hooks,

@@ -59,10 +59,13 @@ revisão. Não reduzir critérios para caber na implementação.
 
 ## Governança do processo
 
-**Cadeia de autoridade:** `AGENTS.md` (entrada) → `sdd/` (esta constituição, estado,
-workflow, specs e tasks) → skills (método técnico). Uma regra vive num único
-documento; os demais apontam para ele. Conflitos se resolvem por esta ordem e pela
-autorização efetiva, nunca pela ordem de leitura.
+**Autoridade normativa local:** esta constituição prevalece. `AGENTS.md` é a entrada e
+recebe a atribuição de permissões da GOV-03, sem poder contradizer estes princípios.
+No SDD, `project.md` informa estado/escopo; o workflow rege execução e seus procedimentos
+subordinados detalham a operação; specs definem capacidades e tasks vinculam o trabalho
+autorizado e suas observações. Skills fornecem método técnico. Cada regra tem fonte própria;
+em conflito, vale a autoridade competente subordinada a esta constituição e à autorização
+efetiva, não a sequência de leitura. Ver [ADR-007](../docs/decisions/ADR-007-coesao-fluxo-sdd.md).
 
 IDs POL/GOV/RQ não são reaproveitados para outra regra; lacunas na numeração são permitidas.
 
@@ -75,7 +78,8 @@ IDs POL/GOV/RQ não são reaproveitados para outra regra; lacunas na numeração
   [ADR-005](../docs/decisions/ADR-005-inspecao-estudos-externos.md); não altera a POL-07.
 
 - GOV-02: [sdd/workflow.md](workflow.md) é o único contrato de execução: rotas, etapas,
-  gates, catálogo de skills, papéis dos agentes, estados de aceite e fechamento. Templates
+  gates, catálogo de skills, papéis dos agentes, estados de aceite e fechamento; procedimentos
+  vinculados são detalhes subordinados desse contrato. Templates
   em [templates/](templates/). Não duplicar esse contrato em AGENTS.md, perfis de agente
   nem skills.
 - GOV-03: [AGENTS.md](../AGENTS.md) é a entrada operacional para o SDD e a fonte das
@@ -99,10 +103,12 @@ IDs POL/GOV/RQ não são reaproveitados para outra regra; lacunas na numeração
 - GOV-07: Somente decisões expressas em autoridades locais são vigentes. O desenvolvimento
   ocorre só no escopo autorizado em [sdd/project.md](project.md); autorização de
   desenvolvimento não é validação, publicação ou permissão irrestrita.
-- GOV-09: Todo pedido de trabalho é convertido primeiro num prompt objetivo, com o
+- GOV-09: Todo pedido que altera artefatos é convertido primeiro num prompt objetivo, com o
   que será feito, guardrails, critérios de aceitação mensuráveis e regra de conclusão.
   Termos subjetivos sem métrica são proibidos. Ambiguidade que muda o resultado é
-  perguntada ao usuário antes do trabalho que depende dela.
+  perguntada ao usuário antes do trabalho que depende dela. Consulta sem alteração segue
+  a rota do workflow, sem conversão de prompt, task ou spec obrigatória.
 - GOV-10: Cada task tem um único registro versionado, `sdd/tasks/<ID>.md`. Capacidades
-  duradouras têm spec viva em `sdd/specs/`. Não há registro paralelo de tasks nem
+  duradouras de produto ou governança têm spec viva em `sdd/specs/`; trabalho transitório
+  justifica na task a ausência de spec nova e mantém a existente quando afetada. Não há registro paralelo de tasks nem
   histórico congelado no repositório; o histórico é o do Git.

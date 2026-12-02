@@ -63,10 +63,6 @@ class RuleTextRepetition(unittest.TestCase):
     def test_checkout_has_no_repeated_rule_text(self):
         self.assertEqual(repeated(ROOT), {}, MESSAGE)
 
-    def test_normalization_is_what_accepts_current_references(self):
-        # Sem normalização o checkout atual repete links e títulos de coluna legítimos.
-        self.assertGreater(len(repeated(ROOT, transform=lambda text: text)), 0)
-
 
 class RepetitionFixtures(unittest.TestCase):
     def setUp(self):
@@ -96,6 +92,14 @@ class RepetitionFixtures(unittest.TestCase):
         found = repeated(self.root)
         self.assertTrue(found, MESSAGE)
         self.assertTrue(all(paths == ["sdd/constitution.md", "sdd/project.md"] for paths in found.values()), found)
+
+    def test_normalization_accepts_repeated_inline_references(self):
+        # Contraprova estável: independe de o checkout repetir hoje um título longo.
+        example = "\n`alpha bravo charlie delta echo foxtrot golf hotel india juliet`.\n"
+        self.append("sdd/project.md", example)
+        self.append("sdd/workflow.md", example)
+        self.assertGreater(len(repeated(self.root, transform=lambda text: text)), 0)
+        self.assertEqual(repeated(self.root), {})
 
     def test_repeated_link_or_column_title_is_not_rule_text(self):
         self.append("sdd/project.md",

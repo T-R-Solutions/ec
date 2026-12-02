@@ -7,9 +7,7 @@ description: Investigate software latency, throughput, resource consumption, cap
 
 Make a measurable performance decision while preserving required behavior. Start from the task's requirements, contracts, and acceptance criteria; keep the problem, technical decision, implementation, and validation distinct.
 
-## Aplicação no Ec
-
-100/500/1.000/2.000 agentes são patamares propostos de ensaio. Separar conectados/ociosos/executando, hardware, duração, perfil de logs, percentis e erros; 1.000 não é capacidade comprovada. Não adotar os números ilustrativos como SLO/default.
+Separate connected, idle and executing workers, hardware, duration, log workload, percentiles and errors. Proposed trial sizes do not establish supported capacity or default SLOs.
 
 ## Activation and boundaries
 

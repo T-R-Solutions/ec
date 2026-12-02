@@ -5,9 +5,7 @@ description: Implement or review CI/CD eligibility, queue fairness, capacity res
 
 # CI/CD Scheduler Engineering
 
-## Aplicação no Ec
-
-PostgreSQL é a autoridade vigente da fila e do estado operacional, conforme `sdd/constitution.md` e `docs/architecture/context.md`; o alcance implementado de tentativas, quotas e leases deve ser conferido em `sdd/project.md` e nos guias dos componentes. SQLite no Agent continua proposta. Testar duas reservas concorrentes, fencing obsoleto e reatribuição quando pertinentes; lease expirado não encerra efeitos externos.
+Test concurrent reservations, stale fencing and reassignment where applicable; lease expiry alone does not stop external effects.
 
 ## Scope and inputs
 

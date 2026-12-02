@@ -1,7 +1,8 @@
 # Instruções operacionais — Ec
 
-Entrada operacional (GOV-03): as regras vivem em [sdd/](sdd/), na ordem de autoridade da
-[constituição](sdd/constitution.md#governança-do-processo).
+Entrada operacional (GOV-03), subordinada à [constituição](sdd/constitution.md#governança-do-processo).
+As permissões abaixo são a atribuição específica delegada a este arquivo; as demais regras
+estão em [sdd/](sdd/).
 
 ## Para todo pedido
 
@@ -12,7 +13,8 @@ o SDD.
 ## Permissões que exigem pedido explícito
 
 - Commit, tag, push ou publicação (inclusive pull request); para commit, consulte
-  [commit-governance](.codex/skills/commit-governance/SKILL.md) antes do stage.
+  [commit-governance](.codex/skills/commit-governance/SKILL.md) e a
+  [convenção local](sdd/procedures/commits.md) antes do stage.
 - Downloads e manutenção central de ferramentas.
 - Verificação completa (seção abaixo).
 

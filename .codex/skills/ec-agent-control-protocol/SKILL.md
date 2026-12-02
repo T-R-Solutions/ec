@@ -5,9 +5,7 @@ description: Implement or review Ec agent/control-plane authentication, version 
 
 # Ec Agent Control Protocol
 
-## Aplicação no Ec
-
-HTTP versionado é a decisão vigente. gRPC bidirecional/HTTP2/Protobuf e compatibilidade N/N−1 específica são propostas sujeitas a ADR e ensaios. Separar ACK durável, efeito aplicado e conclusão; verificar autenticação, sessão, tentativa, fencing, replay, reconexão e backpressure.
+Distinguish durable acknowledgement, applied effect and completion; verify session, attempt, fencing, replay, reconnect and backpressure against the actual protocol.
 
 ## Scope and inputs
 

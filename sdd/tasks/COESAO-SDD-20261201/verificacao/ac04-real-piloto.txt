@@ -1,0 +1,25 @@
+PILOTO-FLUXO-SDD-20261128 — Linha de base e piloto do fluxo SDD
+Rota: Local — coleta de métricas e registro de casos, sem alterar regras, ferramentas ou produto
+Estado registrado: concluída
+Revisão declarada: r3; camada observada: r3
+Critérios e observações vigentes:
+  - AC-01: linha de base de F7 capturada antes de F1–F4 | método: rodar `metricas.py.txt` sobre worktree destacada de `0d9faef` e comparar com `linha-de-base.json`; ler `checks-base.txt` | esperado: saída byte a byte igual ao arquivo versionado; os três checks com exit 0 em `0d9faef`
+    APPROVED; critério: r1 (inicial), linha 43, herdada; observação: r1 (inicial), linha 117, herdada
+    método: `metricas.py.txt` sobre `git archive 0d9faef` com `PLANO-FLUXO-SDD-20261128.md` e o plano de correção (os dois não rastreados presentes na coleta original) e `cmp` com o versionado; leitura de `checks-base.txt`; inputs: I-01, I-02, I-03, I-04; resultado: saída byte a byte igual a `linha-de-base.json`; em worktree destacada de `0d9faef`, `validate.py` e `check-ox.py` PASS e 341 testes OK, todos exit 0
+  - AC-02: coleta repetida depois de F1–F4 com o mesmo script | método: rodar `metricas.py.txt` no checkout final e comparar com a linha de base | esperado: arquivo `apos-f1-f4.json` versionado e diferenças por campo relatadas na seção 8
+    APPROVED; critério: r1 (inicial), linha 44, herdada; observação: r1 (inicial), linha 118, herdada
+    método: o mesmo script na árvore final (depois das correções e dos fechamentos de F1–F4); comparação campo a campo; inputs: I-01, I-02, I-05, I-06; resultado: `apos-f1-f4.json` versionado; Local 94 → 80 linhas, 24 → 23 marcadores, 9 → 6 seções, 3 → 0 NA; `Completa` igual; históricas com +1 a +4 inputs alterados depois do fechamento; quatro tasks novas `Completa` com 53–82 arquivos e 232–489 KB de evidência cada
+  - AC-03: casos C13 (Consulta, Local, `Completa` sem layout, layout) com rota, critérios, perfil acionado, duração e evidência por fase | método: inspeção dos registros dos casos | esperado: quatro casos registrados com perfil Codex efetivamente carregado em execução autorizada
+    APPROVED; critério: r1 (inicial), linha 45, herdada; observação: r2 (revisão), linha 187, herdada
+    método: sessões reais do Codex com expectativa fixada antes; coleta de rota, estado, perfis iniciados (logs de sessão), modelo e esforço, duração por sessão e por subagente, linhas do registro, arquivos e bytes de evidência; inputs: I-08, I-09, I-10, I-11, I-12, I-13, I-14, I-15; resultado: quatro tipos observados. C1 Consulta sem registro nem arquivo nos dois fluxos. C2 Local: vigente `incompleta` (a edição desatualizou a REVISOR-VISUAL bloqueada e o gate global falhou), proposto `concluída` com recibo. C4 layout: Local, impacto “sim”, aviso de aceite visual bloqueado antes da alteração, `bloqueada`. C5 `Completa` com risco material nos dois fluxos: raiz → `ec_orquestrador_alta` (gpt-6-astra/high) → `ec_planejador`, `ec_implementador`, `ec_verificador` (gpt-6.1-sol/high), valores iguais aos TOMLs; ambos `concluída`. Divergência: C3 (opção `--json`) triado como Local nos dois fluxos, contra a expectativa `Completa`/`ec_orquestrador_normal`; o perfil normal não foi observado
+  - AC-04: decisão do mantenedor sobre adoção, ajustes e política de auditoria das Locais (C14) | método: inspeção de decisão registrada | esperado: decisão registrada pelo mantenedor ou ADR
+    APPROVED; critério: r1 (inicial), linha 46, herdada; observação: r3 (revisão), linha 217
+    método: inspeção da decisão do mantenedor, guardada literalmente; inputs: I-16; sem oráculo separado: o critério pede a própria decisão registrada; resultado: decisão registrada: adoção nas tasks sem layout, nos limites do piloto (sem atribuir a diferença de tempo à suíte nem projetar ganho geral); política de auditoria das Locais mantida, sem ADR por não haver mudança de política; C3 confirmado como Local no recorte (Q-6); perfil `ec_orquestrador_normal` a observar num caso próprio de `Completa` sem risco material; aceite visual dependente de F6 até o recibo real de E8
+Frescor (independente do estado): bytes conferidos 15; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+Pendências:
+  perguntas: nenhuma
+  sem observação: nenhum
+  estado fora de APPROVED/NOT APPLICABLE: nenhum
+Pendências da última seção 9: r3 (revisão), linha 222
+  - Pendências: perfil `ec_orquestrador_normal` → não observado → caso próprio de `Completa` sem risco material numa sessão `codex --strict-config` autorizada; caso visual assinado → depende de F6 (E0: autorização de rede/API e chave dedicada; recibo real de E8); auditoria independente → aguarda parecer externo; rodada externa de SDD-FECHAMENTO-20261128 → acionada pelo mantenedor.
+Leitura concluída; esta visão não concede aceite nem executa checks.

@@ -1,6 +1,6 @@
 ---
 name: observability-and-diagnostics
-description: Design telemetry or investigate operational symptoms using correlated signals and discriminating observations. Use for missing diagnostic context, instrumentation correctness, or an evidence-led runtime investigation; skip routine logging edits, straightforward local defects, and tuning or recovery policy with no diagnostic question.
+description: Design telemetry or investigate operational symptoms using correlated signals and discriminating observations. Use for missing diagnostic context, instrumentation correctness, or an evidence-led runtime investigation; skip routine local log messages, straightforward local defects, and tuning or recovery policy with no diagnostic question.
 ---
 
 # Observability and Diagnostics
@@ -10,9 +10,7 @@ operation, symptom/window/cohort, topology, versions, existing logs/metrics/trac
 SDK/collector/backend contracts, access, retention and cost constraints. Reuse the
 project's tools. No mandatory backend, distributed deployment or universal SLO.
 
-## Aplicação no Ec
-
-Correlacionar sessão, job/attempt, fila, leases, ACK/retry, backlog e ingestão de logs. Métricas gRPC/SQLite só quando esses componentes existirem; ausência de telemetria não é zero.
+Correlate session, attempt, queue, lease, acknowledgement/retry and ingestion signals only when those components exist. Missing telemetry does not mean zero failures.
 
 ## Procedure
 

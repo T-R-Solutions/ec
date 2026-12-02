@@ -29,8 +29,7 @@ requirements for this task.
 ## Load detail when needed
 
 - Ao decidir ou revisar composição, densidade e hierarquia, leia o
-  núcleo de layout em `.codex/skills/design-system/references/layout-core.md`
-  (caminho desde a raiz Ec; em outro consumidor, localize a skill design-system). Aplique-o ao
+  núcleo de layout em [núcleo compartilhado](../design-system/references/layout-core.md). Aplique-o ao
   reparo localizado, mantendo os diagnósticos CSS desta skill.
 - [Grid and intrinsic sizing — measurable engineering
   method](references/grid-and-intrinsic-sizing.md): consult for grid and intrinsic sizing.

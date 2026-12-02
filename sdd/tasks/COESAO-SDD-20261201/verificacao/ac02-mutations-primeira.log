@@ -1,0 +1,47 @@
+test_m01_unmapped_skill_rejected_by_function_and_cli (test_contract_mutations.ContractMutations.test_m01_unmapped_skill_rejected_by_function_and_cli) ... ok
+test_m02_catalog_row_removed (test_contract_mutations.ContractMutations.test_m02_catalog_row_removed) ... ok
+test_m03_agents_link_to_missing_file (test_contract_mutations.ContractMutations.test_m03_agents_link_to_missing_file) ... ok
+test_m04_agents_link_to_missing_anchor (test_contract_mutations.ContractMutations.test_m04_agents_link_to_missing_anchor) ... ok
+test_m05_triage_heading_renamed (test_contract_mutations.ContractMutations.test_m05_triage_heading_renamed) ... ok
+test_m06_invalid_profile_toml_reported_without_aborting (test_contract_mutations.ContractMutations.test_m06_invalid_profile_toml_reported_without_aborting) ... ok
+test_m07_profile_name_differs_from_file (test_contract_mutations.ContractMutations.test_m07_profile_name_differs_from_file) ... ok
+test_m08_profile_renamed_without_workflow (test_contract_mutations.ContractMutations.test_m08_profile_renamed_without_workflow) ... ok
+test_m09_missing_anchor_in_profile_instructions (test_contract_mutations.ContractMutations.test_m09_missing_anchor_in_profile_instructions) ... ok
+test_m10_command_copied_into_profile (test_contract_mutations.ContractMutations.test_m10_command_copied_into_profile) ... ok
+test_m11_model_and_effort_copied_into_normative_files (test_contract_mutations.ContractMutations.test_m11_model_and_effort_copied_into_normative_files) ... ok
+test_m12_stage8_check_before_write (test_contract_mutations.ContractMutations.test_m12_stage8_check_before_write) ... FAIL
+test_m13_write_outside_stage8 (test_contract_mutations.ContractMutations.test_m13_write_outside_stage8) ... ok
+test_m14_item_table_replaced (test_contract_mutations.ContractMutations.test_m14_item_table_replaced) ... ok
+test_m15_input_table_replaced (test_contract_mutations.ContractMutations.test_m15_input_table_replaced) ... ok
+test_m16_stage9_without_check_ox (test_contract_mutations.ContractMutations.test_m16_stage9_without_check_ox) ... FAIL
+
+======================================================================
+FAIL: test_m12_stage8_check_before_write (test_contract_mutations.ContractMutations.test_m12_stage8_check_before_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/tools/governance/tests/test_contract_mutations.py", line 194, in test_m12_stage8_check_before_write
+    self.replace_once(C.WORKFLOW, "com `--write` e depois com `--check --require-all`",
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                      "com `--check --require-all` e depois com `--write`")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/tools/governance/tests/test_contract_mutations.py", line 90, in replace_once
+    self.assertEqual(text.count(old), 1, f"{rel}: alvo da mutação deve ocorrer uma vez: {old!r}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : sdd/workflow.md: alvo da mutação deve ocorrer uma vez: 'com `--write` e depois com `--check --require-all`'
+
+======================================================================
+FAIL: test_m16_stage9_without_check_ox (test_contract_mutations.ContractMutations.test_m16_stage9_without_check_ox)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/tools/governance/tests/test_contract_mutations.py", line 222, in test_m16_stage9_without_check_ox
+    self.replace_once(C.WORKFLOW, "`python3 tools/governance/scripts/check-ox.py` e ", "")
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/tools/governance/tests/test_contract_mutations.py", line 90, in replace_once
+    self.assertEqual(text.count(old), 1, f"{rel}: alvo da mutação deve ocorrer uma vez: {old!r}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : sdd/workflow.md: alvo da mutação deve ocorrer uma vez: '`python3 tools/governance/scripts/check-ox.py` e '
+
+----------------------------------------------------------------------
+Ran 16 tests in 8.528s
+
+FAILED (failures=2)

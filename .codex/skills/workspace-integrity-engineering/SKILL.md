@@ -5,9 +5,7 @@ description: Protect multiauthor workspaces through content preconditions, path 
 
 # workspace-integrity-engineering
 
-## Aplicação no Ec
-
-Aplicar a checkout em revisão fixa, workspace por tentativa, contenção de caminhos/symlinks, concorrência e limpeza. Não pressupor editor multiagente nem reconstruir Git.
+Observe fixed revisions, path and symlink containment, concurrent writers and cleanup ownership; do not assume a particular editor or reconstruct Git state.
 
 ## Responsibility and selection
 

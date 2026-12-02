@@ -7,9 +7,7 @@ description: Design or verify failure containment, bounded retries and resources
 
 Make essential behavior survive specified faults and recover predictably. Attach every mechanism to an observed or credible failure mode and a verifiable user outcome.
 
-## Aplicação no Ec
-
-Cobrir perda de ACK, crash antes/depois de commit, partições, falha de banco, esgotamento de armazenamento e reconexão coletiva. Outbox SQLite é proposta; deadlines/backoff/jitter precisam de contratos e limites verificáveis.
+Consider lost acknowledgments, crashes around durable writes, partitions, storage exhaustion and reconnect bursts when relevant. Bind deadlines, backoff and jitter to verified limits.
 
 ## Activation and boundaries
 

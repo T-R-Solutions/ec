@@ -5,9 +5,7 @@ description: Build or review an Ec cross-layer test harness for configuration, a
 
 # Ec Product Contract Test Harness
 
-## Aplicação no Ec
-
-Testar parser YAML real, autorização, revisão imutável e paridade Visual/Formulário/YAML quando implementados. Contratos gRPC/SQLite somente após ADR; não substituir integração real por um segundo produto simulado.
+Exercise the actual parser and adapters; do not replace integration with a second simulated product. Preserve distinctions between implemented and proposed contracts.
 
 ## Scope and inputs
 

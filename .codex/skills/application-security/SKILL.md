@@ -1,6 +1,6 @@
 ---
 name: application-security
-description: Implement or assess application security boundaries and controls, investigate vulnerabilities, or model concrete threats. Use for security decisions involving identity, permissions, untrusted data, secrets, dependencies, or configuration; their mere presence in ordinary code does not require a specialized review.
+description: Implement or assess application security boundaries and controls, investigate vulnerabilities, or model concrete threats. Use for security decisions involving identity, permissions, untrusted data, secrets, dependencies, or configuration; their mere presence in ordinary code, a copy change, or routine field mapping does not require a specialized review.
 ---
 
 # Application Security

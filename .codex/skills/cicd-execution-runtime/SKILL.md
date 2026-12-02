@@ -5,9 +5,7 @@ description: Implement or review CI/CD step execution, output draining, deadline
 
 # CI/CD Execution Runtime Engineering
 
-## Aplicação no Ec
-
-Distinguir comando recebido, processo iniciado, término observado e resultado persistido no Server. Cancelamento exige observar descendentes e coleta; testar corridas e efeitos parciais.
+Distinguish received command, started process, observed exit and persisted result. Verify cancellation races, descendants, output draining and partial effects.
 
 ## Scope and inputs
 

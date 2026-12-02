@@ -58,4 +58,5 @@ Cenários rejeitados: inventário inválido, base sobrescrita, caminho fora da r
 
 - Inventários e recibos locais não autenticam o executor contra alguém que controla o checkout.
 - Observações antes/depois detectam divergência entre capturas; não oferecem transação global contra escritores não cooperantes.
-- Detalhes operacionais e comandos pertencem ao [workflow](../workflow.md).
+- O [workflow](../workflow.md) define os gates; os comandos detalhados estão nos procedimentos de
+  [abertura](../procedures/task-lifecycle.md) e [fechamento](../procedures/evidence-and-closure.md).

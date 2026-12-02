@@ -5,9 +5,6 @@ description: Support CI/CD process supervision, event ordering, cancellation and
 
 # agent-runtime-engineering
 
-## Aplicação no Ec
-
-Use como auxiliar somente para supervisão, eventos, cancelamento e recuperação de processos. As primárias são cicd-agent-runtime e cicd-execution-runtime. Sessões LLM, ACP e uso de tokens não são contratos do Ec Agent.
 
 ## Responsibility and selection
 

@@ -29,8 +29,7 @@ requirements for this task.
 ## Load detail when needed
 
 - Ao derivar cenários de composição visual, consulte o
-  núcleo de layout em `.codex/skills/design-system/references/layout-core.md`
-  (caminho desde a raiz Ec; em outro consumidor, localize a skill design-system). Traduza
+  núcleo de layout em [núcleo compartilhado](../design-system/references/layout-core.md). Traduza
   requisitos em oráculos observáveis, separando inspeção visual, interação e
   integração. Testes sem decisão visual usam apenas as referências pertinentes.
 - Para capturas e regressão visual, consulte [evidência de captura](references/visual-capture-evidence.md):

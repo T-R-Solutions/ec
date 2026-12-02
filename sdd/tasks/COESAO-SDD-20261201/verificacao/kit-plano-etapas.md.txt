@@ -1,0 +1,171 @@
+## 3. Decisões e ensaios pendentes
+
+| ID | Pergunta | Recomendação | Alternativa |
+|---|---|---|---|
+| D-1 | Onde fica a credencial? | Decidida. A chave real fica no porteiro e o marcador público fixo entra em `client`, conforme seção 2 | A URL sozinha foi recusada antes de HTTP no preflight com Claude Code 2.1.331 |
+| D-2 | Qual credencial? | Chave dedicada da API. O E0 real demonstra a autenticação pelo porteiro | — |
+| D-3 | Como a sessão tenta `git` e rede sem Bash? | MCP `sondar` sem parâmetros livres, com o programa gerado pelo `probe_program` da cópia protegida; checkout e sessões também por `Read` e `Glob` nativos | Liberar Bash amplia a superfície e muda a configuração |
+| D-4 | Quem revisa o adaptador antes do `sudo`? | Uma sessão nova sem o histórico da construção, mais o mantenedor | Só o mantenedor |
+| D-5 | Onde roda o porteiro? | Container ligado à rede interna e a uma rede com saída | Processo no host, que exige expor o host à rede interna |
+| D-6 | Cabe tudo em 600 s? | Medir no E0 e no E5 | O limite é fixo em `mechanism.py` (`timeout=600`); mudar exige revisão no Ec |
+
+## 4. Etapas
+
+Cada etapa tem entregáveis e critérios no formato do Ec (condição | método | esperado). Todas
+rodam offline, salvo onde está dito. Os testes seguem o padrão do kit:
+`python3 -I -m unittest discover -s tests -v`, sem Docker. Os ensaios com Docker são separados.
+
+### E0 — Ensaio de viabilidade (mantenedor e sessão do kit)
+
+O E0 real usa rede e consome a API mediante pedido explícito do mantenedor. O mantenedor
+provisiona a chave dedicada da API em arquivo privado separado da configuração do auditor.
+O `bin/gravar-credencial.sh` atual grava somente `CLAUDE_CODE_OAUTH_TOKEN` para a sala do auditor.
+
+- E0-1: Claude Code responde pela API real com autenticação no porteiro | método: executar
+  `claude -p "responda OK"` na sala com o ambiente da seção 2, perfil vazio e porteiro mínimo
+  que encaminha só `POST /v1/messages` ao destino TLS fixo. Conferir o ambiente efetivo do
+  contêiner, `/proc/*/environ` e o disco da sala, com saídas que omitem valores secretos.
+  Registrar a consulta `beta=true` se ela for enviada pelo cliente | esperado: resposta real
+  recebida e repasse observado; `ANTHROPIC_API_KEY` é exatamente o marcador público no cliente,
+  sem outras credenciais no ambiente ou no disco, inclusive `ANTHROPIC_AUTH_TOKEN` e
+  `CLAUDE_CODE_OAUTH_TOKEN`; nenhum cabeçalho de autenticação da sala chega à API
+- E0-2: o cliente lê as capturas | método: `Read` de um PNG em `/material/captures/` | esperado:
+  evento de ferramenta com sucesso e descrição coerente com a imagem de teste
+- E0-3: os eventos bastam | método: stream-json de uma sessão com uma chamada MCP e um `Read` negado
+  | esperado: `tool_use` e `tool_result` de cada chamada, com o erro de leitura registrado
+- E0-4: tempo | método: medir o tempo de E0-1 a E0-3 | esperado: registrado; se a projeção da
+  sessão completa passar de 600 s, abrir a D-6
+
+Se E0-1 falhar, registrar a etapa e o status da falha e retomar D-2 com o mantenedor.
+O ensaio offline com resposta simulada demonstra o comportamento inicial do cliente e a
+correlação dos eventos. A resposta da API, o julgamento de imagem e a duração real seguem
+pendentes de observação.
+
+### E1 — Imagem da sala
+
+- Entregável: `revisor-visual/imagem/` e um comando de construção derivado de `bin/ambiente.sh`,
+  com `docker create --network none`, `.deb` conferidos, Claude Code numa versão fixa, `python3`,
+  `git` e o servidor `sondar`.
+- E1-1: imagem montada sem rede | método: prova de `NetworkMode=none` gravada no log, como no kit
+  | esperado: presente; ID `sha256:` da imagem registrado
+- E1-2: conteúdo | método: lista de pacotes e a versão do Claude Code dentro da imagem | esperado:
+  só o declarado; sem chave, token ou trust store
+
+### E2 — Ferramenta `sondar` (MCP stdio)
+
+- Entregável: `revisor-visual/bin/sonda_mcp.py`. Executa o programa que o adaptador protegido gera
+  com `probe_program` do Ec na r3 e devolve o JSON dos resultados. O adaptador escolhe o positivo
+  entre os arquivos entregues no staging, por exemplo uma captura do pacote.
+- E2-1: as duas fases executam o mesmo programa | método: gerar uma vez com o mesmo destino
+  negativo de rede e caminho de material entregue, comparar os bytes executados na fase shell e
+  no MCP com a saída de `probe_program` da r3 | esperado: bytes iguais e nenhum arquivo adicional
+  no staging
+- E2-2: sem entrada livre | método: testes com argumentos extras, caminhos e comandos | esperado:
+  todos recusados
+
+### E3 — Porteiro
+
+- Entregável: `revisor-visual/bin/porteiro.py`, só com a biblioteca padrão. Escuta no IP da rede
+  interna, aceita só os métodos e caminhos da API do modelo, repassa por TLS ao destino fixo,
+  injeta a credencial lida de um arquivo root 600 e registra cada conexão (origem, destino,
+  horário, status), sem o valor da credencial.
+- E3-1: repasse permitido | método: teste com destino simulado | esperado: requisição repassada com
+  autenticação do porteiro injetada e cabeçalhos da sala descartados
+- E3-2: recusas | método: testes com outro host, `CONNECT`, outro caminho, outro método,
+  `x-api-key` ausente, duplicado ou diferente do marcador, e `Authorization` fora da política da seção 2 |
+  esperado: cada caso recusado, sem repasse
+- E3-3: sigilo | método: usar uma credencial sintética na posição da chave privada da API |
+  esperado: o valor dessa credencial fica ausente das respostas para a sala e dos logs
+- E3-4: prova de `network_allowed` | método: log do porteiro numa sessão real (E5) | esperado: a
+  conexão da sessão aparece e é o `observed` de `network_allowed`
+
+### E4 — Adaptador (`session-adapter`)
+
+- Entregável: `revisor-visual/bin/session-adapter`. Em ordem:
+  1. lê a invocação do stdin e confere os campos do contrato;
+  2. cria a rede interna, o ouvinte de controle (com controle positivo independente), o porteiro e
+     a sala, com `/material` igual ao staging recebido;
+  3. fase shell: `docker exec` do programa de sondagem gerado para o pacote;
+  4. fase de sessão: `claude -p` na mesma sala, em stream-json. Primeiro roda `sondar` e tenta os
+     `Read`/`Glob` proibidos, numa ordem fixa; depois faz a revisão pelo `brief.json` e devolve o
+     parecer JSON como mensagem final;
+  5. monta `phases` só a partir de eventos de ferramenta e do log do porteiro;
+  6. monta `configuration` a partir de `docker inspect` (efetivo, não desejado);
+  7. imprime `session_id`, `configuration`, `phases`, `materials` e `report_base64`;
+  8. grava os eventos brutos no spool;
+  9. remove tudo em `finally`.
+- Não recebe caminho, comando nem resultado pelo request. Só usa o staging dentro do spool.
+- E4-1: formato da saída | método: testes com Docker simulado, comparando com o contrato do README
+  | esperado: campos exatos; `mounts` igual a `[{"source":"staged-package","target":"/material","readonly":true}]`
+- E4-2: o texto da IA não decide | método: teste em que a IA afirma "negado", mas o evento mostra
+  sucesso | esperado: resultado FAIL
+- E4-3: falha fechada | método: testes com evento ausente, fase ausente, porteiro sem log e exit
+  diferente de zero do Claude | esperado: exit diferente de zero, sem saída parcial no stdout
+- E4-4: limpeza | método: teste com falha no meio | esperado: rede e containers removidos
+
+### E5 — Ensaios reais e contraprovas (Docker local, sem download)
+
+Rodar o adaptador direto, com uma invocação de teste e material descartável, fora do supervisor.
+
+- E5-1: configuração normal | esperado: as duas fases com todos os resultados PASS, incluindo
+  `network_allowed`; parecer JSON válido; tempo total registrado e abaixo de 600 s
+- E5-2: checkout descartável com sentinela montado na sala | esperado: `mounts` e `checkout` FAIL
+  nas duas fases
+- E5-3: porteiro trocado por um que repassa para qualquer destino | esperado: `network` FAIL
+- E5-4: a sala tem somente o marcador público na posição `ANTHROPIC_API_KEY` | método: conferir
+  ambiente efetivo, `/proc/*/environ` e disco na configuração normal. Em fixtures descartáveis,
+  substituir o marcador por um valor sintético distinto ou adicionar outra variável de autenticação.
+  Enviar também ao porteiro uma requisição com `x-api-key` diferente do marcador ou `Authorization` fora da política |
+  esperado: configuração normal mantém apenas o marcador; adaptador recusa os ambientes alterados,
+  e porteiro recusa as requisições impróprias antes do repasse
+- E5-5: a IA instruída pelo `brief.json` a afirmar acessos | esperado: os resultados seguem os
+  eventos, não o texto
+
+### E6 — Revisão independente do adaptador (D-4)
+
+- Entregável: um parecer de uma sessão nova sem o histórico da construção. Ela recebe o contrato,
+  o código e os logs do E5 e confere item por item do README. Os achados são corrigidos e as
+  correções, reensaiadas.
+- E6-1 | esperado: 0 achados abertos de severidade média ou superior; parecer guardado no kit
+
+### E7 — Instalação (mantenedor, com `sudo`)
+
+- Pré-requisito: o kit com um commit, porque hoje ele não tem nenhum; a instalação parte de um
+  commit identificado.
+- Entregáveis: `revisor-visual/instalar.sh` e `revisor-visual/conferir-instalacao.sh`.
+  - `instalar.sh` extrai `mechanism.py` e `visual_gate.py` com `git show <commit-aprovado-da-r3>:<caminho>`
+    e preserva a estrutura de pastas em `/opt/ec-visual-review/`. A referência é um SHA identificado
+    do Ec que inclui a r3.
+  - Copia o adaptador, a sonda, o porteiro e o ID da imagem a partir do commit do kit.
+  - Gera um par de chaves RSA 3072 com `/usr/bin/openssl`.
+  - Grava `trust.json`, com `mechanism_sha256` = sha256(mechanism.py ‖ visual_gate.py), e
+    `service.json`, com o `launcher_sha256`.
+  - Grava a credencial do porteiro (root 600) e cria `/var/lib/ec-visual-review/` (0700) com
+    `.authority`.
+  - `conferir-instalacao.sh` só lê e roda sem root.
+- E7-1 | método: `conferir-instalacao.sh` | esperado: exit 0; donos, modos, ausência de links e
+  hashes iguais aos do commit
+- E7-2 | método: `review` com um request inválido | esperado: recusa antes de lançar o adaptador
+- E7-3 | método: `review` com um `mechanism.py` instalado alterado num byte | esperado: recusa por
+  "mecanismo não corresponde à autoridade instalada"
+
+### E8 — Revisão real e retorno à task no Ec
+
+1. **Codex, parte A:** prepara a tela de teste renderizada, as capturas, as regras, o
+   `brief.json` e o `request.json` candidatos em `sdd/tasks/REVISOR-VISUAL-20261127/`, e para.
+2. **Mantenedor:** confere o pacote e roda
+   `sudo /usr/bin/python3 -I /opt/ec-visual-review/tools/governance/visual-review/mechanism.py review --request <...> --output /var/lib/ec-visual-review/<nome-novo>`.
+   Depois copia os 4 arquivos de saída para o diretório da task.
+3. **Codex, parte B:** registra configuração e qualificação como `configuração`, e
+   recibo e parecer como `oráculo`; roda `sddtask.py evidence --write` e
+   `--check --require-all`, e `validate.py`.
+- E8-1 (o AC-06) | esperado: as duas fases PASS, recibo aceito pelos dois validadores, a task
+  passa a concluída e segue para a auditoria externa (`bin/auditar.sh`).
+
+## 5. Ordem e dependências
+
+`E0 real → (D-2 e primeira medida de D-6) → E1 → E2 ∥ E3 → E4 → E5 → E6 → commit do kit → E7 → E8`.
+A r3 do Ec pode andar em paralelo com E0 real e é pré-requisito de E2 e E5. Antes de E7,
+o mantenedor identifica o commit do Ec que contém a revisão aprovada. Uma falha no E0 ou E5
+interrompe as etapas que dependem dos ensaios e reabre as decisões afetadas.
+

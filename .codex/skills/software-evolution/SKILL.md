@@ -10,9 +10,6 @@ retirement. Discover current code, implicit consumers, contracts, persisted form
 jobs, dependencies, incidents, deployment order, supported versions and recovery
 requirements. Modernization does not imply microservices or cloud.
 
-## Aplicação no Ec
-
-Condicional a migração, coexistência ou rollout de contratos/dados entre versões; não exigir workflow de migração para correção textual.
 
 ## Procedure
 

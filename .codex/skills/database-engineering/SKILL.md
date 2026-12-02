@@ -10,9 +10,7 @@ Discover the engine/version, topology, schema, actual SQL, drivers/ORM, all writ
 data distribution, workload, invariants, compatibility and recovery requirements.
 Distinguish confirmed policy from assumptions. Do not prescribe a new database.
 
-## Aplicação no Ec
-
-PostgreSQL é a autoridade vigente da fila e do estado operacional, conforme `sdd/constitution.md` e `docs/architecture/context.md`; o alcance implementado é parcial e está em `sdd/project.md`. SQLite privado por Agent, WAL e synchronous=FULL continuam propostas de durabilidade a decidir e ensaiar. Avaliar inbox/outbox, UNIQUE e transações no escopo real; não afirmar atomicidade entre Git e PostgreSQL.
+Evaluate inbox/outbox, uniqueness and transactions against actual invariants; do not assume atomicity between a VCS and a database.
 
 ## Procedure
 

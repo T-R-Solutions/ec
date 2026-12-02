@@ -5,9 +5,7 @@ description: Implement or review CI/CD agent lifecycle, capability reporting, lo
 
 # CI/CD Agent Runtime
 
-## Aplicação no Ec
-
-Slots e recuperação pertencem ao Agent, a autoridade de tentativa pertence ao Server. SQLite privado/outbox persist-before-send/limpeza após ACK são propostas condicionadas a ADR e testes de crash e disco cheio; não declarar adoção por instalar esta skill.
+Separate local slot/recovery ownership from authoritative attempt state. Durability proposals require restart and disk-full evidence before claiming adoption.
 
 ## Scope and inputs
 

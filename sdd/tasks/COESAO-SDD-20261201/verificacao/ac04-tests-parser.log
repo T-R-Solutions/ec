@@ -1,0 +1,226 @@
+test_atomic_replace_mode_at_replace_instant (test_sddtask.ElevateCommandTests.test_atomic_replace_mode_at_replace_instant)
+SDD-FECHAMENTO-20261128, AC-14: o modo é aplicado ao temporário antes de `os.replace`; ... ok
+test_elevate_conflict (test_sddtask.ElevateCommandTests.test_elevate_conflict) ... ok
+test_elevate_preserves_ids_hashes_and_observations (test_sddtask.ElevateCommandTests.test_elevate_preserves_ids_hashes_and_observations) ... ok
+test_elevate_preserves_mode (test_sddtask.ElevateCommandTests.test_elevate_preserves_mode)
+SDD-FECHAMENTO-20261128, AC-11: a troca atômica mantém o modo do registro (umask 022 ... ok
+test_elevate_refuses_closed_or_full (test_sddtask.ElevateCommandTests.test_elevate_refuses_closed_or_full) ... ok
+test_cli_success_and_stale_hash_stays_unchanged_when_other_cells_fill (test_sddtask.EvidenceAtomicWriteTests.test_cli_success_and_stale_hash_stays_unchanged_when_other_cells_fill) ... ok
+test_cli_write_error_and_conflict_have_pertinent_diagnostics (test_sddtask.EvidenceAtomicWriteTests.test_cli_write_error_and_conflict_have_pertinent_diagnostics) ... ok
+test_concurrent_edit_during_calculation_or_preparation_is_preserved (test_sddtask.EvidenceAtomicWriteTests.test_concurrent_edit_during_calculation_or_preparation_is_preserved) ... ok
+test_disappeared_destination_is_conflict_and_is_not_recreated (test_sddtask.EvidenceAtomicWriteTests.test_disappeared_destination_is_conflict_and_is_not_recreated) ... ok
+test_existing_temporary_is_not_removed_or_overwritten (test_sddtask.EvidenceAtomicWriteTests.test_existing_temporary_is_not_removed_or_overwritten) ... ok
+test_faults_before_swap_preserve_bytes_mode_and_clean_temporary (test_sddtask.EvidenceAtomicWriteTests.test_faults_before_swap_preserve_bytes_mode_and_clean_temporary) ... ok
+test_snapshot_reparses_indices_and_criteria_instead_of_using_old_task (test_sddtask.EvidenceAtomicWriteTests.test_snapshot_reparses_indices_and_criteria_instead_of_using_old_task) ... ok
+test_success_preserves_exact_bytes_eol_and_mode_at_swap (test_sddtask.EvidenceAtomicWriteTests.test_success_preserves_exact_bytes_eol_and_mode_at_swap) ... ok
+test_derived_input_needs_full_sha256 (test_sddtask.EvidenceCommandTests.test_derived_input_needs_full_sha256) ... ok
+test_escaped_pipe_and_unbalanced_backtick_rows_are_preserved (test_sddtask.EvidenceCommandTests.test_escaped_pipe_and_unbalanced_backtick_rows_are_preserved) ... ok
+test_input_outside_repository_is_a_problem_and_not_hashed (test_sddtask.EvidenceCommandTests.test_input_outside_repository_is_a_problem_and_not_hashed) ... ok
+test_missing_referenced_input_stays_a_problem (test_sddtask.EvidenceCommandTests.test_missing_referenced_input_stays_a_problem) ... ok
+test_obsolete_observations_are_not_rewritten (test_sddtask.EvidenceCommandTests.test_obsolete_observations_are_not_rewritten) ... ok
+test_require_all_needs_a_fresh_row_per_criterion (test_sddtask.EvidenceCommandTests.test_require_all_needs_a_fresh_row_per_criterion) ... ok
+test_unknown_or_invalid_task_exits_2 (test_sddtask.EvidenceCommandTests.test_unknown_or_invalid_task_exits_2) ... task inexistente: sdd/tasks/NOPE-20261124.md
+ID de task inválido: ../../x
+ID de task inválido: FIX-20261124
+
+ok
+test_write_fills_hashes_from_real_bytes_and_check_passes (test_sddtask.EvidenceCommandTests.test_write_fills_hashes_from_real_bytes_and_check_passes) ... ok
+test_write_keeps_any_recorded_hash_form (test_sddtask.EvidenceCommandTests.test_write_keeps_any_recorded_hash_form) ... ok
+test_write_never_renews_a_stale_observation (test_sddtask.EvidenceCommandTests.test_write_never_renews_a_stale_observation) ... malformed          input      I-01         registrado=qualquer atual=— — digest sem SHA-256 completo
+retomada  AC-01 ← I-01 (digest sem SHA-256 completo)
+ACs a reobservar: AC-01
+classes: bytes conferidos 0; repetição conferida 0; digest sem conferência 1; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+1 problema(s) em 3 verificação(ões).
+0 célula(s) SHA-256 preenchida(s).
+malformed          criterion  AC-01        registrado=<64 hex> atual=00652b81e746 — hash ausente ou malformado
+unreferenced       input      I-01         registrado=<64 hex> atual=— — sem observação vigente (histórico)
+retomada  AC-01 ← critério (hash ausente ou malformado)
+ACs a reobservar: AC-01
+classes: bytes conferidos 0; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-02
+1 problema(s) em 2 verificação(ões).
+1 célula(s) SHA-256 preenchida(s).
+fresh              criterion  AC-01        registrado=00652b81e746 atual=00652b81e746 — critério atual
+escaping           input      I-01         registrado=<64 hex> atual=— — fora da raiz
+escaping           input      I-02         registrado=<64 hex> atual=— — fora da raiz
+retomada  AC-01 ← I-01 (fora da raiz)
+retomada  AC-01 ← I-02 (fora da raiz)
+ACs a reobservar: AC-01
+classes: bytes conferidos 0; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+2 problema(s) em 3 verificação(ões).
+1 célula(s) SHA-256 preenchida(s).
+fresh              criterion  AC-01        registrado=00652b81e746 atual=00652b81e746 — critério atual
+missing            input      I-01         registrado=<64 hex> atual=— — arquivo ausente ou symlink
+retomada  AC-01 ← I-01 (arquivo ausente ou symlink)
+ACs a reobservar: AC-01
+classes: bytes conferidos 0; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+próximo input livre: I-02
+1 problema(s) em 2 verificação(ões).
+2 célula(s) SHA-256 preenchida(s).
+fresh              criterion  AC-01        registrado=00652b81e746 atual=00652b81e746 — critério atual
+fresh              input      I-01         registrado=1382c01db535 atual=1382c01db535 — bytes conferidos
+unreferenced       input      I-02         registrado=<64 hex> atual=— — sem observação vigente (histórico)
+ACs a reobservar: nenhum
+classes: bytes conferidos 1; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+0 problema(s) em 3 verificação(ões).
+ACs a reobservar: nenhum
+classes: bytes conferidos 0; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-01
+0 problema(s) em 0 verificação(ões).
+unobserved         criterion  AC-01        registrado=— atual=00652b81e746 — sem observação vigente atual
+unobserved         criterion  AC-02        registrado=— atual=f7294f68b34d — sem observação vigente atual
+ACs a reobservar: nenhum
+classes: bytes conferidos 0; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-01
+2 problema(s) em 0 verificação(ões).
+2 célula(s) SHA-256 preenchida(s).
+fresh              criterion  AC-01        registrado=00652b81e746 atual=00652b81e746 — critério atual
+fresh              input      I-01         registrado=1382c01db535 atual=1382c01db535 — bytes conferidos
+unreferenced       input      I-02         registrado=<64 hex> atual=— — sem observação vigente (histórico)
+ACs a reobservar: nenhum
+classes: bytes conferidos 1; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+0 problema(s) em 3 verificação(ões).
+unobserved         criterion  AC-02        registrado=— atual=f7294f68b34d — sem observação vigente atual
+ACs a reobservar: nenhum
+classes: bytes conferidos 1; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+1 problema(s) em 3 verificação(ões).
+malformed          criterion  AC-01        registrado=<64 hex> atual=00652b81e746 — hash ausente ou malformado
+malformed          input      I-01         registrado=<64 hex> atual=1382c01db535 — hash ausente ou malformado
+retomada  AC-01 ← critério (hash ausente ou malformado)
+retomada  AC-01 ← I-01 (hash ausente ou malformado)
+ACs a reobservar: AC-01
+classes: bytes conferidos 0; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+2 problema(s) em 3 verificação(ões).
+2 célula(s) SHA-256 preenchida(s).
+fresh              criterion  AC-01        registrado=00652b81e746 atual=00652b81e746 — critério atual
+fresh              input      I-01         registrado=1382c01db535 atual=1382c01db535 — bytes conferidos
+unreferenced       input      I-02         registrado=<64 hex> atual=— — sem observação vigente (histórico)
+ACs a reobservar: nenhum
+classes: bytes conferidos 1; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+0 problema(s) em 3 verificação(ões).
+ACs a reobservar: nenhum
+classes: bytes conferidos 1; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+0 problema(s) em 3 verificação(ões).
+0 célula(s) SHA-256 preenchida(s).
+malformed          criterion  AC-01        registrado=aaaaaaaaaaaa atual=00652b81e746 — hash ausente ou malformado
+malformed          input      I-01         registrado=aaaaaaaaaaaa atual=1382c01db535 — hash ausente ou malformado
+retomada  AC-01 ← critério (hash ausente ou malformado)
+retomada  AC-01 ← I-01 (hash ausente ou malformado)
+ACs a reobservar: AC-01
+classes: bytes conferidos 0; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-02
+2 problema(s) em 2 verificação(ões).
+0 célula(s) SHA-256 preenchida(s).
+malformed          criterion  AC-01        registrado=AAAAAAAAAAAA atual=00652b81e746 — hash ausente ou malformado
+malformed          input      I-01         registrado=AAAAAAAAAAAA atual=1382c01db535 — hash ausente ou malformado
+retomada  AC-01 ← critério (hash ausente ou malformado)
+retomada  AC-01 ← I-01 (hash ausente ou malformado)
+ACs a reobservar: AC-01
+classes: bytes conferidos 0; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-02
+2 problema(s) em 2 verificação(ões).
+0 célula(s) SHA-256 preenchida(s).
+malformed          criterion  AC-01        registrado=sha256:aaaaa atual=00652b81e746 — hash ausente ou malformado
+malformed          input      I-01         registrado=sha256:aaaaa atual=1382c01db535 — hash ausente ou malformado
+retomada  AC-01 ← critério (hash ausente ou malformado)
+retomada  AC-01 ← I-01 (hash ausente ou malformado)
+ACs a reobservar: AC-01
+classes: bytes conferidos 0; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-02
+2 problema(s) em 2 verificação(ões).
+0 célula(s) SHA-256 preenchida(s).
+malformed          criterion  AC-01        registrado=aaaaaaaaaaaa atual=00652b81e746 — hash ausente ou malformado
+malformed          input      I-01         registrado=aaaaaaaaaaaa atual=1382c01db535 — hash ausente ou malformado
+retomada  AC-01 ← critério (hash ausente ou malformado)
+retomada  AC-01 ← I-01 (hash ausente ou malformado)
+ACs a reobservar: AC-01
+classes: bytes conferidos 0; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-02
+2 problema(s) em 2 verificação(ões).
+2 célula(s) SHA-256 preenchida(s).
+fresh              criterion  AC-01        registrado=00652b81e746 atual=00652b81e746 — critério atual
+fresh              input      I-01         registrado=1382c01db535 atual=1382c01db535 — bytes conferidos
+unreferenced       input      I-02         registrado=<64 hex> atual=— — sem observação vigente (histórico)
+ACs a reobservar: nenhumok
+test_write_uses_real_column_with_repeated_header_names (test_sddtask.EvidenceCommandTests.test_write_uses_real_column_with_repeated_header_names) ... ok
+test_date_comes_from_the_group_before_the_repeat_suffix (test_sddtask.NewCommandTests.test_date_comes_from_the_group_before_the_repeat_suffix) ... ok
+test_evidence_reports_next_free_input_including_obsolete (test_sddtask.NewCommandTests.test_evidence_reports_next_free_input_including_obsolete) ... ok
+test_existing_record_is_never_overwritten (test_sddtask.NewCommandTests.test_existing_record_is_never_overwritten) ... ok
+test_full_route_keeps_every_template_section (test_sddtask.NewCommandTests.test_full_route_keeps_every_template_section) ... ok
+test_invalid_id_date_or_title_writes_nothing (test_sddtask.NewCommandTests.test_invalid_id_date_or_title_writes_nothing) ... ok
+test_local_record_has_only_the_local_sections_and_validates (test_sddtask.NewCommandTests.test_local_record_has_only_the_local_sections_and_validates) ... ok
+test_missing_or_redirected_tasks_dir_and_template_without_skills (test_sddtask.NewCommandTests.test_missing_or_redirected_tasks_dir_and_template_without_skills) ... ok
+test_duplicate_criterion_and_unknown_observation (test_sddtask.ParserTests.test_duplicate_criterion_and_unknown_observation) ... ok
+test_duplicate_input_cannot_hide_stale_hash (test_sddtask.ParserTests.test_duplicate_input_cannot_hide_stale_hash) ... ok
+test_duplicate_observation_in_same_layer (test_sddtask.ParserTests.test_duplicate_observation_in_same_layer) ... ok
+test_fenced_heading_does_not_change_section (test_sddtask.ParserTests.test_fenced_heading_does_not_change_section) ... ok
+test_fenced_tilde_and_longer_fence (test_sddtask.ParserTests.test_fenced_tilde_and_longer_fence) ... ok
+test_happy_path (test_sddtask.ParserTests.test_happy_path) ... ok
+test_html_comment_is_not_structure (test_sddtask.ParserTests.test_html_comment_is_not_structure) ... ok
+test_inline_inputs_without_ids_are_reported (test_sddtask.ParserTests.test_inline_inputs_without_ids_are_reported) ... ok
+test_missing_input_file_and_stale_criterion (test_sddtask.ParserTests.test_missing_input_file_and_stale_criterion) ... ok
+test_missing_reference (test_sddtask.ParserTests.test_missing_reference) ... ok
+test_obsolete_subsection_is_ignored (test_sddtask.ParserTests.test_obsolete_subsection_is_ignored) ... ok
+test_real_template_parses (test_sddtask.ParserTests.test_real_template_parses) ... ok
+test_revised_criterion_is_the_current_one (test_sddtask.ParserTests.test_revised_criterion_is_the_current_one) ... ok
+test_revision_overrides_state_and_inputs (test_sddtask.ParserTests.test_revision_overrides_state_and_inputs) ... ok
+test_revision_remaps_ac_to_req (test_sddtask.ParserTests.test_revision_remaps_ac_to_req) ... ok
+test_truncated_hash_is_malformed (test_sddtask.ParserTests.test_truncated_hash_is_malformed) ... ok
+
+----------------------------------------------------------------------
+Ran 47 tests in 0.145s
+
+OK
+
+classes: bytes conferidos 1; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+0 problema(s) em 3 verificação(ões).
+stale              input      I-01         registrado=1382c01db535 atual=94a18edec001 — bytes divergentes
+retomada  AC-01 ← I-01 (bytes divergentes)
+ACs a reobservar: AC-01
+classes: bytes conferidos 0; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+próximo input livre: I-03
+1 problema(s) em 3 verificação(ões).
+0 célula(s) SHA-256 preenchida(s).
+fresh              criterion  AC-01        registrado=00652b81e746 atual=00652b81e746 — critério atual
+stale              input      I-01         registrado=1382c01db535 atual=94a18edec001 — bytes divergentes
+unreferenced       input      I-02         registrado=<64 hex> atual=— — sem observação vigente (histórico)
+retomada  AC-01 ← I-01 (bytes divergentes)
+ACs a reobservar: AC-01
+classes: bytes conferidos 0; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+próximo input livre: I-03
+1 problema(s) em 3 verificação(ões).
+ACs a reobservar: nenhum
+classes: bytes conferidos 1; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-03
+0 problema(s) em 3 verificação(ões).
+stale              criterion  AC-01        registrado=00652b81e746 atual=1884fc8a9a14 — critério alterado
+retomada  AC-01 ← critério (critério alterado)
+ACs a reobservar: AC-01
+classes: bytes conferidos 1; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+próximo input livre: I-03
+1 problema(s) em 3 verificação(ões).
+0 célula(s) SHA-256 preenchida(s).
+stale              criterion  AC-01        registrado=00652b81e746 atual=1884fc8a9a14 — critério alterado
+fresh              input      I-01         registrado=1382c01db535 atual=1382c01db535 — bytes conferidos
+unreferenced       input      I-02         registrado=<64 hex> atual=— — sem observação vigente (histórico)
+retomada  AC-01 ← critério (critério alterado)
+ACs a reobservar: AC-01
+classes: bytes conferidos 1; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 1
+próximo input livre: I-03
+1 problema(s) em 3 verificação(ões).
+2 célula(s) SHA-256 preenchida(s).
+fresh              criterion  AC-01        registrado=00652b81e746 atual=00652b81e746 — critério atual
+fresh              input      I-01         registrado=1382c01db535 atual=1382c01db535 — bytes conferidos
+ACs a reobservar: nenhum
+classes: bytes conferidos 1; repetição conferida 0; digest sem conferência 0; após o fechamento 0; divergentes 0
+próximo input livre: I-02
+0 problema(s) em 2 verificação(ões).

@@ -7,9 +7,7 @@ description: Design, implement, or diagnose tests of API contracts, authorizatio
 
 Validate the behavior promised to API consumers with reproducible evidence. Start from existing requirements and contracts; distinguish intended behavior, observed behavior, and an unresolved expectation. This skill covers boundary validation, not a mandatory HTTP architecture or testing framework.
 
-## Aplicação no Ec
-
-Verificar API pública HTTP, permissões e efeitos duráveis. Testes de gRPC/Protobuf e pares N/N−1 dependem da ADR e implementação; mocks não validam consumidores/provedores reais.
+Verify real consumers/providers and durable side effects; mocks alone cannot establish interoperability.
 
 ## Establish the boundary
 

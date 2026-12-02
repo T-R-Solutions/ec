@@ -9,9 +9,6 @@ Help a project decide whether to change a tool or way of working. Start with the
 decision, its owner and feasible alternatives. More activity is not necessarily
 more useful work; reduced machine time is not necessarily reduced human waiting.
 
-## Aplicação no Ec
-
-Condicional a pergunta sobre fluxo de trabalho dos desenvolvedores. Desempenho de jobs é responsabilidade de performance-engineering.
 
 ## Frame the decision
 

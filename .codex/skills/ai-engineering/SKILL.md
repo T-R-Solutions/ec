@@ -9,9 +9,6 @@ Make the application succeed at its actual task under explicit quality, authorit
 latency and cost constraints. Model fluency, valid JSON and a high benchmark score
 are different from a correct completed task.
 
-## Aplicação no Ec
-
-Condicional a recurso de IA explicitamente incluído no escopo. Scheduler e Agent CI/CD não são agentes de IA.
 
 ## Establish the contract
 

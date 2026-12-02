@@ -191,8 +191,14 @@ class ContractMutations(unittest.TestCase):
                          {f"{C.WORKFLOW}: repete o modelo {model}", f"sdd/project.md: repete o esforço {effort}"})
 
     def test_m12_stage8_check_before_write(self):
-        self.replace_once(C.WORKFLOW, "com `--write` e depois com `--check --require-all`",
-                          "com `--check --require-all` e depois com `--write`")
+        # Muta a sequência da etapa real, sem depender de conectores ou quebra de linha.
+        body = C.stage((self.root / C.WORKFLOW).read_text(encoding="utf-8"), 8)
+        self.assertEqual(body.count("`--write`"), 1)
+        self.assertEqual(body.count("`--check --require-all`"), 1)
+        swapped = body.replace("`--write`", "`__WRITE__`").replace(
+            "`--check --require-all`", "`--write`").replace(
+            "`__WRITE__`", "`--check --require-all`")
+        self.replace_once(C.WORKFLOW, body, swapped)
         self.assert_contract(C.stage8_errors,
                              f"{C.WORKFLOW}#8-validar: --check --require-all precisa vir depois de --write")
 
@@ -219,7 +225,7 @@ class ContractMutations(unittest.TestCase):
                                                 "esperado ['Input', 'AC']")
 
     def test_m16_stage9_without_check_ox(self):
-        self.replace_once(C.WORKFLOW, "`python3 tools/governance/scripts/check-ox.py` e ", "")
+        self.replace_once(C.WORKFLOW, "`python3 tools/governance/scripts/check-ox.py`", "")
         self.assertEqual(C.stage9_errors(self.pristine), [])
         self.assertEqual(C.stage9_errors(self.root), [f"{C.WORKFLOW}#9-fechar: etapa 9 sem check-ox.py"])
 

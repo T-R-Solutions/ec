@@ -7,9 +7,7 @@ description: Analyze and implement guarantees across independently failing proce
 
 Make assumptions, failure windows, and externally visible guarantees explicit before choosing a mechanism.
 
-## Aplicação no Ec
-
-Dois monólitos em hosts independentes têm falhas distribuídas. Explicitar ACK após commit, IDs estáveis, deduplicação, ordem por tentativa, fencing e recuperação. Não prometer exactly-once externo nem exigir broker/microsserviços.
+Make durable acknowledgement, stable identity, deduplication, per-attempt order, fencing and recovery explicit. Separate processes do not establish exactly-once external effects.
 
 ## Scope and evidence
 

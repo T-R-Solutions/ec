@@ -1,6 +1,7 @@
 # Gate operacional de revisão visual
 
-O [workflow](../../../sdd/workflow.md#papel-revisor-visual) é o contrato.
+O [workflow](../../../sdd/workflow.md#papel-revisor-visual) é o contrato; a coordenação usa o
+[procedimento visual](../../../sdd/procedures/visual-review.md), incluindo o pacote de referências permitido.
 Este diretório contém diagnóstico e supervisor; não há cliente de IA instalado por
 esta task, nem autoridade provisionada. O aceite real permanece bloqueado até o
 mantenedor fornecer essas capacidades. Revisão técnica interna e auditoria externa
