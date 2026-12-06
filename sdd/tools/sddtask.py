@@ -52,7 +52,7 @@ import re
 import stat
 import sys
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -800,12 +800,12 @@ INPUT_ROW_RE = re.compile(r"^\|\s*`?I-(?P<n>\d+)`?\s*\|")
 # Data do ID: o grupo de 8 dígitos seguido só do sufixo de repetição (`-2`, `-3`, ...).
 ID_DATE_RE = re.compile(r"-(?P<date>\d{8})(?:-(?:[2-9]|[1-9]\d{1,2}))?$")
 LOCAL_NA = "NOT APPLICABLE — rota Local"  # corpo das seções 3, 5 e 6 dos registros Local anteriores
-# Rota Local (sdd/workflow.md, Rotas): etapas 3, 5 e 6 inferidas da rota, sem seção no registro,
-# e contexto do validador implícito (a raiz). Registros anteriores com as seções em LOCAL_NA
-# continuam válidos; LOCAL_NA_SECTIONS fica como nome de compatibilidade.
+# Rota Local (sdd/workflow.md, Rotas): etapas 3, 5 e 6 inferidas da rota, sem seção no registro.
+# O contexto do validador permanece nas novas tasks de ambas as rotas. Registros anteriores
+# com as seções em LOCAL_NA continuam válidos. LOCAL_NA_SECTIONS mantém compatibilidade.
 LOCAL_OMITTED_SECTIONS = (3, 5, 6)
 LOCAL_NA_SECTIONS = LOCAL_OMITTED_SECTIONS
-LOCAL_OMITTED_LINES = ("Contexto do validador:",)
+VALIDATOR_CONTEXT_PREFIX = "Contexto do validador:"
 
 
 def next_input_id(path: Path) -> str:
@@ -832,9 +832,9 @@ def _skills_block(body: list[str]) -> list[str]:
 def new_record(template: str, tid: str, route: str, title: str, opened: str) -> str:
     """Registro inicial a partir do template (sdd/workflow.md, Identificação e revisões).
 
-    Preenche ID, título, data de abertura, rota e estado `aberta`; remove comentários HTML de
-    linha inteira. Na rota Local, as seções 3, 5 e 6 e a linha do contexto do validador são
-    omitidas e a seção 4 fica só com a tabela Skills lidas (sdd/workflow.md, Rotas).
+    Preenche ID, título, data de abertura, rota e estado `aberta` e remove comentários HTML de
+    linha inteira. Na rota Local, as seções 3, 5 e 6 são omitidas e a seção 4 fica só com a
+    tabela Skills lidas (sdd/workflow.md, Rotas).
     """
     out: list[str] = []
     comment = False
@@ -863,7 +863,7 @@ def new_record(template: str, tid: str, route: str, title: str, opened: str) -> 
         result = out[:heads[0][0]] if heads else out
         for k, (i, num) in enumerate(heads):
             end = heads[k + 1][0] if k + 1 < len(heads) else len(out)
-            body = [line for line in out[i + 1:end] if not line.startswith(LOCAL_OMITTED_LINES)]
+            body = out[i + 1:end]
             if num in LOCAL_OMITTED_SECTIONS:
                 continue
             if num == 4:
@@ -937,11 +937,16 @@ def begin_revision(root: Path, path: Path, reason: str) -> int:
         legacy_closed = closed and bool(latest) and inventory.legacy(raw, path.stem)
         if not closed or (not legacy_closed and (not finals or not finals[-1].startswith(CLOSED_STATES))):
             raise ValueError("revisão ativa ainda não fechada; conservar a base atual e continuar nela")
+        terminal_gate = _tool_module("terminal_gate")
+        terminal_errors = terminal_gate.errors(root, path, raw, purpose="begin-revision")
+        if terminal_errors:
+            raise ValueError("; ".join(terminal_errors))
+        reobserve = terminal_gate.revision_dependents(root, task)
         number = max([1, *(int(r.rev[1:]) for r in task.revisions)]) + 1
         revision = f"r{number}"
         snapshot = inventory.capture(root, path.stem, revision)
         manifest = inventory.save(root, snapshot, "base")
-        suffix = (f"\n## Revisão {revision} — {date.today().isoformat()}\n\nMotivo: {reason.strip()}\n\n"
+        suffix = (f"\n## Revisão {revision} — {datetime.now().astimezone().date().isoformat()}\n\nMotivo: {reason.strip()}\n\n"
                   + inventory.line("Base", manifest) + "\n")
         rows = raw.splitlines(keepends=True)
         header_revision = None
@@ -953,6 +958,8 @@ def begin_revision(root: Path, path: Path, reason: str) -> int:
                 header_revision = number - 1
             if row.startswith("- Estado:"):
                 header_state = number - 1
+                old = rows[header_state]
+                rows[header_state] = "- Estado: aberta" + old[len(old.rstrip("\r\n")):]
         if header_revision is not None:
             old = rows[header_revision]
             rows[header_revision] = f"- Revisão atual: {revision}" + old[len(old.rstrip("\r\n")):]
@@ -969,6 +976,9 @@ def begin_revision(root: Path, path: Path, reason: str) -> int:
             print(f"base preservada: {manifest[0]}; conferir revisão antes de retomar", file=sys.stderr)
         return 2
     print(f"revisão {revision} aberta: {path.relative_to(root)}")
+    for ac, hits in reobserve.items():
+        print(f"retomada  {ac} ← {', '.join(hits)}")
+    print(f"ACs a reobservar: {', '.join(ac for ac in reobserve if AC_ID_RE.fullmatch(ac)) or 'nenhum'}")
     return 0
 
 
@@ -1185,12 +1195,12 @@ def elevate(root: Path, path: Path, reason: str) -> int:
             adr = next(line for line in plan if line.startswith("ADR:"))
             last = max((heads[4] + 1 + i for i, line in enumerate(section4) if line.strip()), default=heads[4])
             inserts.setdefault(last + 1, []).extend([eol, f"{adr}{eol}"])
-    if 8 in heads:  # contexto do validador da rota Completa, omitido na Local
+    if 8 in heads:  # compatibilidade com Locais antigas sem contexto do validador
         later = sorted(i for n, i in heads.items() if n > 8)
         end = later[0] if later else first_rev
         section8 = lines[heads[8] + 1:end]
-        context = next((line for line in full[8] if line.startswith(LOCAL_OMITTED_LINES)), None)
-        if context and not any(line.startswith(LOCAL_OMITTED_LINES) for line in section8):
+        context = next((line for line in full[8] if line.startswith(VALIDATOR_CONTEXT_PREFIX)), None)
+        if context and not any(line.startswith(VALIDATOR_CONTEXT_PREFIX) for line in section8):
             last = max((heads[8] + 1 + i for i, line in enumerate(section8) if line.strip()), default=heads[8])
             inserts.setdefault(last + 1, []).extend([eol, f"{context}{eol}"])
     for num in (3, 5, 6):
@@ -1222,7 +1232,7 @@ def elevate(root: Path, path: Path, reason: str) -> int:
     except OSError as exc:
         print(f"erro de escrita: {exc}", file=sys.stderr)
         return 2
-    print(f"elevado: sdd/tasks/{path.name} (rota Completa). Preencher as seções 3–6 e rodar "
+    print(f"elevado: sdd/tasks/{path.name} (rota Completa). Preencher as seções 3\u20136 e rodar "
           f"`validate.py --root . --task {path.stem} --matrix` (etapa 6).")
     return 0
 

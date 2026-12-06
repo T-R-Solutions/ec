@@ -1,0 +1,14 @@
+# Retenção posterior da observação NORMALIZACAO-20261204-R2
+
+Esta retenção usa somente o contexto da sessão que executou a sonda. Não houve nova execução de testes nem leitura de materiais ou históricos para produzi-la.
+
+- `sonda.py`: transcrição do texto original do script enviado a `exec_command` por stdin. Nenhum teste foi acrescentado ou alterado.
+- `comando-original.sh`: texto do comando original, recomposto mecanicamente com o delimitador heredoc e o script transcrito. A execução original ocorreu no cwd `/home/rodrigo/Projetos/ec`, usando `exec_command` com `max_output_tokens=6000`.
+- `resultado-observado.txt`: transcrição do campo textual `output` do retorno original da ferramenta. A ferramenta apresentou output textual agregado; não há captura independente dos bytes brutos nem separação verificável entre stdout e stderr. Não se afirma identidade byte a byte com os descritores originais. O runner foi configurado no script com `stream=sys.stdout`.
+- `exit-code.txt`: exit observado da execução original, 1.
+
+Metadados do retorno original recuperados do contexto: chunk_id `ac72a2`, wall_time_seconds `0.00001092`, original_token_count `612`, exit_code `1`.
+
+Limite de procedência: os arquivos desta pasta foram criados posteriormente por transcrição/recomposição do contexto. Não são logs brutos capturados durante a execução. Não foram fabricados arquivos separados de stdout/stderr. Nenhuma parte do resultado foi obtida por reexecução.
+
+Resultado preservado: 8 testes, 5 passaram, 3 falharam por `ValueError not raised`; AC-01 APPROVED e decisão global REJECTED. Nenhum veredito foi revisado.

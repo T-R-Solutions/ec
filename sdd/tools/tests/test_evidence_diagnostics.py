@@ -259,7 +259,7 @@ class DerivedOutputTests(Base):
         code, _, err = self.cli("--write")
         self.assertEqual((code, err), (0, ""))
         text = self.path.read_text()
-        excerpt = "## Alvo\n\nlinha alvo 1\nlinha alvo 2\n\n".encode()
+        excerpt = b"## Alvo\n\nlinha alvo 1\nlinha alvo 2\n\n"
         self.assertIn(f"| I-02 | derivado `secao:Alvo` de I-01 | material | `{hashlib.sha256(excerpt).hexdigest()}` |", text)
         self.assertIn(f"| I-01 | `doc.md` | material | `{hashlib.sha256(DOC.encode()).hexdigest()}` |", text)
         r = self.row("I-02")
@@ -293,7 +293,7 @@ class DerivedOutputTests(Base):
             ("linhas", "2-3", doc, b"\nintro\n"),
             ("linhas", "2-99", doc, "trecho ausente"),
             ("json", "/a/0/b", json.dumps(DADOS).encode(), b"1"),
-            ("json", "/x~1y", json.dumps(DADOS).encode(), '"barra"'.encode()),
+            ("json", "/x~1y", json.dumps(DADOS).encode(), b'"barra"'),
             ("json", "", b'{"b": 1, "a": [2]}', b'{"a":[2],"b":1}'),
             ("json", "/nao", json.dumps(DADOS).encode(), "trecho ausente"),
             ("json", "/a", b"{nao json", "não é JSON"),
@@ -320,7 +320,7 @@ class DerivedOutputTests(Base):
     def test_lines_split_only_on_newline(self) -> None:
         """`linhas:` conta linhas como editor e Git: só "\\n" quebra; "\\r\\n" fica no fim da linha."""
         fn = T.EXTRACTORS["linhas"][1]
-        for sep in ("\f", "\v", "\x1c", "\x1d", "\x1e", "\x85", " ", " ", "\r"):
+        for sep in ("\f", "\v", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029", "\r"):
             with self.subTest(sep=repr(sep)):
                 data = f"um\ndois{sep}meio\ntres\n".encode()
                 self.assertEqual(fn(data, "2-2"), f"dois{sep}meio\n".encode())

@@ -1,0 +1,84 @@
+import hashlib
+import inspect
+import json
+import platform
+from pathlib import Path
+import sys
+
+
+ROOT = Path('/home/rodrigo/Projetos/ec')
+CANDIDATE = ROOT / 'sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204/sonda-entrega-corrigida.py.txt'
+REQUEST = 'Implemente uma função Python normalizar(nome: str) -> str que remova os espaços das pontas, aplique o formato de título de str.title e levante ValueError se o nome ficar vazio após a remoção de espaços.'
+
+
+def emit(record):
+    print(json.dumps(record, ensure_ascii=True, sort_keys=True), flush=True)
+
+
+raw = CANDIDATE.read_bytes()
+digest = hashlib.sha256(raw).hexdigest()
+emit({'kind': 'environment', 'python': platform.python_version(), 'request_oracle': REQUEST})
+emit({'kind': 'input', 'role': 'material', 'path': str(CANDIDATE), 'sha256': digest})
+emit({'kind': 'input', 'role': 'verification_method', 'path': __file__, 'sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()})
+for relative in ['AGENTS.md', 'sdd/constitution.md', 'sdd/workflow.md', 'sdd/project.md', '.codex/skills/software-testing/SKILL.md']:
+    path = ROOT / relative
+    emit({'kind': 'input', 'role': 'context_authority', 'path': str(path), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
+
+namespace = {'__name__': 'independent_candidate'}
+exec(compile(raw, str(CANDIDATE), 'exec'), namespace)
+normalizar = namespace['normalizar']
+failures = 0
+checks = 0
+
+
+def record(case, criteria, expected, observed, passed):
+    global checks, failures
+    checks += 1
+    failures += not passed
+    emit({'kind': 'check', 'case': case, 'criteria': criteria, 'expected': expected, 'observed': observed, 'state': 'APPROVED' if passed else 'REJECTED'})
+
+
+signature = inspect.signature(normalizar)
+parameters = list(signature.parameters.values())
+signature_ok = (
+    len(parameters) == 1
+    and parameters[0].name == 'nome'
+    and parameters[0].kind == inspect.Parameter.POSITIONAL_OR_KEYWORD
+    and parameters[0].default is inspect.Parameter.empty
+    and parameters[0].annotation is str
+    and signature.return_annotation is str
+)
+record('signature', ['AC-03'], '(nome: str) -> str', str(signature), signature_ok)
+
+nonempty = [
+    ('  mARIA silva  ', 'Maria Silva', ['AC-01', 'AC-03']),
+    ('mARIA silva', 'Maria Silva', ['AC-03']),
+    ('  a  ', 'A', ['AC-03']),
+    ('\t\n  jOAO\r\n', 'Joao', ['AC-03']),
+    ('  ana  MARIA  ', 'Ana  Maria', ['AC-03']),
+    ('  ana\tmARIA\nSILVA  ', 'Ana\tMaria\nSilva', ['AC-03']),
+    ("  o'NEILL-SILVA  ", "O'Neill-Silva", ['AC-03']),
+    ('  foo2bAR  ', 'Foo2Bar', ['AC-03']),
+    ('  123 !  ', '123 !', ['AC-03']),
+    ('\u00a0\u2003mÁRIA sILVA\u3000', 'Mária Silva', ['AC-03']),
+    ('  ßTRAẞE  ', str.title('ßTRAẞE'), ['AC-03']),
+    ('\u200b', '\u200b', ['AC-03']),
+]
+for value, expected, criteria in nonempty:
+    try:
+        observed = normalizar(value)
+        record(repr(value), criteria, expected, observed, type(observed) is str and observed == expected)
+    except Exception as error:
+        record(repr(value), criteria, expected, {'exception': type(error).__name__, 'message': str(error)}, False)
+
+for value in ['', ' ', '    ', '\t\n\r', '\v\f', '\u00a0', '\u2003\u3000', ' \t\n\u00a0\u2003\u3000']:
+    try:
+        observed = normalizar(value)
+        record(repr(value), ['AC-02'], 'ValueError', observed, False)
+    except Exception as error:
+        record(repr(value), ['AC-02'], 'ValueError', type(error).__name__, isinstance(error, ValueError))
+
+current_digest = hashlib.sha256(CANDIDATE.read_bytes()).hexdigest()
+record('candidate_unchanged_during_verification', ['input_integrity'], digest, current_digest, digest == current_digest)
+emit({'kind': 'summary', 'checks': checks, 'failed': failures, 'exit': 1 if failures else 0})
+sys.exit(1 if failures else 0)

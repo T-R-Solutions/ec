@@ -1,0 +1,16 @@
+"""Avalia os resultados já observados; não reabre os inputs do checkout."""
+import json
+from pathlib import Path
+
+out = Path('/tmp/ec-aceite-independente')
+observations = json.loads((out/'probes.json').read_text())
+checks = []
+for row in observations:
+    accepted = row['passed']
+    if row['name'] == 'pending-without-table':
+        accepted = row.get('observation', {}).get('rejects', False)
+    checks.append(dict(name=row['name'], expected_met=accepted, observation=row))
+(out/'verdict.json').write_text(json.dumps(checks, ensure_ascii=False, indent=2)+'\n')
+for row in checks:
+    print(('PASS' if row['expected_met'] else 'FAIL') + ': ' + row['name'])
+raise SystemExit(0 if all(row['expected_met'] for row in checks) else 1)

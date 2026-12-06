@@ -1,0 +1,137 @@
+[
+  {
+    "case": "refuse-bloqueada",
+    "result": {
+      "close": [
+        1,
+        1
+      ],
+      "begin_revision": 2,
+      "bytes_preserved": true,
+      "validate_terminal_errors": 1
+    }
+  },
+  {
+    "case": "refuse-incompleta",
+    "result": {
+      "close": [
+        1,
+        1
+      ],
+      "begin_revision": 2,
+      "bytes_preserved": true,
+      "validate_terminal_errors": 1
+    }
+  },
+  {
+    "case": "partial-and-stale",
+    "result": {
+      "second_rejected": true,
+      "approved_stale": true
+    }
+  },
+  {
+    "case": "valid-impediment-not-acceptance",
+    "result": {
+      "valid_gate": true,
+      "close_exit": 1,
+      "begin_revision": 0,
+      "historical_layer_preserved": true
+    }
+  },
+  {
+    "case": "exact-legacy",
+    "result": {
+      "exact_legacy": true,
+      "byte_id_revision_negatives": 3
+    }
+  },
+  {
+    "case": "explicit-pending-approved-acs",
+    "result": [
+      {
+        "token": "AC-01",
+        "exit": 1
+      },
+      {
+        "token": "P-01",
+        "exit": 1
+      },
+      {
+        "token": "P-01,",
+        "exit": 1
+      },
+      {
+        "token": "AC-01; P-01",
+        "exit": 1
+      },
+      {
+        "token": "AC-01, P-01",
+        "exit": 1
+      },
+      {
+        "malformed_table": true,
+        "exit": 1
+      }
+    ]
+  },
+  {
+    "case": "bandit-exact-classification",
+    "result": {
+      "native_preserved": true,
+      "native_count": 560,
+      "reviewed": 560,
+      "seven_negative_pairs": [
+        {
+          "path": "sdd/tools/closure.py",
+          "rule": "B404",
+          "line": 30,
+          "new_line_detected": true,
+          "new_hash_detected": true
+        },
+        {
+          "path": "sdd/tools/closure.py",
+          "rule": "B603",
+          "line": 90,
+          "new_line_detected": true,
+          "new_hash_detected": true
+        },
+        {
+          "path": "sdd/tools/closure.py",
+          "rule": "B110",
+          "line": 578,
+          "new_line_detected": true,
+          "new_hash_detected": true
+        },
+        {
+          "path": "sdd/tools/tests/test_closure.py",
+          "rule": "B404",
+          "line": 18,
+          "new_line_detected": true,
+          "new_hash_detected": true
+        },
+        {
+          "path": "sdd/tools/tests/test_closure.py",
+          "rule": "B603",
+          "line": 709,
+          "new_line_detected": true,
+          "new_hash_detected": true
+        },
+        {
+          "path": "sdd/tools/tests/test_validate.py",
+          "rule": "B404",
+          "line": 11,
+          "new_line_detected": true,
+          "new_hash_detected": true
+        },
+        {
+          "path": "sdd/tools/tests/test_validate.py",
+          "rule": "B603",
+          "line": 567,
+          "new_line_detected": true,
+          "new_hash_detected": true
+        }
+      ]
+    }
+  }
+]

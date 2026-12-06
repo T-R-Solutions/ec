@@ -1,0 +1,27 @@
+Parecer: **AC-01 a AC-04 APPROVED**, no escopo de governança solicitado. Não identifiquei obrigação do pedido literal omitida da entrega.
+
+Base observada: HEAD `140960055263deb998dd8566a979a109c29657e2` e árvore de trabalho atual. Nenhuma implementação, critério, evidência ou registro foi editado.
+
+| AC | Observação própria e oráculo | Estado |
+|---|---|---|
+| AC-01 | O perfil existente é Codex (`ec_verificador`, `gpt-6.1-sol`, esforço `high`). Workflow e procedimento exigem sessão nova, `fork_turns="none"`, pacote neutro e retorno exclusivo ao chamador nas rotas Local e Completa. O extrato permitido contém duas sessões distintas com essa configuração, pacotes legíveis e nenhuma chamada de colaboração durante os testes. Esta verificação também recebeu pacote explícito sem histórico da execução. | APPROVED |
+| AC-02 | Confrontei pedido literal, pacotes e candidatos. Reproduzi assinatura, seis entradas não vazias e cinco vazias em cada candidato. O inicial passa a formatação e omite a exceção nas cinco entradas vazias; o corrigido passa ambos os conjuntos. Assim, confirmei independentemente a obrigação ausente do AC inicial e sua correção. Workflow, procedimento e fechamento exigem cobertura integral do pedido. | APPROVED |
+| AC-03 | Percorri o contrato e o ensaio de retorno à análise, planejamento, execução, testes e nova validação. Executei a CLI real em raízes temporárias para input stale em task aberta e fechada: `evidence --check --require-all`, `evidence --write`, `close` e `close --declare` retornaram 1 e preservaram o registro. Os fechamentos orientaram análise antes do ciclo seguinte, distinguindo observação obsoleta de revisão após fechamento. Evidência fresca com REJECTED passou no gate de hashes, mas `close --declare` recusou o aceite e orientou retorno à análise. Bloqueio e condição de retomada estão explícitos no contrato e na orientação CLI. | APPROVED |
+| AC-04 | Testes focados e execução própria da CLI confirmaram contexto em novos registros Local e Completa. Elevar Local preservou literalmente o contexto existente e as linhas anteriores; legado sem contexto recebeu um campo único. O teste de regressão verifica também preservação de critérios, IDs, hashes, observações, frescor e revisões em três variantes. | APPROVED |
+
+Comandos e resultados:
+
+- `python3 -B -m unittest sdd.tools.tests.test_sddtask sdd.tools.tests.test_closure` — **95 testes, exit 0**.
+- Script próprio via `python3 -B`, conferindo hashes contra as saídas preservadas, configurações das duas sessões e comportamento dos candidatos — **exit 0**.
+- Script próprio por subprocessos da CLI: os oito casos stale retornaram **1**, conforme esperado; evidência fresca REJECTED retornou **0** e fechamento REJECTED retornou **1**, conforme esperado.
+- Script próprio por subprocessos para `new` nas duas rotas e `elevate` com contexto existente e ausente — **exit 0**.
+
+O primeiro script combinado terminou com **exit 1** porque minha raiz temporária para `new` não tinha `sdd/tasks/`. Corrigi a preparação da fixture e executei novamente os casos de abertura/elevação, todos aprovados. Os casos stale e REJECTED já haviam completado suas asserções antes desse erro.
+
+Materiais julgados: perfil, workflow, procedimentos, template, `sddtask.py`, `closure.py`, testes correspondentes, ADR-008, spec e os seis artefatos de sonda autorizados. Oráculos: pedido literal, constituição, contratos de independência/retomada e asserções próprias derivadas desses requisitos. A skill `software-testing` foi lida e aplicada.
+
+Calculei os quatro SHA-256 de pacotes/candidatos e confirmei correspondência com as saídas preservadas. Também conferi que o conteúdo dos candidatos preservados coincide com o conteúdo lido nas sessões.
+
+Superfícies consideradas: governança Markdown, perfil TOML, ferramentas Python e saída CLI. O delta não altera componentes, estilos, tokens, composição ou comportamento visual do produto. **Impacto de layout: não**, sem AC visual aplicável.
+
+Limites: o extrato de sessões é evidência local, sem autenticação externa; os hashes vinculam bytes aos resultados preservados. O encadeamento do fluxo continua sendo responsabilidade operacional da coordenação, conforme o escopo adotado. Checkout compartilhado e ferramentas disponíveis não provam sandbox. Não executei verificação completa, downloads ou checks de declaração no checkout efetivo. Os gates finais de evidência/fechamento e a auditoria externa permanecem sob responsabilidade da coordenação.

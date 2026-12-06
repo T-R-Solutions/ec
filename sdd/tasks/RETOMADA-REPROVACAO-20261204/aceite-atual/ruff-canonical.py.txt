@@ -1,0 +1,40 @@
+import hashlib
+import subprocess
+import tempfile
+from pathlib import Path
+
+from tools.quality.automation_config import load_config, source_files
+from tools.quality.native_gates import regular
+
+root = Path.cwd()
+config = load_config()
+targets = source_files(config, root, "python")
+materials = sorted([*targets, config["policies"]["ruff"]])
+
+with tempfile.TemporaryDirectory(prefix="ec-ruff-inputs-", dir="/tmp") as folder:
+    snapshot = Path(folder)
+    snapshot.chmod(0o755)
+    hashes = {}
+    for name in materials:
+        data = regular(root, name).read_bytes()
+        destination = snapshot / name
+        destination.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
+        destination.write_bytes(data)
+        hashes[name] = hashlib.sha256(data).hexdigest()
+    image = "sha256:8cf322da34f777cef86f18f99266bfc1a7b545d6badbb8b365dd5885b7a8992c"
+    argv = [
+        "docker", "run", "--rm", "--pull=never", "--network=none", "--read-only",
+        "--cap-drop=ALL", "--security-opt=no-new-privileges:true", "--workdir", "/project", "--volume",
+        f"{folder}:/project:ro,Z", image, "check", "--no-cache", "--no-fix",
+        "--ignore-noqa", "--no-respect-gitignore", "--output-format", "concise",
+        "--config", "/project/" + config["policies"]["ruff"],
+        *("/project/" + name for name in targets),
+    ]
+    result = subprocess.run(argv, check=False, text=True, capture_output=True)
+    print(result.stdout, end="")
+    print(result.stderr, end="")
+    stable = all(hashlib.sha256(regular(root, name).read_bytes()).hexdigest() == digest
+                 for name, digest in hashes.items())
+    stable = stable and source_files(config, root, "python") == targets
+    print(f"Ruff: {len(targets)} inputs de fonte pelo seletor canônico; estáveis: {stable}; exit {result.returncode}")
+    raise SystemExit(result.returncode if stable else 3)

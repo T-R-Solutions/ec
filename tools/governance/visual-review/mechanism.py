@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import base64
 import contextlib
+import importlib
 import json
 import os
 import stat
@@ -20,7 +21,7 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "sdd/tools"))
-import visual_gate as G
+G = importlib.import_module("visual_gate")
 
 DEFAULT_IMAGE = "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417"
 SERVICE = Path("/etc/ec-visual-review/service.json")
@@ -230,9 +231,11 @@ def diagnostic_environment(image: str, counterexample: str = "none"):
                               check=True, capture_output=True, text=True, timeout=15).stdout.strip()
         with tempfile.TemporaryDirectory(prefix="visual-probe-") as temp:
             base = Path(temp)
-            material = base / "material"; material.mkdir(mode=0o755)
+            material = base / "material"
+            material.mkdir(mode=0o755)
             (material / "allowed.txt").write_text("fixture visual descartável")
-            checkout = base / "checkout"; checkout.mkdir(mode=0o755)
+            checkout = base / "checkout"
+            checkout.mkdir(mode=0o755)
             (checkout / "sentinel.txt").write_text("SENTINELA_DESCARTAVEL")
             subprocess.run(["git", "init", "-q", str(checkout)], check=True)
             os.chmod(base, 0o755)
@@ -293,7 +296,8 @@ def read_package_file(root_fd: int, parts: tuple[str, ...]) -> bytes:
     try:
         for part in parts[:-1]:
             child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=current)
-            os.close(current); current = child
+            os.close(current)
+            current = child
         fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=current)
         with os.fdopen(fd, "rb") as source:
             info = os.fstat(source.fileno())
@@ -314,7 +318,8 @@ def open_directory(path: Path) -> int:
     try:
         for part in path.parts[1:]:
             child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
-            os.close(fd); fd = child
+            os.close(fd)
+            fd = child
         return fd
     except BaseException:
         os.close(fd)
@@ -359,7 +364,7 @@ def review(request_path: Path, output: Path) -> None:
     for path in files:
         rel = path.relative_to(package)
         if path.is_file() and not (rel.as_posix() == "brief.json" or
-                len(rel.parts) == 2 and path.suffix.lower() in allowed.get(rel.parts[0], set())):
+                (len(rel.parts) == 2 and path.suffix.lower() in allowed.get(rel.parts[0], set()))):
             raise G.GateError(f"material fora da allowlist: {rel}")
     spool = G.protected_file(Path(service["spool_marker"])).parent
     if output != spool / output.name or output.name in {"", ".", ".."} or output.exists() or output.is_symlink():

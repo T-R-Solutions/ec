@@ -1,0 +1,63 @@
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from tools.quality.automation_config import load_config, source_files
+from tools.quality.native_gates import bandit_review, basic_report, regular
+
+root = Path.cwd()
+config = load_config()
+targets = source_files(config, root, "python")
+materials = sorted([*targets, config["policies"]["bandit"]])
+
+with tempfile.TemporaryDirectory(prefix="ec-bandit-inputs-", dir="/tmp") as folder:
+    snapshot = Path(folder)
+    snapshot.chmod(0o755)
+    identities = {}
+    for name in materials:
+        data = regular(root, name).read_bytes()
+        destination = snapshot / name
+        destination.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
+        destination.write_bytes(data)
+        identities[name] = {"sha256": hashlib.sha256(data).hexdigest()}
+    reports = snapshot / "reports"
+    reports.mkdir()
+    reports.chmod(0o733)
+    (snapshot / ".bandit").write_text("[bandit]\n", encoding="utf-8")
+    image = "sha256:4017dbc3a35b7687b748de5444823dad6339f09e6e7fb8c8b84a6b8f351bae8c"
+    argv = [
+        "docker", "run", "--rm", "--pull=never", "--network=none", "--read-only",
+        "--cap-drop=ALL", "--security-opt=no-new-privileges:true", "--workdir", "/project", "--volume",
+        f"{folder}:/project:ro,Z", "--volume", f"{reports}:/out:rw,Z", image, "--ignore-nosec", "--ini", "/project/.bandit",
+        "-c", "/project/" + config["policies"]["bandit"], "-f", "json", "-o", "/out/native.json",
+        *("/project/" + name for name in targets),
+    ]
+    result = subprocess.run(argv, check=False, capture_output=True)
+    if not (reports / "native.json").is_file():
+        print(result.stderr.decode(errors="replace"), file=sys.stderr)
+        raise SystemExit(result.returncode or 3)
+    report_bytes = (reports / "native.json").read_bytes()
+    report = json.loads(report_bytes)
+    basic_report("bandit", report, result.returncode, set(targets))
+    classification = bandit_review(report, identities, config["tools"]["bandit"]["triage"])
+    stable = all(
+        hashlib.sha256(regular(root, name).read_bytes()).hexdigest() == item["sha256"]
+        for name, item in identities.items()
+    ) and source_files(config, root, "python") == targets
+    summary = {
+        "image": image, "native_exit": result.returncode,
+        "native_sha256": hashlib.sha256(report_bytes).hexdigest(),
+        "native_count": classification["native_finding_count"],
+        "reviewed_count": classification["reviewed_count"],
+        "pending": classification["pending"], "inputs": len(targets), "stable": stable,
+    }
+    if len(sys.argv) == 2:
+        os.umask(0o077)
+        with Path(sys.argv[1]).open("xb") as out:
+            out.write(report_bytes)
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    raise SystemExit(3 if not stable else int(bool(classification["pending"])))

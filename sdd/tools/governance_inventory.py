@@ -201,6 +201,7 @@ def save(root: Path, value: dict, kind: str) -> tuple[str, str]:
         try:
             os.mkdir(task, dir_fd=tasks_fd)
         except FileExistsError:
+            # O diretório existente é aberto abaixo com O_DIRECTORY e O_NOFOLLOW.
             pass
         directory_fd = os.open(task, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=tasks_fd)
     finally:

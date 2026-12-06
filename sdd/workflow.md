@@ -13,7 +13,7 @@ inferidas da rota, que ficam sem seção.
 | Rota | Quando | Registro |
 |---|---|---|
 | **Consulta** | Pergunta, explicação, diagnóstico ou status, sem alterar arquivos do projeto | Sem task, conversão de prompt ou spec obrigatória; skills só quando a pergunta exige método. Resposta com fontes e limites |
-| **Local** | Objetivo e aceite claros, superfície e consumidores conhecidos, mudança reversível, sem risco material | Seções 1, 2, 4 (só **Skills lidas**), 7, 8 e 9; etapas 3, 5 e 6 e o contexto do validador (a raiz) inferidos da rota. Registro anterior com essas seções em `NOT APPLICABLE — rota Local` continua válido |
+| **Local** | Objetivo e aceite claros, superfície e consumidores conhecidos, mudança reversível, sem risco material | Seções 1, 2, 4 (só **Skills lidas**), 7, 8 e 9. Etapas 3, 5 e 6 inferidas da rota. Contexto do verificador explícito nas novas tasks. Registros anteriores sem esse campo ou com essas seções em `NOT APPLICABLE — rota Local` continuam válidos |
 | **Completa** | Decisão material em aberto, mudança de contrato/autorização, dados persistidos, concorrência, migração, compatibilidade ou recuperação incerta | Todas as seções |
 
 Risco material é o que pode alterar autorização, evidência/gates, integridade, concorrência,
@@ -35,13 +35,14 @@ mostra revisão, origem, frescor e pendências sem modificar o registro nem apro
 
 Consulta termina após entrada e triagem, com resposta fundamentada e limites. Nas rotas
 com registro, as etapas 1–9 seguem as seções correspondentes; não avance sem o gate.
-Os blocos organizam a leitura e preservam cada condição individual.
+Os blocos organizam a leitura e preservam cada condição individual. Coordenação é a raiz
+na Local e o orquestrador na Completa. A análise da etapa 2 cabe a essa coordenação.
 
 | Bloco (papel) | Etapa | Gate |
 |---|---|---|
-| A. Entender (raiz) | 0. Entrada | escopo autorizado identificado no pedido ou em `project.md` |
+| A. Entender (raiz, com análise pela coordenação) | 0. Entrada | escopo autorizado identificado no pedido ou em `project.md` |
 | | 1. Prompt | cinco divisões, regra de conclusão, AC com método e esperado ou `PENDENTE: Q-n` |
-| | 2. Esclarecer | nenhum AC `PENDENTE` usado pela etapa seguinte |
+| | 2. Esclarecer e analisar | nenhum AC `PENDENTE` usado pela etapa seguinte e análise do pedido antes de especificar ou planejar |
 | B. Planejar (planejador) | 3. Especificar | todo AC liga-se a um REQ; todo REQ tem AC |
 | | 4. Planejar | todo REQ tem decisão; nenhuma decisão viola a constituição |
 | | 5. Itens | todo item tem teste, condição de pronto e skill; todo D é coberto |
@@ -93,6 +94,9 @@ Não invente números. Métrica, método ou esperado essencial e desconhecido vi
 Perguntas da GOV-09: 1 a 3 por rodada, com opções quando útil, registradas com a resposta.
 Lacuna menor vira `SUPOSIÇÃO:` rotulada. Cada resposta reescreve o AC pendente na forma completa.
 O trabalho que não depende de AC pendente segue. A etapa 8 nunca começa com AC pendente.
+Após esclarecer e antes de especificar ou planejar, analisar o pedido inteiro, sua cobertura
+pelos ACs, os materiais, as restrições e as lacunas. A análise cabe ao orquestrador na Completa
+e à raiz na Local, sem criar outra etapa numerada.
 
 ### 3. Especificar (o quê e por quê)
 
@@ -127,15 +131,25 @@ atualiza a documentação afetada e `sdd/project.md`, ou registra o motivo de n�
 
 ### 8. Validar
 
-1. O verificador (na Local, a raiz) confronta impacto declarado e mudança real, registra
-   superfícies e fundamento, observa cada AC e devolve método, inputs com papel, resultado,
+1. A coordenação delega cada rodada ao verificador Codex conforme o
+   [contrato de independência](#papel-verificador). Ele confronta o pedido inteiro com a entrega
+   e a cobertura dos ACs, executa verificações próprias, confronta impacto declarado e mudança
+   real, registra superfícies e fundamento, observa cada AC e devolve método, inputs com papel, resultado,
    estado, comandos, exits e lacunas. Layout descoberto exige corrigir declaração e ACs antes
    do aceite, com qualificação e parecer do [revisor visual](#papel-revisor-visual).
    AC de layout aplicável não pode ser dispensado por NOT APPLICABLE.
 2. O escritor registra as observações e executa
    `python3 sdd/tools/sddtask.py evidence --task <ID>` com `--write`, depois com
-   `--check --require-all`. Exit 1 devolve os ACs indicados ao passo 1. A gravação só preenche
-   hashes vazios; não renova digest antigo. Input alterado exige outra observação.
+   `--check --require-all`. A coordenação avalia os inputs e hashes pelo gate vigente.
+   A gravação só preenche hashes vazios, sem renovar digest antigo. Lacuna corrigível,
+   inclusive omissão no aceite, reprovação ou evidência inválida/desatualizada, retorna à análise
+   da etapa 2 antes de planejar, executar, testar e delegar nova validação. O ciclo reavalia
+   cobertura e causas sem diluir aceite nem reabrir o escopo autorizado. Preserva observações
+   ainda válidas e reobserva dependentes dos inputs alterados. A falta de pré-requisito externo ou
+   de autorização impede somente o trabalho dependente: registrar condição e retomada por
+   pendência e continuar as correções autorizadas independentes. Reprovação corrigível nunca
+   justifica interrupção terminal, mesmo quando outra pendência tem impedimento real.
+   A repetição sem mudança não substitui o pré-requisito. Operação: [evidência e fechamento](procedures/evidence-and-closure.md#8-validar).
 
 Estados: APPROVED, REJECTED, UNVERIFIED, INCONCLUSIVE e NOT APPLICABLE (GOV-05).
 Os dois primeiros exigem material e oráculo, ou justificativa de ausência de oráculo separado;
@@ -144,7 +158,9 @@ operacional: [evidência e fechamento](procedures/evidence-and-closure.md).
 
 ### 9. Fechar
 
-1. Conferir documentação e `project.md` na etapa 7. O delta da árvore normativa contra a base
+1. Conferir que o parecer da sessão independente e a evidência confirmada cobrem todo o
+   pedido autorizado, sem lacuna aplicável. ACs aprovados isoladamente não bastam. Conferir
+   documentação e `project.md` na etapa 7. O delta da árvore normativa contra a base
    precisa estar inteiro em `Arquivos alterados` da camada vigente; omissão recusa declaração.
 2. Mudança em autoridades, perfis, skills, templates ou checks exige os três comandos, uma vez,
    por `close --declare --governance`, na raiz do checkout efetivo:
@@ -158,7 +174,12 @@ operacional: [evidência e fechamento](procedures/evidence-and-closure.md).
 4. `python3 sdd/tools/sddtask.py close --task <ID>` relê sem repetir checks; exige recibo de
    governança quando aplicável. A saída separa estrutura, observação e veredito, com alvo e
    retomada de cada falha. Só exit 0 cumpre a regra da divisão `5 - Entrega`. AC obrigatório
-   sem APPROVED/NOT APPLICABLE justificado resulta em **incompleta** ou **bloqueada**.
+   sem APPROVED/NOT APPLICABLE justificado impede conclusão e exige o ciclo da etapa 8.
+   Registrar **incompleta** ou **bloqueada** só quando cada pendência obrigatória restante
+   tem dependência externa ou autorização ausente, condição, input atual conferível e retomada.
+   `validate`, `close` (sobre o texto original, antes do candidato) e `begin-revision` aplicam
+   o mesmo gate terminal. A representação e a compatibilidade histórica congelada estão no
+   [procedimento](procedures/evidence-and-closure.md#interrupção-terminal). Nenhum bloqueio concede aceite.
 
 Capturas da árvore antes/depois, snapshot final, conflito concorrente, reversão, exits 1/2,
 recibo sem autenticação e retomada seguem o
@@ -259,7 +280,7 @@ trabalho que depende dela.
 | Situação | Quem executa |
 |---|---|
 | Rota Consulta | A raiz, diretamente, com fontes e limites |
-| Rota Local | A raiz, no escopo autorizado, com verificação focada |
+| Rota Local | A raiz analisa, planeja e executa no escopo autorizado e `ec_verificador` faz o aceite independente |
 | Rota Completa sem risco material | `ec_orquestrador_normal` |
 | Risco material | `ec_orquestrador_alta` |
 | Item com dificuldade registrada | `ec_implementador_extra_alto` só nesse item; os demais com `ec_implementador` ([papel](#papel-implementador)) |
@@ -285,7 +306,9 @@ Exemplos de Consulta, Local, elevação, layout e indisponibilidade estão no
   cada um em contexto novo.
 - Toda delegação recebe por escrito: ID da task, pedido e permissões, itens `T-n` com a skill,
   arquivos de que é dono, critérios, fatos e hipóteses, resultado esperado. Não depender de
-  histórico implícito. O revisor visual recebe os insumos permitidos pelo seu
+  histórico implícito. O verificador é a exceção ao repasse de itens e fatos da execução:
+  recebe somente o pacote neutro definido em seu [papel](#papel-verificador). O revisor visual
+  recebe os insumos permitidos pelo seu
   [papel](#papel-revisor-visual), em contexto novo sem histórico da implementação.
 - Paralelizar só itens com escrita disjunta. O orquestrador (ou a raiz, na rota Local) é o único
   escritor de `sdd/tasks/<ID>.md`.
@@ -294,8 +317,9 @@ Exemplos de Consulta, Local, elevação, layout e indisponibilidade estão no
 
 ### Papel orquestrador
 
-Recebe a triagem e coordena as etapas 3–9 até aceite ou bloqueio: atribui itens e arquivos,
-integra os retornos (etapa 8, passo 2), reavalia a rota e escolhe o perfil do implementador. Não
+Recebe a triagem, exerce a análise da etapa 2 e coordena as etapas 3–9 até aceite ou bloqueio:
+atribui itens e arquivos, integra os retornos (etapa 8, passo 2), reavalia a rota e escolhe o
+perfil do implementador. Não
 cria outro orquestrador nem simula troca de modelo; para trocar de perfil (ex.: risco material
 novo no perfil normal), devolve à raiz um resumo de continuidade.
 
@@ -314,10 +338,31 @@ item cuja dificuldade registrou.
 
 ### Papel verificador
 
-Revisão, testes e etapa 8 (passo 1), em contexto independente do implementador: examina o código
-real contra os REQ (consumidores, invariantes, segurança, falhas) com `software-testing` e a skill
-do item, usa oráculos independentes e confronta cada AC com a evidência. Não
-edita implementação, critérios, entradas do gate nem o registro; rejeição volta ao orquestrador.
+O perfil Codex `ec_verificador` faz a etapa 8 (passo 1) nas rotas Local e Completa. Cada
+rodada abre outro subagente com `fork_turns="none"`, sem reutilizar sessão nem herdar históricos.
+Conhecimento genérico do projeto e dos papéis é permitido. As identidades, interações e relatos
+dos participantes da entrega não integram o contexto. Se o ambiente os injeta, é necessário
+outro contexto adequado antes do aceite, com bloqueio e retomada quando indisponível.
+
+A coordenação fornece um pacote neutro: pedido literal, permissões e restrições, ACs e REQs
+aplicáveis, autoridades, base identificada e materiais/oráculos necessários para inspeção e
+testes. Não inclui registro integral, nomes ou identidades dos agentes da entrega, conversas,
+históricos de sessões, planos, decisões de implementação, relatos de testes ou pareceres de
+rodadas anteriores. A preparação operacional está no [ciclo da task](procedures/task-lifecycle.md#pacote-e-sessão-de-validação).
+
+O verificador examina a entrega real (consumidores, invariantes, segurança e falhas) com
+`software-testing` e as skills pertinentes. Confronta o pedido inteiro e a cobertura dos ACs:
+ACs satisfeitos não compensam requisito omitido. Executa testes próprios ou repete os
+aplicáveis, escolhendo oráculos pelo pedido e contratos, sem tomar relato de execução como
+prova. Devolve cobertura, observações por critério, comandos, exits, lacunas e limites somente
+ao chamador, que encaminha pendências à análise na [etapa 8](#8-validar). Não conversa com
+outros agentes, não consulta suas sessões/históricos nem edita implementação, critérios,
+entradas do gate ou registro. A coordenação é a escritora do registro.
+
+Essa independência é operacional e de contexto: checkout compartilhado e ferramentas
+disponíveis não são sandbox nem comprovam isolamento de acesso. O relato registra o contexto
+e os limites observados e não alega a restrição técnica exigida do revisor visual. Os gates de
+layout permanecem no papel próprio abaixo.
 
 ### Papel revisor visual
 

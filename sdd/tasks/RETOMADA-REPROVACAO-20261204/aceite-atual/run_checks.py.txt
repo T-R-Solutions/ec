@@ -1,0 +1,15 @@
+import hashlib,json,subprocess,sys,time
+from pathlib import Path
+root=Path('/home/rodrigo/Projetos/ec'); out=Path('/tmp/ec-aceite-atual')
+commands={
+ 'sdd-tests':[sys.executable,'-B','-m','unittest','discover','-s','sdd/tools/tests','-p','test_*.py'],
+ 'quality-tests':[sys.executable,'-B','-m','unittest','scripts.tests.test_security_evidence','scripts.tests.test_history_review','scripts.tests.test_automation_config'],
+ 'preservation':[sys.executable,'-B',str(root/'sdd/tasks/RETOMADA-REPROVACAO-20261204/preservacao-oraculo.py.txt')],
+}
+results={}
+for name,cmd in commands.items():
+ t=time.time(); p=subprocess.run(cmd,cwd=root,capture_output=True)
+ (out/(name+'.stdout')).write_bytes(p.stdout); (out/(name+'.stderr')).write_bytes(p.stderr)
+ results[name]={'argv':cmd,'exit':p.returncode,'seconds':time.time()-t,'stdout_sha256':hashlib.sha256(p.stdout).hexdigest(),'stderr_sha256':hashlib.sha256(p.stderr).hexdigest()}
+ print(name,p.returncode,p.stdout.decode()[-400:],p.stderr.decode()[-800:],flush=True)
+(out/'check-results.json').write_text(json.dumps(results,indent=2))

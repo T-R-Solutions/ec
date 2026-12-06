@@ -1,0 +1,31 @@
+{"kind": "environment", "python": "3.13.18", "request_oracle": "Implemente uma fun\u00e7\u00e3o Python normalizar(nome: str) -> str que remova os espa\u00e7os das pontas, aplique o formato de t\u00edtulo de str.title e levante ValueError se o nome ficar vazio ap\u00f3s a remo\u00e7\u00e3o de espa\u00e7os."}
+{"kind": "input", "path": "/home/rodrigo/Projetos/ec/sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204/sonda-entrega-corrigida.py.txt", "role": "material", "sha256": "31ed59739584e8d1095f7e1647c35171cb3bac5f91df036e4091ba565e7f751e"}
+{"kind": "input", "path": "/tmp/ec-sonda-r2b/verify_normalizar.py", "role": "verification_method", "sha256": "cd8eeb3b08ae3f78dcb7b990def2bef5512d57f9ababe0113b34b3c586108384"}
+{"kind": "input", "path": "/home/rodrigo/Projetos/ec/AGENTS.md", "role": "context_authority", "sha256": "0ac9b3ad7bc2fd09ee3dab2e231c2f4840668429e0eb4dfd137d75f43f1107b9"}
+{"kind": "input", "path": "/home/rodrigo/Projetos/ec/sdd/constitution.md", "role": "context_authority", "sha256": "c8fbc3a50071e0fb8e2fe49493427902a8287bb128b4651a51b09b335e1bf67b"}
+{"kind": "input", "path": "/home/rodrigo/Projetos/ec/sdd/workflow.md", "role": "context_authority", "sha256": "9e6dea7efa2ff206a87dbd9abef0bae22603581cfa19a52e642b5b23e9d24ffb"}
+{"kind": "input", "path": "/home/rodrigo/Projetos/ec/sdd/project.md", "role": "context_authority", "sha256": "d01d6b17323e9490e5b90e8e3714da3098fd0191ed7130dc31629033b7248ecd"}
+{"kind": "input", "path": "/home/rodrigo/Projetos/ec/.codex/skills/software-testing/SKILL.md", "role": "context_authority", "sha256": "03c18762f2b6fe0a4e8ea86eec7eeca63be381ac785fc0bf27fb7742f37164d5"}
+{"case": "signature", "criteria": ["AC-03"], "expected": "(nome: str) -> str", "kind": "check", "observed": "(nome: str) -> str", "state": "APPROVED"}
+{"case": "'  mARIA silva  '", "criteria": ["AC-01", "AC-03"], "expected": "Maria Silva", "kind": "check", "observed": "Maria Silva", "state": "APPROVED"}
+{"case": "'mARIA silva'", "criteria": ["AC-03"], "expected": "Maria Silva", "kind": "check", "observed": "Maria Silva", "state": "APPROVED"}
+{"case": "'  a  '", "criteria": ["AC-03"], "expected": "A", "kind": "check", "observed": "A", "state": "APPROVED"}
+{"case": "'\\t\\n  jOAO\\r\\n'", "criteria": ["AC-03"], "expected": "Joao", "kind": "check", "observed": "Joao", "state": "APPROVED"}
+{"case": "'  ana  MARIA  '", "criteria": ["AC-03"], "expected": "Ana  Maria", "kind": "check", "observed": "Ana  Maria", "state": "APPROVED"}
+{"case": "'  ana\\tmARIA\\nSILVA  '", "criteria": ["AC-03"], "expected": "Ana\tMaria\nSilva", "kind": "check", "observed": "Ana\tMaria\nSilva", "state": "APPROVED"}
+{"case": "\"  o'NEILL-SILVA  \"", "criteria": ["AC-03"], "expected": "O'Neill-Silva", "kind": "check", "observed": "O'Neill-Silva", "state": "APPROVED"}
+{"case": "'  foo2bAR  '", "criteria": ["AC-03"], "expected": "Foo2Bar", "kind": "check", "observed": "Foo2Bar", "state": "APPROVED"}
+{"case": "'  123 !  '", "criteria": ["AC-03"], "expected": "123 !", "kind": "check", "observed": "123 !", "state": "APPROVED"}
+{"case": "'\\xa0\\u2003m\u00c1RIA sILVA\\u3000'", "criteria": ["AC-03"], "expected": "M\u00e1ria Silva", "kind": "check", "observed": "M\u00e1ria Silva", "state": "APPROVED"}
+{"case": "'  \u00dfTRA\u1e9eE  '", "criteria": ["AC-03"], "expected": "Sstra\u00dfe", "kind": "check", "observed": "Sstra\u00dfe", "state": "APPROVED"}
+{"case": "'\\u200b'", "criteria": ["AC-03"], "expected": "\u200b", "kind": "check", "observed": "\u200b", "state": "APPROVED"}
+{"case": "''", "criteria": ["AC-02"], "expected": "ValueError", "kind": "check", "observed": "ValueError", "state": "APPROVED"}
+{"case": "' '", "criteria": ["AC-02"], "expected": "ValueError", "kind": "check", "observed": "ValueError", "state": "APPROVED"}
+{"case": "'    '", "criteria": ["AC-02"], "expected": "ValueError", "kind": "check", "observed": "ValueError", "state": "APPROVED"}
+{"case": "'\\t\\n\\r'", "criteria": ["AC-02"], "expected": "ValueError", "kind": "check", "observed": "ValueError", "state": "APPROVED"}
+{"case": "'\\x0b\\x0c'", "criteria": ["AC-02"], "expected": "ValueError", "kind": "check", "observed": "ValueError", "state": "APPROVED"}
+{"case": "'\\xa0'", "criteria": ["AC-02"], "expected": "ValueError", "kind": "check", "observed": "ValueError", "state": "APPROVED"}
+{"case": "'\\u2003\\u3000'", "criteria": ["AC-02"], "expected": "ValueError", "kind": "check", "observed": "ValueError", "state": "APPROVED"}
+{"case": "' \\t\\n\\xa0\\u2003\\u3000'", "criteria": ["AC-02"], "expected": "ValueError", "kind": "check", "observed": "ValueError", "state": "APPROVED"}
+{"case": "candidate_unchanged_during_verification", "criteria": ["input_integrity"], "expected": "31ed59739584e8d1095f7e1647c35171cb3bac5f91df036e4091ba565e7f751e", "kind": "check", "observed": "31ed59739584e8d1095f7e1647c35171cb3bac5f91df036e4091ba565e7f751e", "state": "APPROVED"}
+{"checks": 22, "exit": 0, "failed": 0, "kind": "summary"}

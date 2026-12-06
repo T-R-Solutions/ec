@@ -44,6 +44,15 @@ não há tempo ativo/espera por revisão nem base para estimar ganho de produtiv
 [plano original](../docs/development/plano-correcao-fluxo-sdd.md) preserva a linha de base e a divisão
 do trabalho.
 
+A [validação independente do Codex](specs/validacao-independente-codex.md), definida no
+[ADR-008](../docs/decisions/ADR-008-validacao-independente-codex.md), estende o aceite por
+sessão nova à Local e explicita o retorno à análise. A task
+[VERIFICACAO-INDEPENDENTE-20261204](tasks/VERIFICACAO-INDEPENDENTE-20261204.md) concentra a
+verificação dessa mudança; a r2 reobservou inputs alterados. O reforço do fechamento em
+[RETOMADA-REPROVACAO-20261204](tasks/RETOMADA-REPROVACAO-20261204.md) distingue reprovação
+corrigível de impedimento externo e retomou o reparo de automação. Aceite atual depende das
+observações vinculadas aos inputs vigentes; pareceres anteriores permanecem preservados.
+
 ## Stack e organização
 
 Caminhos a partir da raiz. Versões e comandos vivem nos manifests (`Cargo.toml`, `Cargo.lock`,

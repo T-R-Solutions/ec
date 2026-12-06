@@ -1,14 +1,14 @@
 """Ensaios descartáveis da contenção de caminhos da autoridade, sem privilégios."""
-import importlib.util
 import base64
+import importlib.util
 import json
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import Mock, patch
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 REPO = Path(__file__).resolve().parents[3]
 spec = importlib.util.spec_from_file_location('visual_review_mechanism', REPO / 'tools/governance/visual-review/mechanism.py')
@@ -23,12 +23,19 @@ class IntakeTests(unittest.TestCase):
         from test_visual_gate import config, phases
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            spool = root / 'var/lib/ec-visual-review'; spool.mkdir(parents=True)
-            marker = spool / '.authority'; marker.write_text('fixture')
-            private = root / 'signer-fixture'; private.write_text('not a key'); private.chmod(0o600)
-            launcher = root / 'launcher-fixture'; launcher.write_text('not an adapter')
-            package = root / 'package'; (package / 'captures').mkdir(parents=True)
-            capture = package / 'captures/screen.png'; capture.write_bytes(b'fixture rendered bytes')
+            spool = root / 'var/lib/ec-visual-review'
+            spool.mkdir(parents=True)
+            marker = spool / '.authority'
+            marker.write_text('fixture')
+            private = root / 'signer-fixture'
+            private.write_text('not a key')
+            private.chmod(0o600)
+            launcher = root / 'launcher-fixture'
+            launcher.write_text('not an adapter')
+            package = root / 'package'
+            (package / 'captures').mkdir(parents=True)
+            capture = package / 'captures/screen.png'
+            capture.write_bytes(b'fixture rendered bytes')
             material_hash = M.G.digest(capture.read_bytes())
             request = root / 'request.json'
             criteria = {'AC-01': 'b' * 64}
@@ -38,8 +45,10 @@ class IntakeTests(unittest.TestCase):
             service = {'launcher': str(launcher), 'private_key': str(private), 'authority': 'fixture',
                        'launcher_sha256': M.G.digest(launcher.read_bytes()), 'spool_marker': str(marker)}
             trust = {'authorities': {'fixture': {'mechanism_sha256': 'a' * 64}}}
-            service_reader = Mock(); service_reader.read_bytes.return_value = M.G.canonical(service)
-            trust_reader = Mock(); trust_reader.read_bytes.return_value = M.G.canonical(trust)
+            service_reader = Mock()
+            service_reader.read_bytes.return_value = M.G.canonical(service)
+            trust_reader = Mock()
+            trust_reader.read_bytes.return_value = M.G.canonical(trust)
             def protected(path):
                 if path == M.SERVICE:
                     return service_reader
@@ -68,10 +77,15 @@ class IntakeTests(unittest.TestCase):
 
     def test_parent_replaced_by_symlink_is_not_followed(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp); package = root/'package'; package.mkdir()
-            captures = package/'captures'; captures.mkdir()
+            root = Path(temp)
+            package = root/'package'
+            package.mkdir()
+            captures = package/'captures'
+            captures.mkdir()
             (captures/'image.png').write_bytes(b'allowed')
-            outside = root/'outside'; outside.mkdir(); (outside/'image.png').write_bytes(b'forbidden')
+            outside = root/'outside'
+            outside.mkdir()
+            (outside/'image.png').write_bytes(b'forbidden')
             fd = M.open_directory(package)
             try:
                 captures.rename(package/'old-captures')
@@ -83,7 +97,8 @@ class IntakeTests(unittest.TestCase):
 
     def test_fifo_is_rejected_without_blocking(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp); os.mkfifo(root/'image.png')
+            root = Path(temp)
+            os.mkfifo(root/'image.png')
             fd = M.open_directory(root)
             try:
                 with self.assertRaisesRegex(M.G.GateError, 'não regular'):
@@ -93,7 +108,9 @@ class IntakeTests(unittest.TestCase):
 
     def test_absolute_intake_rejects_symlink_ancestor(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp); (root/'real').mkdir(); (root/'real/package').mkdir()
+            root = Path(temp)
+            (root/'real').mkdir()
+            (root/'real/package').mkdir()
             (root/'alias').symlink_to(root/'real', target_is_directory=True)
             with self.assertRaises(OSError):
                 M.open_directory(root/'alias/package')

@@ -1,0 +1,39 @@
+{
+  "ten_original_checks_exact": true,
+  "checks": [
+    "scripts/ruff",
+    "prepare/rustsec",
+    "server/deny",
+    "server/audit",
+    "agent/deny",
+    "agent/audit",
+    "security/secrets",
+    "security/sast",
+    "security/codeql",
+    "security/bandit"
+  ],
+  "bandit_delta": [
+    {
+      "path": "sdd/tools/closure.py",
+      "current_sha256": "caf0527140f4d320de1ec09ce184b3b891d928f31e1d8b06f400d6dca458f1f0",
+      "reasons_preserved": true
+    },
+    {
+      "path": "sdd/tools/tests/test_closure.py",
+      "current_sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2",
+      "reasons_preserved": true
+    },
+    {
+      "path": "sdd/tools/tests/test_validate.py",
+      "current_sha256": "0ce6ccae6c1c9afcb69184273f36701aa8e12558960942a97eebf21a6b3724c3",
+      "reasons_preserved": true
+    }
+  ],
+  "codeql_handler_current": {
+    "sha256": "caf0527140f4d320de1ec09ce184b3b891d928f31e1d8b06f400d6dca458f1f0",
+    "line": 658,
+    "end_line": 664,
+    "rule": "py/catch-base-exception"
+  },
+  "limits": "Comparação factual e inspeção de fonte não são nova execução de RustSec, Gitleaks, SAST ou CodeQL."
+}

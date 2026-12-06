@@ -179,7 +179,8 @@ def verify_envelope(envelope: dict) -> dict:
         signature = base64.b64decode(envelope["signature"], validate=True)
         with tempfile.TemporaryDirectory(prefix="visual-signature-") as temp:
             msg, sig = Path(temp) / "payload", Path(temp) / "signature"
-            msg.write_bytes(canonical(payload)); sig.write_bytes(signature)
+            msg.write_bytes(canonical(payload))
+            sig.write_bytes(signature)
             result = subprocess.run([str(protected_file(OPENSSL)), "dgst", "-sha256", "-verify", str(key),
                                      "-signature", str(sig), str(msg)], capture_output=True, timeout=10,
                                     env=CLEAN_ENV)
@@ -251,7 +252,7 @@ def task_errors(task, root: Path) -> list[str]:
                 roles[rel] = inp.get("role")
                 if inp.get("role") == "material":
                     materials[rel] = digest(path.read_bytes())
-            def read(column):
+            def read(column, *, binding=binding, paths=paths, roles=roles):
                 path = T.single_path(binding.get(column, ""), task.path.parent, root)
                 if path is None or not T.contained(path, root):
                     raise GateError(f"{column}: input ausente ou caminho inválido")

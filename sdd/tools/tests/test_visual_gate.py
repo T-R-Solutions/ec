@@ -3,9 +3,8 @@ from __future__ import annotations
 
 import base64
 import contextlib
-import copy
 import hashlib
-import importlib.util
+import importlib
 import io
 import json
 import os
@@ -18,11 +17,10 @@ from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import sddtask as T
-import validate as V
-import visual_gate as G
-import test_validate as TV
-from test_validate import task
+T = importlib.import_module("sddtask")
+TV = importlib.import_module("test_validate")
+V = importlib.import_module("validate")
+G = importlib.import_module("visual_gate")
 
 REPO = Path(__file__).resolve().parents[3]
 IMAGE = "sha256:" + "1" * 64
@@ -54,7 +52,8 @@ class VisualGateTests(TV.ValidatorTests):
     def setUp(self):
         super().setUp()
         self.path = self.root / 'sdd/tasks/FIX-20261124.md'
-        self.trust_dir = self.root / 'fixture-authority'; self.trust_dir.mkdir()
+        self.trust_dir = self.root / 'fixture-authority'
+        self.trust_dir.mkdir()
         self.key = self.trust_dir / 'private.pem'
         self.pub = self.trust_dir / 'public.pem'
         subprocess.run(['/usr/bin/openssl', 'genpkey', '-algorithm', 'RSA', '-pkeyopt', 'rsa_keygen_bits:2048',
@@ -105,7 +104,7 @@ class VisualGateTests(TV.ValidatorTests):
         self.save_record()
 
     def save_record(self):
-        text = task(self.src_sha, oracle_sha=self.t_sha, ac1=self.ac,
+        text = TV.task(self.src_sha, oracle_sha=self.t_sha, ac1=self.ac,
                     obs=f'| AC-01 | `{T.sha256_line(self.ac)}` | sessão fixture | I-01, I-02, I-03, I-04, I-05, I-06 | observação simulada | APPROVED |')
         text = text.replace('- Impacto de layout: não — fixture de lógica sem superfície renderizada', self.layout)
         extra = ''.join(f'| I-{i:02} | `{name}` | {role} | `{G.digest((self.root/name).read_bytes())}` |\n'
@@ -149,7 +148,8 @@ class VisualGateTests(TV.ValidatorTests):
         }
         for number, (expected, mutation) in cases.items():
             with self.subTest(case=number):
-                self.reset_fixture(); mutation()
+                self.reset_fixture()
+                mutation()
                 self.write_json('report.json', self.report)
                 self.receipt['report_sha256'] = G.digest((self.root / 'report.json').read_bytes())
                 self.write_json('receipt.json', self.sign(self.receipt))
@@ -157,34 +157,45 @@ class VisualGateTests(TV.ValidatorTests):
                     forged = json.loads((self.root / 'receipt.json').read_bytes())
                     forged['signature'] = base64.b64encode(b'forged').decode()
                     self.write_json('receipt.json', forged)
-                self.save_record(); self.assertBoth(1, expected)
+                self.save_record()
+                self.assertBoth(1, expected)
 
     def test_other_ac_revision_task_and_criterion_text_rejected(self):
         for field, value, expected in [('task', 'OTHER-20261124', 'outra task'), ('revision', 'r2', 'outra task'),
                                        ('acs', ['AC-02'], 'critérios devem mapear'), ('criteria', {'AC-01': 'b' * 64}, 'outro texto')]:
             with self.subTest(field=field):
-                self.reset_fixture(); self.receipt[field] = value
-                self.write_json('receipt.json', self.sign(self.receipt)); self.save_record()
+                self.reset_fixture()
+                self.receipt[field] = value
+                self.write_json('receipt.json', self.sign(self.receipt))
+                self.save_record()
                 self.assertBoth(1, expected)
 
     def test_path_spoof_cannot_replace_openssl(self):
-        fake = self.root / 'openssl'; fake.write_text('#!/bin/sh\nexit 0\n'); fake.chmod(0o755)
-        forged = self.sign(self.receipt); forged['signature'] = base64.b64encode(b'forged').decode()
-        self.write_json('receipt.json', forged); self.save_record()
+        fake = self.root / 'openssl'
+        fake.write_text('#!/bin/sh\nexit 0\n')
+        fake.chmod(0o755)
+        forged = self.sign(self.receipt)
+        forged['signature'] = base64.b64encode(b'forged').decode()
+        self.write_json('receipt.json', forged)
+        self.save_record()
         with patch.dict(os.environ, {'PATH': str(self.root), 'OPENSSL_CONF': str(fake)}):
             self.assertBoth(1, 'assinatura do mecanismo inválida')
 
     def test_signed_malformed_acs_and_report_fail_controlled(self):
         for invalid in ('AC-010', None, [1], ['AC-01', 'AC-01']):
             with self.subTest(acs=invalid):
-                self.reset_fixture(); self.receipt['acs'] = invalid
-                self.write_json('receipt.json', self.sign(self.receipt)); self.save_record()
+                self.reset_fixture()
+                self.receipt['acs'] = invalid
+                self.write_json('receipt.json', self.sign(self.receipt))
+                self.save_record()
                 self.assertBoth(1, 'alvo:')
         for invalid in ([], None, {'judgements': []}):
             with self.subTest(report=invalid):
-                self.reset_fixture(); self.write_json('report.json', invalid)
+                self.reset_fixture()
+                self.write_json('report.json', invalid)
                 self.receipt['report_sha256'] = G.digest((self.root/'report.json').read_bytes())
-                self.write_json('receipt.json', self.sign(self.receipt)); self.save_record()
+                self.write_json('receipt.json', self.sign(self.receipt))
+                self.save_record()
                 self.assertBoth(1, 'parecer:')
 
     def test_configuration_input_requires_configuration_role(self):
@@ -238,13 +249,21 @@ class VisualGateTests(TV.ValidatorTests):
                 (copied / name).write_bytes(content)
             for number in (1, 4, 5, 6, 7, 8):
                 self.reset_fixture()
-                if number == 1: self.binding = ''
-                if number == 4: self.binding = self.binding.replace('`receipt.json`', '—')
-                if number == 5: self.receipt['materials'] = {'other.png': 'b' * 64}
-                if number == 6: self.receipt['configuration_sha256'] = 'b' * 64
-                if number == 7: self.layout = '- Impacto de layout: sim — fixture renderizada'
-                if number == 8: self.layout = ''
-                self.write_json('receipt.json', self.sign(self.receipt)); self.save_record()
+                if number == 1:
+                    self.binding = ''
+                if number == 4:
+                    self.binding = self.binding.replace('`receipt.json`', '—')
+                if number == 5:
+                    self.receipt['materials'] = {'other.png':
+                    'b' * 64}
+                if number == 6:
+                    self.receipt['configuration_sha256'] = 'b' * 64
+                if number == 7:
+                    self.layout = '- Impacto de layout: sim — fixture renderizada'
+                if number == 8:
+                    self.layout = ''
+                self.write_json('receipt.json', self.sign(self.receipt))
+                self.save_record()
                 for name, arguments in [('validate.py', ['--root', str(self.root), '--task', 'FIX-20261124']),
                                         ('sddtask.py', ['evidence', '--root', str(self.root), '--task', 'FIX-20261124', '--check'])]:
                     result = subprocess.run([sys.executable, str(copied / name), *arguments], capture_output=True, text=True)

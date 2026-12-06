@@ -220,6 +220,56 @@ class ExternalContentTests(TempRoot):
         self.assertIn("Unsafe archive path: docs/pacote.zip::../fora.txt", errors)
 
 
+class InventoryTests(TempRoot):
+    def git(self, *args):
+        # Somente Git da fixture, argv explícito; nunca o repositório consumidor.
+        result = subprocess.run(
+            ["git", "--no-optional-locks", "-C", str(self.root), *args],
+            capture_output=True, text=True, check=False,
+            env=dict(os.environ, GIT_OPTIONAL_LOCKS="0"),
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result
+
+    def test_ignored_fixture_inside_parent_repository_still_checks_links_and_content(self):
+        self.git("init", "--quiet")
+        self.write(".gitignore", ".cache/\n")
+        self.write("README.md", "parent\n")
+        self.write(".cache/fixture/sdd/tools/sddtask.py", (ROOT / "sdd/tools/sddtask.py").read_bytes())
+        self.write(".cache/fixture/docs/broken.md", "[broken](missing.md)\n")
+        self.write(".cache/fixture/docs/copy.md", ExternalContentTests.STUDY)
+        self.write(".cache/fixture/" + OX.FINGERPRINTS, json.dumps({
+            "study.md": {"sha256": sha(ExternalContentTests.STUDY), "line_hashes": []},
+        }))
+        fixture = self.root / ".cache/fixture"
+        names = OX.governance_files(fixture)
+        self.assertIn("docs/broken.md", names)
+        self.assertIn("Broken/escaping link: docs/broken.md: missing.md", OX.link_errors(fixture, names))
+        self.assertIn("External document content: docs/copy.md: study.md", OX.external_errors(fixture, names))
+        # A raiz Git real continua excluindo seu próprio cache transitório.
+        parent_names = OX.governance_files(self.root)
+        self.assertIn("README.md", parent_names)
+        self.assertFalse(any(name.startswith(".cache/") for name in parent_names))
+
+    def test_worktree_git_file_and_untracked_files_remain_supported(self):
+        self.git("init", "--quiet")
+        self.write("README.md", "tracked\n")
+        self.write(".gitignore", ".cache/\n")
+        self.git("add", "README.md", ".gitignore")
+        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                 "commit", "--quiet", "-m", "fixture")
+        worktree = self.root / ".cache/worktree"
+        self.git("worktree", "add", "--quiet", "--detach", str(worktree))
+        self.assertTrue((worktree / ".git").is_file())
+        (worktree / "new.md").write_text("untracked\n")
+        (worktree / ".cache").mkdir()
+        (worktree / ".cache/ignored.md").write_text("transient\n")
+        names = OX.governance_files(worktree)
+        self.assertIn("README.md", names)
+        self.assertIn("new.md", names)
+        self.assertFalse(any(name.startswith(".cache/") for name in names))
+
+
 class CliTests(TempRoot):
     def run_cli(self, *args):
         return subprocess.run([sys.executable, "-B", str(SCRIPT), *args], capture_output=True, text=True, check=False)

@@ -1,0 +1,12 @@
+import hashlib,json,sys
+from pathlib import Path
+root=Path('/home/rodrigo/Projetos/ec');sys.path.insert(0,str(root/'sdd/tools'));import sddtask as T
+out={}
+for tid in ('RETOMADA-REPROVACAO-20261204','REPARO-AUTOMACAO-20261204','VERIFICACAO-INDEPENDENTE-20261204'):
+ p=root/'sdd/tasks'/f'{tid}.md';t=T.parse(p);obs,_=T.effective_observations(t);fr=T.freshness(t,root,closed=False);deps=T.dependents(t,fr);inp,_=T.recorded_inputs(t)
+ rows={}
+ for key,row in obs.items():
+  refs=T.INPUT_ID_RE.findall(row.get('Inputs',''));rows[key]={'state':row.get('Estado'),'dependencies_pending':deps.get(key,[]),'input_ids':refs,'referenced_inputs':{i:{k:v for k,v in inp.get(i,{}).items() if k in ('layer','sha256','role')} for i in refs}}
+ out[tid]={'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'state':t.meta.get('Estado'),'revision':t.meta.get('Revisão atual'),'observations':rows}
+Path('/tmp/ec-aceite-atual/task-metadata-observed.json').write_text(json.dumps(out,indent=2,ensure_ascii=False))
+a=out['REPARO-AUTOMACAO-20261204']['observations']['AC-02'];assert a['state']=='APPROVED' and not a['dependencies_pending'];print('REPARO AC02 APPROVED atual; inputs',len(a['input_ids']))

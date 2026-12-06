@@ -1,0 +1,78 @@
+import contextlib,copy,hashlib,importlib,io,json,sys,unittest
+from pathlib import Path
+from unittest.mock import patch
+ROOT=Path('/home/rodrigo/Projetos/ec'); OUT=Path('/tmp/ec-aceite-atual')
+sys.path[:0]=[str(ROOT/'sdd/tools'),str(ROOT/'sdd/tools/tests'),str(ROOT)]
+TC=importlib.import_module('test_closure'); E=importlib.import_module('terminal_gate')
+from tools.quality.native_gates import bandit_review
+from tools.quality.automation_config import load_config
+results=[]
+def run(name,fn):
+ f=TC.Base(); f.setUp()
+ try:
+  data=fn(f); results.append({'case':name,'result':data})
+ finally: f.tearDown()
+def terminal(f,state='bloqueada',rejected=True,rows=True):
+ raw=f.record(obs2=TC.approved(TC.TV.AC2).replace('APPROVED','REJECTED') if rejected else None)
+ raw=raw.replace('- Estado: aberta','- Estado: '+state).replace(TC.MARK,'- Estado final: '+state).replace('- Pendências: nenhuma','- Pendências: AC-02')
+ src=f.root/'condition.txt';src.write_text('perfil externo ausente no host\n')
+ raw=raw.replace('\n\n| AC | Critério','\n| I-03 | `condition.txt` | material | '+hashlib.sha256(src.read_bytes()).hexdigest()+' |\n\n| AC | Critério')
+ if rows: raw+='\n| Pendência | Tipo | Condição | Inputs | Retomada |\n|---|---|---|---|---|\n| AC-02 | dependência externa | perfil externo ausente | I-03 | disponibilizar perfil e revalidar |\n'
+ return raw
+def refuse(f,state):
+ before=f.write(terminal(f,state,rows=False)); codes=[]
+ for mode in ((),('--declare',)):
+  code,out=f.close(*mode); assert code==1 and f.path.read_bytes()==before and 'etapa 2' in out;(OUT/('own-'+state+'-'+str(len(codes))+'.log')).write_text(out);codes.append(code)
+ errs=TC.V.task_errors(f.root,f.path,f.pattern);assert any('gate terminal:' in e for e in errs)
+ # A candidate that erases state must not bypass raw gate.
+ with patch.object(TC.C,'candidate_text',side_effect=AssertionError('candidate must not run')): assert f.close('--declare')[0]==1
+ initial=set((f.root/'sdd/tasks').rglob('*.json')); code,out=f.cli('begin-revision','--task',TC.ID,'--reason','retomar'); assert code==2 and f.path.read_bytes()==before and set((f.root/'sdd/tasks').rglob('*.json'))==initial
+ return {'close':codes,'begin_revision':code,'bytes_preserved':True,'validate_terminal_errors':len(errs)}
+for state in ('bloqueada','incompleta'):run('refuse-'+state,lambda f,s=state:refuse(f,s))
+def partial(f):
+ raw=terminal(f).replace(TC.approved(TC.TV.AC1),TC.approved(TC.TV.AC1).replace('APPROVED','REJECTED'))
+ assert any('AC-01' in x for x in E.errors(f.root,f.path,raw))
+ raw=terminal(f);(f.root/'src/f.py').write_text('f = 900\n');assert any('AC-01' in x for x in E.errors(f.root,f.path,raw))
+ return {'second_rejected':True,'approved_stale':True}
+run('partial-and-stale',partial)
+def valid(f):
+ raw=terminal(f);before=f.write(raw);assert E.errors(f.root,f.path,f.path.read_text())==[]
+ code,out=f.close('--declare');assert code==1 and f.path.read_bytes()==before
+ # begin-revision may resume valid terminal, retaining old stage bodies.
+ old=TC.C.G.layers(f.path.read_text())[0][1];code,out=f.cli('begin-revision','--task',TC.ID,'--reason','retomar externamente');assert code==0
+ assert TC.T.parse(f.path).meta['Estado']=='aberta'
+ assert E.layer_bytes('r1',TC.C.G.layers(f.path.read_text())[0][1])==E.layer_bytes('r1',old)+b'\n'
+ return {'valid_gate':True,'close_exit':1,'begin_revision':0,'historical_layer_preserved':True}
+run('valid-impediment-not-acceptance',valid)
+def legacy(f):
+ before=f.write(terminal(f,rows=False));raw=before.decode();d=E.layer_bytes('r1',raw);m=f.root/'legacy.json';m.write_text(json.dumps({'records':{TC.ID:{'r1':{'bytes':len(d),'sha256':hashlib.sha256(d).hexdigest()}}}}))
+ with patch.object(E,'LEGACY_PATH',m):
+  assert not E.errors(f.root,f.path,raw)
+  for candidate,path in ((raw+'\n',f.path),(raw,f.path.with_name('OTHER-20261124.md')),(raw+'\n## Revisão r2 — 2026-12-04\n### 9. Fechamento\n- Estado final: bloqueada\n',f.path)):
+   assert E.errors(f.root,path,candidate)
+ return {'exact_legacy':True,'byte_id_revision_negatives':3}
+run('exact-legacy',legacy)
+def pending(f):
+ outcomes=[]
+ for token in ('AC-01','P-01','P-01,','AC-01; P-01','AC-01, P-01'):
+  raw=f.record().replace('- Pendências: nenhuma','- Pendências: '+token);before=f.write(raw)
+  code,out=f.close('--declare');assert code==1 and f.path.read_bytes()==before
+  outcomes.append({'token':token,'exit':code})
+ # Completed record with malformed impediment table still cannot pass.
+ raw=f.record()+'\n| Pendência | Tipo |\n|---|---|\n| P-01 | autorização ausente |\n';before=f.write(raw);code,out=f.close('--declare');assert code==1 and f.path.read_bytes()==before
+ return outcomes+[{'malformed_table':True,'exit':code}]
+run('explicit-pending-approved-acs',pending)
+def bandit(f):
+ report=json.loads((OUT/'bandit-native.json').read_text()); policy=load_config()['tools']['bandit']['triage']; sources={p:{'sha256':hashlib.sha256((ROOT/p).read_bytes()).hexdigest()} for p in policy if (ROOT/p).is_file()}
+ native=copy.deepcopy(report);ok=bandit_review(report,sources,policy);assert not ok['pending'] and report==native
+ selected=[x for x in report['results'] if x['filename'].removeprefix('/project/') in {'sdd/tools/closure.py','sdd/tools/tests/test_closure.py','sdd/tools/tests/test_validate.py'}];assert len(selected)==7
+ cases=[]
+ for item in selected:
+  altered=copy.deepcopy(item);altered['line_number']+=100000
+  r=bandit_review({'results':[altered]},sources,policy);assert r['finding_count']==1
+  path=item['filename'].removeprefix('/project/');bad=copy.deepcopy(sources);bad[path]['sha256']='0'*64
+  r2=bandit_review({'results':[item]},bad,policy);assert r2['finding_count']==1
+  cases.append({'path':path,'rule':item['test_id'],'line':item['line_number'],'new_line_detected':True,'new_hash_detected':True})
+ (OUT/'bandit-seven-negatives.json').write_text(json.dumps(cases,indent=2));return {'native_preserved':True,'native_count':ok['native_finding_count'],'reviewed':ok['reviewed_count'],'seven_negative_pairs':cases}
+run('bandit-exact-classification',bandit)
+(OUT/'own-probe-results.json').write_text(json.dumps(results,indent=2,ensure_ascii=False));print(json.dumps(results,indent=2,ensure_ascii=False))

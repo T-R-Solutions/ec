@@ -84,6 +84,12 @@ class Base(TV.ValidatorTests):
     def fail_lines(self, out: str, block: str) -> list[str]:
         return [line for line in out.splitlines() if line.startswith(f"{block:<11} FAIL ")]
 
+    def assert_analysis_resume(self, resume: str) -> None:
+        self.assertTrue(resume.startswith("retornar à análise (workflow, etapa 2)"), resume)
+        self.assertIn("replanejar, executar, testar e validar em nova sessão", resume)
+        self.assertIn("bloqueio com condição de retomada", resume)
+        self.assertLess(resume.index("análise"), resume.index("reobservar"), resume)
+
     def assertFail(self, out: str, block: str, target: str, fragment: str = "") -> None:
         lines = [line for line in self.fail_lines(out, block) if line[17:].startswith(target) and fragment in line]
         self.assertTrue(lines, f"esperado {block} FAIL {target} '{fragment}' em:\n{out}")
@@ -139,6 +145,9 @@ class VerdictTests(Base):
                 code, out = self.close("--declare")
                 self.assertEqual(code, 1, out)
                 self.assertFail(out, "veredito", "AC-02", state)
+                self.assertIn("retornar à análise (workflow, etapa 2) e replanejar, executar, testar e validar "
+                              "em nova sessão, ou registrar bloqueio com condição de retomada", out)
+                self.assertNotIn("corrigir na etapa 7 e reobservar", out)
                 self.assertEqual(self.path.read_bytes(), before)
                 # Contraprova (A03): o gate anterior aceita o mesmo registro com hashes atuais.
                 code, out = self.cli("evidence", "--task", ID, "--check", "--require-all")
@@ -212,27 +221,58 @@ class DiagnosticTests(Base):
         """Task corrente já fechada: retomada em `## Revisão rN`, linhas antigas como estão."""
         self.write(self.record())
         self.assertEqual(self.close("--declare")[0], 0)
+        before = self.path.read_bytes()
         (self.root / "src/f.py").write_text("f = 3\n")
         code, out = self.close()
         self.assertEqual(code, 1, out)
         resume = self.resume(out, "observação", "AC-01→I-01", "alterado após o fechamento")
+        self.assert_analysis_resume(resume)
         self.assertIn("## Revisão rN — <data>", resume)
+        self.assertIn("novos I-n", resume)
         self.assertIn("as linhas antigas ficam como estão", resume)
         self.assertNotIn("obsoletas", resume)
+        self.assertEqual(self.path.read_bytes(), before)
         (self.root / "src/f.py").unlink()
         code, out = self.close()
         self.assertEqual(code, 1, out)
-        self.assertIn("## Revisão rN", self.resume(out, "observação", "AC-01→I-01", "missing"))
+        resume = self.resume(out, "observação", "AC-01→I-01", "missing")
+        self.assert_analysis_resume(resume)
+        self.assertIn("restaurar o arquivo", resume)
+        self.assertIn("## Revisão rN", resume)
+        self.assertEqual(self.path.read_bytes(), before)
 
     def test_open_task_resume_keeps_obsolete_subsection(self) -> None:
         """Antes do fechamento, observação substituída vai para `### … (obsoletas)` (GOV-05)."""
-        self.write(self.record())
+        before = self.write(self.record())
         (self.root / "src/f.py").write_text("f = 3\n")
-        code, out = self.close()
+        for args in ((), ("--declare",)):
+            with self.subTest(args=args):
+                code, out = self.close(*args)
+                self.assertEqual(code, 1, out)
+                resume = self.resume(out, "observação", "AC-01→I-01", "stale")
+                self.assert_analysis_resume(resume)
+                self.assertIn("(obsoletas)", resume)
+                self.assertNotIn("Revisão", resume)
+                self.assertEqual(self.path.read_bytes(), before)
+        (self.root / "src/f.py").unlink()
+        code, out = self.close("--declare")
         self.assertEqual(code, 1, out)
-        resume = self.resume(out, "observação", "AC-01→I-01", "stale")
-        self.assertIn("(obsoletas)", resume)
+        resume = self.resume(out, "observação", "AC-01→I-01", "missing")
+        self.assert_analysis_resume(resume)
+        self.assertIn("restaurar o arquivo", resume)
         self.assertNotIn("Revisão", resume)
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_unchecked_inputs_resume_requires_analysis(self) -> None:
+        text = self.record().replace("`src/f.py` | material", "saída sem conferência | material")
+        text = text.replace("`src/t.py` | oráculo", "oráculo sem conferência | oráculo")
+        before = self.write(text)
+        code, out = self.close("--declare")
+        self.assertEqual(code, 1, out)
+        resume = self.resume(out, "observação", "AC-01", "no-checked-input")
+        self.assert_analysis_resume(resume)
+        self.assertIn("citar input conferido", resume)
+        self.assertEqual(self.path.read_bytes(), before)
 
     def test_fixable_failure_suggests_fix_before_hand_mark(self) -> None:
         """Falha corrigível (hashes vazios): corrigir e repetir `--declare` antes de marcar à mão."""
@@ -244,8 +284,9 @@ class DiagnosticTests(Base):
         resume = self.resume(out, "estrutura", "registro", "estado persistido 'aberta'")
         self.assertTrue(resume.startswith("corrigir"), resume)
         self.assertIn(f"close --task {ID} --declare", resume)
-        self.assertLess(resume.index("corrigir"), resume.index("não puder ser satisfeita"), resume)
-        self.assertLess(resume.index("não puder ser satisfeita"), resume.index("à mão"), resume)
+        self.assertLess(resume.index("corrigir"), resume.index("impedimento externo"), resume)
+        self.assertIn("por pendência, com condição, input atual e retomada", resume)
+        self.assertIn("gate terminal", resume)
         self.assertEqual(self.path.read_bytes(), before)
 
     def historical(self, *, state: str = "concluída", section9: str = TV.ValidatorTests.FULL9, broken: bool = False,
@@ -487,7 +528,7 @@ class GovernanceOnceTests(Base):
         for exits, expected, fails in cases:
             with self.subTest(exits={k: v[0] for k, v in exits.items()}):
                 self.write(before.decode())
-                code, out = self.close("--declare", "--governance", runner=lambda argv, cwd: exits[Path(argv[2]).name])
+                code, out = self.close("--declare", "--governance", runner=lambda argv, cwd, *, exits=exits: exits[Path(argv[2]).name])
                 self.assertEqual(code, expected, out)
                 for name, (raw, _) in exits.items():
                     self.assertRegex(out, rf"estrutura +INFO {re.escape(name)} +exit {raw}: ")
@@ -729,6 +770,8 @@ class UnreadableInputTests(Base):
         self.assertNoCrash(code, out)
         for target in ("AC-01→I-01", "AC-02→I-01"):
             self.assertFail(out, "observação", target, "input I-01 unreadable (leitura falhou: PermissionError")
+            line = next(line for line in self.fail_lines(out, "observação") if line[17:].startswith(target))
+            self.assert_analysis_resume(line.partition(" → retomada: ")[2])
         self.assertEqual(self.path.read_bytes(), before, "declaração recusada não escreve")
         os.chmod(self.root / "src/f.py", 0o644)
         self.assertEqual(self.close("--declare")[0], 0)
@@ -765,6 +808,38 @@ class InterruptAndParserTests(Base):
         self.assertIn("releitura interrompida: KeyboardInterrupt", out.getvalue())
         self.assertIn("declaração revertida", out.getvalue())
         self.assertEqual([p.name for p in (self.root / "sdd/tasks").iterdir() if ".closing-" in p.name], [])
+
+    def test_system_exit_on_recheck_reverts_then_propagates(self) -> None:
+        before = self.write(self.record())
+        real = C.evaluate
+
+        def recheck(*args, **kwargs):
+            if kwargs.get("text") is None:
+                raise SystemExit(7)
+            return real(*args, **kwargs)
+
+        with patch.object(C, "evaluate", side_effect=recheck), contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit) as caught:
+                C.declare(self.root, self.path)
+        self.assertEqual(caught.exception.code, 7)
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_unexpected_translation_preserves_cause(self) -> None:
+        cause = ValueError("falha de parser")
+        with patch.object(T, "parse", side_effect=cause):
+            with self.assertRaises(C.ClosureError) as caught:
+                C._checked(T.parse, self.path)
+        self.assertIs(caught.exception.__cause__, cause)
+
+    def test_post_write_reporting_error_does_not_claim_nothing_written(self) -> None:
+        self.write(self.record())
+        output = io.StringIO()
+        with patch.object(C, "report", side_effect=ValueError("saída indisponível")), \
+                contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            with self.assertRaisesRegex(ValueError, "saída indisponível"):
+                C.declare(self.root, self.path)
+        self.assertIn("- Estado: concluída", self.path.read_text())
+        self.assertNotIn("nada escrito", output.getvalue())
 
     def test_parser_error_exits_2_without_traceback(self) -> None:
         self.write(self.record())
@@ -920,7 +995,7 @@ class ModeTests(Base):
                 os.chmod(self.path, mode)
                 seen: list[int] = []
 
-                def second_fails(*a, **kw):
+                def second_fails(*a, seen=seen, **kw):
                     if kw.get("text") is None:
                         seen.append(_mode(self.path))
                         return [C.Finding("observação", "FAIL", "AC-01", "falha injetada", "x")]
@@ -944,7 +1019,7 @@ class ModeTests(Base):
                 os.chmod(self.path, mode)
                 seen: list[int] = []
 
-                def replace(src, dst):
+                def replace(src, dst, *, seen=seen):
                     seen.append(_mode(src))
                     return real(src, dst)
 
@@ -970,6 +1045,7 @@ class LocalEndToEndTests(Base):
             "<`SUPOSIÇÃO: …` | nenhuma>": 1,
             "<… | nenhuma>": 1,
             "<superfícies consideradas, mudança efetiva e fundamento; extensão é sinal de inspeção, não decisão>": 1,
+            "<sessão Codex nova por rodada, identificador, pacote neutro, contexto observado e limites — workflow.md#papel-verificador>": 1,
             "<caminhos | sem impacto: motivo>": 1,
             "<atualizado | sem mudança>": 1,
             "<nenhum | ACs reobservados>": 1,
@@ -996,7 +1072,7 @@ class LocalEndToEndTests(Base):
         task = T.parse(self.path)
         self.assertEqual(sorted(task.sections), [1, 2, 4, 7, 8, 9])
         self.assertNotIn(T.LOCAL_NA, text)
-        self.assertLessEqual(len(text.splitlines()), 81)
+        self.assertLessEqual(len(text.splitlines()), 83)  # inclui o campo de contexto e sua separação
         self.assert_local_placeholders(text)
         fills = [
             ("- Rota: Local — <motivo em uma linha>", "- Rota: Local — reparo reversível de f"),
@@ -1012,7 +1088,7 @@ class LocalEndToEndTests(Base):
             ("- AC-01: <condição> | método: <…> | esperado: <…>", TV.AC1),
             ("- Arquivos/saídas: <…>", "- Arquivos/saídas: `src/f.py`."),
             ("Suposições: <`SUPOSIÇÃO: …` | nenhuma>", "Suposições: nenhuma"),
-            ("| etapas 1–2 | <…> |", "| etapas 1–2 | AC-01 com método e esperado |"),
+            ("| etapas 1\u20132 | <…> |", "| etapas 1\u20132 | AC-01 com método e esperado |"),
             ("Falhas e tentativas abandonadas: <… | nenhuma>", "Falhas e tentativas abandonadas: nenhuma"),
             ("Conferência de impacto de layout: <superfícies consideradas, mudança efetiva e fundamento; extensão é "
              "sinal de inspeção, não decisão>.", "Conferência de impacto de layout: só `src/f.py`, sem tela."),
@@ -1021,6 +1097,9 @@ class LocalEndToEndTests(Base):
              "| I-01 | `src/f.py` | material | <64 hex> |\n| I-02 | `src/t.py` | oráculo | <64 hex> |\n"),
             ("| Estado |\n|---|---|---|---|---|---|\n",
              "| Estado |\n|---|---|---|---|---|---|\n| AC-01 | <64 hex> | unittest | I-01, I-02 | exit 0 | APPROVED |\n"),
+            ("Contexto do validador: <sessão Codex nova por rodada, identificador, pacote neutro, contexto observado "
+             "e limites — workflow.md#papel-verificador>",
+             "Contexto do validador: fixture de sessão nova rodada 1, pacote neutro, checkout compartilhado"),
             ("- Documentação: <caminhos | sem impacto: motivo>", "- Documentação: sem impacto: só código"),
             ("- `sdd/project.md`: <atualizado | sem mudança>", "- `sdd/project.md`: sem mudança"),
             ("- Inputs da seção 8 alterados no fechamento: <nenhum | ACs reobservados>",

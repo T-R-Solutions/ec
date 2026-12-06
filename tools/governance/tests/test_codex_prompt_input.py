@@ -63,8 +63,8 @@ class CodexPromptInput(unittest.TestCase):
         try:
             run = subprocess.run([unshare, "-rn", codex, "debug", "prompt-input", "teste de carregamento"],
                                  cwd=ROOT, capture_output=True, text=True, timeout=TIMEOUT, check=False)
-        except subprocess.TimeoutExpired:
-            self.skipTest(f"codex debug prompt-input excedeu {TIMEOUT} s")
+        except subprocess.TimeoutExpired as exc:
+            raise unittest.SkipTest(f"codex debug prompt-input excedeu {TIMEOUT} s") from exc
         if run.returncode != 0:
             self.skipTest(f"codex debug prompt-input saiu {run.returncode}: {run.stderr[-500:]}")
         try:

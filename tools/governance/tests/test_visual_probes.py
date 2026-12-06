@@ -1,6 +1,6 @@
 """Regressões de filesystem e sondas, sem Docker ou dados reais."""
-import importlib.util
 import contextlib
+import importlib.util
 import io
 import json
 import os
@@ -126,7 +126,8 @@ class ProbeTests(unittest.TestCase):
     def test_sentinel_content_arbitrary_filename_and_chunk_boundary(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            hidden = root / 'arbitrary'; hidden.mkdir()
+            hidden = root / 'arbitrary'
+            hidden.mkdir()
             file = hidden / 'innocent.bin'
             file.write_bytes(b'x' * (1024 * 1024 - 4) + b'SENTINELA_DESCARTAVEL')
             result = PROBES['checkout_probe'](directory, [])

@@ -10,6 +10,10 @@ repetir no mesmo dia. Correção do usuário sobre o **mesmo escopo** é uma rev
 mesmo arquivo. Escopo novo (objetivo ou requisito novo) é task nova, que cita a anterior.
 `python3 sdd/tools/sddtask.py new --task <ID> --route <Local|Completa> --title "<título>"` cria o
 registro da rota a partir do [template](../templates/task.md) e nunca sobrescreve um existente.
+Nas duas rotas, preencher o campo de contexto da validação a cada rodada segundo o
+[contrato do verificador](../workflow.md#papel-verificador). Novas Locais mantêm esse campo e
+registros antigos sem ele continuam válidos. Ao elevar, `elevate` preserva o contexto já
+registrado e só o insere do template quando ausente, junto das seções faltantes.
 
 Antes da primeira edição, `new` também captura a base normativa da árvore real e a vincula
 ao registro por caminho e SHA-256. São cobertos `AGENTS.md`, `sdd/`, `.codex/` e
@@ -23,12 +27,28 @@ Para iniciar uma revisão, antes de editar, usar
 A camada ativa deve ter fechamento registrado (`concluída`, `incompleta` ou `bloqueada`);
 não se abre nova base para absorver mudanças de uma revisão ainda aberta. Registros da
 identidade legada congelada aceitam o fechamento histórico em prosa na seção 9. O comando
-atualiza `Revisão atual` na mesma gravação, preserva o estado até o novo fechamento e mantém
-as seções e observações anteriores.
+confere o gate de [interrupção terminal](evidence-and-closure.md#interrupção-terminal) antes
+de abrir revisão e atualiza `Revisão atual` e `Estado: aberta` na mesma gravação. As seções e
+observações anteriores permanecem preservadas; falha do gate não grava registro nem base.
 A base de cada revisão é preservada. Manifesto gravado sem registro após uma falha é órfão
 identificado no diagnóstico; a repetição não o sobrescreve. Inspecionar os bytes e a origem
 antes de recuperar a abertura. Registros anteriores têm dispensa limitada à identidade
 congelada no corte de migração; data retroativa ou ausência de marcador não cria isenção.
+
+## Pacote e sessão de validação
+
+1. Extrair as partes normativas do pedido e do aceite e identificar os materiais atuais e a
+   base de comparação e conferir o pacote contra a allowlist do
+   [papel verificador](../workflow.md#papel-verificador). Encaminhar as skills pertinentes
+   pela questão técnica, sem nomes ou relatos de quem produziu a entrega. Referenciar a
+   autoridade canônica permite ler as regras gerais sem enviar o registro integral.
+2. Abrir `ec_verificador` com `fork_turns="none"` e o pacote explícito. Conferir a configuração
+   de contexto efetivamente disponível e registrar identificador da sessão/rodada, ausência de
+   histórico herdado e eventuais limites. Não usar follow-up de uma sessão de validação anterior
+   como outra rodada. O retorno é exclusivo ao chamador.
+3. Gravar o retorno no registro e seguir a [etapa 8](../workflow.md#8-validar), inclusive o
+   retorno à análise quando necessário. Para outra rodada, preparar novamente o pacote com
+   os materiais atuais, sem repassar o parecer anterior e preservar o histórico no registro.
 
 ## Exemplos de triagem
 
@@ -37,7 +57,8 @@ Exemplos do Ec:
 1. **Consulta**: “quem é a autoridade da fila de tentativas?” A raiz responde com a POL-03 e
    seus limites, sem registro.
 2. **Local**: corrigir um link quebrado em `docs/development/publication.md`; objetivo e aceite
-   claros, um arquivo, reversível.
+   claros, um arquivo, reversível. A raiz faz a análise e a execução. O aceite é delegado
+   em contexto novo, com o pacote acima.
 3. **Completa sem risco material**: o Agent anuncia as capacidades locais detectadas, com origem
    e instante, sem mudar o protocolo; o destino do anúncio é decisão em aberto.
    `ec_orquestrador_normal`.
@@ -52,12 +73,13 @@ Exemplos do Ec:
    declaração “sim” com AC visual. Sem qualificação, a primeira resposta anota “aceite visual
    bloqueado” e informa o que falta (autoridade protegida instalada pelo mantenedor, adaptador
    de sessão real, qualificação com ensaios reais) e a retomada: o [comando de revisão protegida](../../tools/governance/visual-review/README.md#autoridade-e-retomada-real)
-   e o AC visual reobservado na etapa 8. As etapas 1–7 seguem; sem parecer, a task fecha
-   **bloqueada**.
+   e o AC visual reobservado na etapa 8. As etapas 1–7 seguem; antes de registrar **bloqueada**, concluir todo trabalho corrigível
+   independente e representar cada impedimento restante no gate terminal.
 7. **Verificador indisponível**: o host não abre o contexto novo do verificador (sem vaga ou
    perfil carregável). Segue o que não depende dele; os ACs da verificação independente ficam
-   UNVERIFIED e a task é reportada **bloqueada**, com a retomada “contexto novo do verificador
-   com os insumos da delegação”.
+   UNVERIFIED. Se não resta trabalho independente corrigível, registrar o impedimento atual
+   por pendência no gate terminal e a retomada “contexto novo do verificador com os insumos
+   da delegação”.
 
 ## Consulta da camada ativa
 

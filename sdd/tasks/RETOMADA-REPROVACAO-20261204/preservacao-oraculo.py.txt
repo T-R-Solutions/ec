@@ -1,0 +1,22 @@
+from pathlib import Path
+import hashlib
+import json
+root = Path('/home/rodrigo/Projetos/ec')
+base_path = root / 'sdd/tasks/RETOMADA-REPROVACAO-20261204/preservacao-base.json'
+base = json.loads(base_path.read_text())
+failures = []
+for name, expected in base.items():
+    data = (root / name).read_bytes()
+    if name in ('sdd/tasks/REPARO-AUTOMACAO-20261204.md', 'sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204.md'):
+        old_state = 'bloqueada' if 'REPARO-' in name else 'concluída'
+        text = data.decode().split('## Revisão r2 — 2026-12-04')[0].rstrip() + '\n'
+        text = text.replace('- Revisão atual: r2', '- Revisão atual: r1', 1)
+        for state in ('aberta', 'concluída', 'bloqueada', 'incompleta'):
+            if '- Estado: ' + state in text:
+                text = text.replace('- Estado: ' + state, '- Estado: ' + old_state, 1)
+                break
+        data = text.encode()
+    if hashlib.sha256(data).hexdigest() != expected:
+        failures.append(name)
+print(json.dumps({'files': len(base), 'changed_historical_bytes': failures}, ensure_ascii=False))
+raise SystemExit(bool(failures))

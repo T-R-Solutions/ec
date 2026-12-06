@@ -1,0 +1,146 @@
+# Parecer independente — rodada anterior à correção de P-01
+
+Resultado: REJECTED, corrigível. Não há impedimento terminal decorrente desta rejeição.
+
+Contexto: sessão nova com pacote normativo explícito; sem consulta aos registros integrais,
+seções 7/8, identidades, conversas, históricos de sessão ou pareceres da entrega. Comunicação
+somente com o chamador. Checkout compartilhado não oferece isolamento técnico. Foram lidas
+autoridades, skills software-testing/autonomous-verification-engineering, contratos atuais,
+código e testes. A spec contém tabela de estados anteriores; ela não foi usada como prova.
+
+## Contraprova decisiva
+
+Fixture própria usando somente o construtor neutro `test_closure.Base`: todos os ACs APPROVED
+e com evidência válida; substituir `- Pendências: nenhuma` por `- Pendências: P-01`, sem tabela
+de impedimentos. `close --declare` retornou 0 e persistiu Estado concluída. Esperado: recusa,
+continuação da análise e nenhuma escrita de conclusão. A pendência declarada continua sendo
+aplicável mesmo sem representação completa de seu impedimento.
+
+`terminal_gate.errors` só verifica tabela ativa ao tratar estado não terminal. Assim, a
+declaração P-n sem tabela não é considerada antes nem depois da construção do candidato.
+O caso com tabela presente é coberto pelos testes atuais, mas não cobre essa omissão.
+
+Reprodução: `python3 -B /tmp/ec-aceite-independente/probes.py` registra a observação; executado
+na versão desta rodada com exit 0, pois o script coleta os resultados. O avaliador separado
+`python3 -B /tmp/ec-aceite-independente/verdict.py` compara a observação ao esperado e saiu 1.
+Saída bruta: `pending-without-table.log`; dados: `probes.json` e `verdict.json`.
+
+## Verificações executadas
+
+Todas a partir de /home/rodrigo/Projetos/ec, com PYTHONPATH na raiz e bytecode desativado.
+O runner próprio `run_checks.py` conserva argv, exit, duração e digest do log em checks.json.
+
+| Comando | Resultado observado |
+|---|---|
+| python3 -B -m unittest discover -s sdd/tools/tests -v | exit 0, 233 testes |
+| python3 -B -m unittest scripts.tests.test_security_evidence scripts.tests.test_history_review scripts.tests.test_automation_config -v | exit 0, 40 testes |
+| python3 -B /tmp/ec-ruff-canonical-r8Q2dj.py | exit 0, 69 fontes pelo seletor canônico, estáveis, sem achados |
+| python3 -B /tmp/ec-bandit-canonical-FUycZS.py /tmp/ec-aceite-independente/bandit-native.json | exit 0 da classificação; scanner nativo exit 1, 560 ocorrências, 560 classificadas, nenhuma pendente; 69 fontes estáveis |
+| python3 -B /tmp/ec-aceite-independente/probes.py | exit 0 de coleta; cinco observações próprias |
+| python3 -B /tmp/ec-aceite-independente/verdict.py | exit 1; falha P-01 sem tabela |
+
+Os helpers Docker foram inspecionados: imagem por sha256, --pull=never, --network=none,
+read-only e sem capacidades. Nenhuma suíte completa do Ec, download, credencial, commit,
+push, publicação, scanner ofensivo ou auditoria externa foi executada. .env não foi lido.
+
+Contraprovas próprias adicionais confirmadas: input alterado de AC antes aprovado exige
+impedimento próprio, mesmo com outro AC bloqueado legitimamente; identidade, revisão e bytes
+distintos não herdam legado; terminal inválido é recusado antes de construir candidato e
+preserva bytes; ocorrência Bandit com regra/linha/caminho novos ou digest divergente/ausente
+continua pendente. Os 233 testes repetidos cobrem também begin-revision, new/elevate,
+diagnóstico, rollback, interrupção e concorrência.
+
+## Estados por critério
+
+APPROVED abaixo significa somente o critério cujo alcance foi efetivamente observado.
+Não transfere aceite aos critérios que exigem sessão real, cobertura histórica ou tratamento
+individual não observado nesta rodada.
+
+| Task | AC | Estado | Fundamento e limite |
+|---|---|---|---|
+| RETOMADA-REPROVACAO-20261204 | AC-01 | APPROVED | REJECTED em ambos estados terminais, cobertura parcial e stale recusados; gate raw antes de candidato e begin-revision exercitados |
+| RETOMADA-REPROVACAO-20261204 | AC-02 | REJECTED | Declaração P-01 sem tabela permite conclusão indevida; representação incompleta não impede aceite |
+| RETOMADA-REPROVACAO-20261204 | AC-03 | APPROVED | Ruff canônico e regressões SDD com diagnóstico/rollback/interrupção/concorrência passaram; regra não suprimida |
+| RETOMADA-REPROVACAO-20261204 | AC-04 | UNVERIFIED | Não executei comparação programática das camadas/hashes dos registros reais nem observei regravação da evidência; contrato documental inspecionado |
+| REPARO-AUTOMACAO-20261204 r2 | AC-01 | INCONCLUSIVE | Enumerados independentemente os dez checks não aprovados do original; não observado tratamento integral por ocorrência/check dentro do pacote permitido nesta rodada |
+| REPARO-AUTOMACAO-20261204 r2 | AC-02 | APPROVED | Ruff canônico atual sem findings, 233 testes dos consumidores SDD e 40 dos classificadores/configuração passaram; alcance é reobservação das dependências atuais fornecidas |
+| REPARO-AUTOMACAO-20261204 r2 | AC-03 | INCONCLUSIVE | Mecânica de classificação Bandit e preservação de detecção nova confirmadas; 560/560 classificações automáticas não substituem inspeção substantiva de cada justificativa alterada; CodeQL não reexecutado |
+| REPARO-AUTOMACAO-20261204 r2 | AC-04 | UNVERIFIED | Limites cumpridos por esta sessão e regressões de integridade passaram; preservação efetiva de todos os bytes históricos/preexistentes ainda não comparada por mim |
+| VERIFICACAO-INDEPENDENTE-20261204 r2 | AC-01 | UNVERIFIED | Perfil e contrato determinam Codex em sessão nova e pacote neutro; ensaio de sessões reais é separado, fora do pacote, não foi executado nem inferido |
+| VERIFICACAO-INDEPENDENTE-20261204 r2 | AC-02 | UNVERIFIED | Contrato exige confrontar pedido inteiro; ensaio real omissão/correção em sessões novas não executado nesta rodada |
+| VERIFICACAO-INDEPENDENTE-20261204 r2 | AC-03 | REJECTED | CLI aceita concluir com P-01 ainda declarado e representação ausente; orientação do ciclo e rejeição de stale/AC não aceito passam nos demais casos |
+| VERIFICACAO-INDEPENDENTE-20261204 r2 | AC-04 | APPROVED | Métodos atuais new/elevate executados pelos testes: contexto nas duas rotas, conservação do presente e preenchimento do legado |
+
+## Inputs e oráculos
+
+- Oráculo: pedidos literais, ACs e REQs em /tmp/ec-retomada-pacote-neutro.md; constituição,
+  workflow, procedimentos evidence-and-closure/task-lifecycle e ADR-009.
+- Material: terminal_gate.py, terminal_legacy.json, closure.py, validate.py, sddtask.py,
+  governance_inventory.py e consumidores/testes; perfis/configuração Codex; spec/template.
+- Configuração: automation.json, políticas e seletores canônicos; imagens Docker fixadas
+  nos helpers nativos. Material de scanner novo: bandit-native.json mantido nesta pasta.
+- Dados históricos nativos consultados: diagnostico-original.json (52 resultados; dez não
+  aprovados), schema/projeção Bandit (560 resultados) e lista nativa CodeQL (15 ocorrências
+  projetadas nesta lista: duas Server e treze tooling). Nenhum JSON de parecer/relato foi
+  aberto para obter prova.
+- Bases e preservacao-base/oraculo foram inspecionadas como estrutura/método; comparação
+  efetiva dos bytes não foi executada. Não alego preservação histórica observada.
+
+Os dez checks originais: scripts/ruff; prepare/rustsec; server/deny; server/audit; agent/deny;
+agent/audit; security/secrets; security/sast; security/codeql; security/bandit.
+
+### Reobservação de REPARO r2: dependências e insumos necessários
+
+Não exijo repetir observações imutáveis sem dependência alterada, nem scanners/suíte
+completos. Os estados INCONCLUSIVE/UNVERIFIED desta rodada expressam o que eu observei;
+não revogam automaticamente observações anteriores ainda válidas.
+
+- AC-01: o universo de dez checks vem diretamente do diagnóstico nativo permitido. O trecho
+  alterado de fechamento/lint exige reobservar Ruff e os classificadores afetados. Para
+  confrontar tratamento de cada check sem relato anterior, a próxima sessão pode receber
+  uma projeção estritamente factual: identidade do check original, inputs nativos que o
+  sustentam, arquivos/políticas alterados e vínculo reproduzível para o tratamento atual.
+  Para checks externos imutáveis, basta fornecer suas identidades/dependências e evidência
+  nativa do pré-requisito; não é necessário reexecutar os cinco checks dependentes de RustSec.
+- AC-02: closure.py e os consumidores/testes SDD são dependências alteradas efetivamente
+  reobservadas aqui. Ruff canônico e 273 testes locais passaram nesta versão; nova mudança
+  nesses inputs exige nova observação dos consumidores dependentes, sem repetir o produto.
+- AC-03/Bandit: native_gates.py, secret_history.py, automation.json, closure.py e os testes
+  governados participam da classificação. A execução nativa atual e os negativos próprios
+  verificaram a mecânica. Falta a revisão substantiva de cada classificação cujo material,
+  hash, regra, linha ou razão mudou contra a base r2: fornecer lista nativa reduzida dessas
+  ocorrências (regra, caminho, linha, severidade/confiança), identidade dos bytes anteriores
+  e atuais e entradas de política correspondentes permite observar só o delta. Não basta
+  uma classificação passada com estado passed; não é necessário reclassificar manualmente
+  todas as ocorrências cujo material e justificativa permanecem idênticos.
+- AC-03/CodeQL: a lista nativa permitida inclui py/catch-base-exception em closure.py na
+  linha antiga 622, que depende do arquivo alterado. É necessário mapear a ocorrência aos
+  bytes atuais e verificar rollback/propagação; a lista histórica sozinha não prova a
+  localização atual. Projeção estritamente nativa com identidade/hash do input antigo,
+  identidade/hash do atual e regra/path/linha/mensagem (ou extração nativa focada tooling)
+  permite selecionar o delta. Os achados Server/Agent/frontend sem dependências alteradas
+  não precisam ser reexecutados. Os testes de interrupção já confirmam parte do contrato.
+- AC-03/secrets: a mudança do mecanismo de provas de digest em native_gates/secret_history
+  requer fixtures negativas/positivas; 40 testes e inspeção repetiram esses controles sem
+  acessar o segredo privado. As condições privadas e achados históricos imutáveis ficam
+  fora desta reobservação. Nenhum .env ou relatório com segredo é necessário.
+- AC-04: uma comparação programática somente de identidade/tamanho/hash/camadas pode
+  confirmar preservação, sem expor conteúdo dos registros. O manifesto e oráculo permitidos
+  já são suficientes para esse subteste; sua execução ficou pendente nesta rodada ao
+  encerrar a observação para a correção. Base r2 e delta por bytes também distinguem o
+  preexistente do alterado. Logs das minhas ações provam os limites desta sessão somente,
+  sem inferir ações de outras sessões.
+
+Superfícies consideradas: autoridades/Markdown, ferramentas Python, testes, política JSON;
+git status também mostrou testes de frontend e submission.ts. Não houve inspeção suficiente
+do diff dessas superfícies de produto para concluir sobre impacto de layout; os testes SDD
+não substituem tal confronto nem parecer visual quando aplicável.
+
+## Encaminhamento
+
+Retornar à análise para reparar P-n sem tabela e acrescentar regressão que exige exit não
+zero e preservação dos bytes. Reavaliar pedido/cobertura, planejar, executar, testar e abrir
+outra sessão independente. Continuar as correções autorizadas; não converter esta rejeição
+em bloqueio terminal. As lacunas acima conservam seus estados e não anulam observações
+imutáveis anteriores fora desta rodada. Não há comandos ativos. Não observei o checkout
+depois de avisar o chamador sobre a correção, para não misturar versões nesta rodada.

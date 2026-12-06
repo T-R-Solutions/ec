@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 """Mostra o mapa canônico do SDD com uma linha por skill."""
-from pathlib import Path
+import importlib
 import re
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "sdd/tools"))
-from sddtask import parse_tables, unfenced  # noqa: E402
+sddtask = importlib.import_module("sddtask")
 
 HEADER = ["Skill", "Área", "Etapa", "Usar quando"]
 
 
 def skill_rows(workflow: str):
     section = []
-    for item in unfenced(workflow.splitlines()):
+    for item in sddtask.unfenced(workflow.splitlines()):
         _, line = item
         if line == "## Skills":
             section = [item]
@@ -22,7 +23,7 @@ def skill_rows(workflow: str):
             break
         elif section:
             section.append(item)
-    maps = [table for table in parse_tables(section) if table.header == HEADER]
+    maps = [table for table in sddtask.parse_tables(section) if table.header == HEADER]
     if len(maps) != 1:
         raise ValueError("esperado um mapa na seção Skills")
     names_seen = set()

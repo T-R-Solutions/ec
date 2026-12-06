@@ -24,6 +24,7 @@ Python 3.11+ stdlib.
 from __future__ import annotations
 
 import datetime
+import importlib
 import re
 import shlex
 import subprocess
@@ -33,12 +34,17 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import sddtask as T  # noqa: E402
-import validate as V  # noqa: E402
-import governance_inventory as G  # noqa: E402
+# O bootstrap precisa impedir caches antes de carregar os módulos locais.
+G = importlib.import_module("governance_inventory")
+T = importlib.import_module("sddtask")
+V = importlib.import_module("validate")
+E = importlib.import_module("terminal_gate")
 
 BLOCKS = ("estrutura", "observação", "veredito", "outra task")
 ACCEPTED = ("APPROVED", "NOT APPLICABLE")
+RESUME_ANALYSIS = ("retornar à análise (workflow, etapa 2) e replanejar, executar, testar e validar "
+                   "em nova sessão, ou registrar bloqueio com condição de retomada somente por impedimento "
+                   "externo ou autorização ausente de cada pendência, com input atual conferível")
 # Superfícies de governança da etapa 9, passo 2; registros de task não contam.
 GOVERNANCE_SURFACES = ("AGENTS.md", "sdd/", ".codex/", "tools/governance/")
 # Checks da etapa 9, passo 2, executados uma vez por `--governance` na raiz do checkout; o exit
@@ -67,6 +73,17 @@ class Finding:
     target: str
     message: str
     resume: str = ""
+
+
+class ClosureError(Exception):
+    """Erro inesperado traduzido na fronteira CLI, com causa preservada."""
+
+
+def _checked(operation, *args, **kwargs):
+    try:
+        return operation(*args, **kwargs)
+    except Exception as exc:
+        raise ClosureError(f"{type(exc).__name__}: {exc}") from exc
 
 
 def run_command(argv: list[str], cwd: Path) -> tuple[int, str]:
@@ -110,7 +127,7 @@ def candidate_text(text: str) -> str | None:
 
 
 def today() -> str:
-    return datetime.date.today().isoformat()
+    return datetime.datetime.now().astimezone().date().isoformat()
 
 
 def _final_layer(text: str) -> list[tuple[int, str]]:
@@ -210,8 +227,8 @@ def _observation(root: Path, task: T.Task, tid: str, closed: bool | None = None)
             resume = "registrar o SHA-256 completo ou reobservar o AC"
         elif status == "stale" and r.get("phase") == T.POST_CLOSE:
             what = "o AC" if r["kind"] == "input" else r["id"]
-            resume = (f"reobservar {what} numa nova `## Revisão rN — <data>`, com novos I-n; "
-                      "as linhas antigas ficam como estão (Evidência e retomada)")
+            resume = (f"reobservar {what} numa nova `## Revisão rN — <data>`, com novos I-n, "
+                      "e as linhas antigas ficam como estão (Evidência e retomada)")
         elif status == "stale":
             what = "o AC" if r["kind"] == "input" else r["id"]
             resume = (f"reobservar {what} em nova linha e mover a anterior para `### … (obsoletas)` "
@@ -232,6 +249,8 @@ def _observation(root: Path, task: T.Task, tid: str, closed: bool | None = None)
             resume = "restaurar a leitura do arquivo (permissão, E/S) e repetir `close`, ou reobservar o AC sem ele"
         else:
             resume = "manter uma linha por ID na camada"
+        if status in ("stale", "missing", "no-checked-input", "unreadable"):
+            resume = f"{RESUME_ANALYSIS}. Para a evidência, {resume}"
         diagnosis = f" ({r['diagnosis']})" if r.get("diagnosis") else ""
         for target in targets:
             out.append(Finding("observação", "FAIL", target, f"{r['kind']} {r['id']} {status}{diagnosis}", resume))
@@ -256,7 +275,7 @@ def _verdict(task: T.Task) -> list[Finding]:
             out.append(Finding("veredito", "FAIL", c.id, f"pendente de {c.pending}",
                                f"responder {c.pending} na seção 2 e reescrever o AC (workflow, etapa 2)"))
         elif obs is None:
-            out.append(Finding("veredito", "FAIL", c.id, "sem observação vigente", "observar o AC (workflow, etapa 8, passo 1)"))
+            out.append(Finding("veredito", "FAIL", c.id, "sem observação vigente", RESUME_ANALYSIS))
         elif state == "APPROVED":
             out.append(Finding("veredito", "OK", c.id, "APPROVED"))
         elif state == "NOT APPLICABLE" and c.id in visual:
@@ -268,11 +287,11 @@ def _verdict(task: T.Task) -> list[Finding]:
         elif state == "NOT APPLICABLE":
             out.append(Finding("veredito", "OK", c.id, "NOT APPLICABLE com motivo"))
         elif state == "UNVERIFIED":
-            out.append(Finding("veredito", "FAIL", c.id, "UNVERIFIED", "executar o método e registrar a observação"))
+            out.append(Finding("veredito", "FAIL", c.id, "UNVERIFIED", RESUME_ANALYSIS))
         elif state == "REJECTED":
-            out.append(Finding("veredito", "FAIL", c.id, "REJECTED", "corrigir na etapa 7 e reobservar"))
+            out.append(Finding("veredito", "FAIL", c.id, "REJECTED", RESUME_ANALYSIS))
         elif state == "INCONCLUSIVE":
-            out.append(Finding("veredito", "FAIL", c.id, "INCONCLUSIVE", "obter evidência suficiente e reobservar"))
+            out.append(Finding("veredito", "FAIL", c.id, "INCONCLUSIVE", RESUME_ANALYSIS))
         else:
             out.append(Finding("veredito", "FAIL", c.id, f"estado '{state}' fora dos cinco estados",
                                "usar um dos cinco estados (GOV-05)"))
@@ -441,6 +460,8 @@ def evaluate(root: Path, path: Path, *, text: str | None = None, governance: boo
     tid = path.stem
     findings: list[Finding] = []
     persisted = T.parse(path, text=raw).meta.get("Estado", "")
+    findings += [Finding("estrutura", "FAIL", "terminal", error, E.RESUME)
+                 for error in E.errors(root, path, raw)]
     judged = raw
     if text is None and not persisted.startswith("concluída"):
         judged = candidate_text(raw) or raw
@@ -476,8 +497,9 @@ def evaluate(root: Path, path: Path, *, text: str | None = None, governance: boo
         blocked = any(f.level == "FAIL" for f in findings + others)
         findings.append(Finding("estrutura", "FAIL", "registro", f"estado persistido '{persisted or '—'}'",
                                 "corrigir antes cada falha acima pela retomada dela e repetir "
-                                f"`close --task {tid} --declare`; só se a condição não puder ser satisfeita, "
-                                "marcar `incompleta` ou `bloqueada` à mão, com condição e retomada (etapa 9)" if blocked
+                                f"`close --task {tid} --declare`; interrupção exige impedimento externo ou "
+                                "autorização ausente por pendência, com condição, input atual e retomada "
+                                "conforme o gate terminal (etapa 9)" if blocked
                                 else f"rodar `close --task {tid} --declare`"))
     order = {b: i for i, b in enumerate(BLOCKS)}
     return sorted(findings, key=lambda f: order[f.block]) + others
@@ -501,9 +523,9 @@ def report(tid: str, findings: list[Finding], persisted: str, code: int) -> None
 def _disk_state(path: Path) -> str:
     """`Estado` gravado, para o resumo; registro ausente ou ilegível vira texto, não exceção."""
     try:
-        return T.parse(path).meta.get("Estado", "")
-    except Exception as exc:  # noqa: BLE001 — o resumo não pode esconder o diagnóstico
-        return f"ilegível ({type(exc).__name__})"
+        return _checked(T.parse, path).meta.get("Estado", "")
+    except ClosureError as exc:
+        return f"ilegível ({type(exc.__cause__).__name__})"
 
 
 def _failed(findings: list[Finding]) -> bool:
@@ -533,16 +555,21 @@ def _undo(root: Path, path: Path, before: bytes, data: bytes, shown: list[Findin
     return 1
 
 
-def declare(root: Path, path: Path, *, governance: bool = False, runner=run_command) -> int:
+def _prepare(root: Path, path: Path, text: str, governance: bool, runner):
     tid = path.stem
     try:
-        before = path.read_bytes()
-        text = before.decode("utf-8")
-    except (OSError, UnicodeDecodeError) as exc:
-        print(f"erro de leitura: {exc}", file=sys.stderr)
-        return 2
-    try:
+        terminal_errors = E.errors(root, path, text)
+        if terminal_errors:
+            findings = [Finding("estrutura", "FAIL", "terminal", error, E.RESUME) for error in terminal_errors]
+            report(tid, findings, T.parse(path, text=text).meta.get("Estado", ""), 1)
+            return 1
+        if E.state(T.parse(path, text=text)):
+            findings = [Finding("estrutura", "FAIL", "terminal",
+                                "interrupção registrada não concede aceite; nada escrito", E.RESUME)]
+            report(tid, findings, T.parse(path, text=text).meta.get("Estado", ""), 1)
+            return 1
         candidate = candidate_text(text)
+        revision = "r1"
         inventory_start = None
         try:
             revision, base, _ = G.current(root, tid, text)
@@ -575,9 +602,25 @@ def declare(root: Path, path: Path, *, governance: bool = False, runner=run_comm
     except (OSError, UnicodeDecodeError) as exc:
         print(f"erro de leitura: {exc}; nada escrito", file=sys.stderr)
         return 2
-    except Exception as exc:  # noqa: BLE001 — diagnóstico sem traceback; nada foi escrito
-        print(f"erro inesperado: {type(exc).__name__}: {exc}; nada escrito", file=sys.stderr)
+    return candidate, inventory_start, revision, ran, findings, persisted
+
+
+def declare(root: Path, path: Path, *, governance: bool = False, runner=run_command) -> int:
+    tid = path.stem
+    try:
+        before = path.read_bytes()
+        text = before.decode("utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        print(f"erro de leitura: {exc}", file=sys.stderr)
         return 2
+    try:
+        prepared = _checked(_prepare, root, path, text, governance, runner)
+    except ClosureError as exc:
+        print(f"erro inesperado: {exc}; nada escrito", file=sys.stderr)
+        return 2
+    if isinstance(prepared, int):
+        return prepared
+    candidate, inventory_start, revision, ran, findings, persisted = prepared
     if _failed(findings):
         report(tid, findings + [Finding("estrutura", "INFO", "registro", "declaração recusada; nada escrito")],
                persisted, 1)
@@ -607,27 +650,26 @@ def declare(root: Path, path: Path, *, governance: bool = False, runner=run_comm
     except OSError as exc:
         print(f"erro de escrita: {exc}; registro mantido como estava", file=sys.stderr)
         return 2
-    interrupted: BaseException | None = None
     try:
         recheck = evaluate(root, path, governance=governance, runner=runner, commands=False)
         if inventory_start is not None and G.capture(root, tid, revision) != inventory_start:
             recheck.append(Finding("estrutura", "FAIL", "inventário", "árvore normativa mudou durante a persistência",
                                    "reconciliar a mudança concorrente e repetir a declaração"))
-    except BaseException as exc:  # noqa: BLE001 — qualquer exceção na releitura a reprova (REQ-09, REQ-14)
-        if not isinstance(exc, Exception):
-            interrupted = exc  # KeyboardInterrupt, SystemExit: propaga depois da reversão
+    except BaseException as exc:
         recheck = [Finding("estrutura", "FAIL", "registro", f"releitura interrompida: {type(exc).__name__}: {exc}",
                            "corrigir a causa e repetir `close --declare`")]
+        code = _undo(root, path, before, data, ran + recheck)
+        if not isinstance(exc, Exception):
+            raise
+        return code
     if _failed(recheck):
         code = _undo(root, path, before, data, ran + recheck)
-        if interrupted is not None:
-            raise interrupted
         return code
     report(tid, ran + recheck, "concluída", 0)
     return 0
 
 
-def check(root: Path, path: Path, *, governance: bool = False, runner=run_command) -> int:
+def _check(root: Path, path: Path, *, governance: bool = False, runner=run_command) -> int:
     try:
         text = path.read_text(encoding="utf-8")
         findings = evaluate(root, path, text=None, governance=governance, runner=runner)
@@ -635,12 +677,17 @@ def check(root: Path, path: Path, *, governance: bool = False, runner=run_comman
     except (OSError, UnicodeDecodeError) as exc:
         print(f"erro de leitura: {exc}", file=sys.stderr)
         return 2
-    except Exception as exc:  # noqa: BLE001 — erro do parser ou da avaliação: diagnóstico sem traceback
-        print(f"erro inesperado: {type(exc).__name__}: {exc}", file=sys.stderr)
-        return 2
     code = 1 if _failed(findings) else 0
     report(path.stem, findings, persisted, code)
     return code
+
+
+def check(root: Path, path: Path, *, governance: bool = False, runner=run_command) -> int:
+    try:
+        return _checked(_check, root, path, governance=governance, runner=runner)
+    except ClosureError as exc:
+        print(f"erro inesperado: {exc}", file=sys.stderr)
+        return 2
 
 
 def main_close(root: Path, path: Path, *, mode: str = "check", governance: bool = False,

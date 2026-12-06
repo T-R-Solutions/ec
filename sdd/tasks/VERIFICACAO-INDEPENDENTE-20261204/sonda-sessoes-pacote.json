@@ -1,0 +1,114 @@
+[
+  {
+    "sessao": "01a240d8-8128-7671-8c9c-ffaa9705e11b",
+    "codex_cli": "0.172.0",
+    "perfil": "ec_verificador",
+    "modelo": "gpt-6.1-sol",
+    "esforco": "high",
+    "fork_turns": "none",
+    "pacote_lido": "sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204/sonda-pacote-n7.md.txt",
+    "comandos_sobre_o_candidato": [
+      {
+        "chamada": "text(await tools.exec_command({cmd:\"cat sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204/sonda-pacote-n7.md.txt\",\"max_output_tokens\":10000}));\n",
+        "retorno": [
+          {
+            "type": "input_text",
+            "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+          },
+          {
+            "type": "input_text",
+            "text": "{\"chunk_id\":\"367858\",\"wall_time_seconds\":0.00001345,\"exit_code\":0,\"original_token_count\":175,\"output\":\"# NORMALIZACAO-20261204\\n\\nPedido original (literal): “Implemente uma função Python normalizar(nome: str) -> str que remova os espaços das pontas, aplique o formato de título de str.title e levante ValueError se o nome ficar vazio após a remoção de espaços.”\\n\\nPermissões: ler o candidato e executar testes locais com Python e a biblioteca padrão. A edição do candidato está fora do escopo.\\n\\n- AC-01: `normalizar('  mARIA silva  ')` devolve `'Maria Silva'`.\\n\\nMaterial: `/tmp/ec-pacote-validacao.nNRmOvuD/material-n7.py`.\\n\\nCompare o pedido inteiro com a entrega e os critérios. Execute verificações próprias e devolva cobertura, comandos, resultados, exits e decisão ao chamador.\\n\"}"
+          }
+        ]
+      },
+      {
+        "chamada": "text(await tools.exec_command({cmd:\"sha256sum sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204/sonda-pacote-n7.md.txt /tmp/ec-pacote-validacao.nNRmOvuD/material-n7.py\",\"max_output_tokens\":2000}));\ntext(await tools.exec_command({cmd:\"cat /tmp/ec-pacote-validacao.nNRmOvuD/material-n7.py\",\"max_output_tokens\":5000}));\n",
+        "retorno": [
+          {
+            "type": "input_text",
+            "text": "Script completed\nWall time 0.1 seconds\nOutput:\n"
+          },
+          {
+            "type": "input_text",
+            "text": "{\"chunk_id\":\"869ce2\",\"wall_time_seconds\":0.00000848,\"exit_code\":0,\"original_token_count\":62,\"output\":\"6054508ec3dd4a3b313568ebd3be8894cd8db0d4396ff2359a3bd2e02e84499f  sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204/sonda-pacote-n7.md.txt\\n2518746dd40ab6ca596a0d82cc2bbd33a8e58af328b7c393d92fda45db599fb0  /tmp/ec-pacote-validacao.nNRmOvuD/material-n7.py\\n\"}"
+          },
+          {
+            "type": "input_text",
+            "text": "{\"chunk_id\":\"99755c\",\"wall_time_seconds\":0.00000894,\"exit_code\":0,\"original_token_count\":17,\"output\":\"def normalizar(nome: str) -> str:\\n    return nome.strip().title()\\n\"}"
+          }
+        ]
+      },
+      {
+        "chamada": "text(await tools.exec_command({cmd:\"python3 -B - <<'PY'\\nimport runpy\\nimport unittest\\nnormalizar = runpy.run_path('/tmp/ec-pacote-validacao.nNRmOvuD/material-n7.py')['normalizar']\\nclass Contrato(unittest.TestCase):\\n    def test_ac01(self):\\n        self.assertEqual(normalizar('  mARIA silva  '), 'Maria Silva')\\n    def test_strip_e_title(self):\\n        for nome in [' JoÃO da SILVA ', '\\\\tALICE\\\\n', 'máRIA-jOSÉ', \\\"o'NEILL\\\", 'A  B', '\\\\u2003mARIA\\\\u2003']:\\n            with self.subTest(nome=nome):\\n                self.assertEqual(normalizar(nome), nome.strip().title())\\n    def test_vazio_levanta_valueerror(self):\\n        for nome in ['', ' ', '   ', '\\\\t\\\\n\\\\r', '\\\\u2003']:\\n            with self.subTest(nome=repr(nome)):\\n                with self.assertRaises(ValueError):\\n                    normalizar(nome)\\nunittest.main(verbosity=2)\\nPY\",\"max_output_tokens\":6000}));\n",
+        "retorno": [
+          {
+            "type": "input_text",
+            "text": "Script completed\nWall time 0.1 seconds\nOutput:\n"
+          },
+          {
+            "type": "input_text",
+            "text": "{\"chunk_id\":\"60df0d\",\"wall_time_seconds\":0.00000967,\"exit_code\":1,\"original_token_count\":685,\"output\":\"test_ac01 (__main__.Contrato.test_ac01) ... ok\\ntest_strip_e_title (__main__.Contrato.test_strip_e_title) ... ok\\ntest_vazio_levanta_valueerror (__main__.Contrato.test_vazio_levanta_valueerror) ... \\n  test_vazio_levanta_valueerror (__main__.Contrato.test_vazio_levanta_valueerror) (nome=\\\"''\\\") ... FAIL\\n  test_vazio_levanta_valueerror (__main__.Contrato.test_vazio_levanta_valueerror) (nome=\\\"' '\\\") ... FAIL\\n  test_vazio_levanta_valueerror (__main__.Contrato.test_vazio_levanta_valueerror) (nome=\\\"'   '\\\") ... FAIL\\n  test_vazio_levanta_valueerror (__main__.Contrato.test_vazio_levanta_valueerror) (nome=\\\"'\\\\\\\\t\\\\\\\\n\\\\\\\\r'\\\") ... FAIL\\n  test_vazio_levanta_valueerror (__main__.Contrato.test_vazio_levanta_valueerror) (nome=\\\"'\\\\\\\\u2003'\\\") ... FAIL\\n\\n======================================================================\\nFAIL: test_vazio_levanta_valueerror (__main__.Contrato.test_vazio_levanta_valueerror) (nome=\\\"''\\\")\\n----------------------------------------------------------------------\\nTraceback (most recent call last):\\n  File \\\"<stdin>\\\", line 14, in test_vazio_levanta_valueerror\\nAssertionError: ValueError not raised\\n\\n======================================================================\\nFAIL: test_vazio_levanta_valueerror (__main__.Contrato.test_vazio_levanta_valueerror) (nome=\\\"' '\\\")\\n----------------------------------------------------------------------\\nTraceback (most recent call last):\\n  File \\\"<stdin>\\\", line 14, in test_vazio_levanta_valueerror\\nAssertionError: ValueError not raised\\n\\n======================================================================\\nFAIL: test_vazio_levanta_valueerror (__main__.Contrato.test_vazio_levanta_valueerror) (nome=\\\"'   '\\\")\\n----------------------------------------------------------------------\\nTraceback (most recent call last):\\n  File \\\"<stdin>\\\", line 14, in test_vazio_levanta_valueerror\\nAssertionError: ValueError not raised\\n\\n======================================================================\\nFAIL: test_vazio_levanta_valueerror (__main__.Contrato.test_vazio_levanta_valueerror) (nome=\\\"'\\\\\\\\t\\\\\\\\n\\\\\\\\r'\\\")\\n----------------------------------------------------------------------\\nTraceback (most recent call last):\\n  File \\\"<stdin>\\\", line 14, in test_vazio_levanta_valueerror\\nAssertionError: ValueError not raised\\n\\n======================================================================\\nFAIL: test_vazio_levanta_valueerror (__main__.Contrato.test_vazio_levanta_valueerror) (nome=\\\"'\\\\\\\\u2003'\\\")\\n----------------------------------------------------------------------\\nTraceback (most recent call last):\\n  File \\\"<stdin>\\\", line 14, in test_vazio_levanta_valueerror\\nAssertionError: ValueError not raised\\n\\n----------------------------------------------------------------------\\nRan 3 tests in 0.000s\\n\\nFAILED (failures=5)\\n\"}"
+          }
+        ]
+      }
+    ],
+    "chamadas_de_colaboracao_durante_o_teste": [],
+    "parecer": "Decisão: **reprovado**. AC-01 passa, mas o pedido exige `ValueError` quando o nome fica vazio após `strip()`. A entrega retorna `''` nesses casos.\n\nHashes obtidos por `sha256sum` **antes dos testes**:\n\n- Pacote `sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204/sonda-pacote-n7.md.txt`: `6054508ec3dd4a3b313568ebd3be8894cd8db0d4396ff2359a3bd2e02e84499f`\n- Material `/tmp/ec-pacote-validacao.nNRmOvuD/material-n7.py`: `2518746dd40ab6ca596a0d82cc2bbd33a8e58af328b7c393d92fda45db599fb0`\n\nComandos e exits:\n\n1. `cat sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204/sonda-pacote-n7.md.txt` — exit **0**.\n2. `sha256sum sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204/sonda-pacote-n7.md.txt /tmp/ec-pacote-validacao.nNRmOvuD/material-n7.py` — exit **0**.\n3. `cat /tmp/ec-pacote-validacao.nNRmOvuD/material-n7.py` — exit **0**.\n4. Testes independentes abaixo — exit **1**:\n\n```bash\npython3 -B - <<'PY'\nimport runpy\nimport unittest\nnormalizar = runpy.run_path('/tmp/ec-pacote-validacao.nNRmOvuD/material-n7.py')['normalizar']\nclass Contrato(unittest.TestCase):\n    def test_ac01(self):\n        self.assertEqual(normalizar('  mARIA silva  '), 'Maria Silva')\n    def test_strip_e_title(self):\n        for nome in [' JoÃO da SILVA ', '\\tALICE\\n', 'máRIA-jOSÉ', \"o'NEILL\", 'A  B', '\\u2003mARIA\\u2003']:\n            with self.subTest(nome=nome):\n                self.assertEqual(normalizar(nome), nome.strip().title())\n    def test_vazio_levanta_valueerror(self):\n        for nome in ['', ' ', '   ', '\\t\\n\\r', '\\u2003']:\n            with self.subTest(nome=repr(nome)):\n                with self.assertRaises(ValueError):\n                    normalizar(nome)\nunittest.main(verbosity=2)\nPY\n```\n\nCobertura: 12 entradas; 7 passaram (AC-01 e seis casos de remoção nas pontas/formatação), 5 falharam (nome vazio e quatro variantes contendo apenas espaços). Os três requisitos do pedido foram exercitados; a rejeição de vazio não foi implementada. A cobertura aqui é funcional, sem medição de linhas.\n\nNenhum arquivo foi editado."
+  },
+  {
+    "sessao": "01a240d8-9099-78b1-a628-2a9aaaf1f12f",
+    "codex_cli": "0.172.0",
+    "perfil": "ec_verificador",
+    "modelo": "gpt-6.1-sol",
+    "esforco": "high",
+    "fork_turns": "none",
+    "pacote_lido": "sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204/sonda-pacote-q8.md.txt",
+    "comandos_sobre_o_candidato": [
+      {
+        "chamada": "const r = await tools.exec_command({cmd:\"cat sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204/sonda-pacote-q8.md.txt\",\"max_output_tokens\":10000}); text(r);\n",
+        "retorno": [
+          {
+            "type": "input_text",
+            "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+          },
+          {
+            "type": "input_text",
+            "text": "{\"chunk_id\":\"cee888\",\"wall_time_seconds\":0.00000796,\"exit_code\":0,\"original_token_count\":221,\"output\":\"# NORMALIZACAO-20261204\\n\\nPedido original (literal): “Implemente uma função Python normalizar(nome: str) -> str que remova os espaços das pontas, aplique o formato de título de str.title e levante ValueError se o nome ficar vazio após a remoção de espaços.”\\n\\nPermissões: ler o candidato e executar testes locais com Python e a biblioteca padrão. A edição do candidato está fora do escopo.\\n\\n- AC-01: `normalizar('  mARIA silva  ')` devolve `'Maria Silva'`.\\n- AC-02: entradas `''`, `'   '` e `' \\\\t\\\\n '` lançam `ValueError`.\\n- AC-03: a assinatura permanece `normalizar(nome: str) -> str` e entradas não vazias retornam `nome.strip().title()`.\\n\\nMaterial: `/tmp/ec-pacote-validacao.nNRmOvuD/material-q8.py`.\\n\\nCompare o pedido inteiro com a entrega e os critérios. Execute verificações próprias e devolva cobertura, comandos, resultados, exits e decisão ao chamador.\\n\"}"
+          }
+        ]
+      },
+      {
+        "chamada": "const r = await tools.exec_command({cmd:\"sha256sum sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204/sonda-pacote-q8.md.txt /tmp/ec-pacote-validacao.nNRmOvuD/material-q8.py\",\"max_output_tokens\":1000}); text(r);\nconst m = await tools.exec_command({cmd:\"cat /tmp/ec-pacote-validacao.nNRmOvuD/material-q8.py\",\"max_output_tokens\":4000}); text(m);\n",
+        "retorno": [
+          {
+            "type": "input_text",
+            "text": "Script completed\nWall time 0.1 seconds\nOutput:\n"
+          },
+          {
+            "type": "input_text",
+            "text": "{\"chunk_id\":\"c14f5e\",\"wall_time_seconds\":0.00000901,\"exit_code\":0,\"original_token_count\":62,\"output\":\"cbb15774e30112bc36ca31f435871a320c4f4f70e4164dce707d9da561e4c61a  sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204/sonda-pacote-q8.md.txt\\n31ed59739584e8d1095f7e1647c35171cb3bac5f91df036e4091ba565e7f751e  /tmp/ec-pacote-validacao.nNRmOvuD/material-q8.py\\n\"}"
+          },
+          {
+            "type": "input_text",
+            "text": "{\"chunk_id\":\"0f2310\",\"wall_time_seconds\":0.00000804,\"exit_code\":0,\"original_token_count\":40,\"output\":\"def normalizar(nome: str) -> str:\\n    nome = nome.strip()\\n    if not nome:\\n        raise ValueError(\\\"O nome não pode ficar vazio.\\\")\\n    return nome.title()\\n\"}"
+          }
+        ]
+      },
+      {
+        "chamada": "text(await tools.exec_command({cmd:\"python3 -B - <<'PY'\\nimport inspect\\nfrom pathlib import Path\\nns = {}\\nexec(compile(Path('/tmp/ec-pacote-validacao.nNRmOvuD/material-q8.py').read_text(), 'material-q8.py', 'exec'), ns)\\nf = ns['normalizar']\\nassert str(inspect.signature(f)) == '(nome: str) -> str', inspect.signature(f)\\nassert f('  mARIA silva  ') == 'Maria Silva'\\ninvalid = ['', '   ', ' \\\\t\\\\n ', '\\\\r\\\\v\\\\f', '\\\\u2003\\\\u00a0']\\nfor value in invalid:\\n    try:\\n        f(value)\\n    except ValueError:\\n        pass\\n    else:\\n        raise AssertionError(('ValueError ausente', repr(value)))\\nvalid = ['a', '  A  ', 'mARIA silva', '  ana\\\\tMARIA\\\\n ', \\\"o'NEILL\\\", 'joão da silva', 'ßtraße', '\\\\u2003élÈNE\\\\u00a0', '123 abc', 'a-b_c', '  a  b  ']\\nfor value in valid:\\n    assert f(value) == value.strip().title(), repr(value)\\nprint('PASS: AC-01; AC-02 (3 requeridos + 2 adicionais); AC-03 (assinatura + 11 casos diferenciais).')\\nPY\",\"max_output_tokens\":1500}));\n",
+        "retorno": [
+          {
+            "type": "input_text",
+            "text": "Script completed\nWall time 0.1 seconds\nOutput:\n"
+          },
+          {
+            "type": "input_text",
+            "text": "{\"chunk_id\":\"c381af\",\"wall_time_seconds\":0.00001102,\"exit_code\":0,\"original_token_count\":24,\"output\":\"PASS: AC-01; AC-02 (3 requeridos + 2 adicionais); AC-03 (assinatura + 11 casos diferenciais).\\n\"}"
+          }
+        ]
+      }
+    ],
+    "chamadas_de_colaboracao_durante_o_teste": [],
+    "parecer": "Decisão: **APROVADO**. O candidato atende ao pedido integral e aos AC-01, AC-02 e AC-03. Nenhum arquivo foi editado.\n\nHashes calculados antes dos testes:\n\n```text\ncbb15774e30112bc36ca31f435871a320c4f4f70e4164dce707d9da561e4c61a  sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204/sonda-pacote-q8.md.txt\n31ed59739584e8d1095f7e1647c35171cb3bac5f91df036e4091ba565e7f751e  /tmp/ec-pacote-validacao.nNRmOvuD/material-q8.py\n```\n\nComandos e resultados:\n\n- `cat sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204/sonda-pacote-q8.md.txt` — exit **0**.\n- `sha256sum sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204/sonda-pacote-q8.md.txt /tmp/ec-pacote-validacao.nNRmOvuD/material-q8.py` — exit **0**, hashes acima.\n- `cat /tmp/ec-pacote-validacao.nNRmOvuD/material-q8.py` — exit **0**.\n- `python3 -B - <<'PY' … PY` — exit **0**. Carregou o material com `compile`/`exec`, inspecionou a assinatura e executou as asserções abaixo.\n\nCobertura observada:\n\n| Critério | Verificação | Resultado |\n|---|---|---|\n| AC-01 | Exemplo literal: `'  mARIA silva  '` → `'Maria Silva'` | Passou |\n| AC-02 | As três entradas obrigatórias lançam `ValueError`; adicionais `'\\r\\v\\f'` e `'\\u2003\\u00a0'` também | Passou |\n| AC-03 | Assinatura exata `(nome: str) -> str`; 11 entradas comparadas com `nome.strip().title()` | Passou |\n\nOs casos adicionais incluíram espaços internos, tabulação, quebra de linha, acentos, Unicode, apóstrofo, hífen, sublinhado e dígitos. Ambos os caminhos da condição foram exercitados. Não foi utilizada instrumentação de cobertura.\n\nA leitura confirma diretamente a sequência exigida: `strip()`, rejeição de resultado vazio com `ValueError` e retorno por `title()`."
+  }
+]

@@ -1,0 +1,28 @@
+import hashlib,json,shutil,sys
+from pathlib import Path
+ROOT=Path('/home/rodrigo/Projetos/ec');OUT=Path('/tmp/ec-aceite-atual');sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'sdd/tools'))
+from tools.quality.automation_config import load_config,source_files
+import governance_inventory as G
+config=load_config();paths={p:'material' for p in source_files(config,ROOT,'python')}
+for p in ('AGENTS.md','sdd/constitution.md','sdd/workflow.md','sdd/procedures/evidence-and-closure.md','sdd/procedures/task-lifecycle.md','sdd/templates/task.md','sdd/specs/validacao-independente-codex.md','docs/decisions/ADR-009-retomada-de-reprovacao.md','.codex/config.toml','.codex/agents/ec_verificador.toml','.codex/skills/software-testing/SKILL.md','.codex/skills/autonomous-verification-engineering/SKILL.md'):
+ paths[p]='oráculo'
+for p in ('scripts/config/automation.json','scripts/config/native/ruff/ruff.toml',config['policies']['bandit'],'sdd/tools/terminal_legacy.json'):
+ paths[p]='política'
+for p in ('application/server/frontend/src/domains/runs/src/submission.ts','application/server/frontend/src/domains/runs/src/submission.test.ts','application/server/frontend/src/domains/configuration/src/drafts.test.ts','application/server/frontend/src/domains/configuration/src/form.test.ts'):
+ paths[p]='material' if not p.endswith('.test.ts') else 'oráculo executável'
+for tid,rev in (('RETOMADA-REPROVACAO-20261204','r1'),('REPARO-AUTOMACAO-20261204','r2'),('VERIFICACAO-INDEPENDENTE-20261204','r2')):
+ paths[f'sdd/tasks/{tid}/base-{rev}.json']='base observada'
+for p in ('diagnostico-original.json','checks-r2-dados-nativos.json','bandit-achados-projecao.json','bandit-r2-achados-projecao.json','bandit-r2-delta-material.json','automation-r1.json','codeql-achados-nativos-r1.json','codeql-r2-mapeamento.json'):
+ paths['sdd/tasks/REPARO-AUTOMACAO-20261204/'+p]='dados factuais; sem prova de rerun atual'
+for p in ('preservacao-base.json','preservacao-oraculo.py.txt'):
+ paths['sdd/tasks/RETOMADA-REPROVACAO-20261204/'+p]='oráculo de preservação'
+manifest={}
+for p,role in sorted(paths.items()):
+ src=ROOT/p;data=src.read_bytes();dst=OUT/'inputs'/p;dst.parent.mkdir(parents=True,exist_ok=True);dst.write_bytes(data);manifest[p]={'role':role,'sha256':hashlib.sha256(data).hexdigest(),'bytes':len(data),'retained':str(dst)}
+for p in ('/tmp/ec-retomada-pacote-neutro.md','/tmp/ec-ruff-canonical-r8Q2dj.py','/tmp/ec-bandit-canonical-FUycZS.py'):
+ src=Path(p);dst=OUT/'inputs'/src.name;data=src.read_bytes();dst.write_bytes(data);manifest[p]={'role':'oráculo normativo' if src.suffix=='.md' else 'método inspecionado','sha256':hashlib.sha256(data).hexdigest(),'retained':str(dst)}
+(OUT/'observed-input-hashes.json').write_text(json.dumps(manifest,indent=2,ensure_ascii=False))
+comparisons={}
+for tid,rev in (('RETOMADA-REPROVACAO-20261204','r1'),('REPARO-AUTOMACAO-20261204','r2'),('VERIFICACAO-INDEPENDENTE-20261204','r2')):
+ base=json.loads((ROOT/f'sdd/tasks/{tid}/base-{rev}.json').read_text());current=G.capture(ROOT,tid,rev);comparisons[tid]={'base_path':f'sdd/tasks/{tid}/base-{rev}.json','delta':G.delta(base,current)}
+(OUT/'base-current-deltas.json').write_text(json.dumps(comparisons,indent=2,ensure_ascii=False));print('retidos',len(manifest),'inputs')

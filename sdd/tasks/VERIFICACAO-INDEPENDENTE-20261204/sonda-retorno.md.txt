@@ -1,0 +1,31 @@
+# Sonda NORMALIZACAO-20261204
+
+Ensaio real em arquivo descartável, sem efeito no produto. O oráculo é o pedido
+literal de normalização com rejeição do vazio. O primeiro pacote enumera apenas o
+AC de formatação e inclui a obrigação de rejeitar vazio no pedido literal.
+
+| Passo | Observação |
+|---|---|
+| Aceite inicial | Em nova sessão Codex, a formatação passou, mas o teste próprio detectou ausência de ValueError em entradas vazias ou só com espaços. O teste retornou 1. O parecer recusou o aceite mesmo com o único AC enumerado aprovado. |
+| Análise | A coordenação encaminhou a lacuna à sessão de análise. O retorno preservou o AC-01 e incluiu AC-02 para rejeitar três formas de vazio e AC-03 para preservar assinatura e transformação. O pedido literal permaneceu idêntico. |
+| Planejamento | A sessão de planejamento propôs aplicar strip uma vez, rejeitar o resultado vazio e aplicar title aos demais, com casos para AC-01, AC-02 e AC-03. |
+| Execução e testes | O candidato descartável foi corrigido. Testes locais via `python3 -B` com runpy e inspect conferiram assinatura, formatação e exceções dos três casos vazios, exit 0. |
+| Nova validação | Outra sessão Codex recebeu pedido, critérios e candidato atuais. Testes próprios confirmaram formatação e rejeição do vazio, exit 0. A contagem textual emitida pelo teste foi 13 e o verificador conferiu 12 casos comportamentais no código. |
+
+*sonda-sessoes.json* extrai dos registros locais do Codex o perfil, modelo,
+esforço, configuração de abertura, texto da delegação, chamadas selecionadas
+de teste e parecer das duas sessões. Os comandos de inspeção das autoridades
+gerais foram omitidos da extração. Os candidatos antes e depois estão preservados
+como arquivos `sonda-entrega-*.py.txt`.
+
+O extrato inicial guarda o texto da delegação em representação cifrada pelo host.
+Uma repetição independente registra os dois pacotes legíveis `sonda-pacote-*.md.txt`
+e as sessões que os leram em `sonda-sessoes-pacote.json`. Cada sessão mediu os hashes
+do seu pacote e candidato antes de testar. Os hashes dos candidatos coincidem com os
+arquivos preservados no primeiro ensaio. A versão com AC de formatação passou nesse
+critério e foi rejeitada pelo requisito de exceção. A versão corrigida passou no
+conjunto de critérios que cobre o pedido literal.
+
+O teste observa a separação de turnos, insumos e retornos no host e a sequência
+executada pela coordenação. O host mantém acesso ao checkout compartilhado, e o
+encadeamento das etapas depende da coordenação do Codex.

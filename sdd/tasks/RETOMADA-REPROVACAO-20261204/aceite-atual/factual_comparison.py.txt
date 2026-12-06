@@ -1,0 +1,15 @@
+import hashlib,json
+from pathlib import Path
+root=Path('/home/rodrigo/Projetos/ec');p=root/'sdd/tasks/REPARO-AUTOMACAO-20261204'
+original=json.loads((p/'diagnostico-original.json').read_text());native=json.loads((p/'checks-r2-dados-nativos.json').read_text());bad=[x for x in original['results'] if x['state'] in ('findings','blocked')];assert bad==native['original_results'] and len(bad)==10
+previous_path=p/'automation-r1.json';assert hashlib.sha256(previous_path.read_bytes()).hexdigest()=='c2e988558826bf346a336378f48e6c4f21f8549c31db34bfaaa21f85b987b88e'
+previous=json.loads(previous_path.read_text());current=json.loads((root/'scripts/config/automation.json').read_text());delta=json.loads((p/'bandit-r2-delta-material.json').read_text());entries=[]
+for e in delta['entries']:
+ assert hashlib.sha256((root/e['path']).read_bytes()).hexdigest()==e['sha256_current']
+ assert previous['tools']['bandit']['triage'][e['path']]==e['policy_before']
+ assert current['tools']['bandit']['triage'][e['path']]==e['policy_current']
+ assert [(x['id'],x['reason']) for x in e['policy_before']['rules']]==[(x['id'],x['reason']) for x in e['policy_current']['rules']]
+ entries.append({'path':e['path'],'current_sha256':e['sha256_current'],'reasons_preserved':True})
+mapping=json.loads((p/'codeql-r2-mapeamento.json').read_text());code=(root/'sdd/tools/closure.py').read_bytes();assert hashlib.sha256(code).hexdigest()==mapping['current_source']['sha256'];rows=code.decode().splitlines();a=mapping['current_source']['line'];b=mapping['current_source']['end_line'];assert '\n'.join(rows[a-1:b]).strip()==mapping['current_source']['handler_source'].strip()
+result={'ten_original_checks_exact':True,'checks':[x['project']+'/'+x['task'] for x in bad],'bandit_delta':entries,'codeql_handler_current':{'sha256':mapping['current_source']['sha256'],'line':a,'end_line':b,'rule':mapping['report']['finding']['rule']},'limits':'Comparação factual e inspeção de fonte não são nova execução de RustSec, Gitleaks, SAST ou CodeQL.'}
+Path('/tmp/ec-aceite-atual/factual-comparison-result.json').write_text(json.dumps(result,indent=2,ensure_ascii=False));print(json.dumps(result,ensure_ascii=False))

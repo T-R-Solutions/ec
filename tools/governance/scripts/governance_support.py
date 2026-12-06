@@ -49,7 +49,8 @@ def governance_files(root: Path) -> list[str]:
     """
     proc = subprocess.run(
         ["git", "--no-optional-locks", "-C", str(root), "ls-files", "-co", "--exclude-standard", "-z"],
-        capture_output=True, check=False, env=GIT_ENV,
+        capture_output=True, check=False,
+        env=dict(GIT_ENV, GIT_CEILING_DIRECTORIES=str(root.resolve().parent)),
     )
     if proc.returncode == 0:
         names = [n.decode(errors="surrogateescape") for n in proc.stdout.split(b"\0") if n]

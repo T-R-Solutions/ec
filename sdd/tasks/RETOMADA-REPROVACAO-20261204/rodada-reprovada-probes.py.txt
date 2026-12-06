@@ -1,0 +1,115 @@
+import contextlib
+import copy
+import hashlib
+import importlib
+import io
+import json
+from pathlib import Path
+import sys
+from unittest.mock import patch
+
+ROOT = Path('/home/rodrigo/Projetos/ec')
+OUT = Path('/tmp/ec-aceite-independente')
+sys.path[:0] = [str(ROOT/'sdd/tools'), str(ROOT/'sdd/tools/tests'), str(ROOT)]
+TC = importlib.import_module('test_closure')
+E = importlib.import_module('terminal_gate')
+NG = importlib.import_module('tools.quality.native_gates')
+results=[]
+
+def case(name, action):
+    stream=io.StringIO()
+    try:
+        with contextlib.redirect_stdout(stream), contextlib.redirect_stderr(stream):
+            value=action()
+        results.append(dict(name=name, passed=True, observation=value))
+    except Exception as exc:
+        results.append(dict(name=name, passed=False, error=repr(exc)))
+    (OUT/(name+'.log')).write_text(stream.getvalue())
+
+def fixture(action):
+    b=TC.Base()
+    b.setUp()
+    try:
+        return action(b)
+    finally:
+        b.tearDown()
+
+def pending_without_table(b):
+    raw=b.record().replace('- Pendências: nenhuma', '- Pendências: P-01')
+    b.write(raw)
+    code,out=b.close('--declare')
+    print(out)
+    return dict(close_exit=code, final_state=TC.T.parse(b.path).meta.get('Estado'), rejects=code!=0)
+
+def fresh_to_stale(b):
+    raw=b.record(obs2=TC.approved(TC.TV.AC2).replace('APPROVED', 'REJECTED'))
+    raw=raw.replace('- Estado: aberta','- Estado: bloqueada').replace(TC.MARK,'- Estado final: bloqueada')
+    raw=raw.replace('- Pendências: nenhuma','- Pendências: AC-02')
+    external=b.root/'external.txt'
+    external.write_text('offline external capability unavailable\n')
+    line='| I-03 | `external.txt` | material | '+hashlib.sha256(external.read_bytes()).hexdigest()+' |\n'
+    raw=raw.replace('\n\n| AC | Critério','\n'+line+'\n| AC | Critério')
+    raw+='\n| Pendência | Tipo | Condição | Inputs | Retomada |\n|---|---|---|---|---|\n| AC-02 | dependência externa | capability unavailable | I-03 | provision and reobserve |\n'
+    b.write(raw)
+    current=b.path.read_text()
+    good=E.errors(b.root,b.path,current)
+    assert not good,good
+    (b.root/'src/f.py').write_text('f = 18\n')
+    bad=E.errors(b.root,b.path,current)
+    assert any('AC-01' in x for x in bad),bad
+    print(json.dumps(bad,ensure_ascii=False))
+    return dict(external_valid_before_mutation=True, unrelated_stale_ac_requires_own_impediment=True)
+
+def legacy_identity(b):
+    raw=b.record(obs2=TC.approved(TC.TV.AC2).replace('APPROVED','REJECTED'))
+    raw=raw.replace('- Estado: aberta','- Estado: incompleta').replace(TC.MARK,'- Estado final: incompleta')
+    data=E.layer_bytes('r1',raw)
+    manifest=b.root/'legacy.json'
+    manifest.write_text(json.dumps({'records':{b.path.stem:{'r1':dict(bytes=len(data),sha256=hashlib.sha256(data).hexdigest())}}}))
+    with patch.object(E,'LEGACY_PATH',manifest):
+        assert E.legacy(b.path.stem,'r1',raw)
+        assert not E.legacy('OTHER-20261204','r1',raw)
+        assert not E.legacy(b.path.stem,'r2',raw)
+        assert not E.legacy(b.path.stem,'r1',raw+'\n')
+    return dict(exact=True, wrong_identity=False, wrong_revision=False, changed_byte=False)
+
+def raw_gate(b):
+    raw=b.record(obs2=TC.approved(TC.TV.AC2).replace('APPROVED','REJECTED'))
+    raw=raw.replace('- Estado: aberta','- Estado: incompleta').replace(TC.MARK,'- Estado final: incompleta')
+    before=b.write(raw)
+    with patch.object(TC.C,'candidate_text',side_effect=AssertionError('candidate must not be evaluated')):
+        code,out=b.close('--declare')
+    assert code==1 and b.path.read_bytes()==before,(code,out)
+    print(out)
+    return dict(exit=code,bytes_preserved=True)
+
+def classification_negatives():
+    report=json.loads((OUT/'bandit-native.json').read_text())
+    config=json.loads((ROOT/'scripts/config/automation.json').read_text())
+    reviews=config['tools']['bandit']['triage']
+    sources={name:{'sha256':hashlib.sha256((ROOT/name).read_bytes()).hexdigest()} for name in reviews}
+    baseline=NG.bandit_review(report,sources,reviews)
+    assert baseline['reviewed_count']==len(report['results']) and not baseline['pending']
+    item=next(x for x in report['results'] if x['filename'].endswith('/sdd/tools/closure.py'))
+    outcomes={}
+    for key,value in [('line_number',999999),('test_id','B999'),('filename','/project/new.py')]:
+        changed=copy.deepcopy(item)
+        changed[key]=value
+        result=NG.bandit_review({'results':[changed]},sources,reviews)
+        assert result['finding_count']==1,result
+        outcomes[key]='pending'
+    for digest in ['0'*64,'',None]:
+        changed_sources=copy.deepcopy(sources)
+        changed_sources['sdd/tools/closure.py']['sha256']=digest
+        result=NG.bandit_review({'results':[item]},changed_sources,reviews)
+        assert result['finding_count']==1,result
+    return dict(baseline=baseline['reviewed_count'],new_occurrences=outcomes,stale_missing_digests='pending')
+
+case('pending-without-table',lambda:fixture(pending_without_table))
+case('stale-independent-ac',lambda:fixture(fresh_to_stale))
+case('legacy-identity-bytes',lambda:fixture(legacy_identity))
+case('raw-before-candidate',lambda:fixture(raw_gate))
+case('bandit-precision',classification_negatives)
+(OUT/'probes.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')
+print(json.dumps(results,ensure_ascii=False,indent=2))
+raise SystemExit(int(any(not row['passed'] for row in results)))

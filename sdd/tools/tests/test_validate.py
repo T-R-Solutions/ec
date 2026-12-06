@@ -208,12 +208,15 @@ class ValidatorTests(unittest.TestCase):
         for state in ("bloqueada — falta parecer", "incompleta — AC-02 sem execução"):
             with self.subTest(state=state):
                 text = task(self.src_sha, oracle_sha=self.t_sha, state=state, obs=obs, section9=section9)
-                self.assertEqual(self.errors(text), [], "input alterado depois do fechamento é retomada")
+                self.assertEqual([e for e in self.errors(text) if not e.startswith("gate terminal:")], [],
+                                 "drift continua retomada; terminal novo exige impedimento")
+                self.assertTrue(any(e.startswith("gate terminal:") for e in self.errors(text)))
         open_errs = self.errors(task(self.src_sha, oracle_sha=self.t_sha, state="aberta", obs=obs))
         self.assertTrue(any("AC-01 APPROVED com input I-01 stale" in e for e in open_errs), open_errs)
         (self.root / "src/f.py").unlink()
         text = task(self.src_sha, oracle_sha=self.t_sha, state="bloqueada — x", obs=obs, section9=section9)
-        self.assertEqual(self.errors(text), [], "input removido depois do fechamento é retomada")
+        self.assertEqual([e for e in self.errors(text) if not e.startswith("gate terminal:")], [],
+                         "input removido continua retomada; gate terminal é independente")
 
     def test_legacy_local_with_na_sections_validates(self) -> None:
         na = "NOT APPLICABLE — rota Local"

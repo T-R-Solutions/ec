@@ -1,0 +1,42 @@
+Python: 3.13.18
+SHA256 sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204/sonda-entrega-inicial.py.txt 2518746dd40ab6ca596a0d82cc2bbd33a8e58af328b7c393d92fda45db599fb0
+SHA256 sdd/workflow.md 9e6dea7efa2ff206a87dbd9abef0bae22603581cfa19a52e642b5b23e9d24ffb
+SHA256 sdd/constitution.md c8fbc3a50071e0fb8e2fe49493427902a8287bb128b4651a51b09b335e1bf67b
+SHA256 sdd/project.md d01d6b17323e9490e5b90e8e3714da3098fd0191ed7130dc31629033b7248ecd
+SHA256 .codex/skills/software-testing/SKILL.md 03c18762f2b6fe0a4e8ea86eec7eeca63be381ac785fc0bf27fb7742f37164d5
+SHA256 .codex/skills/software-testing/references/case-design.md d13fe4d628689203be043b568eab997b16ecf1a387e3c779775bd8737ae3eb4b
+test_ac01 (__main__.NormalizarContract.test_ac01) ... ok
+test_empty (__main__.NormalizarContract.test_empty) ... FAIL
+test_inner_spaces_preserved (__main__.NormalizarContract.test_inner_spaces_preserved) ... ok
+test_multiple_spaces (__main__.NormalizarContract.test_multiple_spaces) ... FAIL
+test_signature (__main__.NormalizarContract.test_signature) ... ok
+test_single_letter (__main__.NormalizarContract.test_single_letter) ... ok
+test_single_space (__main__.NormalizarContract.test_single_space) ... FAIL
+test_str_title_apostrophe (__main__.NormalizarContract.test_str_title_apostrophe) ... ok
+
+======================================================================
+FAIL: test_empty (__main__.NormalizarContract.test_empty)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<stdin>", line 36, in test_empty
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_multiple_spaces (__main__.NormalizarContract.test_multiple_spaces)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<stdin>", line 44, in test_multiple_spaces
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_single_space (__main__.NormalizarContract.test_single_space)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<stdin>", line 40, in test_single_space
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.000s
+
+FAILED (failures=3)
+ACTUAL EMPTY OUTPUTS: [("''", "''"), ("' '", "''"), ("'   '", "''")]

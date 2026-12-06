@@ -1,0 +1,6 @@
+estrutura   FAIL terminal       gate terminal: exige tabela ativa Pendência | Tipo | Condição | Inputs | Retomada; retornar à análise (workflow, etapa 2) e continuar o trabalho autorizado corrigível → retomada: retornar à análise (workflow, etapa 2) e continuar o trabalho autorizado corrigível
+estrutura   FAIL registro       gate terminal: impedimentos ativos não concedem conclusão; retornar à análise (workflow, etapa 2) e continuar o trabalho autorizado corrigível → retomada: corrigir o cabeçalho ou as seções do registro
+estrutura   FAIL registro       estado persistido 'incompleta' → retomada: corrigir antes cada falha acima pela retomada dela e repetir `close --task FIX-20261124 --declare`; interrupção exige impedimento externo ou autorização ausente por pendência, com condição, input atual e retomada conforme o gate terminal (etapa 9)
+veredito    OK   AC-01          APPROVED
+veredito    FAIL AC-02          REJECTED → retomada: retornar à análise (workflow, etapa 2) e replanejar, executar, testar e validar em nova sessão, ou registrar bloqueio com condição de retomada somente por impedimento externo ou autorização ausente de cada pendência, com input atual conferível
+fechamento FIX-20261124: estrutura 3 falha(s); observação 0; veredito 1/2 aceitos; outras tasks 0 aviso(s), 0 falha(s); persistido: incompleta → exit 1

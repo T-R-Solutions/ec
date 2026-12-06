@@ -4,7 +4,7 @@ Na árvore real e em cópias com uma mutação cada:
 - o mapa é a única tabela `Skill | Área | Etapa | Usar quando` do workflow;
 - cada nome do mapa tem diretório com `SKILL.md`, e vice-versa;
 - frontmatter com `name` igual ao diretório e `description` não vazia;
-- etapas em 1–9 ou `fora do fluxo`; exceções só para nomes da linha;
+- etapas em 1-9 ou `fora do fluxo`; exceções só para nomes da linha;
 - um gatilho `` `nome`: texto `` não vazio por nome (a indicação técnica de uso);
 - nenhum arquivo de `.codex/skills/` com as formulações que apresentam o fluxo como dispensável
   (corrigidas em SKILLS-TRIAGEM-20261128).
@@ -54,7 +54,7 @@ def cells(line):
 def stage_set(cell, where, errors):
     out = set()
     for part in (p.strip() for p in cell.split(",")):
-        m = re.fullmatch(r"(\d)\s*[–-]\s*(\d)", part)
+        m = re.fullmatch(r"(\d)\s*[\u2013-]\s*(\d)", part)
         if m and int(m[1]) <= int(m[2]):
             out |= {str(n) for n in range(int(m[1]), int(m[2]) + 1)}
         elif part in STAGES:

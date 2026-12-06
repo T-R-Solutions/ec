@@ -101,7 +101,7 @@ Quando houver AC visual: registrar os quatro arquivos como inputs do AC e usar a
 | AC | Critério (SHA-256) | Método executado | Inputs | Resultado observado | Estado |
 |---|---|---|---|---|---|
 
-Contexto do validador: <independente | mesmo contexto — motivo>
+Contexto do validador: <sessão Codex nova por rodada, identificador, pacote neutro, contexto observado e limites — workflow.md#papel-verificador>
 
 ## 9. Fechamento
 
@@ -109,5 +109,6 @@ Contexto do validador: <independente | mesmo contexto — motivo>
 - `sdd/project.md`: <atualizado | sem mudança>
 - Inputs da seção 8 alterados no fechamento: <nenhum | ACs reobservados>
 - Checks de governança: <comandos e exits | NOT APPLICABLE — motivo>
+<!-- Terminal não concluído exige IDs e tabela de impedimentos atuais por pendência: procedures/evidence-and-closure.md#interrupção-terminal. -->
 - Pendências: <item → motivo → retomada | nenhuma>
 - Estado final: <concluída | incompleta | bloqueada>

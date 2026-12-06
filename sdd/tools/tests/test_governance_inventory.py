@@ -7,7 +7,6 @@ import io
 import json
 import os
 import shutil
-import stat
 import sys
 import tempfile
 import unittest
@@ -162,13 +161,14 @@ class InventoryTests(unittest.TestCase):
         code, out = self.cli("begin-revision", "--task", ID, "--reason", "prematura")
         self.assertEqual(code, 2, out)
         self.assertEqual(path.read_bytes(), opened)
-        raw = opened.decode().replace("- Estado: aberta", "- Estado: bloqueada")
-        raw = raw.replace("- Estado final: <concluída | incompleta | bloqueada>", "- Estado final: bloqueada")
+        raw = opened.decode().replace("- Estado: aberta", "- Estado: concluída")
+        raw = raw.replace("- Estado final: <concluída | incompleta | bloqueada>", "- Estado final: concluída")
         path.write_text(raw)
         before = path.read_bytes()
         code, out = self.cli("begin-revision", "--task", ID, "--reason", "retomada")
         self.assertEqual(code, 0, out)
         restored_header = path.read_text().replace("- Revisão atual: r2", "- Revisão atual: r1", 1)
+        restored_header = restored_header.replace("- Estado: aberta", "- Estado: concluída", 1)
         self.assertTrue(restored_header.encode().startswith(before))
         self.assertEqual(T.parse(path).meta["Revisão atual"], "r2")
         revision, base, final = G.current(self.root, ID, path.read_text())
@@ -184,10 +184,16 @@ class InventoryTests(unittest.TestCase):
         config = self.root / "legacy.json"
         config.write_text(json.dumps({"version": 1, "records": {
             ID: {"bytes": len(raw.encode()), "sha256": G.digest(raw.encode())}}}))
-        with patch.object(G, "LEGACY_PATH", config):
+        terminal_config = self.root / "terminal-legacy.json"
+        data = C.E.layer_bytes("r1", raw)
+        terminal_config.write_text(json.dumps({"records": {ID: {"r1": {
+            "bytes": len(data), "sha256": G.digest(data)}}}}))
+        with patch.object(G, "LEGACY_PATH", config), patch.object(C.E, "LEGACY_PATH", terminal_config):
             code, out = self.cli("begin-revision", "--task", ID, "--reason", "retomada real")
             self.assertEqual(code, 0, out)
-            self.assertTrue(path.read_text().replace("- Revisão atual: r2\n", "", 1).startswith(raw))
+            restored = path.read_text().replace("- Revisão atual: r2\n", "", 1)
+            self.assertTrue(restored.replace("- Estado: aberta", "- Estado: bloqueada", 1).startswith(raw))
+            self.assertEqual(T.parse(path).meta["Estado"], "aberta")
             self.assertEqual(T.parse(path).meta["Revisão atual"], "r2")
             self.assertEqual(G.current(self.root, ID, path.read_text())[0], "r2")
             path.write_text(raw + "edição fora do corte\n")
@@ -324,14 +330,14 @@ class CloseInventoryTests(TC.Base):
                 real_eval = C.evaluate
                 real_replace = C._atomic_replace
                 count = 0
-                def evaluating(*args, **kwargs):
+                def evaluating(*args, instant=instant, path=path, real_eval=real_eval, **kwargs):
                     nonlocal count
                     result = real_eval(*args, **kwargs)
                     count += 1
                     if instant == "before" and count == 1:
                         path.write_text("outro autor")
                     return result
-                def replacing(record, data):
+                def replacing(record, data, *, instant=instant, path=path, real_replace=real_replace):
                     real_replace(record, data)
                     if instant == "after":
                         path.write_text("outro autor")

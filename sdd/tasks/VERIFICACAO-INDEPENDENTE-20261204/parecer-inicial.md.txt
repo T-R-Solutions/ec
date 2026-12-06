@@ -1,0 +1,38 @@
+**Ainda não há condição de aceite integral.** Encontrei uma lacuna na orientação da CLI e uma insuficiência na evidência pública da sonda.
+
+Base observada: `140960055263deb998dd8566a979a109c29657e2`. Não editei implementação, critérios, evidências ou registro.
+
+| Critério | Estado | Evidência, oráculo e resultado |
+|---|---|---|
+| AC-01 | **INCONCLUSIVE** | [Workflow](/home/rodrigo/Projetos/ec/sdd/workflow.md:332), perfil Codex e procedimento exigem sessão nova, `fork_turns="none"`, pacote neutro e retorno exclusivo ao chamador nas duas rotas. O JSON registra duas sessões distintas com esse perfil/configuração e nenhuma chamada de colaboração. Porém, `insumos_do_chamador` contém texto cifrado: não permite verificar neutralidade, ausência de histórico nem quais rotas foram exercitadas. |
+| AC-02 | **INCONCLUSIVE** | Os comandos e retornos preservados mostram testes próprios detectando ausência de `ValueError`, apesar de AC-01 aprovado, e outra sessão aprovando a correção. Reproduzi independentemente assinatura, transformação, espaços internos e quatro formas de vazio: candidato inicial falha; corrigido passa. Contudo, o pedido literal da sonda está no pacote cifrado; sua omissão nos ACs não é diretamente conferível pelos materiais públicos. |
+| AC-03 | **REJECTED** | O contrato cobre retorno à análise, planejamento, execução, testes, nova validação, preservação seletiva e bloqueio externo. A CLI encaminha estados reprovados para esse ciclo, mas evidência desatualizada ainda recebe apenas orientação de reobservação em [closure.py](/home/rodrigo/Projetos/ec/sdd/tools/closure.py:211). Minha reprodução confirmou esse desvio. |
+| AC-04 | **APPROVED** | [Template](/home/rodrigo/Projetos/ec/sdd/templates/task.md:104), geração e elevação incluem/preservam contexto. Testes cobriram Local nova, Completa e elevação de Local atual e legada, com e sem contexto, preservando IDs, hashes e observações. |
+
+Executei:
+
+```bash
+python3 -B -m unittest \
+  sdd.tools.tests.test_sddtask.NewCommandTests \
+  sdd.tools.tests.test_sddtask.ElevateCommandTests \
+  sdd.tools.tests.test_sddtask.EvidenceCommandTests \
+  sdd.tools.tests.test_closure.VerdictTests \
+  sdd.tools.tests.test_closure.LocalEndToEndTests -v
+```
+
+**34 testes passaram, exit 0.** A suíte verifica recusas com exits 1/2, preservação dos arquivos e manutenção de hashes antigos.
+
+Minha contraprova criou uma fixture aberta com observações `APPROVED`, alterou um input e chamou `close --declare`. Resultado: **exit 1**, declaração recusada sem escrita, mas orientação:
+
+> reobservar o AC em nova linha e mover a anterior…
+
+A saída não mencionou análise nem o restante do ciclo. O gate bloqueia corretamente; a orientação ainda permite interpretar a retomada como validação direta.
+
+O replay próprio dos dois candidatos terminou com **exit 0**, confirmando os resultados esperados:
+
+- Inicial: exit semântico **1**, sem `ValueError` nas quatro entradas vazias; SHA-256 `2518746dd40ab6ca596a0d82cc2bbd33a8e58af328b7c393d92fda45db599fb0`.
+- Corrigido: exit semântico **0**, todas as verificações passaram; SHA-256 `31ed59739584e8d1095f7e1647c35171cb3bac5f91df036e4091ba565e7f751e`.
+
+O pedido integral está contemplado no contrato: verificador Codex, contexto independente, testes próprios, cobertura além dos ACs e devolução à análise até aceite ou bloqueio. Para aceitar esta entrega, falta tornar os pacotes da sonda inspecionáveis e corrigir/testar a orientação de retomada para evidência inválida ou desatualizada.
+
+Contexto e limites: recebi o pacote desta verificação, não consultei registro integral, conversas ou sessões, e comuniquei os achados somente ao chamador. Checkout e ferramentas são compartilhados; isso não comprova sandbox. Inspecionei alterações documentais e Python, sem mudança de interface ou layout identificada; inspeção renderizada não se aplica. Não executei verificação completa nem gates finais de governança.

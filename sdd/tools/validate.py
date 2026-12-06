@@ -235,6 +235,9 @@ def task_errors(root: Path, path: Path, pattern: re.Pattern[str] | None, text: s
     inventory = T._tool_module("governance_inventory")
     errs.extend(inventory.reference_errors(root, path.stem, text if text is not None else path.read_text(encoding="utf-8")))
 
+    terminal = T._tool_module("terminal_gate")
+    errs.extend(terminal.errors(root, path, text if text is not None else path.read_text(encoding="utf-8")))
+
     # Cabeçalho e metadados
     if not task.id or not task.title:
         add("primeira linha deve ser '# <ID> — <título>'")

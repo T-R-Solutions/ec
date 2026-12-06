@@ -384,7 +384,7 @@ class EvidenceAtomicWriteTests(unittest.TestCase):
                 ).replace(b"| AC-01 | `<64 hex>` |", f"| AC-01 | `{sha(AC1)}` |".encode())
                 seen = []
 
-                def replace(src, dst):
+                def replace(src, dst, *, before=before, expected=expected, seen=seen):
                     self.assertEqual(Path(src).parent, self.path.parent)
                     self.assertEqual(Path(dst), self.path)
                     self.assertEqual(self.path.read_bytes(), before, "original intacto até a troca")
@@ -406,11 +406,11 @@ class EvidenceAtomicWriteTests(unittest.TestCase):
                     reached = []
 
                     @contextlib.contextmanager
-                    def failing_file(path, *args, **kwargs):
+                    def failing_file(path, *args, reached=reached, stage=stage, **kwargs):
                         with real_open(path, *args, **kwargs) as fh:
                             real_write = fh.write
 
-                            def partial(data):
+                            def partial(data, *, reached=reached, stage=stage):
                                 reached.append(stage)
                                 written = real_write(data[:19])
                                 if stage == "partial":
@@ -436,10 +436,10 @@ class EvidenceAtomicWriteTests(unittest.TestCase):
                         else:
                             operation = "fsync" if stage.endswith("fsync") else "replace"
 
-                            def fail(*args):
+                            def fail(*args, reached=reached, stage=stage):
                                 reached.append(stage)
                                 if stage.startswith("interrupt"):
-                                    raise KeyboardInterrupt()
+                                    raise KeyboardInterrupt
                                 raise OSError(f"falha {stage}")
 
                             stack.enter_context(patch.object(sddtask.os, operation, side_effect=fail))
@@ -469,13 +469,13 @@ class EvidenceAtomicWriteTests(unittest.TestCase):
                 external = before + b"\nEdicao concorrente\n"
                 reached = []
 
-                def digest(data):
+                def digest(data, *, external=external, reached=reached, stage=stage):
                     if data == b"a = 2\n":
                         reached.append(stage)
                         self.path.write_bytes(external)
                     return real_digest(data)
 
-                def sync(fd):
+                def sync(fd, *, external=external, reached=reached, stage=stage):
                     real_fsync(fd)
                     reached.append(stage)
                     self.path.write_bytes(external)
@@ -584,7 +584,8 @@ class NewCommandTests(unittest.TestCase):
         self.assertNotIn("<!--", text)
         self.assertEqual(sorted(task.sections), [1, 2, 4, 7, 8, 9], "etapas 3, 5 e 6 inferidas da rota")
         self.assertNotIn(sddtask.LOCAL_NA, text)
-        self.assertNotIn("Contexto do validador:", text)
+        self.assertEqual(text.count("Contexto do validador:"), 1)
+        self.assertIn("sessão Codex nova por rodada", task.section_text(8))
         self.assertNotIn("\n\n\n", text, "seção omitida não deixa linhas em branco repetidas")
         self.assertEqual([t.header[0] for t in task.tables(4)], ["SKILL.md"])
         self.assertEqual([t.header[0] for t in task.tables(8)], ["Input", "AC"])
@@ -700,7 +701,7 @@ class ElevateCommandTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             return sddtask.main([args[0], "--root", str(self.root), *args[1:]])
 
-    def local_record(self, legacy: bool) -> None:
+    def local_record(self, legacy: bool, legacy_context: bool = True) -> None:
         """Local nova (formato atual) ou antiga (seções 3, 5 e 6 em NOT APPLICABLE), com
         observação e hashes gravados por `evidence`."""
         shutil.rmtree(self.root / "sdd/tasks/FIX-20261124", ignore_errors=True)
@@ -717,11 +718,16 @@ class ElevateCommandTests(unittest.TestCase):
                             "| AC-01 | <64 hex> | unittest | I-01; sem oráculo separado: exit no critério | exit 0 | APPROVED |\n"
                             "| AC-02 | <64 hex> | leitura | I-01 | pendente de execução | UNVERIFIED |\n")
         text += "\n## Revisão r2 — 2026-11-25 — ajuste\n\nMotivo: nova observação.\n\n### 8. Validação\n\nsem mudança\n"
+        context = next(line for line in text.splitlines() if line.startswith("Contexto do validador:"))
         if legacy:
+            text = text.replace(context + "\n", "")
             na = f"\n\n{sddtask.LOCAL_NA}\n\n"
             text = text.replace("## 4. Plano", f"## 3. Especificação{na}## 4. Plano")
             text = text.replace("## 7. Execução", f"## 5. Itens de trabalho{na}## 6. Coerência{na}## 7. Execução")
-            text = text.replace("\n## 9. Fechamento", "Contexto do validador: raiz, rota Local\n\n## 9. Fechamento")
+            if legacy_context:
+                text = text.replace("\n## 9. Fechamento", "Contexto do validador: raiz, rota Local\n\n## 9. Fechamento")
+        else:
+            text = text.replace(context, "Contexto do validador: sessão Codex rodada 1, pacote neutro conferido, checkout compartilhado")
         self.path.write_text(text)
         self.assertEqual(self.run_cmd("evidence", "--task", "FIX-20261124", "--write"), 0)
 
@@ -729,7 +735,8 @@ class ElevateCommandTests(unittest.TestCase):
         task = sddtask.parse(self.path)
         observations, _ = sddtask.effective_observations(task)
         inputs, _ = sddtask.recorded_inputs(task)
-        keep = lambda row: {k: v for k, v in row.items() if k not in ("_line", "line")}
+        def keep(row):
+            return {k: v for k, v in row.items() if k not in ("_line", "line")}
         return {
             "criteria": [(c.id, c.sha256) for c in task.criteria],
             "inputs": {k: v["sha256"] for k, v in inputs.items()},
@@ -743,10 +750,10 @@ class ElevateCommandTests(unittest.TestCase):
         }
 
     def test_elevate_preserves_ids_hashes_and_observations(self) -> None:
-        for legacy in (False, True):
-            with self.subTest(formato="Local antiga com NA" if legacy else "Local nova"):
+        for legacy, legacy_context in ((False, True), (True, True), (True, False)):
+            with self.subTest(legacy=legacy, contexto=legacy_context):
                 self.path.unlink(missing_ok=True)
-                self.local_record(legacy)
+                self.local_record(legacy, legacy_context)
                 before = self.snapshot()
                 raw_before = self.path.read_text()
                 self.assertEqual(self.run_cmd("elevate", "--task", "FIX-20261124", "--reason", "risco de migração"), 0)
@@ -755,12 +762,20 @@ class ElevateCommandTests(unittest.TestCase):
                 for key in before:
                     if key == "revisions":
                         self.assertEqual([r for r, _ in after[key]], [r for r, _ in before[key]])
-                        self.assertEqual([[(n, [l for _, l in ls]) for n, ls in s.items()] for _, s in after[key]],
-                                         [[(n, [l for _, l in ls]) for n, ls in s.items()] for _, s in before[key]])
+                        self.assertEqual([[(n, [line for _, line in ls]) for n, ls in s.items()] for _, s in after[key]],
+                                         [[(n, [line for _, line in ls]) for n, ls in s.items()] for _, s in before[key]])
                     else:
                         self.assertEqual(after[key], before[key], key)
                 task = sddtask.parse(self.path)
                 self.assertEqual(task.meta["Rota"], "Completa — risco de migração")
+                contexts_before = [line for line in raw_before.splitlines() if line.startswith("Contexto do validador:")]
+                contexts_after = [line for line in raw.splitlines() if line.startswith("Contexto do validador:")]
+                if contexts_before:
+                    self.assertEqual(contexts_after, contexts_before, "contexto existente preservado literalmente")
+                else:
+                    template_context = next(line for line in TEMPLATE.read_text().splitlines()
+                                            if line.startswith("Contexto do validador:"))
+                    self.assertEqual(contexts_after, [template_context], "legado recebe somente o campo ausente")
                 self.assertEqual(sorted(task.sections), list(range(1, 10)))
                 self.assertNotIn(sddtask.LOCAL_NA, raw)
                 self.assertEqual([t.header[0] for t in task.tables(4)], ["Decisão", "SKILL.md"])
@@ -776,11 +791,11 @@ class ElevateCommandTests(unittest.TestCase):
                           .replace("| D-01 | REQ-01 | | |", "| D-01 | REQ-01 | ajuste | nenhuma: reparo |")
                           .replace("| T-01 | D-01 | | — | | | |",
                                    "| T-01 | D-01 | `src/a.py` (implementador) | — | AC-01, AC-02 | exit 0 | `software-testing` |")
-                          .replace("| `.codex/skills/prompt/SKILL.md` | etapas 1–2 | <…> |",
-                                   "| `.codex/skills/prompt/SKILL.md` | etapas 1–2 | ACs |\n"
+                          .replace("| `.codex/skills/prompt/SKILL.md` | etapas 1\u20132 | <…> |",
+                                   "| `.codex/skills/prompt/SKILL.md` | etapas 1\u20132 | ACs |\n"
                                    "| `.codex/skills/software-testing/SKILL.md` | etapa 5 | casos |"))
                 self.path.write_text(filled)
-                self.assertEqual(self.validate_matrix(), 0, "seções 3–5 preenchidas: matriz exit 0")
+                self.assertEqual(self.validate_matrix(), 0, "seções 3\u20135 preenchidas: matriz exit 0")
                 self.path.unlink()
 
     def validate_matrix(self) -> int:
@@ -847,7 +862,7 @@ class ElevateCommandTests(unittest.TestCase):
                 os.chmod(self.path, mode)
                 seen: list[int] = []
 
-                def replace(src, dst):
+                def replace(src, dst, *, seen=seen):
                     seen.append(stat.S_IMODE(os.stat(src).st_mode))
                     return real(src, dst)
 

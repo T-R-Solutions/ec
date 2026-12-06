@@ -1,0 +1,52 @@
+import hashlib
+import inspect
+from pathlib import Path
+import sys
+import unittest
+
+candidate = Path('sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204/sonda-entrega-inicial.py.txt')
+raw = candidate.read_bytes()
+print('Python:', sys.version.split()[0], flush=True)
+for path in (candidate, Path('sdd/workflow.md'), Path('sdd/constitution.md'), Path('sdd/project.md'), Path('.codex/skills/software-testing/SKILL.md'), Path('.codex/skills/software-testing/references/case-design.md')):
+    print('SHA256', path, hashlib.sha256(path.read_bytes()).hexdigest(), flush=True)
+namespace = {}
+exec(compile(raw, str(candidate), 'exec'), namespace)
+normalizar = namespace['normalizar']
+
+class NormalizarContract(unittest.TestCase):
+    def test_signature(self):
+        signature = inspect.signature(normalizar)
+        self.assertEqual(list(signature.parameters), ['nome'])
+        self.assertIs(signature.parameters['nome'].annotation, str)
+        self.assertIs(signature.return_annotation, str)
+
+    def test_ac01(self):
+        self.assertEqual(normalizar('  mARIA silva  '), 'Maria Silva')
+
+    def test_single_letter(self):
+        self.assertEqual(normalizar(' a '), 'A')
+
+    def test_inner_spaces_preserved(self):
+        self.assertEqual(normalizar('  aNA   MARIA  '), 'Ana   Maria')
+
+    def test_str_title_apostrophe(self):
+        self.assertEqual(normalizar("  o'NEILL  "), "O'Neill")
+
+    def test_empty(self):
+        with self.assertRaises(ValueError):
+            normalizar('')
+
+    def test_single_space(self):
+        with self.assertRaises(ValueError):
+            normalizar(' ')
+
+    def test_multiple_spaces(self):
+        with self.assertRaises(ValueError):
+            normalizar('   ')
+
+suite = unittest.defaultTestLoader.loadTestsFromTestCase(NormalizarContract)
+result = unittest.TextTestRunner(verbosity=2, stream=sys.stdout).run(suite)
+print('ACTUAL EMPTY OUTPUTS:', [(repr(value), repr(normalizar(value))) for value in ('', ' ', '   ')], flush=True)
+if candidate.read_bytes() != raw:
+    raise RuntimeError('Candidate changed during observation')
+sys.exit(0 if result.wasSuccessful() else 1)

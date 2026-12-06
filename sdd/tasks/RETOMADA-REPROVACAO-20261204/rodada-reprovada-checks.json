@@ -1,0 +1,57 @@
+[
+  {
+    "name": "sdd-focused",
+    "argv": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "sdd/tools/tests",
+      "-v"
+    ],
+    "exit": 0,
+    "seconds": 6.238,
+    "log_sha256": "aea66b729119c3e1adda66bcc9dc79c8e3d84a72a8926df989c3d680480ada31"
+  },
+  {
+    "name": "security",
+    "argv": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "scripts.tests.test_security_evidence",
+      "scripts.tests.test_history_review",
+      "scripts.tests.test_automation_config",
+      "-v"
+    ],
+    "exit": 0,
+    "seconds": 0.237,
+    "log_sha256": "6c249275457e0d35ab2a6531511d1b2c4e02bf70b8611bbed242decde98f2c24"
+  },
+  {
+    "name": "ruff-native",
+    "argv": [
+      "python3",
+      "-B",
+      "/tmp/ec-ruff-canonical-r8Q2dj.py"
+    ],
+    "exit": 0,
+    "seconds": 0.398,
+    "log_sha256": "68ff508eb2f9134fe6cf9b5b7df9dc5b3ab9f7de4dda68ba3b4caa0377a6e45e"
+  },
+  {
+    "name": "bandit-native",
+    "argv": [
+      "python3",
+      "-B",
+      "/tmp/ec-bandit-canonical-FUycZS.py",
+      "/tmp/ec-aceite-independente/bandit-native.json"
+    ],
+    "exit": 0,
+    "seconds": 1.63,
+    "log_sha256": "0b878250d643a554ed88d84e170a550cf73ab0c50315809c5732fbeb33faefb0"
+  }
+]
