@@ -33,3 +33,17 @@ test('resposta depois da limpeza de sessão não restaura recibo nem pedido',asy
  const store=useSubmissions(),wait=deferred(),api=vi.fn().mockReturnValue(wait.promise)
  const post=store.submit(api,'ec',3,true);const sent=store.open('ec').pending!;store.clear();wait.resolve(receipt(sent));expect(await post).toBeUndefined();expect(store.open('ec').receipt).toBeUndefined();expect(store.open('ec').pending).toBeUndefined()
 })
+test('recibos JSON exigem hashes string ASCII minúsculos de comprimento exato',async()=>{
+ const store=useSubmissions(),d=store.open('ec'),api=vi.fn().mockRejectedValueOnce(new Error('lost'))
+ await store.submit(api,'ec',3,true);const sent=d.pending!,ok=receipt(sent)
+ for(const field of ['configHash','commit'] as const){
+  const valid=ok[field]
+  for(const invalid of [[valid],null,123,{},valid.slice(1),valid+'a',valid.toUpperCase(),'g'+valid.slice(1),valid.slice(1)+'\n','é'+valid.slice(1)]){
+   api.mockResolvedValue(JSON.parse(JSON.stringify({...ok,[field]:invalid})))
+   expect(await store.submit(api,'ec',3,true,'receipt')).toBeUndefined()
+   expect(d.pending).toBe(sent);expect(d.receipt).toBeUndefined()
+  }
+ }
+ expect(matchesSubmission({...ok,configHash:'0123456789abcdef'.repeat(4),commit:'0123456789abcdef'.repeat(2)+'01234567'},sent)).toBe(true)
+ api.mockResolvedValue(ok);expect(await store.submit(api,'ec',3,true,'receipt')).toEqual(ok)
+})

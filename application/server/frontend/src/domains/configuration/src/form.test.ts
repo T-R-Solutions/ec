@@ -104,8 +104,8 @@ test('edições de campos e YAML ABA, mudança de base e cancelamento invalidam 
     const {form,api,d} = await setup(); const pending = deferred<Validation>()
     form.edit('pipeline','release'); api.mockReturnValueOnce(pending.promise); const checking = form.review()
     if (change === 'field') { form.edit('pipeline','other'); form.edit('pipeline','release') }
-    if (change === 'yaml') { d.yaml = 'B'; d.yaml = original }
-    if (change === 'base') { d.base = 3; d.base = 2 }
+    if (change === 'yaml') { d.yaml = 'B'; expect(d.yaml).toBe('B'); expect(form.state.reviewing).toBe(false); d.yaml = original }
+    if (change === 'base') { d.base = 3; expect(d.base).toBe(3); expect(form.state.reviewing).toBe(false); d.base = 2 }
     if (change === 'cancel') form.cancel()
     pending.resolve({valid:true,projection:{...model,pipeline:'release'}}); await checking
     expect(form.state.candidate).toBeUndefined(); expect(form.apply()).toBe(false); expect(d.yaml).toBe(original)
@@ -119,8 +119,8 @@ test('projeto/API ABA, sessão limpa e desmontagem não ressuscitam resposta ant
   for (const change of ['project','api','session','dispose'] as const) {
     const {form,api,d,context,store} = await setup(); const pending = deferred<Validation>()
     form.edit('pipeline','release'); api.mockReturnValueOnce(pending.promise); const checking = form.review()
-    if (change === 'project') { context.project = 'other'; context.project = 'ec' }
-    if (change === 'api') { context.api = vi.fn(); context.api = api }
+    if (change === 'project') { context.project = 'other'; expect(context.project).toBe('other'); expect(form.state.reviewing).toBe(false); context.project = 'ec' }
+    if (change === 'api') { context.api = vi.fn(); expect(context.api).not.toBe(api); expect(form.state.reviewing).toBe(false); context.api = api }
     if (change === 'session') { store.clear(); context.draft = store.open('ec') }
     if (change === 'dispose') form.dispose()
     pending.resolve({valid:true,projection:{...model,pipeline:'release'}}); await checking

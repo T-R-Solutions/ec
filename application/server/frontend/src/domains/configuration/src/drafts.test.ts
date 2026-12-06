@@ -89,7 +89,7 @@ test('guardas do rascunho sobrevivem à saída/reabertura da rota e recusam vali
  route.stop();expect(store.open('ec')).toBe(d)
  const old=deferred(), api=vi.fn().mockReturnValueOnce(old.promise)
  const checking=store.validate(api,'ec'), version=d.version
- d.yaml='B';d.yaml=original
+ d.yaml='B';expect(d.yaml).toBe('B');expect(d.version).toBeGreaterThan(version);expect(d.validating).toBe(false);d.yaml=original
  expect(d.version).toBeGreaterThan(version);expect(d.validating).toBe(false)
  api.mockResolvedValueOnce({valid:false,diagnostic:{code:'current',message:'atual'}})
  await store.validate(api,'ec');old.resolve({valid:true});await checking

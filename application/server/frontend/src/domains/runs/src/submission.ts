@@ -4,8 +4,12 @@ import { ApiError, projectPath, type Api } from '../../../shared/api'
 export interface SubmissionRequest { readonly requestId: string; readonly revisionId: number }
 export interface SubmissionReceipt { requestId: string; runId: number; revisionId: number; configHash: string; commit: string }
 interface Submission { pending?: SubmissionRequest; receipt?: SubmissionReceipt; busy: boolean; message: string }
+function isHex(value: unknown, length: number): value is string {
+  return typeof value === 'string' && value.length === length &&
+    [...value].every(char => (char >= '0' && char <= '9') || (char >= 'a' && char <= 'f'))
+}
 export function matchesSubmission(value: SubmissionReceipt, request: SubmissionRequest) {
-  return !!value && value.requestId === request.requestId && value.revisionId === request.revisionId && Number.isSafeInteger(value.runId) && value.runId > 0 && /^[0-9a-f]{64}$/.test(value.configHash) && /^[0-9a-f]{40}$/.test(value.commit)
+  return !!value && value.requestId === request.requestId && value.revisionId === request.revisionId && Number.isSafeInteger(value.runId) && value.runId > 0 && isHex(value.configHash, 64) && isHex(value.commit, 40)
 }
 export const useSubmissions = defineStore('submissions', () => {
   const entries = reactive<Record<string, Submission>>(Object.create(null))
