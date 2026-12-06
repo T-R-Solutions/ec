@@ -1,0 +1,72 @@
+{
+  "cargo": {
+    "autorizacao": "Autorizar o download da dependência",
+    "url": "https://static.crates.io/crates/pin-project-lite/pin-project-lite-0.2.19.crate",
+    "versao": "0.2.19",
+    "checksum_conferido_indice_cache_lock": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe",
+    "bytes_do_pacote": 33860,
+    "yanked_no_indice": false,
+    "comando_update": [
+      "cargo",
+      "update",
+      "--manifest-path",
+      "application/server/backend/Cargo.toml",
+      "--offline",
+      "-p",
+      "pin-project-lite",
+      "--precise",
+      "0.2.19"
+    ],
+    "exit_update": 0
+  },
+  "credencial": {
+    "autorizacao": "Autorizar a migração para fora do checkout",
+    "origem": ".env",
+    "destino": "~/.config/ec-credentials/local.env",
+    "chaves_movidas": [
+      "EC_LOGIN",
+      "EC_PASSWORD"
+    ],
+    "arquivo_regular_modo": "0600",
+    "diretorio_modo": "0700",
+    "origem_ausente": true,
+    "carregador_versionado_que_precisava_de_alteracao": false,
+    "verificacao_no_runner": "security:secrets passed, zero ocorrências pendentes"
+  },
+  "execucao": {
+    "autorizacao": "Autorizar a verificação completa",
+    "ambiente": {
+      "TOOLBOX_BIN": "/home/rodrigo/Projetos/dev_audit/shared-toolbox/bin/toolbox",
+      "TOOLBOX_SELINUX_LABEL": "shared",
+      "EC_TRIVY_REFRESH": "0",
+      "EC_GRYPE_REFRESH": "0"
+    },
+    "comando": [
+      "bash",
+      "scripts/automate.sh",
+      "run",
+      "--scope",
+      "complete"
+    ],
+    "executada_com_acesso_a_volumes_da_toolbox": true,
+    "run": "run-mWOgMCS6",
+    "exit": 2,
+    "tentativa_anterior_interrompida": {
+      "run": "run-EXn58lPU",
+      "exit_da_sessao": 130,
+      "causa_confirmada": "ShellCheck e Ruff não conseguiram criar recibos porque os volumes centrais da Toolbox estavam montados como somente leitura."
+    },
+    "base_osv": {
+      "autorizacao": "Autorizar a renovação da base OSV",
+      "acquisition_age_seconds": 0.7120645046234131,
+      "database": "f2f7521e3a2cc7656492f541f90d3b3a459ae5c7e5211b5f0336f8734328051f",
+      "interval_seconds": 43200,
+      "refreshed": true
+    },
+    "bases_locais_examinadas": {
+      "trivy": "b677ba1c662c65ed7d7e02643db469d6d271a886856c490de5e927bc0f13f9fd",
+      "grype": "e1ecb96319011d6df0f4c55a705077e4dc65a8feefba898c63462fbcb0ef357e",
+      "syft_grype": "e1ecb96319011d6df0f4c55a705077e4dc65a8feefba898c63462fbcb0ef357e"
+    }
+  }
+}

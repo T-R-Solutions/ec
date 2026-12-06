@@ -1,0 +1,9 @@
+import os,sys,subprocess,json,time
+from pathlib import Path
+out=Path('/tmp/cota-independent-final-catalog'); os.environ['TMPDIR']=str(out/'tmp'); os.environ['PYTHONDONTWRITEBYTECODE']='1'
+cases=[('security-evidence',['python3','-B','-m','unittest','scripts.tests.test_security_evidence.CodeQLOccurrenceTests','scripts.tests.test_security_evidence.SarifEvidenceTests','scripts.tests.test_security_evidence.BanditReviewTests','scripts.tests.test_security_evidence.DigestManifestReviewTests']),('config',['python3','-B','-m','unittest','scripts.tests.test_automation_config.ConfigurationTests','scripts.tests.test_automation_config.PreparationTests']),('terminal',['python3','-B','-m','unittest','discover','-s','sdd/tools/tests','-p','test_terminal_gate.py']),('storage',['python3','-B','-m','unittest','scripts.tests.test_local_state'])]
+receipts=[]
+for name,cmd in cases:
+ begin=time.time(); p=subprocess.run(cmd,cwd='/home/rodrigo/Projetos/ec',capture_output=True); (out/(name+'.stdout.log')).write_bytes(p.stdout); (out/(name+'.stderr.log')).write_bytes(p.stderr); row=dict(name=name,command=cmd,exit=p.returncode,seconds=round(time.time()-begin,2)); receipts.append(row); print(json.dumps(row),flush=True)
+(out/'selected-receipts.json').write_text(json.dumps(receipts,indent=2)+'\n')
+sys.exit(any(r['exit'] for r in receipts))

@@ -23,7 +23,6 @@ execute_task() {
         size=$(( $(stat -c %s "${TASK_STDOUT}" 9>&-) + $(stat -c %s "${TASK_STDERR}" 9>&-) ))
         if (( size > LOG_BYTES )); then cause='log byte limit exceeded'; break; fi
         if (( CANCELLED )); then cause=cancelled; break; fi
-        progress_tick
         sleep 0.1 9>&-
     done
     if [[ -n ${cause} ]]; then
@@ -67,8 +66,7 @@ run_plan() {
     exec 9> "${lock}"
     flock -n 9 || blocked 'outra verificação usa este checkout'
     LOG_DIR=$(python3 "${CODE}/scripts/local-state.py" prepare --root "${ROOT}" --lock-fd 9)
-    RUN_DIR=$(mktemp -d "${parent}/run-XXXXXXXX")
-    chmod 700 "${RUN_DIR}"
+    RUN_DIR=$(python3 "${CODE}/scripts/local-state.py" create-workspace --root "${ROOT}" --lock-fd 9)
     trap 'finish_run "$?"' EXIT
     CANCELLED=0 ACTIVE_PID=''
     local task_count log_reference
@@ -160,6 +158,7 @@ run_plan() {
         progress_end "${display_state}" "${raw}" "${LOG_DIR}/${RUN_DIR##*/}-${TASK_DIR##*/}.result.log"
         index=$((index+1))
     done < "${RUN_DIR}/tasks.list"
+    progress_begin finalization
     observe_inputs acceptance "${RUN_DIR}/inputs-after.json"
     local changes lock_updates unexpected cargo_locks
     cargo_locks=$(configuration components)
@@ -204,20 +203,35 @@ run_plan() {
 
 # EXIT também cobre erros de preparação/classificação; conservar o exit original.
 finish_run() {
-    local code=$1 publication_code=0 quoted_run
+    local code=$1 publication_code=0 quoted_run finalization_error=0 metadata_code
     trap - EXIT
-    if [[ ${PROGRESS_ACTIVE:-false} == true ]]; then
-        local interrupted=error
-        if (( CANCELLED )); then interrupted=cancelled; fi
-        progress_end "${interrupted}" "${code}"
+    # EXIT deve tentar serviço e exportação mesmo após uma escrita falhar.
+    set +e
+    if [[ ${PROGRESS_RECORDED:-false} != true ]]; then
+        code=2 finalization_error=1
+    elif (( code != 0 && code != 1 && code != 3 )); then
+        code=2
     fi
-    progress_begin finalization
+    if [[ ${PROGRESS_ACTIVE:-false} == true && ${PROGRESS_ID} == finalization ]]; then
+        if [[ ${PROGRESS_RECORDED} != true ]]; then finalization_error=1; code=2; fi
+    else
+        if [[ ${PROGRESS_ACTIVE:-false} == true ]]; then
+            local interrupted=error
+            if (( CANCELLED )); then interrupted=cancelled; fi
+            progress_end "${interrupted}" "${code}"
+        fi
+        progress_begin finalization
+    fi
     if ! timeout --signal=TERM --kill-after="${CLEANUP_TIMEOUT}" "${CLEANUP_TIMEOUT}" \
         env -i "${RUN_ENV[@]}" EC_RUN_DIR="${RUN_DIR}" python3 "${CODE}/tools/quality/prepare_automation.py" cleanup; then
         printf 'error: limpeza de serviços de teste incompleta\n' >&2
         code=2 publication_code=2
         if [[ -f ${RUN_DIR}/results.json ]]; then
             jq '.complete=false | .exit_code=2 | .service_cleanup="failed"' "${RUN_DIR}/results.json" | atomic_json "${RUN_DIR}/results.json"
+            metadata_code=$?
+            if (( metadata_code )); then
+                printf 'error: não foi possível registrar falha de limpeza de serviços\n' >&2
+            fi
         fi
     fi
     if ! python3 "${CODE}/scripts/local-state.py" finish --root "${ROOT}" --lock-fd 9 \
@@ -226,7 +240,7 @@ finish_run() {
         printf 'error: exportação/limpeza incompleta em %s\n' "${quoted_run}" >&2
         code=2 publication_code=2
     fi
-    if (( publication_code )); then
+    if (( publication_code || finalization_error )); then
         progress_end error "${code}"
     else
         progress_end passed 0 "${LOG_DIR}/${RUN_DIR##*/}-automate.exit.log"

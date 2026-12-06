@@ -1,0 +1,151 @@
+{
+  "source_before": "bandit-achados-projecao.json",
+  "source_current": "bandit-r2-achados-projecao.json",
+  "policy_before": "automation-r1.json",
+  "policy_current": "scripts/config/automation.json",
+  "entries": [
+    {
+      "path": "sdd/tools/closure.py",
+      "sha256_before": "3e1b40821a9a497c9e62dea000694b335d3ac95501d913b9bb1a617660c5ca38",
+      "sha256_current": "caf0527140f4d320de1ec09ce184b3b891d928f31e1d8b06f400d6dca458f1f0",
+      "policy_before": {
+        "sha256": "3e1b40821a9a497c9e62dea000694b335d3ac95501d913b9bb1a617660c5ca38",
+        "rules": [
+          {
+            "id": "B404",
+            "lines": [
+              30
+            ],
+            "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+          },
+          {
+            "id": "B603",
+            "lines": [
+              77
+            ],
+            "reason": "run_command é runner de _commands: argv construído apenas de sys.executable e GOVERNANCE_COMMANDS literais (validate.py/check-ox.py/run-tests.py), com raiz observada como argumento. Registro da task não escolhe programa/comando; sem shell=True. Injeção de runner só API interna de testes."
+          },
+          {
+            "id": "B110",
+            "lines": [
+              557
+            ],
+            "reason": "Captura inicial do inventário trata OSError/ValueError/UnicodeDecodeError sem aprovar: inventory_start fica None e evaluate revalida base/inventário e devolve falhas antes de qualquer declaração. Testes de inventário inválido exigem recusa; exceção não concede estado concluído."
+          }
+        ]
+      },
+      "policy_current": {
+        "sha256": "caf0527140f4d320de1ec09ce184b3b891d928f31e1d8b06f400d6dca458f1f0",
+        "rules": [
+          {
+            "id": "B404",
+            "lines": [
+              30
+            ],
+            "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+          },
+          {
+            "id": "B603",
+            "lines": [
+              90
+            ],
+            "reason": "run_command é runner de _commands: argv construído apenas de sys.executable e GOVERNANCE_COMMANDS literais (validate.py/check-ox.py/run-tests.py), com raiz observada como argumento. Registro da task não escolhe programa/comando; sem shell=True. Injeção de runner só API interna de testes."
+          },
+          {
+            "id": "B110",
+            "lines": [
+              578
+            ],
+            "reason": "Captura inicial do inventário trata OSError/ValueError/UnicodeDecodeError sem aprovar: inventory_start fica None e evaluate revalida base/inventário e devolve falhas antes de qualquer declaração. Testes de inventário inválido exigem recusa; exceção não concede estado concluído."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sdd/tools/tests/test_closure.py",
+      "sha256_before": "44d758d6892c28429b8bbbea6eaf9171c5bd6104dd52035f1f9a1b23b19dfa0e",
+      "sha256_current": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2",
+      "policy_before": {
+        "sha256": "44d758d6892c28429b8bbbea6eaf9171c5bd6104dd52035f1f9a1b23b19dfa0e",
+        "rules": [
+          {
+            "id": "B404",
+            "lines": [
+              18
+            ],
+            "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+          },
+          {
+            "id": "B603",
+            "lines": [
+              708
+            ],
+            "reason": "sys.executable executa sddtask.py versionado e argumentos de testes locais de CLI; --root aponta para TemporaryDirectory da fixture. Sem shell, sem programa recebido no registro, stdout/stderr e exit são oráculos."
+          }
+        ]
+      },
+      "policy_current": {
+        "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2",
+        "rules": [
+          {
+            "id": "B404",
+            "lines": [
+              18
+            ],
+            "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+          },
+          {
+            "id": "B603",
+            "lines": [
+              709
+            ],
+            "reason": "sys.executable executa sddtask.py versionado e argumentos de testes locais de CLI; --root aponta para TemporaryDirectory da fixture. Sem shell, sem programa recebido no registro, stdout/stderr e exit são oráculos."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sdd/tools/tests/test_validate.py",
+      "sha256_before": "3fad17e28a1c70c8a36903584fcae823f259b5e26f355c510a8eeae31e561dff",
+      "sha256_current": "0ce6ccae6c1c9afcb69184273f36701aa8e12558960942a97eebf21a6b3724c3",
+      "policy_before": {
+        "sha256": "3fad17e28a1c70c8a36903584fcae823f259b5e26f355c510a8eeae31e561dff",
+        "rules": [
+          {
+            "id": "B404",
+            "lines": [
+              11
+            ],
+            "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+          },
+          {
+            "id": "B603",
+            "lines": [
+              564
+            ],
+            "reason": "sys.executable lança TOOLS/validate.py --root na fixture temporária com opções literais de cada caso. Sem shell e sem seleção de executável pelo documento validado; exit e saída são asserções do teste."
+          }
+        ]
+      },
+      "policy_current": {
+        "sha256": "0ce6ccae6c1c9afcb69184273f36701aa8e12558960942a97eebf21a6b3724c3",
+        "rules": [
+          {
+            "id": "B404",
+            "lines": [
+              11
+            ],
+            "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+          },
+          {
+            "id": "B603",
+            "lines": [
+              567
+            ],
+            "reason": "sys.executable lança TOOLS/validate.py --root na fixture temporária com opções literais de cada caso. Sem shell e sem seleção de executável pelo documento validado; exit e saída são asserções do teste."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+import json,hashlib,sys,subprocess,os,re,copy
+from pathlib import Path,PurePosixPath
+sys.path.insert(0,'/home/rodrigo/Projetos/ec')
+from tools.quality.automation_config import load_config,codeql_projects
+from tools.quality.sarif_report import review_occurrences
+root=Path('/home/rodrigo/Projetos/ec');out=Path('/tmp/cota-independent-final-catalog');base=root/'.local/logs/2026-12-06';run=sys.argv[1];base=out/'current-native' if '--runtime-copies' in sys.argv else base;prefix=run+'-';c=load_config();sha=lambda b:hashlib.sha256(b).hexdigest()
+def one(pattern):
+ matches=list(base.glob(prefix+pattern));assert len(matches)==1,(pattern,len(matches));return matches[0]
+def read(pattern):return json.loads(one(pattern).read_text())
+# CodeQL: recompute current review resolution from complete raw native SARIFs and sources.
+sources=read('*-security-codeql.sources.log');ex=read('*-security-codeql.native-executions.log');native_targets=read('*-security-codeql.codeql-targets.log');target_observations=[]
+if '--gitleaks-only' not in sys.argv:
+ for n,p in enumerate(codeql_projects(c)):
+  step=f'{n*3+2:02d}';file=one('*-security-codeql-'+step+'-codeql.native.sarif.log');data=file.read_bytes();report=json.loads(data);selected=[k for k in sources if (p['source']=='.' or k.startswith(p['source']+'/')) and k.endswith({'rust':('.rs',),'python':('.py',),'javascript-typescript':('.ts','.tsx','.vue','.js','.jsx','.mjs','.cjs')}[p['language']])];rv=[x for x in c['tools']['codeql']['occurrence_reviews'] if x['identity']['target']==p['name']];receipt=next(x for x in ex if x['step']==step+'-codeql');result=review_occurrences(report,p,sources,selected,sha((root/p['suite']).read_bytes()),receipt,rv);expected=next(x for x in native_targets if x['target']==p['name']);assert result['state']=='passed' and result['finding_count']==0;assert result['native_finding_count']==result['reviewed_count']+result['finding_count'];assert all(expected[k]==result[k] for k in ('state','finding_count','native_finding_count','reviewed_count','unused_review_count'));assert file.read_bytes()==data
+  for r in result['reviewed']:
+   for s in r['identity']['sources']:assert sha((root/s['path']).read_bytes())==s['sha256']
+  target_observations.append(dict(target=p['name'],sarif_sha256=sha(data),native=result['native_finding_count'],reviewed=result['reviewed_count'],pending=0,unused=result['unused_review_count'],native_analysis_image=receipt['image'],version=receipt['version']))
+# Gitleaks: independent per-finding proof, including referenced bytes in each historical commit.
+env={k:os.environ[k] for k in ('PATH','HOME','LANG','LC_ALL') if k in os.environ};env.update(GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL='/dev/null',GIT_OPTIONAL_LOCKS='0',GIT_TERMINAL_PROMPT='0',GIT_NO_REPLACE_OBJECTS='1',GIT_ALLOW_PROTOCOL='',GIT_NO_LAZY_FETCH='1')
+cache={}
+def git(*args):
+ p=subprocess.run(['git','-c','core.fsmonitor=false','-C',str(root),*args],capture_output=True,env=env,timeout=15);assert p.returncode==0,(args[:2],p.returncode);return p.stdout
+def blob(commit,name):
+ key=(commit,name)
+ if key not in cache:cache[key]=git('show','--no-ext-diff','--no-textconv',commit+':'+name)
+ return cache[key]
+def internal(name):return bool(name) and not PurePosixPath(name).is_absolute() and '..' not in PurePosixPath(name).parts and str(PurePosixPath(name))==name and '\0' not in name
+catalogs=[x['root']+'/' for x in c['tools']['yara-x']['catalogs']];report_observations=[]
+for mode,step in [('tree','00'),('history','01')]:
+ file=one('*-security-secrets-'+step+'-gitleaks.native.json.log');data=file.read_bytes();report=json.loads(data);counts=dict(catalog=0,digest_proof=0);proofs=[]
+ for f in report:
+  assert not ({'Secret','Match'}&set(f));name=f['File'].removeprefix('/project/');assert internal(name);commit=f.get('Commit','')
+  content=blob(commit,name) if mode=='history' else (root/name).read_bytes();digest=sha(content);entry=c['tools']['gitleaks']['triage'].get(name,{});reviewed=False
+  if mode=='tree' or any(name.startswith(x) for x in catalogs):
+   reviewed=entry.get('sha256')==digest and any(x['id']==f['RuleID'] and f['StartLine'] in x['lines'] for x in entry.get('rules',[]))
+  if reviewed:counts['catalog']+=1;continue
+  assert f['RuleID'] in ('generic-api-key','sumologic-access-token')
+  snapshot=re.fullmatch(r'sdd/tasks/[A-Z0-9-]+/runner-inputs(?:-after)?(?:-final)?\.log',name)
+  assert snapshot or name.startswith('docs/validation/') and name.endswith('.json')
+  if mode=='tree':
+   commit=git('log','-1','--format=%H','--',name).decode().strip();assert commit and content==blob(commit,name)
+  def unique(pairs):
+   d={}
+   for k,v in pairs:assert k not in d;d[k]=v
+   return d
+  document=json.loads(content,object_pairs_hook=unique)
+  if snapshot:assert isinstance(document,dict) and document and all(internal(k) and isinstance(v,str) and re.fullmatch('[0-9a-f]{64}',v) for k,v in document.items())
+  line_no=f['StartLine'];assert line_no==f['EndLine'];line=content.decode().splitlines()[line_no-1];match=re.fullmatch(r'\s*("[^"\n]+")\s*:\s*"([0-9a-f]{64})",?\s*',line);assert match
+  reference=json.loads(match[1]);assert internal(reference);expected=match[2];assert sha(blob(commit,reference))==expected
+  assert match.start(1)+1<=f['StartColumn']<=match.end(1) and match.end(2)<=f['EndColumn']<=len(line.rstrip())
+  counts['digest_proof']+=1;proofs.append(dict(source=name,line=line_no,rule=f['RuleID'],commit=commit,reference=reference,reference_digest=expected))
+ assert file.read_bytes()==data
+ report_observations.append(dict(mode=mode,native_count=len(report),reviewed_count=sum(counts.values()),pending=0,proof_kinds=counts,native_report_sha256=sha(data),proofs=proofs))
+summary=dict(run=run,codeql=target_observations,gitleaks=report_observations,scope='Independent actual raw report and same-commit byte proof; no secret values emitted; raw reports unchanged.')
+(out/(run+'-scanner-observation.json')).write_text(json.dumps(summary,indent=2)+'\n');print(json.dumps(dict(run=run,codeql=target_observations,gitleaks=[{k:v for k,v in x.items() if k!='proofs'} for x in report_observations]),indent=2))

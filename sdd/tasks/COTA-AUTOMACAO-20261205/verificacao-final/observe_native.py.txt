@@ -1,0 +1,18 @@
+import hashlib,json,sys,collections
+from pathlib import Path
+sys.path.insert(0,'/home/rodrigo/Projetos/ec')
+from tools.quality.automation_config import load_config,plan
+root=Path('/home/rodrigo/Projetos/ec');out=Path('/tmp/cota-independent-final-catalog');base=root/'.local/logs/2026-12-06';run=sys.argv[1];pre=run+'-';read=lambda n:json.loads((base/(pre+n)).read_text());sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();results=read('automate.results.log');exit_receipt=read('automate.exit.log');before=read('automate.inputs.log');after=read('automate.inputs-after.log');c=load_config();scanners=[]
+assert before==after; assert sha(base/(pre+'automate.inputs.log'))==results['inputs_sha256']; assert all((root/k).is_file() and sha(root/k)==v for k,v in before.items()); assert c and results['configuration_sha256']==hashlib.sha256(json.dumps(c,sort_keys=True).encode()).hexdigest()
+assert results['complete'] is True and results['exit_code']==exit_receipt['exit_code']==0 and exit_receipt['cleanup_error'] is None and exit_receipt['intermediate_artifacts']=='discarded';assert not results['changed_inputs'] and not results['updated_lockfiles'] and not results['cancelled'];assert all(r['state']=='passed' and r['returncode']==0 for r in results['results'])
+if results['scope']=='complete':
+ expected=plan(c,root,scope='complete');assert [(x['project'],x['name']) for x in expected['tasks']]==[(x['project'],x['task']) for x in results['results']]
+for r in results['results']:
+ if r['project']=='security' or r['task'] in ('ruff','shellcheck'):
+  d={k:r.get(k) for k in ('project','task','state','returncode','finding_count','native_finding_count','reviewed_count','tree_finding_count','history_finding_count')};scanners.append(d)
+  if r['task'] in ('codeql','bandit','secrets'):assert r['native_finding_count']==r['reviewed_count']+r['finding_count']
+  if r['task'] in ('bandit','codeql'):
+   native=next(base.glob(pre+'*-'+r['task']+'.native-executions.log'));executions=json.loads(native.read_text());assert all(x['outcome']=='native' and x['cleanup']=='removed' and x['image'].startswith('sha256:') and x['version'] for x in executions)
+assert not (root/'.cache/ec/automation-runtime'/run).exists()
+summary=dict(run=run,scope=results['scope'],checks=len(results['results']),exit_code=0,complete=True,input_count=len(before),inputs_stable_and_current=True,config_sha256=sha(root/'scripts/config/automation.json'),canonical_configuration_sha256=results['configuration_sha256'],native_scanners=scanners,workspace_removed=True,limitation='Native receipts inspected as data; local receipts do not authenticate executor.')
+(out/(run+'-native-observation.json')).write_text(json.dumps(summary,indent=2)+'\n');print(json.dumps(summary,indent=2))

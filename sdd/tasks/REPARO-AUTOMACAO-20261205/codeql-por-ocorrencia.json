@@ -1,0 +1,345 @@
+{
+  "scope": "15 ocorrências nativas atuais; análise somente leitura, sem alteração de relatório/gate/fonte",
+  "native_count": 15,
+  "all_source_digests_match_history": true,
+  "operational_product_defects_identified": 0,
+  "historical_limitations_not_called_false_positives": 3,
+  "findings": [
+    {
+      "target": "server",
+      "rule": "rust/hard-coded-cryptographic-value",
+      "locations": [
+        {
+          "path": "application/server/backend/crates/ec-server-access/src/password.rs",
+          "region_native": {
+            "startLine": 69,
+            "startColumn": 24,
+            "endColumn": 46
+          },
+          "sha256": "c082d5af55db7aa7b391dad11f52777ea7f4ff93f7b2d4adead8a8ab68d0a8b6"
+        }
+      ],
+      "source_matches_historical_inventory": true,
+      "classification_proposed": "fixture criptográfica sem credencial operacional",
+      "specific_evidence": "Módulo cfg(test); valor sintético usado para verificar preservação de espaços, salt aleatório e Argon2id. Função produtiva obtém salt de /dev/urandom e os dois hashes precisam diferir.",
+      "independent_oracle_required": "salted_argon2id_accepts_only_the_original_password; verificar salt, parâmetros, ausência de conta e senha alterada rejeitados.",
+      "approval": "PENDENTE — política expressa e verificação independente",
+      "native_sarif": "/tmp/ec-automation-1000-43fea8c6111d47dc9be6291a/run-mWOgMCS6/41-security-codeql/02-codeql/results/native.sarif",
+      "native_sarif_sha256": "ab2c5199ea7f8c54882b0d117130e9e746ca90fa18558d080a96199316b30969"
+    },
+    {
+      "target": "server",
+      "rule": "rust/hard-coded-cryptographic-value",
+      "locations": [
+        {
+          "path": "application/server/backend/crates/ec-server-access/src/password.rs",
+          "region_native": {
+            "startLine": 61,
+            "startColumn": 22,
+            "endColumn": 82
+          },
+          "sha256": "c082d5af55db7aa7b391dad11f52777ea7f4ff93f7b2d4adead8a8ab68d0a8b6"
+        }
+      ],
+      "source_matches_historical_inventory": true,
+      "classification_proposed": "fixture criptográfica sem credencial operacional",
+      "specific_evidence": "Módulo cfg(test); entradas com NUL/CR/LF são deliberadamente rejeitadas por valid_password e hash_password. Não provisionam conta nem segredo reutilizado.",
+      "independent_oracle_required": "policy_counts_characters_and_preserves_spaces; verificar retorno password_policy para cada entrada inválida.",
+      "approval": "PENDENTE — política expressa e verificação independente",
+      "native_sarif": "/tmp/ec-automation-1000-43fea8c6111d47dc9be6291a/run-mWOgMCS6/41-security-codeql/02-codeql/results/native.sarif",
+      "native_sarif_sha256": "ab2c5199ea7f8c54882b0d117130e9e746ca90fa18558d080a96199316b30969"
+    },
+    {
+      "target": "tooling",
+      "rule": "py/overly-permissive-file",
+      "locations": [
+        {
+          "path": "sdd/tools/governance_inventory.py",
+          "region_native": {
+            "startLine": 213,
+            "startColumn": 14,
+            "endColumn": 109
+          },
+          "sha256": "fed504f4d7248c727f2d25cde1a42f8a846e68b3680e24ba8faefe2d6a6736cd"
+        }
+      ],
+      "source_matches_historical_inventory": true,
+      "classification_proposed": "permissão de leitura deliberada de manifesto público",
+      "specific_evidence": "save grava encode(value) com caminhos/tipos/modos/digests e alvos de symlink, sem bytes das fontes; arquivo público de governança criado por O_EXCL/O_NOFOLLOW, diretórios abertos sem seguir links. Não grava credencial privada nesse manifesto.",
+      "independent_oracle_required": "Inspecionar _scan/save e schema; testes test_manifest_tampering_identity_and_schema_rejected, test_manifest_symlink_and_traversal_do_not_read_external, test_task_artifacts_symlink_refuses_save.",
+      "approval": "PENDENTE — política expressa e verificação independente",
+      "native_sarif": "/tmp/ec-automation-1000-43fea8c6111d47dc9be6291a/run-mWOgMCS6/41-security-codeql/11-codeql/results/native.sarif",
+      "native_sarif_sha256": "1c55a2eb4d10f2f821f3171590913d7d39a5ee7349a9cc61cc9b4e9c2d4f27f6"
+    },
+    {
+      "target": "tooling",
+      "rule": "py/overly-permissive-file",
+      "locations": [
+        {
+          "path": "tools/governance/visual-review/mechanism.py",
+          "region_native": {
+            "startLine": 241,
+            "startColumn": 13,
+            "endColumn": 34
+          },
+          "sha256": "4510120ce1482bd814cb440953fdd65cba59d770d7c89a5cbeb5311e5ab38ca0"
+        }
+      ],
+      "source_matches_historical_inventory": true,
+      "classification_proposed": "permissão de travessia para sentinelas públicas descartáveis",
+      "specific_evidence": "TemporaryDirectory contém somente material sintético e checkout de sentinela criado na função; chmod 0755 permite ao UID 65534 do container ler mounts read-only. Não é chmod de checkout real nem pacote privado.",
+      "independent_oracle_required": "Inspecionar construção antes de chmod e argv --user 65534:65534/mounts ro; probes públicos não constituem aceite de isolamento visual real.",
+      "approval": "PENDENTE — política expressa e verificação independente",
+      "native_sarif": "/tmp/ec-automation-1000-43fea8c6111d47dc9be6291a/run-mWOgMCS6/41-security-codeql/11-codeql/results/native.sarif",
+      "native_sarif_sha256": "1c55a2eb4d10f2f821f3171590913d7d39a5ee7349a9cc61cc9b4e9c2d4f27f6"
+    },
+    {
+      "target": "tooling",
+      "rule": "py/overly-permissive-file",
+      "locations": [
+        {
+          "path": "sdd/tools/tests/test_closure.py",
+          "region_native": {
+            "startLine": 703,
+            "startColumn": 17,
+            "endColumn": 40
+          },
+          "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2"
+        }
+      ],
+      "source_matches_historical_inventory": true,
+      "classification_proposed": "restauração de permissão em fixture privada de teste",
+      "specific_evidence": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário.",
+      "independent_oracle_required": "Conferir Base/ValidatorTests.setUp e repetir casos UnreadableInputTests/rollback aplicáveis como usuário não root; preservar testes de negação e bytes.",
+      "approval": "PENDENTE — política expressa e verificação independente",
+      "native_sarif": "/tmp/ec-automation-1000-43fea8c6111d47dc9be6291a/run-mWOgMCS6/41-security-codeql/11-codeql/results/native.sarif",
+      "native_sarif_sha256": "1c55a2eb4d10f2f821f3171590913d7d39a5ee7349a9cc61cc9b4e9c2d4f27f6"
+    },
+    {
+      "target": "tooling",
+      "rule": "py/overly-permissive-file",
+      "locations": [
+        {
+          "path": "sdd/tools/tests/test_closure.py",
+          "region_native": {
+            "startLine": 776,
+            "startColumn": 9,
+            "endColumn": 48
+          },
+          "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2"
+        }
+      ],
+      "source_matches_historical_inventory": true,
+      "classification_proposed": "restauração de permissão em fixture privada de teste",
+      "specific_evidence": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário.",
+      "independent_oracle_required": "Conferir Base/ValidatorTests.setUp e repetir casos UnreadableInputTests/rollback aplicáveis como usuário não root; preservar testes de negação e bytes.",
+      "approval": "PENDENTE — política expressa e verificação independente",
+      "native_sarif": "/tmp/ec-automation-1000-43fea8c6111d47dc9be6291a/run-mWOgMCS6/41-security-codeql/11-codeql/results/native.sarif",
+      "native_sarif_sha256": "1c55a2eb4d10f2f821f3171590913d7d39a5ee7349a9cc61cc9b4e9c2d4f27f6"
+    },
+    {
+      "target": "tooling",
+      "rule": "py/overly-permissive-file",
+      "locations": [
+        {
+          "path": "sdd/tools/tests/test_closure.py",
+          "region_native": {
+            "startLine": 903,
+            "startColumn": 13,
+            "endColumn": 33
+          },
+          "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2"
+        }
+      ],
+      "source_matches_historical_inventory": true,
+      "classification_proposed": "restauração de permissão em fixture privada de teste",
+      "specific_evidence": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário.",
+      "independent_oracle_required": "Conferir Base/ValidatorTests.setUp e repetir casos UnreadableInputTests/rollback aplicáveis como usuário não root; preservar testes de negação e bytes.",
+      "approval": "PENDENTE — política expressa e verificação independente",
+      "native_sarif": "/tmp/ec-automation-1000-43fea8c6111d47dc9be6291a/run-mWOgMCS6/41-security-codeql/11-codeql/results/native.sarif",
+      "native_sarif_sha256": "1c55a2eb4d10f2f821f3171590913d7d39a5ee7349a9cc61cc9b4e9c2d4f27f6"
+    },
+    {
+      "target": "tooling",
+      "rule": "py/overly-permissive-file",
+      "locations": [
+        {
+          "path": "sdd/tools/tests/test_closure.py",
+          "region_native": {
+            "startLine": 939,
+            "startColumn": 13,
+            "endColumn": 39
+          },
+          "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2"
+        }
+      ],
+      "source_matches_historical_inventory": true,
+      "classification_proposed": "restauração de permissão em fixture privada de teste",
+      "specific_evidence": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário.",
+      "independent_oracle_required": "Conferir Base/ValidatorTests.setUp e repetir casos UnreadableInputTests/rollback aplicáveis como usuário não root; preservar testes de negação e bytes.",
+      "approval": "PENDENTE — política expressa e verificação independente",
+      "native_sarif": "/tmp/ec-automation-1000-43fea8c6111d47dc9be6291a/run-mWOgMCS6/41-security-codeql/11-codeql/results/native.sarif",
+      "native_sarif_sha256": "1c55a2eb4d10f2f821f3171590913d7d39a5ee7349a9cc61cc9b4e9c2d4f27f6"
+    },
+    {
+      "target": "tooling",
+      "rule": "py/overly-permissive-file",
+      "locations": [
+        {
+          "path": "sdd/tools/tests/test_evidence_diagnostics.py",
+          "region_native": {
+            "startLine": 527,
+            "startColumn": 17,
+            "endColumn": 40
+          },
+          "sha256": "5c9e38f9aa072934ecbb41f01bdb10384b641764dbc105fe598cc4a288ee656e"
+        }
+      ],
+      "source_matches_historical_inventory": true,
+      "classification_proposed": "restauração de permissão em fixture privada de teste",
+      "specific_evidence": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário.",
+      "independent_oracle_required": "Conferir Base/ValidatorTests.setUp e repetir casos UnreadableInputTests/rollback aplicáveis como usuário não root; preservar testes de negação e bytes.",
+      "approval": "PENDENTE — política expressa e verificação independente",
+      "native_sarif": "/tmp/ec-automation-1000-43fea8c6111d47dc9be6291a/run-mWOgMCS6/41-security-codeql/11-codeql/results/native.sarif",
+      "native_sarif_sha256": "1c55a2eb4d10f2f821f3171590913d7d39a5ee7349a9cc61cc9b4e9c2d4f27f6"
+    },
+    {
+      "target": "tooling",
+      "rule": "py/catch-base-exception",
+      "locations": [
+        {
+          "path": "sdd/tools/closure.py",
+          "region_native": {
+            "startLine": 658,
+            "startColumn": 5,
+            "endColumn": 33
+          },
+          "sha256": "caf0527140f4d320de1ec09ce184b3b891d928f31e1d8b06f400d6dca458f1f0"
+        }
+      ],
+      "source_matches_historical_inventory": true,
+      "classification_proposed": "captura ampla necessária à restituição, com propagação de interrupção",
+      "specific_evidence": "Após troca atômica, exceção na releitura chama _undo; casos fora de Exception são relançados. Não converte KeyboardInterrupt/SystemExit em sucesso nem oculta falha. Remover catch amplo deixaria escrita concluída sem restituição.",
+      "independent_oracle_required": "test_keyboard_interrupt_on_recheck_reverts_then_propagates e test_system_exit_on_recheck_reverts_then_propagates; conferir _undo preserva alterações concorrentes.",
+      "approval": "PENDENTE — política expressa e verificação independente",
+      "native_sarif": "/tmp/ec-automation-1000-43fea8c6111d47dc9be6291a/run-mWOgMCS6/41-security-codeql/11-codeql/results/native.sarif",
+      "native_sarif_sha256": "1c55a2eb4d10f2f821f3171590913d7d39a5ee7349a9cc61cc9b4e9c2d4f27f6"
+    },
+    {
+      "target": "tooling",
+      "rule": "py/catch-base-exception",
+      "locations": [
+        {
+          "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+          "region_native": {
+            "startLine": 98,
+            "startColumn": 17,
+            "endColumn": 45
+          },
+          "sha256": "404c22a23021209324800fad7700b9e06d628ae9c4efe6077bada28a4829bf79"
+        }
+      ],
+      "source_matches_historical_inventory": true,
+      "classification_proposed": "captura de interrupção esperada em prova histórica",
+      "specific_evidence": "Probe captura tipo de falha injetada e exige ocorrência, bytes preservados e ausência de temporários. O arquivo é evidência histórica preservada, não caminho produtivo; não substituir bytes de sua observação.",
+      "independent_oracle_required": "Inspecionar linhas 83–106 e identidade histórica. Não usar classificação como dispensa de captura ampla nova em outro arquivo/linha.",
+      "approval": "PENDENTE — política expressa e verificação independente",
+      "native_sarif": "/tmp/ec-automation-1000-43fea8c6111d47dc9be6291a/run-mWOgMCS6/41-security-codeql/11-codeql/results/native.sarif",
+      "native_sarif_sha256": "1c55a2eb4d10f2f821f3171590913d7d39a5ee7349a9cc61cc9b4e9c2d4f27f6"
+    },
+    {
+      "target": "tooling",
+      "rule": "py/mixed-returns",
+      "locations": [
+        {
+          "path": "tools/governance/tests/test_rule_text_repetition.py",
+          "region_native": {
+            "startLine": 80,
+            "startColumn": 5,
+            "endColumn": 41
+          },
+          "sha256": "f949f53d834fc7588ac6fdacce093e02e6097034449931ab7279fb13b0b967ea"
+        }
+      ],
+      "source_matches_historical_inventory": true,
+      "classification_proposed": "fluxo sem retorno None em falha",
+      "specific_evidence": "first_plain_sentence retorna str no caminho encontrado; caminho esgotado chama unittest.TestCase.fail, cuja implementação local lança failureException. Não há retorno misto observável.",
+      "independent_oracle_required": "Inspecionar unittest.TestCase.fail e testar documento com sentença e sem sentença; o segundo deve lançar AssertionError.",
+      "approval": "PENDENTE — política expressa e verificação independente",
+      "native_sarif": "/tmp/ec-automation-1000-43fea8c6111d47dc9be6291a/run-mWOgMCS6/41-security-codeql/11-codeql/results/native.sarif",
+      "native_sarif_sha256": "1c55a2eb4d10f2f821f3171590913d7d39a5ee7349a9cc61cc9b4e9c2d4f27f6"
+    },
+    {
+      "target": "tooling",
+      "rule": "py/unused-import",
+      "locations": [
+        {
+          "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+          "region_native": {
+            "startLine": 8,
+            "endColumn": 10
+          },
+          "sha256": "404c22a23021209324800fad7700b9e06d628ae9c4efe6077bada28a4829bf79"
+        }
+      ],
+      "source_matches_historical_inventory": true,
+      "classification_proposed": "achado de higiene verdadeiro em evidência histórica, sem defeito operacional atual",
+      "specific_evidence": "Import sem uso confirmado (re na linha 8; closure as C na linha 21). Preservar prova histórica vinculada; nenhuma referência de execução desse probe encontrada em scripts, tools ou sdd/tools. Não alegar que a regra está errada.",
+      "independent_oracle_required": "Busca das referências aos aliases e ausência de consumidor ativo; comparação por digest da prova histórica. Não editar evidência para reduzir contagem.",
+      "approval": "PENDENTE — política expressa e verificação independente",
+      "native_sarif": "/tmp/ec-automation-1000-43fea8c6111d47dc9be6291a/run-mWOgMCS6/41-security-codeql/11-codeql/results/native.sarif",
+      "native_sarif_sha256": "1c55a2eb4d10f2f821f3171590913d7d39a5ee7349a9cc61cc9b4e9c2d4f27f6"
+    },
+    {
+      "target": "tooling",
+      "rule": "py/unused-import",
+      "locations": [
+        {
+          "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+          "region_native": {
+            "startLine": 21,
+            "endColumn": 20
+          },
+          "sha256": "404c22a23021209324800fad7700b9e06d628ae9c4efe6077bada28a4829bf79"
+        }
+      ],
+      "source_matches_historical_inventory": true,
+      "classification_proposed": "achado de higiene verdadeiro em evidência histórica, sem defeito operacional atual",
+      "specific_evidence": "Import sem uso confirmado (re na linha 8; closure as C na linha 21). Preservar prova histórica vinculada; nenhuma referência de execução desse probe encontrada em scripts, tools ou sdd/tools. Não alegar que a regra está errada.",
+      "independent_oracle_required": "Busca das referências aos aliases e ausência de consumidor ativo; comparação por digest da prova histórica. Não editar evidência para reduzir contagem.",
+      "approval": "PENDENTE — política expressa e verificação independente",
+      "native_sarif": "/tmp/ec-automation-1000-43fea8c6111d47dc9be6291a/run-mWOgMCS6/41-security-codeql/11-codeql/results/native.sarif",
+      "native_sarif_sha256": "1c55a2eb4d10f2f821f3171590913d7d39a5ee7349a9cc61cc9b4e9c2d4f27f6"
+    },
+    {
+      "target": "tooling",
+      "rule": "py/side-effect-in-assert",
+      "locations": [
+        {
+          "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+          "region_native": {
+            "startLine": 166,
+            "startColumn": 17,
+            "endColumn": 41
+          },
+          "sha256": "404c22a23021209324800fad7700b9e06d628ae9c4efe6077bada28a4829bf79"
+        }
+      ],
+      "source_matches_historical_inventory": true,
+      "classification_proposed": "limitação histórica real do oráculo sob Python -O",
+      "specific_evidence": "assert f.close()[0] == 0 executa uma observação somente sem otimização; Python -O a removeria. Não usar essa prova antiga como oráculo atual nem alterá-la retroativamente; o runner atual não referencia esse probe.",
+      "independent_oracle_required": "Inspeção de AST do assert/call e consumidores atuais; uma nova reexecução exigiria oráculo atual separado, sem substituir o arquivo histórico.",
+      "approval": "PENDENTE — política expressa e verificação independente",
+      "native_sarif": "/tmp/ec-automation-1000-43fea8c6111d47dc9be6291a/run-mWOgMCS6/41-security-codeql/11-codeql/results/native.sarif",
+      "native_sarif_sha256": "1c55a2eb4d10f2f821f3171590913d7d39a5ee7349a9cc61cc9b4e9c2d4f27f6"
+    }
+  ],
+  "triage_design_if_authorized": [
+    "Manter SARIF integral e evaluate/extração/recibos obrigatórios antes de qualquer revisão.",
+    "Vincular sha256 da fonte, regra, alvo, todas as localizações/regiões e quota de multiplicidade; extra na mesma linha também fica pending.",
+    "Reusar reviewed_findings somente após filtro exato específico CodeQL; não ampliar aprovação Bandit/Gitleaks.",
+    "Expor native_finding_count, reviewed_count, pending e justificativas; nenhum suppression/exclude/rename da evidência.",
+    "Contraprovas: fonte/rule/path/line/column/range alterados, local adicional, duplicata extra, review duplicado, relatório suprimido ou extração degradada nunca herdam aprovação.",
+    "ADR da política + teste e sessão independente antes de aceitar resultados; não confundir contexto permitido com segurança universal."
+  ]
+}

@@ -1,0 +1,512 @@
+[
+  {
+    "identity": {
+      "target": "server",
+      "source": "application/server/backend",
+      "language": "rust",
+      "suite": {
+        "path": "scripts/rules/codeql/codeql-rust.qls",
+        "sha256": "c6a362d2dcc4f6f5da472e1c9b0c2e07099e7b593e6b34e07c8eb48e76bb83b4"
+      },
+      "tool": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "version": "2.27.4",
+        "sarif_sha256": "6fd76a7497674a8aa496c011bd98cbfe7d84e60996de72a2d4f29addd2f7ecc7"
+      },
+      "rule": {
+        "id": "rust/hard-coded-cryptographic-value",
+        "descriptor_sha256": "29aafad285fec83ec753db12fb6f2919a61c5ce994268e64d655e52f31c6edc1"
+      },
+      "result_sha256": "11340e6d33ccff8bc3a90346d9a26097d863e28e0ac2f48a1a6507caac8347e4",
+      "run_sha256": "04bb0a927a275567f9eec89098be5a8a9a42b130d092072b0a84b58ed8ef4b35",
+      "sources": [
+        {
+          "path": "application/server/backend/crates/ec-server-access/src/password.rs",
+          "sha256": "c082d5af55db7aa7b391dad11f52777ea7f4ff93f7b2d4adead8a8ab68d0a8b6"
+        }
+      ]
+    },
+    "disposition": "context-reviewed",
+    "reason": "Módulo cfg(test); valor sintético usado para verificar preservação de espaços, salt aleatório e Argon2id. Função produtiva obtém salt de /dev/urandom e os dois hashes precisam diferir."
+  },
+  {
+    "identity": {
+      "target": "server",
+      "source": "application/server/backend",
+      "language": "rust",
+      "suite": {
+        "path": "scripts/rules/codeql/codeql-rust.qls",
+        "sha256": "c6a362d2dcc4f6f5da472e1c9b0c2e07099e7b593e6b34e07c8eb48e76bb83b4"
+      },
+      "tool": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "version": "2.27.4",
+        "sarif_sha256": "6fd76a7497674a8aa496c011bd98cbfe7d84e60996de72a2d4f29addd2f7ecc7"
+      },
+      "rule": {
+        "id": "rust/hard-coded-cryptographic-value",
+        "descriptor_sha256": "29aafad285fec83ec753db12fb6f2919a61c5ce994268e64d655e52f31c6edc1"
+      },
+      "result_sha256": "3433f2d9385891cdd085750c45f12bbaaed75f1113fe8578564dbc3ede13d8c3",
+      "run_sha256": "04bb0a927a275567f9eec89098be5a8a9a42b130d092072b0a84b58ed8ef4b35",
+      "sources": [
+        {
+          "path": "application/server/backend/crates/ec-server-access/src/password.rs",
+          "sha256": "c082d5af55db7aa7b391dad11f52777ea7f4ff93f7b2d4adead8a8ab68d0a8b6"
+        }
+      ]
+    },
+    "disposition": "context-reviewed",
+    "reason": "Módulo cfg(test); entradas com NUL/CR/LF são deliberadamente rejeitadas por valid_password e hash_password. Não provisionam conta nem segredo reutilizado."
+  },
+  {
+    "identity": {
+      "target": "tooling",
+      "source": ".",
+      "language": "python",
+      "suite": {
+        "path": "scripts/rules/codeql/codeql-python.qls",
+        "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+      },
+      "tool": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "version": "2.27.4",
+        "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+      },
+      "rule": {
+        "id": "py/overly-permissive-file",
+        "descriptor_sha256": "2441a442cb61f8fbc79d2c3c05852f952e4f2f62e5145ae9a8387a2f06b8b6e1"
+      },
+      "result_sha256": "9244b617539ced1c21562a215e00773b406323aa07cfc08ac4d868eb19fe37dd",
+      "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+      "sources": [
+        {
+          "path": "sdd/tools/governance_inventory.py",
+          "sha256": "fed504f4d7248c727f2d25cde1a42f8a846e68b3680e24ba8faefe2d6a6736cd"
+        }
+      ]
+    },
+    "disposition": "context-reviewed",
+    "reason": "save grava encode(value) com caminhos/tipos/modos/digests e alvos de symlink, sem bytes das fontes; arquivo público de governança criado por O_EXCL/O_NOFOLLOW, diretórios abertos sem seguir links. Não grava credencial privada nesse manifesto."
+  },
+  {
+    "identity": {
+      "target": "tooling",
+      "source": ".",
+      "language": "python",
+      "suite": {
+        "path": "scripts/rules/codeql/codeql-python.qls",
+        "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+      },
+      "tool": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "version": "2.27.4",
+        "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+      },
+      "rule": {
+        "id": "py/overly-permissive-file",
+        "descriptor_sha256": "2441a442cb61f8fbc79d2c3c05852f952e4f2f62e5145ae9a8387a2f06b8b6e1"
+      },
+      "result_sha256": "1fb6edbd111a9e675145a524de679b0e05c3046dd9737dc6c31c503e6b6cba83",
+      "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+      "sources": [
+        {
+          "path": "tools/governance/visual-review/mechanism.py",
+          "sha256": "4510120ce1482bd814cb440953fdd65cba59d770d7c89a5cbeb5311e5ab38ca0"
+        }
+      ]
+    },
+    "disposition": "context-reviewed",
+    "reason": "TemporaryDirectory contém somente material sintético e checkout de sentinela criado na função; chmod 0755 permite ao UID 65534 do container ler mounts read-only. Não é chmod de checkout real nem pacote privado."
+  },
+  {
+    "identity": {
+      "target": "tooling",
+      "source": ".",
+      "language": "python",
+      "suite": {
+        "path": "scripts/rules/codeql/codeql-python.qls",
+        "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+      },
+      "tool": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "version": "2.27.4",
+        "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+      },
+      "rule": {
+        "id": "py/overly-permissive-file",
+        "descriptor_sha256": "2441a442cb61f8fbc79d2c3c05852f952e4f2f62e5145ae9a8387a2f06b8b6e1"
+      },
+      "result_sha256": "314d6a3e97861f391500b69df2f4ef329cd123c62c2c9f75a98e35d34278f347",
+      "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+      "sources": [
+        {
+          "path": "sdd/tools/tests/test_closure.py",
+          "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2"
+        }
+      ]
+    },
+    "disposition": "context-reviewed",
+    "reason": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário."
+  },
+  {
+    "identity": {
+      "target": "tooling",
+      "source": ".",
+      "language": "python",
+      "suite": {
+        "path": "scripts/rules/codeql/codeql-python.qls",
+        "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+      },
+      "tool": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "version": "2.27.4",
+        "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+      },
+      "rule": {
+        "id": "py/overly-permissive-file",
+        "descriptor_sha256": "2441a442cb61f8fbc79d2c3c05852f952e4f2f62e5145ae9a8387a2f06b8b6e1"
+      },
+      "result_sha256": "db2babc2f8a0705005b9cdc0cc7fc878e3212d458afe8e684a0da4347d9892d9",
+      "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+      "sources": [
+        {
+          "path": "sdd/tools/tests/test_closure.py",
+          "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2"
+        }
+      ]
+    },
+    "disposition": "context-reviewed",
+    "reason": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário."
+  },
+  {
+    "identity": {
+      "target": "tooling",
+      "source": ".",
+      "language": "python",
+      "suite": {
+        "path": "scripts/rules/codeql/codeql-python.qls",
+        "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+      },
+      "tool": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "version": "2.27.4",
+        "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+      },
+      "rule": {
+        "id": "py/overly-permissive-file",
+        "descriptor_sha256": "2441a442cb61f8fbc79d2c3c05852f952e4f2f62e5145ae9a8387a2f06b8b6e1"
+      },
+      "result_sha256": "ca7ad9994d46f8d7ac197349a215c81a9eb37ab1d87526718951fa285b763732",
+      "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+      "sources": [
+        {
+          "path": "sdd/tools/tests/test_closure.py",
+          "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2"
+        }
+      ]
+    },
+    "disposition": "context-reviewed",
+    "reason": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário."
+  },
+  {
+    "identity": {
+      "target": "tooling",
+      "source": ".",
+      "language": "python",
+      "suite": {
+        "path": "scripts/rules/codeql/codeql-python.qls",
+        "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+      },
+      "tool": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "version": "2.27.4",
+        "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+      },
+      "rule": {
+        "id": "py/overly-permissive-file",
+        "descriptor_sha256": "2441a442cb61f8fbc79d2c3c05852f952e4f2f62e5145ae9a8387a2f06b8b6e1"
+      },
+      "result_sha256": "ef4166d2e255fd593ddb0a21c21bcf19cc5e6b42432196220b9b3392665f93a5",
+      "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+      "sources": [
+        {
+          "path": "sdd/tools/tests/test_closure.py",
+          "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2"
+        }
+      ]
+    },
+    "disposition": "context-reviewed",
+    "reason": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário."
+  },
+  {
+    "identity": {
+      "target": "tooling",
+      "source": ".",
+      "language": "python",
+      "suite": {
+        "path": "scripts/rules/codeql/codeql-python.qls",
+        "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+      },
+      "tool": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "version": "2.27.4",
+        "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+      },
+      "rule": {
+        "id": "py/overly-permissive-file",
+        "descriptor_sha256": "2441a442cb61f8fbc79d2c3c05852f952e4f2f62e5145ae9a8387a2f06b8b6e1"
+      },
+      "result_sha256": "4c574b7dbaff82f54157ead59caa72a558da2ee05c511244b5429837905dedc4",
+      "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+      "sources": [
+        {
+          "path": "sdd/tools/tests/test_evidence_diagnostics.py",
+          "sha256": "5c9e38f9aa072934ecbb41f01bdb10384b641764dbc105fe598cc4a288ee656e"
+        }
+      ]
+    },
+    "disposition": "context-reviewed",
+    "reason": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário."
+  },
+  {
+    "identity": {
+      "target": "tooling",
+      "source": ".",
+      "language": "python",
+      "suite": {
+        "path": "scripts/rules/codeql/codeql-python.qls",
+        "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+      },
+      "tool": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "version": "2.27.4",
+        "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+      },
+      "rule": {
+        "id": "py/catch-base-exception",
+        "descriptor_sha256": "deb9db3d006200847e8e06dd0cbb0c10911d85341d64ce7bb34c8d3b8194e36e"
+      },
+      "result_sha256": "8db56377fd49ad41cdad4e39d0f7dfe7cd2f5e3d607b29dfd09c1c7134165409",
+      "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+      "sources": [
+        {
+          "path": "sdd/tools/closure.py",
+          "sha256": "caf0527140f4d320de1ec09ce184b3b891d928f31e1d8b06f400d6dca458f1f0"
+        }
+      ]
+    },
+    "disposition": "context-reviewed",
+    "reason": "Após troca atômica, exceção na releitura chama _undo; casos fora de Exception são relançados. Não converte KeyboardInterrupt/SystemExit em sucesso nem oculta falha. Remover catch amplo deixaria escrita concluída sem restituição."
+  },
+  {
+    "identity": {
+      "target": "tooling",
+      "source": ".",
+      "language": "python",
+      "suite": {
+        "path": "scripts/rules/codeql/codeql-python.qls",
+        "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+      },
+      "tool": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "version": "2.27.4",
+        "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+      },
+      "rule": {
+        "id": "py/catch-base-exception",
+        "descriptor_sha256": "deb9db3d006200847e8e06dd0cbb0c10911d85341d64ce7bb34c8d3b8194e36e"
+      },
+      "result_sha256": "2f1155c80ca9f2de4eb60416ac7b28f5cf584ad0510ff986296c81b230b7fd47",
+      "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+      "sources": [
+        {
+          "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+          "sha256": "404c22a23021209324800fad7700b9e06d628ae9c4efe6077bada28a4829bf79"
+        }
+      ]
+    },
+    "disposition": "context-reviewed",
+    "reason": "Probe captura tipo de falha injetada e exige ocorrência, bytes preservados e ausência de temporários. O arquivo é evidência histórica preservada, não caminho produtivo; não substituir bytes de sua observação."
+  },
+  {
+    "identity": {
+      "target": "tooling",
+      "source": ".",
+      "language": "python",
+      "suite": {
+        "path": "scripts/rules/codeql/codeql-python.qls",
+        "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+      },
+      "tool": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "version": "2.27.4",
+        "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+      },
+      "rule": {
+        "id": "py/mixed-returns",
+        "descriptor_sha256": "89e471fad43fcd7ed7e1e439c289334aa808c7ae434aa86c4f5d30aaa3e014c6"
+      },
+      "result_sha256": "c4ce03200d409d407ee0ba989ea01bbaee2205ad25e2af7543a261dc45da8b21",
+      "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+      "sources": [
+        {
+          "path": "tools/governance/tests/test_rule_text_repetition.py",
+          "sha256": "f949f53d834fc7588ac6fdacce093e02e6097034449931ab7279fb13b0b967ea"
+        }
+      ]
+    },
+    "disposition": "context-reviewed",
+    "reason": "first_plain_sentence retorna str no caminho encontrado; caminho esgotado chama unittest.TestCase.fail, cuja implementação local lança failureException. Não há retorno misto observável."
+  },
+  {
+    "identity": {
+      "target": "tooling",
+      "source": ".",
+      "language": "python",
+      "suite": {
+        "path": "scripts/rules/codeql/codeql-python.qls",
+        "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+      },
+      "tool": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "version": "2.27.4",
+        "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+      },
+      "rule": {
+        "id": "py/unused-import",
+        "descriptor_sha256": "83ece0fb15a8a58e05b58e5ca9fe27589a2824f1d31b1accee2df39d29e3f5d6"
+      },
+      "result_sha256": "b91c1550357c400811a5268de7ed5483fddb6a16b52ebe7b8985dabeb2e1659b",
+      "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+      "sources": [
+        {
+          "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+          "sha256": "404c22a23021209324800fad7700b9e06d628ae9c4efe6077bada28a4829bf79"
+        }
+      ]
+    },
+    "disposition": "historical-limitation",
+    "reason": "Import sem uso confirmado (re na linha 8; closure as C na linha 21). Preservar prova histórica vinculada; nenhuma referência de execução desse probe encontrada em scripts, tools ou sdd/tools. Não alegar que a regra está errada."
+  },
+  {
+    "identity": {
+      "target": "tooling",
+      "source": ".",
+      "language": "python",
+      "suite": {
+        "path": "scripts/rules/codeql/codeql-python.qls",
+        "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+      },
+      "tool": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "version": "2.27.4",
+        "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+      },
+      "rule": {
+        "id": "py/unused-import",
+        "descriptor_sha256": "83ece0fb15a8a58e05b58e5ca9fe27589a2824f1d31b1accee2df39d29e3f5d6"
+      },
+      "result_sha256": "cd8be18f54c0bcb1a93167719b98911bfbaf8d456d7ad109a003040a8d878776",
+      "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+      "sources": [
+        {
+          "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+          "sha256": "404c22a23021209324800fad7700b9e06d628ae9c4efe6077bada28a4829bf79"
+        }
+      ]
+    },
+    "disposition": "historical-limitation",
+    "reason": "Import sem uso confirmado (re na linha 8; closure as C na linha 21). Preservar prova histórica vinculada; nenhuma referência de execução desse probe encontrada em scripts, tools ou sdd/tools. Não alegar que a regra está errada."
+  },
+  {
+    "identity": {
+      "target": "tooling",
+      "source": ".",
+      "language": "python",
+      "suite": {
+        "path": "scripts/rules/codeql/codeql-python.qls",
+        "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+      },
+      "tool": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "version": "2.27.4",
+        "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+      },
+      "rule": {
+        "id": "py/side-effect-in-assert",
+        "descriptor_sha256": "b368f33e195f7b4f5263734b62a636a2d34da432040cb03978de92d652933909"
+      },
+      "result_sha256": "32162c8a71eab32ece443eb39f4dbf702e62bee5291b00862dc9f2d0ff046c9e",
+      "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+      "sources": [
+        {
+          "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+          "sha256": "404c22a23021209324800fad7700b9e06d628ae9c4efe6077bada28a4829bf79"
+        }
+      ]
+    },
+    "disposition": "historical-limitation",
+    "reason": "assert f.close()[0] == 0 executa uma observação somente sem otimização; Python -O a removeria. Não usar essa prova antiga como oráculo atual nem alterá-la retroativamente; o runner atual não referencia esse probe."
+  },
+  {
+    "identity": {
+      "target": "tooling",
+      "source": ".",
+      "language": "python",
+      "suite": {
+        "path": "scripts/rules/codeql/codeql-python.qls",
+        "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+      },
+      "tool": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "version": "2.27.4",
+        "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+      },
+      "rule": {
+        "id": "py/unused-import",
+        "descriptor_sha256": "83ece0fb15a8a58e05b58e5ca9fe27589a2824f1d31b1accee2df39d29e3f5d6"
+      },
+      "result_sha256": "23363f44c04d9b8e7e73fae316b9c8ddeca2a67d6f29eb6a194595771f0be3d8",
+      "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+      "sources": [
+        {
+          "path": "sdd/tasks/REPARO-AUTOMACAO-20261205/validacao-atual/ec-verificador-atual-focal.py",
+          "sha256": "e72c562c6a6563467d565a197af06f307db518b6d3810b1cb155421d6c5100d5"
+        }
+      ]
+    },
+    "disposition": "historical-limitation",
+    "reason": "Import hashlib não usado em script retido como evidência histórica. Fonte original permanece inalterada e não há consumidor atual em scripts, tools ou sdd/tools. Trata-se de limitação real de higiene, sem alegar falso positivo; a prova não é usada como oráculo atual."
+  },
+  {
+    "identity": {
+      "target": "tooling",
+      "source": ".",
+      "language": "python",
+      "suite": {
+        "path": "scripts/rules/codeql/codeql-python.qls",
+        "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+      },
+      "tool": {
+        "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+        "version": "2.27.4",
+        "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+      },
+      "rule": {
+        "id": "py/unused-import",
+        "descriptor_sha256": "83ece0fb15a8a58e05b58e5ca9fe27589a2824f1d31b1accee2df39d29e3f5d6"
+      },
+      "result_sha256": "2f0b852c1f9b71ad6d68b653d73fd68b9c63b7d82c1700ff5d4a865c4528424b",
+      "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+      "sources": [
+        {
+          "path": "sdd/tasks/REPARO-AUTOMACAO-20261205/validacao-atual/ec-verificador-atual-gates.py",
+          "sha256": "2a32d447ec9fb881571052d3477a4d53525f6abf1007ae9c78b123e3432fa0a3"
+        }
+      ]
+    },
+    "disposition": "historical-limitation",
+    "reason": "Import hashlib não usado em script retido como evidência histórica. Fonte original permanece inalterada e não há consumidor atual em scripts, tools ou sdd/tools. Trata-se de limitação real de higiene, sem alegar falso positivo; a prova não é usada como oráculo atual."
+  }
+]

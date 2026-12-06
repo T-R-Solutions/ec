@@ -1,0 +1,144 @@
+"""Sondas independentes; fixtures descartáveis, sem Docker real e sem rede."""
+import errno
+import fcntl
+import importlib.util
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = Path('/home/rodrigo/Projetos/ec')
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+STATE = load('independent_local_state', ROOT / 'scripts/local-state.py')
+SUPPORT = load('independent_shell_support', ROOT / 'scripts/tests/test_shell.py')
+
+
+class IndependentProbes(unittest.TestCase):
+    def test_real_project_filesystem_and_cooperative_lock(self):
+        with tempfile.TemporaryDirectory(prefix='cota-verifier-', dir=ROOT / '.cache') as temp:
+            root = Path(temp)
+            log_dir = STATE.prepare_logs(root)
+            runtime = STATE.runtime_directory(root)
+            try:
+                with (runtime / 'workspace.lock').open('w') as locked:
+                    fcntl.flock(locked, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    argv = ['python3', '-B', str(ROOT / 'scripts/local-state.py'), 'create-workspace', '--root', str(root)]
+                    no_fd = subprocess.run(argv, capture_output=True, timeout=5)
+                    self.assertEqual(no_fd.returncode, 2)
+                    self.assertFalse((root / '.cache').exists())
+                    created = subprocess.run(argv + ['--lock-fd', str(locked.fileno())], pass_fds=(locked.fileno(),), capture_output=True, timeout=5)
+                    self.assertEqual(created.returncode, 0, created.stderr)
+                    workspace = Path(created.stdout.decode().strip())
+                    self.assertEqual(workspace.stat().st_dev, ROOT.stat().st_dev)
+                    self.assertEqual(workspace.stat().st_mode & 0o777, 0o700)
+                    self.assertEqual((workspace / '.automation-workspace.json').stat().st_mode & 0o777, 0o600)
+                    blocked = subprocess.run(['flock', '-n', str(runtime / 'workspace.lock'), 'true'], capture_output=True, timeout=5)
+                    self.assertEqual(blocked.returncode, 1)
+                    other = STATE.create_workspace(root)
+                    outside = root / 'outside'
+                    outside.mkdir()
+                    sentinel = outside / 'preserve'
+                    sentinel.write_bytes(b'outside')
+                    (workspace / 'linked').symlink_to(outside, target_is_directory=True)
+                    (workspace / 'results.json').write_text('{"complete":true,"exit_code":0,"results":[]}')
+                    finished = subprocess.run(['python3', '-B', str(ROOT / 'scripts/local-state.py'), 'finish', '--root', str(root), '--workspace', str(workspace), '--log-dir', str(log_dir), '--exit-code', '0', '--lock-fd', str(locked.fileno())], pass_fds=(locked.fileno(),), capture_output=True, timeout=5)
+                    self.assertEqual(finished.returncode, 0, finished.stderr)
+                    self.assertFalse(workspace.exists())
+                    self.assertTrue(other.exists())
+                    self.assertEqual(sentinel.read_bytes(), b'outside')
+                    print('project filesystem verified; held legacy lock blocks contender; cleanup preserves sibling and symlink target')
+            finally:
+                shutil.rmtree(runtime)
+
+    def test_service_attempt_and_export_independent_of_metadata(self):
+        for scenario, fail_cleanup, fail_early, expected in [
+            ('normal', False, False, 0),
+            ('docker_failure_and_metadata_failure', True, False, 2),
+            ('metadata_failure_after_stop', False, False, 2),
+            ('early_write', False, True, 2),
+        ]:
+            with self.subTest(scenario=scenario):
+                case = SUPPORT.ShellTests()
+                case.setUp()
+                try:
+                    stub = case.root / 'stubs'
+                    stub.mkdir()
+                    docker = stub / 'docker'
+                    docker.write_text('#!/usr/bin/env bash\nprintf "%s\\n" "$*" >> "' + str(case.root / 'docker-observed') + '"\nexit ' + ('1' if fail_cleanup else '0') + '\n')
+                    docker.chmod(0o700)
+                    case.env['PATH'] = str(stub) + ':' + case.env['PATH']
+                    record = json.dumps({'container': 'fixture', 'id': 'a' * 64, 'was_running': False, 'stop_required': True})
+                    cmd = 'printf \'%s\' \'' + record + '\' > "$EC_RUN_DIR/services.json"'
+                    if scenario == 'metadata_failure_after_stop':
+                        cmd += '; mkdir "$EC_RUN_DIR/services.tmp"'
+                    process = case.start_tasks([case.task('service-owned', cmd)], fail_cleanup_write=fail_cleanup, fail_early_write=fail_early)
+                    _, err = process.communicate(timeout=30)
+                    logs = list((case.root / '.local/logs').glob('*/*-automate.results.log'))
+                    self.assertEqual(len(logs), 1)
+                    result = json.loads(logs[0].read_text())
+                    receipt = json.loads(logs[0].with_name(logs[0].name.replace('.results.log', '.exit.log')).read_text())
+                    calls = (case.root / 'docker-observed').read_text() if (case.root / 'docker-observed').exists() else ''
+                    self.assertEqual(process.returncode, expected, err)
+                    self.assertEqual(receipt['exit_code'], expected)
+                    self.assertEqual(result['complete'], expected == 0)
+                    self.assertEqual(list((case.root / '.cache/ec/automation-runtime').iterdir()), [])
+                    if not fail_early:
+                        self.assertEqual(calls, 'stop ' + 'a' * 64 + '\n')
+                    if expected == 2:
+                        self.assertNotIn(b'total: 100%', err)
+                        self.assertTrue(any(row['state'] == 'error' for row in result['results']))
+                    print(json.dumps({'scenario': scenario, 'process_exit': process.returncode, 'complete': result['complete'], 'docker_calls': calls.strip(), 'exported_exit': receipt['exit_code'], 'cleanup': receipt['intermediate_artifacts']}))
+                finally:
+                    case.tearDown()
+
+    def test_short_writes_and_persistent_edquot_conserve_workspace(self):
+        class PartialWriter:
+            def __init__(self):
+                self.output = bytearray()
+
+            def write(self, data):
+                self.output.extend(data[:2])
+                return min(2, len(data))
+
+        partial = PartialWriter()
+        STATE.write_bytes(partial, b'1234567')
+        self.assertEqual(partial.output, b'1234567')
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            workspace = STATE.create_workspace(root)
+            logs = STATE.prepare_logs(root)
+            (workspace / 'results.json').write_text('{"schema":1,"complete":true,"exit_code":0,"results":[]}')
+            (workspace / 'artifact').write_bytes(b'preserve')
+            original = STATE.write_bytes
+            calls = 0
+
+            def quota(stream, data):
+                nonlocal calls
+                calls += 1
+                if calls == 1:
+                    original(stream, data)
+                    return
+                raise OSError(errno.EDQUOT, 'persistent independent quota')
+
+            with mock.patch.object(STATE, 'write_bytes', side_effect=quota), self.assertRaises(OSError):
+                STATE.finish(root, workspace, logs, 0)
+            self.assertEqual((workspace / 'artifact').read_bytes(), b'preserve')
+            self.assertEqual((logs / (workspace.name + '-automate.results.log')).read_bytes(), b'')
+            self.assertEqual((logs / (workspace.name + '-automate.exit.log')).read_bytes(), b'')
+            print('short writes complete; persistent EDQUOT invalidates both receipts and preserves workspace')
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

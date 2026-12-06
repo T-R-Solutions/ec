@@ -1,0 +1,33 @@
+{
+  "files": {
+    "scripts/local-state.py": "6561cf049c8fc84c61879b6755e323c50a7a7084e7caa678105dfd1342a5e9bd",
+    "scripts/stacks/ec/runtime.sh": "f4ca3379ae8148dc52ae43c5bc323a8ac9ec5ae312618f36ce75ef4c2149717f",
+    "scripts/tests/test_local_state.py": "d1899ba9e9768100f7938915275ea7f0240df3915bbd6d2dd14dbf617045d89f",
+    "scripts/tests/test_shell.py": "9aa367158174452ce63290df0ebf44a483cf9ad237239711dd828d30f239abfe",
+    "scripts/README.md": "2923bc9176b4e9b3c7552d7a484df60bf19fe2dae1c7c54369809c8cf9dd2a67",
+    "docs/development/local-artifacts.md": "e58284ca05d353d2c57dbc70388e260b296fbcfe9ec7b25a3137c07d29fc1349",
+    "sdd/project.md": "5a2dac9faa80f1ff5b42972625a8d3a53e1ca27839333d09d6f94ec5c5ac712f",
+    "tools/quality/prepare_automation.py": "1648e1a6e51a2bc62c142e6d704b4649d5cb4f08b3b9c826f0fbf20807001def",
+    "scripts/stacks/ec/reports/summarize.sh": "24801f3d8282c0ba2417b93a2a1fdd91af32526dcee91266232e0bae655a449f"
+  },
+  "commands": [
+    {
+      "command": "python3 -B -m unittest discover -s scripts/tests -p test_local_state.py -v",
+      "exit": 0,
+      "tests": 15,
+      "log": "local-state.log"
+    },
+    {
+      "command": "python3 -B -m unittest discover -s scripts/tests -p test_shell.py -v",
+      "exit": 0,
+      "tests": 58,
+      "log": "shell.log"
+    },
+    {
+      "command": "python3 -B /tmp/cota-independent-verification/probes.py",
+      "exit": 0,
+      "tests": 3,
+      "log": "probes.log"
+    }
+  ]
+}

@@ -1,0 +1,310 @@
+{
+  "schema": 1,
+  "kind": "derived_replay_not_native_scan",
+  "source_report": ".local/logs/2026-12-05/run-X8P7xM4B-11-security-bandit-00-bandit.native.json.log",
+  "source_report_sha256": "c260f5497d18a56be6231f5a8bc45cdbe9b976e62a0c9bee9275036b3f2b1954",
+  "config_before_sha256": "58018bc1b1c950ccc350c36f6a4325ee741410c1999e6cdaa3884981f7e5f001",
+  "config_after_sha256": "d994bceb23aaafdf34267901f9878e088100be21c3e40a2274dd01676a6f3846",
+  "unchanged_other_configuration": true,
+  "entries": [
+    {
+      "path": "scripts/tests/test_shell.py",
+      "native_sha256": "258061569bda7439ce2ce780164587077d61d8e49f68aeb600fbc5abc27e57b3",
+      "final_sha256": "3f30b06024daf3813be5cef6cfabfe93d34962791524307f762ce16ff2cfbcec",
+      "rule": "B404",
+      "native_line": 12,
+      "final_line": 12,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "Importação de subprocess para as quatro chamadas locais de teste revisadas abaixo; a importação não executa conteúdo da fixture."
+    },
+    {
+      "path": "scripts/tests/test_shell.py",
+      "native_sha256": "258061569bda7439ce2ce780164587077d61d8e49f68aeb600fbc5abc27e57b3",
+      "final_sha256": "3f30b06024daf3813be5cef6cfabfe93d34962791524307f762ce16ff2cfbcec",
+      "rule": "B108",
+      "native_line": 35,
+      "final_line": 35,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "Namespace /tmp/ec-automation-UID-hash calculado a partir do TemporaryDirectory aleatório exclusivo da fixture para localizar seu runtime e removê-lo no tearDown. O runner cria área privada e valida propriedade; não armazena credencial em arquivo de nome previsível compartilhado."
+    },
+    {
+      "path": "scripts/tests/test_shell.py",
+      "native_sha256": "258061569bda7439ce2ce780164587077d61d8e49f68aeb600fbc5abc27e57b3",
+      "final_sha256": "3f30b06024daf3813be5cef6cfabfe93d34962791524307f762ce16ff2cfbcec",
+      "rule": "B607",
+      "native_line": 43,
+      "final_line": 43,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "bash literal é resolvido pelo PATH confiado ao operador do teste; script versionado local e argumentos separados. Não cobre PATH controlado por terceiros."
+    },
+    {
+      "path": "scripts/tests/test_shell.py",
+      "native_sha256": "258061569bda7439ce2ce780164587077d61d8e49f68aeb600fbc5abc27e57b3",
+      "final_sha256": "3f30b06024daf3813be5cef6cfabfe93d34962791524307f762ce16ff2cfbcec",
+      "rule": "B603",
+      "native_line": 43,
+      "final_line": 43,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "Executa bash com caminho de script versionado sob SCRIPTS e argumentos separados fornecidos por testes locais; cwd é fixture privada, timeout 30 s, sem shell=True ou montagem de programa a partir de relatório."
+    },
+    {
+      "path": "scripts/tests/test_shell.py",
+      "native_sha256": "258061569bda7439ce2ce780164587077d61d8e49f68aeb600fbc5abc27e57b3",
+      "final_sha256": "3f30b06024daf3813be5cef6cfabfe93d34962791524307f762ce16ff2cfbcec",
+      "rule": "B607",
+      "native_line": 90,
+      "final_line": 90,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "bash literal do PATH confiado ao operador executa o harness local de start_tasks; caminhos de fixture são argumentos posicionais, sem executável recebido do plano."
+    },
+    {
+      "path": "scripts/tests/test_shell.py",
+      "native_sha256": "258061569bda7439ce2ce780164587077d61d8e49f68aeb600fbc5abc27e57b3",
+      "final_sha256": "3f30b06024daf3813be5cef6cfabfe93d34962791524307f762ce16ff2cfbcec",
+      "rule": "B603",
+      "native_line": 90,
+      "final_line": 90,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "Executa harness Bash literal de start_tasks com ROOT, fixture, plano e atraso como parâmetros posicionais. O harness cita caminhos e usa run_plan versionado sobre a fixture temporária; plano não é interpolado como código Python/shell nesta chamada."
+    },
+    {
+      "path": "scripts/tests/test_shell.py",
+      "native_sha256": "258061569bda7439ce2ce780164587077d61d8e49f68aeb600fbc5abc27e57b3",
+      "final_sha256": "3f30b06024daf3813be5cef6cfabfe93d34962791524307f762ce16ff2cfbcec",
+      "rule": "B607",
+      "native_line": 356,
+      "final_line": 356,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "bash literal do PATH confiável do operador executa somente harness de heartbeat e progress.sh do checkout; nenhuma seleção de executável por relatório."
+    },
+    {
+      "path": "scripts/tests/test_shell.py",
+      "native_sha256": "258061569bda7439ce2ce780164587077d61d8e49f68aeb600fbc5abc27e57b3",
+      "final_sha256": "3f30b06024daf3813be5cef6cfabfe93d34962791524307f762ce16ff2cfbcec",
+      "rule": "B603",
+      "native_line": 356,
+      "final_line": 356,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "Teste de heartbeat executa harness Bash literal que carrega progress.sh versionado por parâmetro posicional citado, usa configuração e sleep literais e fixture como cwd; argumentos não viram código dinâmico."
+    },
+    {
+      "path": "scripts/tests/test_shell.py",
+      "native_sha256": "258061569bda7439ce2ce780164587077d61d8e49f68aeb600fbc5abc27e57b3",
+      "final_sha256": "3f30b06024daf3813be5cef6cfabfe93d34962791524307f762ce16ff2cfbcec",
+      "rule": "B607",
+      "native_line": 512,
+      "final_line": 512,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "bash literal depende do PATH confiado ao operador; executa programa fixo do teste de rejeição de traversal, sem comando recebido de entrada externa."
+    },
+    {
+      "path": "scripts/tests/test_shell.py",
+      "native_sha256": "258061569bda7439ce2ce780164587077d61d8e49f68aeb600fbc5abc27e57b3",
+      "final_sha256": "3f30b06024daf3813be5cef6cfabfe93d34962791524307f762ce16ff2cfbcec",
+      "rule": "B603",
+      "native_line": 512,
+      "final_line": 512,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "Programa Bash fixo carrega common.sh versionado por parâmetro citado e testa inside contra ../outside na fixture; ambos os caminhos são argumentos separados, sem interpolação em código ou shell=True."
+    },
+    {
+      "path": "scripts/tests/test_shell.py",
+      "native_sha256": "258061569bda7439ce2ce780164587077d61d8e49f68aeb600fbc5abc27e57b3",
+      "final_sha256": "3f30b06024daf3813be5cef6cfabfe93d34962791524307f762ce16ff2cfbcec",
+      "rule": "B110",
+      "native_line": 581,
+      "final_line": 581,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "Ignora somente ProcessLookupError ao terminar o grupo do filho da própria fixture: significa que o filho já terminou. communicate com prazo ainda drena/aguarda; outros erros de limpeza propagam, sem aprovar scanner."
+    },
+    {
+      "path": "scripts/tests/test_shell.py",
+      "native_sha256": "258061569bda7439ce2ce780164587077d61d8e49f68aeb600fbc5abc27e57b3",
+      "final_sha256": "3f30b06024daf3813be5cef6cfabfe93d34962791524307f762ce16ff2cfbcec",
+      "rule": "B105",
+      "native_line": 618,
+      "final_line": 618,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "Secret *** é marcador sintético de redação no teste de consistência entre relatório e exit; não é credencial operacional nem exclusão de achado real."
+    },
+    {
+      "path": "tools/quality/codeql_workspace.py",
+      "native_sha256": "6717130879c09dc6d469c990e10e4436c68acc245a69eb142a10d820ec865362",
+      "final_sha256": "0f9c99fdc1a64f2df22a1aa72dd3e72f09b59321d0185ec13b938ae077ebfaaf",
+      "rule": "B110",
+      "native_line": 58,
+      "final_line": 60,
+      "mapping_method": "AST_specific_FileExistsError_pass_and_immediate_bind; full_final_body_reviewed",
+      "reason": "FileExistsError de mkdir significa somente diretório já existente; o comentário explica o escritor cooperante. child chama bind imediatamente, que abre ancestrais com O_NOFOLLOW, verifica UID/modo e device/inode, duplica o descritor validado e registra fechamento no ExitStack; o descritor original fecha ao sair do with. verify revalida vínculos antes de exportar/remover. Outros erros propagam; não aceita objeto existente sem validação nem concede isolamento contra processos do mesmo UID."
+    },
+    {
+      "path": "tools/quality/codeql_workspace.py",
+      "native_sha256": "6717130879c09dc6d469c990e10e4436c68acc245a69eb142a10d820ec865362",
+      "final_sha256": "0f9c99fdc1a64f2df22a1aa72dd3e72f09b59321d0185ec13b938ae077ebfaaf",
+      "rule": "B112",
+      "native_line": 109,
+      "final_line": 113,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "Ignora apenas FileNotFoundError dos quatro nomes fixos de diagnóstico cargo/rustc ao exportar. Alvos não Rust ou falhas antes da compilação podem não gerar esses arquivos; ausência permite continuar exportando os demais, não aprova o alvo. validate_status mantém a exigência independente dos registros críticos Rust. Arquivo presente exige no-follow, regularidade e dono; demais erros falham exportação/gate."
+    },
+    {
+      "path": "scripts/tests/test_native.py",
+      "native_sha256": "4c5c62d92392468b02f7bdec2e3241cbac9aae8428bc8b404e60bbe7668dc6b4",
+      "final_sha256": "b437e86fc243ac43c8019d8682d4364525daeb690ebec71d4fdf2aab25c01da9",
+      "rule": "B404",
+      "native_line": 10,
+      "final_line": 11,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "Importação de subprocess para gate versionado, Git da fixture e harnesses literais revisados individualmente; import não executa conteúdo de relatório."
+    },
+    {
+      "path": "scripts/tests/test_native.py",
+      "native_sha256": "4c5c62d92392468b02f7bdec2e3241cbac9aae8428bc8b404e60bbe7668dc6b4",
+      "final_sha256": "b437e86fc243ac43c8019d8682d4364525daeb690ebec71d4fdf2aab25c01da9",
+      "rule": "B603",
+      "native_line": 325,
+      "final_line": 326,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "invoke executa /bin/bash absoluto e scanner-gate.sh versionado com check passado como argumento separado por testes locais e validado pelo gate. TOOLBOX_BIN aponta explicitamente ao executor sintético privado da fixture; env selecionado, capture_output e prazo 30 s, sem shell=True."
+    },
+    {
+      "path": "scripts/tests/test_native.py",
+      "native_sha256": "4c5c62d92392468b02f7bdec2e3241cbac9aae8428bc8b404e60bbe7668dc6b4",
+      "final_sha256": "b437e86fc243ac43c8019d8682d4364525daeb690ebec71d4fdf2aab25c01da9",
+      "rule": "B607",
+      "native_line": 394,
+      "final_line": 395,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "git literal é encontrado no PATH confiado ao operador e recebe somente init/commit de tabela fixa contra repositório descartável da fixture; não cobre PATH hostil."
+    },
+    {
+      "path": "scripts/tests/test_native.py",
+      "native_sha256": "4c5c62d92392468b02f7bdec2e3241cbac9aae8428bc8b404e60bbe7668dc6b4",
+      "final_sha256": "b437e86fc243ac43c8019d8682d4364525daeb690ebec71d4fdf2aab25c01da9",
+      "rule": "B603",
+      "native_line": 394,
+      "final_line": 395,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "Git recebe argv literal de init/commit --allow-empty para preparar histórico no self.root TemporaryDirectory da fixture. -C separa o alvo; não há rede, shell=True ou operação sobre repositório real."
+    },
+    {
+      "path": "scripts/tests/test_native.py",
+      "native_sha256": "4c5c62d92392468b02f7bdec2e3241cbac9aae8428bc8b404e60bbe7668dc6b4",
+      "final_sha256": "b437e86fc243ac43c8019d8682d4364525daeb690ebec71d4fdf2aab25c01da9",
+      "rule": "B603",
+      "native_line": 792,
+      "final_line": 793,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "Teste de cancelamento inicia /bin/bash absoluto com scanner-gate.sh versionado e check ruff literal, executor fixture explícito e streams capturados. Sinais atingem processo da própria fixture; conteúdo de relatório não seleciona comando."
+    },
+    {
+      "path": "scripts/tests/test_native.py",
+      "native_sha256": "4c5c62d92392468b02f7bdec2e3241cbac9aae8428bc8b404e60bbe7668dc6b4",
+      "final_sha256": "b437e86fc243ac43c8019d8682d4364525daeb690ebec71d4fdf2aab25c01da9",
+      "rule": "B603",
+      "native_line": 925,
+      "final_line": 926,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "Teste de cancelamento CodeQL inicia /bin/bash absoluto com scanner-gate.sh versionado e check codeql literal, env de executor fixture explícito e streams capturados. Não executa código de relatório nem shell=True; cleanup do processo é registrado pelo teste."
+    },
+    {
+      "path": "scripts/tests/test_native.py",
+      "native_sha256": "4c5c62d92392468b02f7bdec2e3241cbac9aae8428bc8b404e60bbe7668dc6b4",
+      "final_sha256": "b437e86fc243ac43c8019d8682d4364525daeb690ebec71d4fdf2aab25c01da9",
+      "rule": "B603",
+      "native_line": 1024,
+      "final_line": 1025,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "Teste de redação executa harness Bash literal que carrega common/inputs/runtime versionados. ROOT, diretório e plano seguem como parâmetros posicionais citados; probe sintética é argumento da tarefa fixture, nunca programa shell interpolado."
+    },
+    {
+      "path": "scripts/tests/test_native.py",
+      "native_sha256": "4c5c62d92392468b02f7bdec2e3241cbac9aae8428bc8b404e60bbe7668dc6b4",
+      "final_sha256": "b437e86fc243ac43c8019d8682d4364525daeb690ebec71d4fdf2aab25c01da9",
+      "rule": "B603",
+      "native_line": 1062,
+      "final_line": 1063,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "Teste de cancelamento tardio executa harness Bash literal com override execute_task fixo e módulos versionados; ROOT/fixture/plano seguem como argumentos posicionais. Alteração de função existe só no subprocesso de teste, sem código vindo do plano."
+    },
+    {
+      "path": "scripts/tests/test_native.py",
+      "native_sha256": "4c5c62d92392468b02f7bdec2e3241cbac9aae8428bc8b404e60bbe7668dc6b4",
+      "final_sha256": "b437e86fc243ac43c8019d8682d4364525daeb690ebec71d4fdf2aab25c01da9",
+      "rule": "B603",
+      "native_line": 1112,
+      "final_line": 1113,
+      "mapping_method": "unique_verbatim_native_snippet",
+      "reason": "Teste de inventário volumoso executa harness Bash literal com Python heredoc fixo para produzir 2000 registros sintéticos na fixture. Diretórios/plano seguem como parâmetros posicionais; conteúdo de relatório não entra no programa, sem shell=True."
+    }
+  ],
+  "derived_replay": {
+    "native_finding_count": 565,
+    "reviewed_count": 565,
+    "finding_count": 0,
+    "scope": "23 existing native findings mapped to final locations; this is not a new native scan."
+  },
+  "negative_checks": [
+    {
+      "path": "scripts/tests/test_native.py",
+      "mutation": "hash",
+      "pending": 9
+    },
+    {
+      "path": "scripts/tests/test_native.py",
+      "mutation": "rule",
+      "pending": 1
+    },
+    {
+      "path": "scripts/tests/test_native.py",
+      "mutation": "line",
+      "pending": 1
+    },
+    {
+      "path": "scripts/tests/test_native.py",
+      "mutation": "new",
+      "pending": 1
+    },
+    {
+      "path": "scripts/tests/test_shell.py",
+      "mutation": "hash",
+      "pending": 12
+    },
+    {
+      "path": "scripts/tests/test_shell.py",
+      "mutation": "rule",
+      "pending": 1
+    },
+    {
+      "path": "scripts/tests/test_shell.py",
+      "mutation": "line",
+      "pending": 1
+    },
+    {
+      "path": "scripts/tests/test_shell.py",
+      "mutation": "new",
+      "pending": 1
+    },
+    {
+      "path": "tools/quality/codeql_workspace.py",
+      "mutation": "hash",
+      "pending": 2
+    },
+    {
+      "path": "tools/quality/codeql_workspace.py",
+      "mutation": "rule",
+      "pending": 1
+    },
+    {
+      "path": "tools/quality/codeql_workspace.py",
+      "mutation": "line",
+      "pending": 1
+    },
+    {
+      "path": "tools/quality/codeql_workspace.py",
+      "mutation": "new",
+      "pending": 1
+    }
+  ],
+  "credential_not_triaged": true
+}

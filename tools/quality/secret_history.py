@@ -5,7 +5,8 @@ import json
 import os
 import re
 import subprocess
-from pathlib import Path
+import tempfile
+from pathlib import Path, PurePosixPath
 
 
 def _git_environment():
@@ -106,21 +107,16 @@ def history_options(identity):
     return options
 
 
-def history_blob_identities(root, report, timeout, maximum_bytes):
-    """Vincula ocorrências aos bytes do commit e comprova hashes de evidências."""
-    import tempfile
-    from pathlib import PurePosixPath
+def _safe_path(name):
+    path = PurePosixPath(name)
+    return bool(name) and not path.is_absolute() and ".." not in path.parts and str(path) == name and "\0" not in name
 
+
+def _blob_reader(root, timeout, maximum_bytes):
     blobs = {}
-    sources = {}
 
     def blob(commit, name):
-        path = PurePosixPath(name)
-        if (
-            not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit)
-            or not name or path.is_absolute() or ".." in path.parts
-            or str(path) != name or "\0" in name
-        ):
+        if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit) or not _safe_path(name):
             raise ValueError("identidade de ocorrência histórica inválida")
         key = commit + ":" + name
         if key not in blobs:
@@ -137,29 +133,115 @@ def history_blob_identities(root, report, timeout, maximum_bytes):
                 blobs[key] = output.read()
         return blobs[key]
 
+    return blob
+
+
+def _snapshot_path(name):
+    return re.fullmatch(r"sdd/tasks/[A-Z0-9-]+/runner-inputs(?:-after)?(?:-final)?\.log", name) is not None
+
+
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("snapshot contém chave duplicada")
+        result[key] = value
+    return result
+
+
+def _digest_proof(finding, name, content, commit, blob):
+    # O runner remove Secret/Match antes da triagem. Nunca aprovar metadados
+    # adicionais cujo conteúdo possa indicar outro segredo na mesma linha.
+    if "Secret" in finding or "Match" in finding:
+        return None
+    if finding.get("RuleID") not in ("generic-api-key", "sumologic-access-token"):
+        return None
+    if not (_snapshot_path(name) or (name.startswith("docs/validation/") and name.endswith(".json"))):
+        return None
+    try:
+        text = content.decode("utf-8")
+        document = json.loads(text, object_pairs_hook=_unique_object)
+    except (UnicodeError, ValueError):
+        return None
+    if _snapshot_path(name) and (
+        not isinstance(document, dict) or not document
+        or any(not _safe_path(key) or not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value)
+               for key, value in document.items())
+    ):
+        return None
+    line_number = finding.get("StartLine")
+    end_line = finding.get("EndLine")
+    start, end = finding.get("StartColumn"), finding.get("EndColumn")
+    lines = text.splitlines()
+    if (
+        type(line_number) is not int or not 1 <= line_number <= len(lines)
+        or end_line != line_number or type(end_line) is not int
+        or type(start) is not int or type(end) is not int
+    ):
+        return None
+    line = lines[line_number - 1]
+    match = re.fullmatch(r'\s*("[^"\n]+")\s*:\s*"([0-9a-f]{64})"[,]?\s*', line)
+    if not match or not (match.start(1) + 1 <= start <= match.end(1) and match.end(2) <= end <= len(line.rstrip())):
+        return None
+    reference, expected = json.loads(match.group(1)), match.group(2)
+    if not _safe_path(reference):
+        return None
+    try:
+        referenced = blob(commit, reference)
+    except ValueError:
+        return None
+    if hashlib.sha256(referenced).hexdigest() != expected:
+        return None
+    return dict(rule=finding["RuleID"], line=line_number, end_line=end_line,
+                start_column=start, end_column=end, reference=reference,
+                reference_sha256=expected, commit=commit)
+
+
+def history_blob_identities(root, report, timeout, maximum_bytes):
+    """Comprova cada digest contra bytes da referência no commit da ocorrência."""
+    blob = _blob_reader(root, timeout, maximum_bytes)
+    sources = {}
     for finding in report:
         commit, name = finding.get("Commit", ""), finding.get("File", "")
         content = blob(commit, name)
-        key = commit + ":" + name
-        source = sources.setdefault(key, {"sha256": hashlib.sha256(content).hexdigest(), "verified_digest_lines": []})
-        line_number = finding.get("StartLine")
-        if (
-            not name.startswith("docs/validation/") or not name.endswith(".json")
-            or type(line_number) is not int or line_number < 1
-            or finding.get("EndLine", line_number) != line_number
-        ):
+        source = sources.setdefault(commit + ":" + name, {
+            "sha256": hashlib.sha256(content).hexdigest(), "verified_digest_findings": [],
+        })
+        proof = _digest_proof(finding, name, content, commit, blob)
+        if proof is not None and proof not in source["verified_digest_findings"]:
+            source["verified_digest_findings"].append(proof)
+    return sources
+
+
+def snapshot_digest_identities(root, snapshot, report, timeout, maximum_bytes):
+    """Árvore: só prova mapas idênticos ao último blob local daquele caminho."""
+    blob = _blob_reader(root, timeout, maximum_bytes)
+    sources, commits = {}, {}
+    for finding in report:
+        name = finding.get("File", "").removeprefix("/project/")
+        if not _snapshot_path(name):
             continue
-        lines = content.decode("utf-8").splitlines()
-        if line_number > len(lines):
-            raise ValueError("localização histórica fora do arquivo")
-        line = lines[line_number - 1].strip().rstrip(",")
-        if not re.fullmatch(r'"[^"\n]+"\s*:\s*"[0-9a-f]{64}"', line):
+        if name not in commits:
+            result = subprocess.run(
+                ["git", "-c", "core.fsmonitor=false", "-C", str(Path(root).resolve()),
+                 "log", "-1", "--format=%H", "--", name],
+                capture_output=True, env=_git_environment(), check=False, timeout=timeout,
+            )
+            commits[name] = result.stdout.decode().strip() if result.returncode == 0 else ""
+        commit = commits[name]
+        if not commit:
             continue
-        reference, expected = next(iter(json.loads("{" + line + "}").items()))
+        content = (Path(snapshot) / name).read_bytes()
         try:
-            referenced = blob(commit, reference)
+            historical = blob(commit, name)
         except ValueError:
-            referenced = None
-        if referenced is not None and hashlib.sha256(referenced).hexdigest() == expected:
-            source["verified_digest_lines"].append(line_number)
+            continue
+        if len(content) > maximum_bytes or content != historical:
+            continue
+        source = sources.setdefault(name, {
+            "sha256": hashlib.sha256(content).hexdigest(), "verified_digest_findings": [],
+        })
+        proof = _digest_proof(finding, name, content, commit, blob)
+        if proof is not None and proof not in source["verified_digest_findings"]:
+            source["verified_digest_findings"].append(proof)
     return sources

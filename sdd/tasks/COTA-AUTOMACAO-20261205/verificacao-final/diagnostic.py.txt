@@ -1,0 +1,11 @@
+from pathlib import Path
+import hashlib,json,subprocess
+root=Path('/home/rodrigo/Projetos/ec');out=Path('/tmp/cota-independent-final-catalog');items=[]
+for name in ('original-agent-coverage.stderr.log','saida-fornecida-pelo-usuario.log'):
+ p=root/'sdd/tasks/COTA-AUTOMACAO-20261205'/name;data=p.read_bytes();lines=data.decode(errors='replace').splitlines();messages=[l for l in lines if 'quota' in l.lower() or 'EDQUOT' in l or 'Errno 122' in l]
+ items.append(dict(path=str(p.relative_to(root)),sha256=hashlib.sha256(data).hexdigest(),quota_messages=len(messages),kernel_122_present=b'122' in data and b'quota' in data.lower(),path_tmp_companion_present=b'/tmp/ec-automation-' in data and b'/companion/' in data,finish_write_failure_present=any('local-state.py' in l or 'finish' in l for l in lines[-40:])))
+commands=[]
+for command in (['df','-h',str(root),'/tmp'],['df','-i',str(root),'/tmp'],['findmnt','-no','TARGET,FSTYPE,OPTIONS','/tmp']):
+ p=subprocess.run(command,capture_output=True,text=True);commands.append(dict(command=command,exit=p.returncode,stdout=p.stdout,stderr=p.stderr))
+x=dict(original_diagnostic=items,current_filesystem_commands=commands,interpretation='Kernel EDQUOT122 identifies quota exhaustion in tmpfs user-quota namespace; available global bytes/inodes do not contradict per-user quota failure. No historical numeric quota consumption/limit capture exists; no claim to exact limit. Recovery inventory measured independently in preservation.json.')
+(out/'storage-diagnostic.json').write_text(json.dumps(x,indent=2)+'\n');print(json.dumps(x,indent=2))

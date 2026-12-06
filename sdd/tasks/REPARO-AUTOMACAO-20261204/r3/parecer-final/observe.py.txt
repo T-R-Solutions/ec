@@ -1,0 +1,137 @@
+import collections
+import hashlib
+import json
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT = pathlib.Path('/home/rodrigo/Projetos/ec')
+sys.path.insert(0, str(ROOT))
+from tools.quality import native_gates as N
+from tools.quality.automation_config import codeql_projects
+from tools.quality.codeql_rust import validate_status
+from tools.quality.sarif_report import evaluate, source_path
+from tools.quality.secret_history import history_blob_identities, snapshot_digest_identities
+
+P = ROOT / 'sdd/tasks/REPARO-AUTOMACAO-20261204/r3'
+C = P / 'codeql-completo'
+def read(path):
+    return json.loads(pathlib.Path(path).read_text())
+def digest(path):
+    return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
+def emit(name, **details):
+    print(json.dumps(dict(check=name, **details), ensure_ascii=False), flush=True)
+
+config = read(ROOT / 'scripts/config/automation.json')
+sources = read(C / 'sources-sem-privados.json')['sources']
+changed = [n for n, v in sources.items() if (ROOT/n).is_file() and digest(ROOT/n) != v['sha256']]
+missing = [n for n in sources if not (ROOT/n).is_file()]
+emit('codeql_source_comparison', count=len(sources), changed=changed, missing=missing)
+retained = read(C / 'retained.json')['files']
+invalid = [x['path'] for x in retained if digest(ROOT/x['path']) != x['sha256'] or (ROOT/x['path']).stat().st_size != x['bytes']]
+emit('retained_bytes', count=len(retained), invalid=invalid)
+
+for component in ('server', 'agent'):
+    validate_status(C / 'compiler', component, config['runtime']['native_log_bytes'])
+    details = {}
+    for tool in ('cargo', 'rustc'):
+        records = [json.loads(line) for line in (C/'compiler'/f'{component}-{tool}.stderr.status.jsonl').read_text().splitlines()]
+        details[tool] = dict(records=len(records), critical=sum(x['critical'] for x in records), critical_failures=sum(x['critical'] and x['returncode'] != 0 for x in records), probe_failures=sum(not x['critical'] and x['returncode'] != 0 for x in records))
+    emit('rust_status', component=component, result='valid', details=details)
+
+old = read(ROOT/'sdd/tasks/REPARO-AUTOMACAO-20261204/codeql-achados-nativos-r1.json')
+exts = {'rust':('.rs',), 'python':('.py',), 'javascript-typescript':('.ts','.tsx','.vue','.js','.jsx','.mjs','.cjs')}
+all_findings=[]
+for project, number in zip(codeql_projects(config), (2,5,8,11)):
+    report=read(C/f'{number:02}-codeql.native.sarif.log')
+    targets=[n for n in sources if (project['source']=='.' or n.startswith(project['source']+'/')) and n.endswith(exts[project['language']])]
+    result=evaluate(report, targets, project['source'], project['language'])
+    findings=[]; metrics=[]
+    for run in report['runs']:
+        metrics.extend(x for x in run.get('properties',{}).get('metricResults',[]) if x.get('ruleId') in ('rust/summary/number-of-files-extracted-with-errors','rust/summary/number-of-successfully-extracted-files'))
+        for item in run['results']:
+            location=item['locations'][0]['physicalLocation']; name=source_path(location['artifactLocation']['uri'],project['source'])
+            findings.append(dict(rule=item['ruleId'],path=name,line=location['region']['startLine']))
+    all_findings.extend(findings)
+    historical=next(x for x in old['codeql_sarif'] if x['target']==project['name'])
+    historical_keys=collections.Counter((x['rule'],source_path(x['path'],project['source'])) for x in historical['findings'])
+    current_keys=collections.Counter((x['rule'],x['path']) for x in findings)
+    emit('sarif_evaluation', target=project['name'], targets=len(targets), result=result, metrics=metrics, same_rule_path_multiplicity_as_historical=(historical_keys==current_keys),findings=findings)
+
+steps=read(C/'native-executions.json')
+for step in steps:
+    diagnostic=read(C/(step['step']+'.diagnostic.json'))
+    N.diagnostic(diagnostic,'codeql',step['returncode'])
+    assert read(C/(step['step']+'.exit.json'))==step
+emit('native_receipts', count=len(steps), unique_identities=len({(x['image'],x['version']) for x in steps}), nonzero_returns=sum(x['returncode']!=0 for x in steps))
+storage=[]
+for name in ('server','agent','frontend','tooling'):
+    v=read(C/f'codeql-{name}-storage.log'); storage.append(dict(target=name,cleanup=v['cleanup'],export=v['export'],volume_absent=not pathlib.Path(v['workspace']).exists()))
+emit('storage', results=storage, temporary_task_absent=not pathlib.Path(read(C/'observation.json')['task_directory']).exists())
+
+original=read(P/'resultados-originais.log')
+original=original.get('results',original)
+emit('original_inventory', total=len(original), nonapproved=[{k:x.get(k) for k in ('project','task','state','finding_count','native_finding_count','reviewed_count')} for x in original if x['state']!='passed'])
+bandit=read(P/'final-run/11-security-bandit-00-bandit.native.json.log')
+bs={x['filename'].removeprefix('/project/'):{'sha256':digest(ROOT/x['filename'].removeprefix('/project/'))} for x in bandit['results']}
+review=N.bandit_review(bandit,bs,config['tools']['bandit']['triage'])
+emit('bandit_current', native=review['native_finding_count'],reviewed=review['reviewed_count'],pending=review['pending'],matches_collected_review=review==read(P/'final-run/11-security-bandit.bandit-review.log'))
+
+# Reclassify original tree against original input identities and original policy.
+original_inputs=read(ROOT/'.local/logs/2026-12-04/run-rlmPwVrh-automate.inputs.log')
+old_config=json.loads(subprocess.check_output(['git','show','140960055263deb998dd8566a979a109c29657e2:scripts/config/automation.json'],cwd=ROOT))
+tree_original=read(P/'gitleaks-arvore-original.json')
+original_sources={n:{'sha256':v if isinstance(v,str) else v['sha256']} for n,v in original_inputs.items()}
+original_proofs=snapshot_digest_identities(ROOT,ROOT,tree_original,config['runtime']['probe_timeout'],config['runtime']['native_log_bytes'])
+old_review=N.gitleaks_review(tree_original,original_sources,old_config['tools']['gitleaks'].get('triage',{}),digest_sources=original_proofs)
+emit('original_tree_pending', pending=old_review['pending'])
+
+tree=read(P/'final-run/05-security-secrets-00-gitleaks.native.json.log')
+tree_sources={x['File'].removeprefix('/project/'):{'sha256':digest(ROOT/x['File'].removeprefix('/project/'))} for x in tree}
+proofs=snapshot_digest_identities(ROOT,ROOT,tree,config['runtime']['probe_timeout'],config['runtime']['native_log_bytes'])
+tr=N.gitleaks_review(tree,tree_sources,config['tools']['gitleaks'].get('triage',{}),digest_sources=proofs)
+history=read(P/'final-run/05-security-secrets-01-gitleaks.native.json.log')
+hs=history_blob_identities(ROOT,history,config['runtime']['probe_timeout'],config['runtime']['native_log_bytes'])
+hr=N.gitleaks_history_review(history,hs,config['tools']['gitleaks'].get('triage',{}),[x['root'] for x in config['tools']['yara-x']['catalogs']])
+emit('gitleaks_current',tree_native=len(tree),tree_reviewed=tr['reviewed_count'],tree_pending=tr['pending'],history_native=len(history),history_reviewed=hr['reviewed_count'],history_pending=hr['pending'])
+for manifest,key,reference in [('sdd/tasks/RETOMADA-REPROVACAO-20261204/aceite-atual/artifact-sha256.json','inputs/tools/quality/secret_history.py','tools/quality/secret_history.py'),('sdd/tasks/RETOMADA-REPROVACAO-20261204/preservacao-base.json','sdd/tasks/REPARO-AUTOMACAO-20261204/secrets-final-cleanup.json','sdd/tasks/REPARO-AUTOMACAO-20261204/secrets-final-cleanup.json')]:
+    emit('manual_digest_reference',manifest=manifest,key=key,reference=reference,matches=read(ROOT/manifest)[key]==digest(ROOT/reference))
+
+pres=read(P/'preservacao-base.json'); pre=pathlib.Path('/tmp/ec-reparo-r3-preimages-20261204')
+pre_invalid=[]; modified=[]
+for x in pres['files']:
+    if not (pre/x['path']).is_file() or digest(pre/x['path'])!=x['sha256']: pre_invalid.append(x['path'])
+    if (ROOT/x['path']).is_file() and digest(ROOT/x['path'])!=x['sha256']: modified.append(x['path'])
+emit('preimage_integrity',count=len(pres['files']),invalid=pre_invalid,modified_current=modified)
+task='sdd/tasks/REPARO-AUTOMACAO-20261204.md'
+current=(ROOT/task).read_bytes()
+revision=current.index('## Revisão r3 — 2026-12-04'.encode())
+cut=current.index(b'### 1. Prompt',revision)
+reconstructed=current[:cut].rstrip(b'\n')+b'\n'
+expected=next(x['sha256'] for x in pres['files'] if x['path']==task)
+policy=read(P/'preservacao-politica.json')
+prior=current[:revision].decode()
+prior='\n'.join(line for line in prior.splitlines() if not line.startswith(('- Estado:', '- Revisão atual:')))+'\n'
+emit('historical_task_prefix', preimage_discarded=task in pre_invalid, initial_r3_state_matches=hashlib.sha256(reconstructed).hexdigest()==expected, r1_r2_layers_match=hashlib.sha256(prior.encode()).hexdigest()==policy['historical_layers_sha256'])
+historical=[x for x in pres['files'] if x['path'].startswith('sdd/tasks/') and x['path']!=task]
+emit('historical_artifacts',count=len(historical),changed=[x['path'] for x in historical if digest(ROOT/x['path'])!=x['sha256']])
+
+dotenv=ROOT/'.env'
+private_bytes=dotenv.read_bytes()
+private_digest=hashlib.sha256(private_bytes).hexdigest()
+private_stable=True
+for log in [ROOT/'.local/logs/2026-12-04/run-rlmPwVrh-automate.inputs.log',ROOT/'.local/logs/2026-12-04/run-rlmPwVrh-automate.inputs-after.log',ROOT/'.local/logs/2026-12-05/run-lz02JeYl-automate.inputs.log',ROOT/'.local/logs/2026-12-05/run-lz02JeYl-automate.inputs-after.log']:
+    value=read(log).get('.env'); private_stable &= (value==private_digest or (isinstance(value,dict) and value.get('sha256')==private_digest))
+private_values=[]
+for line in private_bytes.splitlines():
+    if b'=' in line and not line.lstrip().startswith(b'#'):
+        v=line.split(b'=',1)[1].strip().strip(b'\"\'')
+        if len(v)>=16: private_values.append(v)
+leaked=[]; metadata=[]
+for artifact in P.rglob('*'):
+    if artifact.is_file():
+        b=artifact.read_bytes()
+        if private_bytes in b or any(v in b for v in private_values): leaked.append(str(artifact.relative_to(ROOT)))
+        if private_digest.encode() in b: metadata.append(str(artifact.relative_to(ROOT)))
+emit('private_source_preservation',present=dotenv.is_file(),unchanged_against_four_runner_inputs=private_stable,private_values_leaked=leaked,private_digest_leaked=metadata,private_source_in_projection=any(n=='.env' for n in sources))

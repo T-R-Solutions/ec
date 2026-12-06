@@ -1,0 +1,41 @@
+{
+  "report": {
+    "path": "sdd/tasks/REPARO-AUTOMACAO-20261204/analise-estatica-final.json",
+    "sha256": "14883c62515e85fc43611f3a5f8f7f8efb4458a279ddd9f0f24999f5c2b23688",
+    "finding": {
+      "rule": "py/catch-base-exception",
+      "path": "sdd/tools/closure.py",
+      "line": 622,
+      "message": "Except block directly handles BaseException."
+    }
+  },
+  "previous_source": {
+    "sha256": "3e1b40821a9a497c9e62dea000694b335d3ac95501d913b9bb1a617660c5ca38",
+    "line": 622,
+    "end_line": 626,
+    "function": "declare",
+    "handler_source": "except BaseException as exc:  # noqa: BLE001 — qualquer exceção na releitura a reprova (REQ-09, REQ-14)\n        if not isinstance(exc, Exception):\n            interrupted = exc  # KeyboardInterrupt, SystemExit: propaga depois da reversão\n        recheck = [Finding(\"estrutura\", \"FAIL\", \"registro\", f\"releitura interrompida: {type(exc).__name__}: {exc}\",\n                           \"corrigir a causa e repetir `close --declare`\")]"
+  },
+  "previous_source_reconstruction": {
+    "base_sha256": "26f627f3d2edf4068ee0a35fcd8e05a70b98d785fe2faf0cd3078bec4ecd5e87",
+    "patch_path": "sdd/tasks/REPARO-AUTOMACAO-20261204/delta-reparo-preexistentes.patch.txt",
+    "patch_sha256": "564f43ac5d007078bc03fae78b92e463d8b0fec33138014f9d64df451fbe725c",
+    "patched_path": "sdd/tools/closure.py",
+    "expected_sha256_reference": "sdd/tasks/REPARO-AUTOMACAO-20261204/codigo-execucao.json"
+  },
+  "current_source": {
+    "sha256": "caf0527140f4d320de1ec09ce184b3b891d928f31e1d8b06f400d6dca458f1f0",
+    "line": 658,
+    "end_line": 664,
+    "function": "declare",
+    "handler_source": "except BaseException as exc:\n        recheck = [Finding(\"estrutura\", \"FAIL\", \"registro\", f\"releitura interrompida: {type(exc).__name__}: {exc}\",\n                           \"corrigir a causa e repetir `close --declare`\")]\n        code = _undo(root, path, before, data, ran + recheck)\n        if not isinstance(exc, Exception):\n            raise\n        return code"
+  },
+  "current_oracle": {
+    "path": "sdd/tools/tests/test_closure.py",
+    "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2"
+  },
+  "scope": [
+    "relatório CodeQL r1",
+    "mapeamento estático de código por SHA-256"
+  ]
+}

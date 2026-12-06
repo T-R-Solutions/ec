@@ -56,6 +56,24 @@ class SourceCoverageTests(unittest.TestCase):
                 with self.subTest(mutation=mutation), self.assertRaises(ValueError):
                     verify_lock_inventory(root, components, data)
 
+    def test_root_codeql_cache_is_outside_inputs_without_excluding_adjacent_sources(self):
+        config = load_config()
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            names = (".cache/ec/codeql-runtime/run-task/private.rs",
+                     "tools/quality/codeql_workspace.py", "application/server/frontend/src/cache.mjs",
+                     "scripts/check.py", ".env")
+            for name in names:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("fixture")
+            for scope in ("all", "trivy", "inventory"):
+                with self.subTest(scope=scope):
+                    self.assertEqual(set(source_files(config, root, scope)), set(names[1:]) | {"AGENTS.md", "README.md"})
+            sast = select_files(config, source_files(config, root, "all"), "sast")
+            self.assertLessEqual(set(names[1:4]), set(sast))
+            self.assertNotIn(names[0], sast)
+
     def test_dotenv_is_not_lost_to_gitignore_or_generated_exclusions(self):
         config = load_config()
         with tempfile.TemporaryDirectory() as temp:

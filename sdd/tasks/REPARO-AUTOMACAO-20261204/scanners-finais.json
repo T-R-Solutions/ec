@@ -1,0 +1,111 @@
+{
+  "task": "REPARO-AUTOMACAO-20261204",
+  "item": "T-03",
+  "skills": [
+    "application-security",
+    "software-testing"
+  ],
+  "tests": {
+    "command": "python3 -m unittest scripts.tests.test_history_review scripts.tests.test_security_evidence scripts.tests.test_automation_config",
+    "exit_code": 0,
+    "test_count": 40,
+    "log": "unit-final.log"
+  },
+  "diff_check_exit": 0,
+  "ruff_scoped_exit": 0,
+  "results": {
+    "secrets-final": {
+      "command": "TOOLBOX_BIN=/home/rodrigo/Projetos/dev_audit/shared-toolbox/bin/toolbox TOOLBOX_SELINUX_LABEL=shared python3 /tmp/ec-reparo-scanners/run_gate_final.py secrets secrets-final",
+      "wrapper_exit_code": 1,
+      "classification": {
+        "state": "findings",
+        "finding_count": 1,
+        "native_finding_count": 508,
+        "reviewed_count": 507,
+        "history_reviewed_count": 267,
+        "history_pending_count": 0,
+        "tree_finding_count": 241,
+        "history_finding_count": 267,
+        "inputs_changed_during_scan": []
+      },
+      "native": [
+        {
+          "step": "00-gitleaks",
+          "tool": "gitleaks",
+          "version": "8.30.1",
+          "native_exit_code": 10,
+          "network": "none",
+          "image": "sha256:45aeb5e533bff96ba43d08f615ba90ca3cf5f430afdb9fc883bf1e9fc5583f80"
+        },
+        {
+          "step": "01-gitleaks",
+          "tool": "gitleaks",
+          "version": "8.30.1",
+          "native_exit_code": 10,
+          "network": "none",
+          "image": "sha256:45aeb5e533bff96ba43d08f615ba90ca3cf5f430afdb9fc883bf1e9fc5583f80"
+        }
+      ],
+      "cleanup": {
+        "private_snapshot_removed": true
+      }
+    },
+    "bandit-final": {
+      "command": "TOOLBOX_BIN=/home/rodrigo/Projetos/dev_audit/shared-toolbox/bin/toolbox TOOLBOX_SELINUX_LABEL=shared python3 /tmp/ec-reparo-scanners/run_gate_final.py bandit bandit-final",
+      "wrapper_exit_code": 0,
+      "classification": {
+        "state": "passed",
+        "finding_count": 0,
+        "native_finding_count": 560,
+        "reviewed_count": 560,
+        "inputs_changed_during_scan": []
+      },
+      "native": [
+        {
+          "step": "00-bandit",
+          "tool": "bandit",
+          "version": "1.9.4",
+          "native_exit_code": 1,
+          "network": "none",
+          "image": "sha256:4017dbc3a35b7687b748de5444823dad6339f09e6e7fb8c8b84a6b8f351bae8c"
+        }
+      ],
+      "cleanup": {
+        "private_snapshot_removed": true
+      }
+    }
+  },
+  "limits": [
+    "Sem download, manutenção central, suíte completa, commit ou edição de histórico.",
+    "Arquivo .env preservado por escolha do usuário; achado continua pendente.",
+    "Revisão Bandit supõe ferramentas/PATH/fontes locais confiáveis e supervisor das chamadas sem timeout próprio; offline não prova sandbox.",
+    "Rodada secrets-current teve11 alterações concorrentes; não é evidência de estabilidade. Rodadas finais não tiveram alterações.",
+    "Tentativa de SIGTERM do helper inicial ocorreu depois de ele terminar; kill retornou1 por processo ausente. Comparação redundante existia somente no helper temporário inicial; helper final linear e cleanup em finally."
+  ],
+  "source_identities": [
+    {
+      "path": "scripts/config/automation.json",
+      "sha256": "c2e988558826bf346a336378f48e6c4f21f8549c31db34bfaaa21f85b987b88e"
+    },
+    {
+      "path": "tools/quality/native_gates.py",
+      "sha256": "5bedfe23cbb4d2b86198201f7f8ef18844f11be30bd75679e00da86df26d4ea6"
+    },
+    {
+      "path": "tools/quality/secret_history.py",
+      "sha256": "8a470c72376e2ad50d5b6db709f22bf28005fed0240a2f158662ce4df8c8d2c9"
+    },
+    {
+      "path": "scripts/tests/test_history_review.py",
+      "sha256": "c8bc16994c526a782e3cb30505d3d68976dcdecd28ef5729ff9b29f932cc721a"
+    },
+    {
+      "path": "docs/development/verification-tools.md",
+      "sha256": "89fbab9cc3a385fa96a97419c9b1307c097bfee5320000af7a2eb833f01aba12"
+    }
+  ],
+  "projection": {
+    "source_sha256": "114318d922ccfa7f7fefbf5798217a53ee33e43cf1a06aed3c3a95d6a8c780c8",
+    "transformation": "Mapa files caminho→digest representado como objetos path/sha256 para explicitar identidade de arquivo; demais campos preservados. Original retido no diretório privado da execução."
+  }
+}

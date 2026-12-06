@@ -1,0 +1,559 @@
+{
+  "source": ".local/logs/2026-12-05/run-uApUOxzI-automate.results.log",
+  "source_sha256": "24c1f3c8ec049a6e74588ad767ee373a00558c408d07e9b7693e90c6852688d5",
+  "source_bytes": 921813,
+  "scope": "complete",
+  "counts": {
+    "passed": 31,
+    "blocked": 20,
+    "findings": 1
+  },
+  "results": [
+    {
+      "project": "docs",
+      "task": "sdd",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "docs",
+      "task": "governance",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "docs",
+      "task": "governance-tests",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "scripts",
+      "task": "syntax",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "scripts",
+      "task": "shellcheck",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "scripts",
+      "task": "ruff",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "scripts",
+      "task": "tests",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "server",
+      "task": "fmt",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "prepare",
+      "task": "server-cargo",
+      "state": "blocked",
+      "reason": "pré-requisito ausente; consultar stderr.log",
+      "returncode": 3,
+      "depends": [],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "server",
+      "task": "check",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "prepare:server-cargo"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "server",
+      "task": "clippy",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "prepare:server-cargo"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "server",
+      "task": "test",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "prepare:server-cargo"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "server",
+      "task": "machete",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "prepare",
+      "task": "rustsec",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "server",
+      "task": "deny",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "prepare:server-cargo",
+        "prepare:rustsec"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "server",
+      "task": "audit",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "prepare:server-cargo",
+        "prepare:rustsec"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "server",
+      "task": "geiger",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "prepare:server-cargo"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "prepare",
+      "task": "agent-cargo",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "prepare",
+      "task": "postgres",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "server",
+      "task": "coverage",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "prepare:server-cargo",
+        "prepare:agent-cargo",
+        "prepare:postgres"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "server",
+      "task": "harness-build",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "prepare:server-cargo"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "agent",
+      "task": "fmt",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "agent",
+      "task": "check",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": [
+        "prepare:agent-cargo"
+      ]
+    },
+    {
+      "project": "agent",
+      "task": "clippy",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": [
+        "prepare:agent-cargo"
+      ]
+    },
+    {
+      "project": "agent",
+      "task": "test",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": [
+        "prepare:agent-cargo"
+      ]
+    },
+    {
+      "project": "agent",
+      "task": "machete",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "agent",
+      "task": "deny",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": [
+        "prepare:agent-cargo",
+        "prepare:rustsec"
+      ]
+    },
+    {
+      "project": "agent",
+      "task": "audit",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": [
+        "prepare:agent-cargo",
+        "prepare:rustsec"
+      ]
+    },
+    {
+      "project": "agent",
+      "task": "geiger",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": [
+        "prepare:agent-cargo"
+      ]
+    },
+    {
+      "project": "agent",
+      "task": "coverage",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "prepare:agent-cargo",
+        "prepare:server-cargo",
+        "prepare:postgres"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "agent",
+      "task": "harness-build",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": [
+        "prepare:agent-cargo"
+      ]
+    },
+    {
+      "project": "frontend",
+      "task": "typecheck",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "frontend",
+      "task": "test",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "frontend",
+      "task": "build",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "frontend",
+      "task": "coverage",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "security",
+      "task": "secrets-rules",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "security",
+      "task": "secrets",
+      "state": "findings",
+      "reason": "",
+      "returncode": 1,
+      "depends": [
+        "security:secrets-rules"
+      ],
+      "finding_count": 1,
+      "native_finding_count": 510,
+      "reviewed_count": 509,
+      "tree_finding_count": 243,
+      "history_finding_count": 267,
+      "root_cause": "ocorrência remanescente .env; identidade e decisão anterior sob inspeção segura",
+      "resume": "decisão expressa para corrigir a credencial e reexecução nativa; não suprimir"
+    },
+    {
+      "project": "security",
+      "task": "sast-rules",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "security",
+      "task": "sast",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": [
+        "security:sast-rules"
+      ]
+    },
+    {
+      "project": "security",
+      "task": "dependencies",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "prepare:server-cargo",
+        "prepare:agent-cargo"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "security",
+      "task": "trivy",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "prepare:server-cargo",
+        "prepare:agent-cargo"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "security",
+      "task": "codeql",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "prepare:server-cargo",
+        "prepare:agent-cargo"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "security",
+      "task": "grype",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "prepare:server-cargo",
+        "prepare:agent-cargo"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "security",
+      "task": "bandit",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "security",
+      "task": "syft",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "prepare:server-cargo",
+        "prepare:agent-cargo"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "security",
+      "task": "yara-x",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": []
+    },
+    {
+      "project": "integration",
+      "task": "publication_http",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "server:harness-build",
+        "agent:harness-build",
+        "prepare:postgres"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "integration",
+      "task": "orchestration_http",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "server:harness-build",
+        "agent:harness-build",
+        "prepare:postgres"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "integration",
+      "task": "agent_http",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "server:harness-build",
+        "agent:harness-build",
+        "prepare:postgres"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "e2e",
+      "task": "playwright",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "depends": [
+        "frontend:build"
+      ]
+    },
+    {
+      "project": "e2e",
+      "task": "chromium",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "server:harness-build",
+        "agent:harness-build",
+        "frontend:build",
+        "prepare:postgres"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    },
+    {
+      "project": "e2e",
+      "task": "firefox",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "depends": [
+        "server:harness-build",
+        "agent:harness-build",
+        "frontend:build",
+        "prepare:postgres"
+      ],
+      "root_cause": "prepare:server-cargo — cargo update --offline falhou: única versão disponível pin-project-lite 0.2.17 está yanked",
+      "resume": "disponibilizar dependência compatível no cache com autorização; repetir preparo offline e check dependente"
+    }
+  ]
+}

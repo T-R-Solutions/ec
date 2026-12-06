@@ -106,6 +106,41 @@ class ConfigurationTests(unittest.TestCase):
             with self.subTest(mutation=mutation), self.assertRaises(ValueError):
                 self.load(value)
 
+    def test_codeql_occurrence_review_schema_is_strict_and_unambiguous(self):
+        project = config.codeql_projects(self.value)[0]
+        identity = dict(
+            target=project["name"], source=project["source"], language=project["language"],
+            suite={"path": project["suite"], "sha256": "a" * 64},
+            tool={"image": "sha256:" + "b" * 64, "version": "1", "sarif_sha256": "c" * 64},
+            rule={"id": "rust/example", "descriptor_sha256": "d" * 64},
+            result_sha256="e" * 64, run_sha256="f" * 64,
+            sources=[{"path": project["source"] + "/src/main.rs", "sha256": "a" * 64}],
+        )
+        review = dict(identity=identity, disposition="context-reviewed", reason="Individual analysis.")
+        value = copy.deepcopy(self.value)
+        value["tools"]["codeql"]["occurrence_reviews"] = [review]
+        self.load(value)
+        mutations = [
+            lambda v: v["tools"]["ruff"].update(occurrence_reviews=[review]),
+            lambda v: v["tools"]["codeql"]["occurrence_reviews"].append(copy.deepcopy(review)),
+            lambda v: v["tools"]["codeql"]["occurrence_reviews"][0].update(unknown=1),
+            lambda v: v["tools"]["codeql"]["occurrence_reviews"][0].update(reason=" "),
+            lambda v: v["tools"]["codeql"]["occurrence_reviews"][0].update(disposition="approved"),
+        ]
+        for field, changed in (("target", "outside"), ("result_sha256", "bad"),
+                               ("language", "python"), ("source", ".")):
+            mutations.append(lambda v, f=field, c=changed:
+                             v["tools"]["codeql"]["occurrence_reviews"][0]["identity"].update({f: c}))
+        mutations.extend([
+            lambda v: v["tools"]["codeql"]["occurrence_reviews"][0]["identity"]["sources"].append(copy.deepcopy(identity["sources"][0])),
+            lambda v: v["tools"]["codeql"]["occurrence_reviews"][0]["identity"]["tool"].update(image="codeql:latest"),
+        ])
+        for mutate in mutations:
+            candidate = copy.deepcopy(value)
+            mutate(candidate)
+            with self.subTest(mutation=mutate), self.assertRaises(ValueError):
+                self.load(candidate)
+
     def test_plan_keeps_transitive_dependencies_once_and_before_consumers(self):
         plan = config.plan(self.value, self.root, checks=["firefox"])
         tasks = plan["tasks"]

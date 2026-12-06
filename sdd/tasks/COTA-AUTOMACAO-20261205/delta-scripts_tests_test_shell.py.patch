@@ -1,0 +1,96 @@
+--- .local/cota-preimages-20261205/scripts/tests/test_shell.py	2026-12-05 16:19:37.673348134 -0300
++++ scripts/tests/test_shell.py	2026-12-05 16:29:49.597339944 -0300
+@@ -69,7 +69,7 @@
+             timeout=timeout,
+         )
+ 
+-    def start_tasks(self, tasks, stderr=subprocess.PIPE, inventory_delay=0):
++    def start_tasks(self, tasks, stderr=subprocess.PIPE, inventory_delay=0, fail_cleanup_write=False, fail_early_write=False):
+         plan = self.write_json("plan.json", {"schema": 1, "tasks": tasks, "surfaces": ["scripts"]})
+         harness = """set -euo pipefail
+ umask 077
+@@ -78,6 +78,22 @@
+ source "$CODE/scripts/stacks/ec/inputs.sh"
+ source "$CODE/scripts/stacks/ec/runtime.sh"
+ PLAN=$(cat "$3")
++if [[ $5 == True ]]; then
++    # Falha de persistência após o resultado final já ter complete=true.
++    atomic_json() {
++        local dest=$1 data
++        data=$(cat)
++        if [[ ${data} == *service_cleanup* ]]; then
++            printf 'atomic-json quota fixture\\n' >&2
++            return 122
++        fi
++        printf '%s\\n' "$data" > "${dest}.tmp"
++        mv -- "${dest}.tmp" "$dest"
++    }
++fi
++if [[ $6 == True ]]; then
++    atomic_json() { cat >/dev/null; return 1; }
++fi
+ if (( $4 )); then
+     inventory_delay=$4
+     sha256sum() {
+@@ -97,6 +113,8 @@
+                 str(self.root),
+                 str(plan),
+                 str(inventory_delay),
++                str(fail_cleanup_write),
++                str(fail_early_write),
+             ],  # Bash do PATH confiável; programa harness literal, caminhos passados como parâmetros posicionais.
+             cwd=self.root,
+             env=self.env,
+@@ -381,6 +399,52 @@
+         self.assertNotIn(b"total: 100%", err)
+         self.assertIn("Execução incompleta".encode(), err)
+ 
++    def test_service_cleanup_and_metadata_failure_still_export_conservative_results(self):
++        process = self.start_tasks([
++            self.task("invalid-receipt", "printf '{' > \"$EC_RUN_DIR/services.json\""),
++        ], fail_cleanup_write=True)
++        _, err = process.communicate(timeout=30)
++        self.assertEqual(process.returncode, 2, err)
++        self.assertIn(b"atomic-json quota fixture", err)
++        results = list((self.root / ".local/logs").glob("*/*-automate.results.log"))
++        self.assertEqual(len(results), 1)
++        result = json.loads(results[0].read_text())
++        self.assertFalse(result["complete"])
++        self.assertEqual(result["exit_code"], 2)
++        exit_log = results[0].with_name(results[0].name.replace(".results.log", ".exit.log"))
++        self.assertEqual(json.loads(exit_log.read_text())["exit_code"], 2)
++        self.assertEqual(list((self.root / ".cache/ec/automation-runtime").iterdir()), [])
++        self.assertNotIn(b"SUCESSO", err.split(b'Atividade: "finalization".')[-1])
++        self.assertNotIn(b"total: 100%", err)
++        summary = self.shell("stacks/ec/reports/summarize.sh", results[0])
++        self.assertEqual(summary.returncode, 0, summary.stderr)
++        self.assertIn(b"| scripts | finalization | error |", summary.stdout)
++
++    def test_early_write_exit_one_is_execution_error_and_still_finishes(self):
++        process = self.start_tasks([
++            self.task("not-started", "touch forbidden"),
++        ], fail_early_write=True)
++        _, err = process.communicate(timeout=30)
++        self.assertEqual(process.returncode, 2, err)
++        self.assertFalse((self.root / "forbidden").exists())
++        results = list((self.root / ".local/logs").glob("*/*-automate.results.log"))
++        self.assertEqual(len(results), 1)
++        self.assertFalse(json.loads(results[0].read_text())["complete"])
++        self.assertEqual(json.loads(results[0].read_text())["exit_code"], 2)
++        self.assertEqual(list((self.root / ".cache/ec/automation-runtime").iterdir()), [])
++        self.assertNotIn(b"total: 100%", err)
++
++    def test_workload_receives_private_project_workspace_and_normal_finish_removes_it(self):
++        code, _, doc, _, err = self.run_tasks([
++            self.task("workspace", 'printf "%s\\n" "$EC_RUN_DIR" > run-path; stat -c %a "$EC_RUN_DIR" > run-mode; test "$TMPDIR" = "$EC_TASK_DIR"'),
++        ])
++        self.assertEqual(code, 0, err)
++        workspace = Path((self.root / "run-path").read_text().strip())
++        self.assertEqual(workspace.parent, self.root / ".cache/ec/automation-runtime")
++        self.assertEqual((self.root / "run-mode").read_text().strip(), "700")
++        self.assertFalse(workspace.exists())
++        self.assertTrue(doc["complete"])
++
+     def test_progress_early_metadata_and_final_inventory_errors_never_announce_100(self):
+         for command in (
+             "printf '{' > \"$EC_TASK_DIR/tool.json\"",

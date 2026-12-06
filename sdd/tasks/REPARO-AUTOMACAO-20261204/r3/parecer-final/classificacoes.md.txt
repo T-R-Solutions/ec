@@ -1,0 +1,75 @@
+# Classificações independentes — REPARO-AUTOMACAO-20261204 r3
+
+Fontes examinadas diretamente, sem consultar relatos, sessões ou pareceres anteriores. Checkout compartilhado: independência operacional e de contexto, sem alegar isolamento técnico. Nenhuma fonte, configuração, task ou entrada de gate foi editada por esta revisão. Saídas próprias somente em /tmp.
+
+## AC-01 — APPROVED no contrato de diagnóstico e tratamento
+
+Inventário original: 52 resultados, 49 passed e três não aprovados. Os três são security:secrets (3 pendentes / 510 nativos / 507 revisados), security:bandit (12 / 562 / 550) e security:codeql (error). Conferi fontes e relatórios nativos: a origem primária do CodeQL foi EDQUOT na criação do zip; a chamada sem recibo depois contaminava a comparação de identidade. Os volumes atuais foram exportados/removidos e a sequência nativa observada conservou uma identidade válida. Não há aprovação da execução complete atual.
+
+## AC-02 — APPROVED no contrato técnico; passagem do runner canônico não demonstrada
+
+91 testes dirigidos e cinco dos consumidores passaram. Foram exercitados recibo inicial ausente/malformado/de ferramenta errada/com limpeza falha, preservação do erro primário sem contaminar os demais alvos, divergência entre identidades válidas, status interno de compilação com falha apesar de SARIF saudável, cancelamento, exportação, limpeza ancorada e recusas de symlink/inode trocado.
+
+Quatro SARIFs atuais foram reavaliados contra as fontes atuais e o inventário de 2805 fontes não privadas: 18 Rust server, 9 Rust agent, 50 frontend, 88 Python tooling, todos com notificações de extração saudável. Rust: métricas de extração com erro 0 e sucesso 18/9. Os oito arquivos compiler foram lidos e validate_status passou: server tem cargo check crítico 1/1 e rustc compile crítico 28/28 com exit 0; agent tem 1/1 e 19/19. A sonda server rustc probe com exit 1 é src/probe/proc_macro_span.rs, E0554 por recurso nightly em stable, seguida de compilações válidas; não é falha crítica descartada. Doze recibos nativos válidos, uma identidade de imagem/versão, todos retornos nativos 0, quatro exportações completas e volumes removidos.
+
+O runner dirigido run-lz02JeYl bloqueou prepare:server-cargo antes do CodeQL: cargo update --offline encontrou pin-project-lite 0.2.17 yanked. O cache selecionado contém somente essa versão; o índice local lista 0.2.19 não yanked, sem pacote preparado. O contrato exige update/fetch offline e proíbe substituir pela resolução antiga ou pular preparo. Condição externa atual: preparar dependência não yanked compatível e sua resolução transitiva mediante aquisição autorizada. Retomada: repetir preparo offline e suíte dirigida ligada à resolução final; scope complete somente sob pedido explícito. A observação direta de CodeQL não substitui esse preparo.
+
+## AC-03 — APPROVED para tratamento/classificação; achados reais permanecem visíveis
+
+Bandit: reclassificação própria do relatório nativo atual reproduziu exatamente 565 nativos / 565 revisados / 0 pendentes. Revisões ligadas a SHA-256 integral, regra e linha; testes negativos rejeitam novo achado, regra/linha/hash trocados. As 12 ocorrências originais estão todas em scripts/tests/test_shell.py e continuam individualizadas:
+
+| Regra | Linha | Classificação verificada |
+|---|---:|---|
+| B404 | 12 | Importação de subprocess; efeitos concretos examinados abaixo. |
+| B108 | 35 | Namespace de runtime da fixture privada aleatória, limpeza no tearDown; não é arquivo de credencial previsível. |
+| B607 | 43 | bash literal no PATH confiado ao operador. |
+| B603 | 43 | Script local versionado e argv separado, fixture privada, timeout; sem shell=True. |
+| B607 | 90 | bash literal do harness local. |
+| B603 | 90 | Harness fixo; caminhos e plano por argumentos posicionais. |
+| B607 | 356 | bash literal do teste de heartbeat. |
+| B603 | 356 | Harness de progress.sh fixo, arquivo por parâmetro citado. |
+| B607 | 512 | bash literal do teste de traversal. |
+| B603 | 512 | Programa fixo testa inside; caminhos são argumentos. |
+| B110 | 581 | Somente ProcessLookupError ao limpar filho já terminado; outros erros propagam e communicate continua limitado. |
+| B105 | 618 | Marcador sintético *** no teste de consistência de redação/exit. |
+
+Gitleaks: reclassificação própria de 243 árvore + 267 histórico resultou em 242 + 267 revisados e somente .env:2/generic-api-key pendente. Os dois outros achados originais são artifact-sha256.json:111, chave inputs/tools/quality/secret_history.py, comprovada contra tools/quality/secret_history.py atual, e preservacao-base.json:38, chave sdd/tasks/REPARO-AUTOMACAO-20261204/secrets-final-cleanup.json, comprovada contra os bytes desse arquivo. Ambos os manifests estão em sdd/tasks/RETOMADA-REPROVACAO-20261204/, o primeiro em aceite-atual/. Não existe cópia inputs/ no primeiro diretório; a correspondência comprovada é com a fonte tools/quality/secret_history.py indicada na revisão limitada. Revisão atual não autoriza outro achado nem o histórico. A credencial local permaneceu no lugar, inalterada e detectável; sanear/remover/rotacionar depende de instrução que altere a decisão vigente de preservação.
+
+CodeQL: os mesmos 15 achados por regra/caminho/multiplicidade do material nativo histórico, com linhas atuais reobservadas; nenhum foi suprimido no SARIF ou convertido em aprovação do scanner:
+
+| Regra | Caminho e linha atuais | Classificação |
+|---|---|---|
+| rust/hard-coded-cryptographic-value | application/server/backend/crates/ec-server-access/src/password.rs:61 | Entrada de teste de política com NUL/CR/LF; não é senha operacional. |
+| rust/hard-coded-cryptographic-value | mesmo arquivo:69 | Senha de teste da propriedade de Argon2id/salt; cfg(test), não pertence a conta. |
+| py/overly-permissive-file | sdd/tools/governance_inventory.py:213 | Manifesto público de hashes/governança, O_EXCL/O_NOFOLLOW, sem credencial; leitura pública é deliberada. |
+| py/overly-permissive-file | tools/governance/visual-review/mechanism.py:241 | chmod 0755 de diretório temporário com sentinelas públicas, necessário à leitura pelo UID descartável 65534 do container. |
+| py/overly-permissive-file | sdd/tools/tests/test_closure.py:703 | Restaura 0644 de fixture após testar leitura negada. |
+| py/overly-permissive-file | mesmo arquivo:776 | Restaura 0644 de fixture para reavaliar diagnóstico. |
+| py/overly-permissive-file | mesmo arquivo:903 | finally restaura 0644 da fixture. |
+| py/overly-permissive-file | mesmo arquivo:939 | finally restaura 0644 da task de fixture. |
+| py/overly-permissive-file | sdd/tools/tests/test_evidence_diagnostics.py:527 | Limpeza restaura 0644 de fixture. |
+| py/catch-base-exception | sdd/tools/closure.py:658 | Reverte escrita após falha/interrupção; BaseException fora de Exception é relançada após _undo. |
+| py/catch-base-exception | sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py:98 | Prova histórica captura tipo de interrupção para conferir preservação; bytes mantidos, não é novo caminho de produto. |
+| py/mixed-returns | tools/governance/tests/test_rule_text_repetition.py:80 | Caminho final chama self.fail, que lança AssertionError; não retorna None ao chamador em sucesso. |
+| py/unused-import | sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py:8 | Import sem uso em prova histórica; preservar bytes, sem defeito de execução atual. |
+| py/unused-import | mesmo arquivo:21 | Import sem uso em prova histórica; mesma restrição. |
+| py/side-effect-in-assert | mesmo arquivo:166 | Histórico contém assert f.close()[0] == 0; -O removeria essa observação. Não alterar prova histórica nem usá-la como evidência atual; a observação desta rodada foi efetivamente executada nos testes próprios, sem depender dela. |
+
+## AC-04 — APPROVED no alcance observado
+
+215 preimages corresponderam à base; descartei a preimage tardia divergente da task. Reconstruí em memória o prefixo atual até antes de ### 1. Prompt da r3, normalizando apenas LFs finais para um LF, e ele correspondeu ao digest inicial previamente registrado em r3/preservacao-base.json. As camadas r1/r2 corresponderam ao digest de r3/preservacao-politica.json, e os 169 artefatos históricos listados na base permaneceram inalterados. O confronto do escopo com a política saiu 0, sem alterações fora do permitido.
+
+Conferi hashes/tamanhos dos 70 arquivos CodeQL retidos e os 2805 registros de fontes: nenhuma divergência nem ausência. A credencial permaneceu idêntica aos quatro inventários brutos de entrada/saída dos runs original e dirigido recente; comparação só em memória, sem publicar digest privado. Os artefatos da r3 não contêm o conteúdo, valores longos nem digest da credencial; a projeção CodeQL omite a fonte privada. A remoção do snapshot e dos quatro volumes foi confirmada também pela ausência dos caminhos, além dos recibos. Isso não autentica executor, filesystem, nem eventos não registrados.
+
+Impacto visual: não há mudança de layout produzida pelo reparo observado. Arquivos frontend/e2e preexistentes foram conferidos contra a base; mudanças desta rodada estão na automação, testes e documentação. Revisor visual não aplicável a este delta.
+
+## Execuções próprias e logs
+
+- PYTHONDONTWRITEBYTECODE=1 python3 -m unittest scripts.tests.test_native scripts.tests.test_security_evidence scripts.tests.test_history_review scripts.tests.test_local_state scripts.tests.test_security_scope — exit 0, 91 testes, /tmp/ec-verificador-r3-compilacao-tests.log.
+- PYTHONDONTWRITEBYTECODE=1 python3 -m unittest scripts.tests.test_automation_config.PreparationTests.test_cargo_updates_and_fetches_only_offline_in_declared_workspace scripts.tests.test_shell.ShellTests.test_cargo_lock_update_is_retained_but_requires_final_resolution_run scripts.tests.test_shell.ShellTests.test_cargo_lock_update_does_not_hide_source_mutation scripts.tests.test_shell.ShellTests.test_raw_bytes_exit_and_continuation scripts.tests.test_shell.ShellTests.test_trivy_and_codeql_reports — exit 0, cinco testes, /tmp/ec-verificador-r3-consumidores-tests.log.
+- PYTHONDONTWRITEBYTECODE=1 python3 /tmp/ec-verificador-r3-observe.py — última execução exit 0, /tmp/ec-verificador-r3-observacoes-confirmadas.log. Duas tentativas preliminares de construção do observador saíram 1 por erro do próprio observador: catalog_roots em seção incorreta e recusa da preimage tardia da task; foram corrigidas sem tocar o checkout. Os logs preliminares não substituem o log confirmado.
+- PYTHONDONTWRITEBYTECODE=1 python3 sdd/tasks/REPARO-AUTOMACAO-20261204/r3/conferir-preservacao.py.txt — exit 0, /tmp/ec-verificador-r3-escopo-preservacao.log.
+
+## Cobertura e limites
+
+Os 52 resultados e os três não aprovados receberam diagnóstico/tratamento no alcance autorizado, sem omissão de check originalmente falho. A análise distingue falhas de execução de achados nativos classificados e conserva credencial/histórico. Não houve novo scope complete, download, manutenção central, publicação ou exploração de segurança. As observações técnicas aprovadas não declaram o pedido global concluído: o preparo canônico server continua bloqueado pela dependência offline não preparada; CodeQL direto retorna findings/exit 1 e segredos findings/exit 1. Para certificar o runner completo ainda faltam preparo autorizado, validação sobre a resolução final e execução complete explicitamente autorizada. Nenhuma dessas dependências concede autorização para enfraquecer gates.

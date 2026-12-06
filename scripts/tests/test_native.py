@@ -2,21 +2,25 @@
 
 import copy
 import datetime as dt
+import errno
 import importlib.util
 import json
 import os
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("ec_native", ROOT / "tools/quality/native_gates.py")
 native = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(native)
+CodeQLWorkspace = native.CodeQLWorkspace
 
 # Fronteira Toolbox simulada: recebe argv nativo e produz fixtures documentadas.
 EXECUTOR = r"""
@@ -155,6 +159,7 @@ elif tool=='codeql':
         mount=[a[i+1] for i,value in enumerate(a) if value=='--mount' and a[i+1].endswith(':/ec-codeql:rw')][0]
         directory=Path(mount.removesuffix(':/ec-codeql:rw'))
         name=argv[2].split('/')[-1]
+        directory.joinpath(name+'-cargo.stderr.log').write_bytes(b'cargo raw\x00\xff')
         for executable in ('cargo','rustc'):
             directory.joinpath(name+'-'+executable+'.stderr.status.jsonl').write_text(json.dumps({
                 'tool':executable,'operation':'check' if executable=='cargo' else 'compile',
@@ -180,6 +185,13 @@ elif tool=='codeql':
         run['properties']={'metricResults':[
             {'ruleId':'rust/summary/number-of-files-extracted-with-errors','value':0},
             {'ruleId':'rust/summary/number-of-successfully-extracted-files','value':len(paths)}]}
+        if MODE in ('codeql-findings', 'codeql-duplicate', 'codeql-analysis-failed') and source in ('.', 'application/server/backend'):
+            path='tools/a file.py' if source=='.' else 'application/server/backend/src/lib.rs'
+            run['results']=[{'ruleId':'fixture','ruleIndex':0,'message':{'text':'Individual fixture finding'},
+                            'locations':[{'physicalLocation':{'artifactLocation':{'uri':'/project/'+path},
+                                                            'region':{'startLine':1,'startColumn':1,'endColumn':3}}}]}]
+            if MODE=='codeql-duplicate' and source=='.': run['results'].append(run['results'][0].copy())
+            if MODE=='codeql-analysis-failed' and source=='application/server/backend': code=17
         out.joinpath('native.sarif').write_text(json.dumps(data))
         data=None
 if MODE=='malformed':
@@ -227,6 +239,14 @@ if MODE=='environment':
     for key in ('TOOLBOX_STATE','DOCKER_HOST','DOCKER_CONTEXT','DOCKER_CONFIG','DOCKER_TLS_VERIFY','DOCKER_CERT_PATH'):
         assert os.environ[key]=='selected value '+key
 if MODE=='rotate' and int(out.parent.name.split('-')[0])>0: value['image']='sha256:'+'c'*64
+if MODE=='rotate-version' and int(out.parent.name.split('-')[0])>0: value['version']='fixture-2'
+if MODE=='rotate-database' and int(out.parent.name.split('-')[0])>0: value['database']='c'*64
+if tool=='codeql' and int(out.parent.name.split('-')[0])==0:
+    if MODE=='first-missing-receipt': sys.exit(17)
+    if MODE=='first-invalid-receipt': diag.write_text('{'); sys.exit(17)
+    if MODE=='first-wrong-tool': value['tool']='ruff'
+    if MODE=='first-cleanup-failed': value['cleanup']='failed'
+    if MODE.startswith('first-'): value['image']='sha256:'+'d'*64
 if MODE in ('infrastructure', 'infrastructure-cleanup'): value.update(outcome='infrastructure',native_exit_code=None); code=125
 if MODE in ('cleanup', 'infrastructure-cleanup'): value['cleanup']='failed'
 if MODE=='native125': value['native_exit_code']=125; code=125
@@ -537,6 +557,56 @@ class NativeTests(unittest.TestCase):
         self.executor("environment")
         self.assertEqual(self.invoke("ruff").returncode, 0)
 
+    def test_expired_valid_receipt_preserves_image_identity_after_superseded(self):
+        self.executor("expired")
+        gate = native.Gate("trivy", self.root, self.task)
+        with patch.dict(os.environ, self.env):
+            gate.prepare()
+            with self.assertRaises(native.ExpiredDatabase):
+                gate.run("trivy", ["version", "--format", "json"])
+            gate.steps[-1]["superseded"] = True
+            self.executor()
+            binary = Path(self.env["TOOLBOX_BIN"])
+            binary.write_text(binary.read_text().replace(
+                "'image':'sha256:'+'a'*64", "'image':'sha256:'+'c'*64",
+            ))
+            with self.assertRaisesRegex(native.Rejected, "identidade central mudou"):
+                gate.run("trivy", ["version", "--format", "json"])
+        self.assertEqual(len(gate.steps), 2)
+        self.assertEqual(len(gate.validated_steps), 1)
+        self.assertTrue(gate.validated_steps[0]["superseded"])
+
+    def test_missing_database_envelope_preserves_image_and_version_during_refresh(self):
+        for tool in ("trivy", "grype"):
+            for field, rotated in (("image", "sha256:" + "c" * 64), ("version", "fixture-2")):
+                with self.subTest(tool=tool, field=field):
+                    self.task = self.root / ("task-missing-" + tool + "-" + field)
+                    self.task.mkdir()
+                    self.env["EC_TASK_DIR"] = str(self.task)
+                    self.env["EC_" + tool.upper() + "_REFRESH"] = "1"
+                    (self.root / "refreshed-fixture").unlink(missing_ok=True)
+                    self.executor()
+                    binary = Path(self.env["TOOLBOX_BIN"])
+                    fixture = binary.read_text()
+                    assignment = "value[" + repr(field) + "]=" + repr(rotated)
+                    marker = "    diag.write_text(json.dumps(value))\n    sys.exit(code)"
+                    fixture = fixture.replace(marker, "    " + assignment + "\n" + marker, 1)
+                    ending = fixture.rindex("diag.write_text(json.dumps(value))")
+                    fixture = fixture[:ending] + (
+                        "if ORIGINAL.joinpath('refreshed-fixture').exists(): " + assignment
+                        + "\nelse: value.pop('database',None)\n"
+                    ) + fixture[ending:]
+                    binary.write_text(fixture)
+                    gate = native.Gate(tool, self.root, self.task)
+                    with patch.dict(os.environ, self.env):
+                        gate.prepare()
+                        with self.assertRaisesRegex(native.Rejected, "identidade central mudou"):
+                            gate.prepare_database(tool, getattr(gate, tool + "_database"))
+                    self.assertEqual(len(gate.steps), 2)
+                    self.assertEqual(len(gate.validated_steps), 1)
+                    self.assertTrue(gate.validated_steps[0]["superseded"])
+                    self.assertIsNone(gate.validated_steps[0]["database"])
+
     def test_expired_trivy_upstream_database_rejected_before_scan(self):
         self.executor("expired")
         self.assertEqual(self.invoke("trivy").returncode, 2)
@@ -622,6 +692,16 @@ class NativeTests(unittest.TestCase):
         self.executor("rotate")
         self.assertEqual(self.invoke("secrets-rules").returncode, 2)
         self.assertIn("identidade central mudou", self.classification()["reason"])
+
+    def test_valid_version_and_database_rotation_still_invalidate_gate(self):
+        for mode, check in (("rotate-version", "secrets-rules"), ("rotate-database", "grype")):
+            with self.subTest(mode=mode):
+                self.task = self.root / ("task-" + mode)
+                self.task.mkdir()
+                self.env["EC_TASK_DIR"] = str(self.task)
+                self.executor(mode)
+                self.assertEqual(self.invoke(check).returncode, 2)
+                self.assertIn("identidade central mudou", self.classification()["reason"])
 
     def test_sbom_incomplete_and_malformed_grype_dismissals_rejected(self):
         artifacts = [
@@ -812,6 +892,152 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(len(receipt["pending"]), 1)
         self.assertEqual(classified["native_executions"][0]["native_exit_code"], 1)
 
+    def rust_environment(self):
+        for key in ("EC_CODEQL_RUSTUP_HOME", "EC_CODEQL_CARGO_HOME", "EC_CODEQL_CARGO_BIN"):
+            directory = self.root / key
+            directory.mkdir(exist_ok=True)
+            self.env[key] = str(directory)
+
+    def test_invalid_first_receipt_preserves_failure_without_poisoning_valid_targets(self):
+        self.rust_environment()
+        for mode in ("first-missing-receipt", "first-invalid-receipt", "first-wrong-tool",
+                     "first-cleanup-failed"):
+            with self.subTest(mode=mode):
+                self.task = self.root / ("task-" + mode)
+                self.task.mkdir()
+                self.env["EC_TASK_DIR"] = str(self.task)
+                self.executor(mode)
+                result = self.invoke("codeql")
+                self.assertEqual(result.returncode, 2, result.stderr + result.stdout)
+                classified = self.classification()
+                self.assertEqual([item["state"] for item in classified["target_results"]],
+                                 ["error", "passed", "passed", "passed"])
+                self.assertNotIn("identidade central mudou", classified["reason"])
+                self.assertEqual(len(classified["native_executions"]), 10)
+                self.assertEqual(classified["native_executions"][0]["returncode"],
+                                 17 if mode in ("first-missing-receipt", "first-invalid-receipt") else 0)
+                self.assertFalse(list((self.root / ".cache/ec/codeql-runtime").iterdir()))
+                self.assertEqual((self.task / "codeql/server-cargo.stderr.log").read_bytes(),
+                                 b"cargo raw\x00\xff")
+
+    def test_invalid_codeql_configuration_exits_two_before_any_native_execution(self):
+        program = (
+            "from unittest.mock import patch\n"
+            + "with patch('tools.quality.automation_config.load_config', side_effect=ValueError('schema')):\n"
+            + "    import tools.quality.native_gates\n"
+        )
+        result = subprocess.run(  # Processo separado: erro de schema na entrada canônica do gate.
+            [sys.executable, "-c", program],
+            cwd=ROOT, env=self.env, capture_output=True, timeout=10, check=False)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("configuração da automação inválida".encode(), result.stderr)
+        self.assertFalse(list(self.task.glob("??-codeql")))
+
+    def invoke_codeql_config(self):
+        program = (
+            "import sys; from tools.quality import native_gates as g; "
+            + "g.AUTOMATION = g.load_config(sys.argv.pop()); sys.exit(g.main())"
+        )
+        return subprocess.run(  # Mesmo main e executor; configuração fixture estritamente validada.
+            [sys.executable, "-c", program, "codeql", str(self.root / "scripts/config/automation.json")],
+            cwd=ROOT, env=self.env, capture_output=True, timeout=30, check=False)
+
+    def test_codeql_occurrence_reviews_cross_native_adapter_and_keep_raw_receipts(self):
+        from tools.quality.sarif_report import build_occurrence_review
+
+        self.rust_environment()
+        self.executor("codeql-findings")
+        result = self.invoke_codeql_config()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        classified = self.classification()
+        self.assertEqual((classified["native_finding_count"], classified["reviewed_count"],
+                          classified["finding_count"]), (2, 0, 2))
+        sources = json.loads((self.task / "sources.json").read_text())
+        reviews = []
+        for outcome in classified["target_results"]:
+            for pending in outcome["pending"]:
+                project = next(p for p in native.codeql_projects(native.AUTOMATION)
+                               if p["name"] == outcome["target"])
+                location = next(p for p in self.task.glob("??-codeql/results/native.sarif")
+                                if json.loads(p.read_text())["runs"][0]["results"]
+                                and json.loads(p.read_text())["runs"][0]["results"][0]["locations"][0]
+                                ["physicalLocation"]["artifactLocation"]["uri"]
+                                == "/project/" + pending["semantic_result"]["locations"][0]["physicalLocation"]
+                                ["artifactLocation"]["uri"])
+                report = json.loads(location.read_text())
+                self.assertEqual(location.read_bytes(), (location.parents[1] / "native.sarif.log").read_bytes())
+                execution = next(e for e in classified["native_executions"]
+                                 if e["step"] == location.parents[1].name)
+                reviews.append(build_occurrence_review(
+                    report["runs"][0], report["runs"][0]["results"][0], project, sources,
+                    [path for path in sources if (path.startswith(project["source"] + "/")
+                     or project["source"] == ".") and path.endswith({
+                         "rust": (".rs",), "python": (".py",),
+                         "javascript-typescript": (".ts", ".tsx", ".vue", ".js", ".jsx", ".mjs", ".cjs"),
+                     }[project["language"]])], sources[project["suite"]]["sha256"], execution,
+                    disposition="context-reviewed", reason="Individual synthetic fixture analysis."))
+        config_path = self.root / "scripts/config/automation.json"
+        config = json.loads(config_path.read_text())
+        config["tools"]["codeql"]["occurrence_reviews"] = reviews
+        config_path.write_text(json.dumps(config))
+        for mode, expected_exit, expected_counts in (
+            ("codeql-findings", 0, (2, 2, 0)),
+            ("codeql-duplicate", 1, (3, 2, 1)),
+            ("codeql-analysis-failed", 2, (1, 1, 0)),
+            ("ok", 0, (0, 0, 0)),
+        ):
+            with self.subTest(mode=mode):
+                self.task = self.root / ("task-" + mode)
+                self.task.mkdir()
+                self.env["EC_TASK_DIR"] = str(self.task)
+                self.executor(mode)
+                result = self.invoke_codeql_config()
+                self.assertEqual(result.returncode, expected_exit, result.stdout + result.stderr)
+                classified = self.classification()
+                self.assertEqual((classified["native_finding_count"], classified["reviewed_count"],
+                                  classified["finding_count"]), expected_counts)
+                self.assertEqual(len(classified["target_results"]), 4)
+                if mode == "ok":
+                    self.assertEqual(classified["state"], "passed")
+                    self.assertEqual(classified["unused_review_count"], 2)
+                    self.assertEqual(sum(len(item["unused_reviews"])
+                                         for item in classified["target_results"]), 2)
+                self.assertEqual(json.loads((self.task / "codeql-targets.json").read_text()),
+                                 classified["target_results"])
+                self.assertEqual(classified["target_results"][0]["state"],
+                                 "error" if expected_exit == 2 else "passed")
+                for location in self.task.glob("??-codeql/results/native.sarif"):
+                    self.assertEqual(location.read_bytes(), (location.parents[1] / "native.sarif.log").read_bytes())
+
+    def test_codeql_storage_and_valid_identity_rotation_still_rejects(self):
+        self.rust_environment()
+        self.executor("rotate")
+        result = self.invoke("codeql")
+        self.assertEqual(result.returncode, 2, result.stderr + result.stdout)
+        self.assertIn("identidade central mudou", self.classification()["reason"])
+        self.assertFalse(list((self.root / ".cache/ec/codeql-runtime").iterdir()))
+
+    def test_codeql_cancellation_exports_logs_and_removes_volume(self):
+        self.rust_environment()
+        self.executor("cancel")
+        process = subprocess.Popen(
+            ["/bin/bash", str(ROOT / "scripts/stacks/ec/scanner-gate.sh"), "codeql"],
+            env=self.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        )
+        self.addCleanup(lambda: process.poll() is None and process.kill())
+        deadline = time.monotonic() + 10
+        while not list(self.task.glob("??-*/results/ready")) and time.monotonic() < deadline:
+            time.sleep(0.03)
+        self.assertTrue(list(self.task.glob("??-*/results/ready")))
+        process.send_signal(signal.SIGTERM)
+        out, err = process.communicate(timeout=10)
+        self.assertEqual(process.returncode, 2, out + err)
+        self.assertTrue(list(self.task.glob("??-*/results/cleanup-complete")))
+        self.assertFalse(list((self.root / ".cache/ec/codeql-runtime").iterdir()))
+        self.assertEqual((self.task / "codeql/server-cargo.stderr.log").read_bytes(),
+                         b"cargo raw\x00\xff")
+        self.assertEqual(self.classification()["state"], "error")
+
     def test_codeql_build_failure_cannot_pass_with_healthy_sarif(self):
         for key in ("EC_CODEQL_RUSTUP_HOME", "EC_CODEQL_CARGO_HOME", "EC_CODEQL_CARGO_BIN"):
             directory = self.root / key
@@ -837,8 +1063,16 @@ class NativeTests(unittest.TestCase):
             self.classification()["targets"], ["server", "agent", "frontend", "tooling"]
         )
         self.assertEqual(len(list(self.task.glob("??-*/results/native.sarif"))), 4)
+        self.assertFalse(list((self.root / ".cache/ec/codeql-runtime").iterdir()))
+        self.assertFalse(any(path.is_dir() for path in (self.task / "codeql").iterdir()))
+        self.assertEqual(len(list(self.task.glob("codeql-*-storage.log"))), 4)
         for capture in self.task.glob("??-*/results/capture.json"):
             args = json.loads(capture.read_text())
+            mounts = [args[index + 1] for index, arg in enumerate(args) if arg == "--mount"]
+            storage = next(value.removesuffix(":/ec-codeql:rw") for value in mounts
+                           if value.endswith(":/ec-codeql:rw"))
+            self.assertTrue(Path(storage).is_relative_to(self.root / ".cache/ec/codeql-runtime"))
+            self.assertFalse(Path(storage).exists())
             self.assertNotIn("--download", args)
             self.assertNotIn("--project-write", args)
             self.assertNotIn("version:", " ".join(args))
@@ -985,6 +1219,229 @@ run_plan
         data = json.loads(path.read_text())
         self.assertEqual(len(data["results"][0]["native_executions"]), 2000)
         self.assertTrue(data["complete"])
+
+
+class CodeQLStorageTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="ec-codeql-storage-")
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.task = self.root / "run-fixture/00-security-codeql"
+        self.task.mkdir(parents=True)
+
+    def workspace(self):
+        return CodeQLWorkspace(self.root, self.task, "server")
+
+    def test_bind_closes_source_and_retains_only_owned_duplicate(self):
+        workspace = self.workspace()
+        with patch("tools.quality.codeql_workspace.os.dup", wraps=os.dup) as duplicate:
+            try:
+                retained = workspace.bind(self.root)
+                source = duplicate.call_args.args[0]
+                with self.assertRaises(OSError) as closed:
+                    os.fstat(source)
+                self.assertEqual(closed.exception.errno, errno.EBADF)
+                observed = os.fstat(retained)
+                expected = self.root.stat()
+                self.assertEqual((observed.st_dev, observed.st_ino),
+                                 (expected.st_dev, expected.st_ino))
+            finally:
+                workspace.handles.close()
+        with self.assertRaises(OSError) as closed:
+            os.fstat(retained)
+        self.assertEqual(closed.exception.errno, errno.EBADF)
+        failed = self.workspace()
+        with patch("tools.quality.codeql_workspace.os.dup", side_effect=OSError("dup")) as duplicate:
+            with self.assertRaisesRegex(OSError, "dup"):
+                failed.bind(self.root)
+            with self.assertRaises(OSError) as closed:
+                os.fstat(duplicate.call_args.args[0])
+            self.assertEqual(closed.exception.errno, errno.EBADF)
+        failed.handles.close()
+
+    def test_all_descriptors_close_after_success_interruption_and_io_failures(self):
+        original_open, original_dup, original_close = os.open, os.dup, os.close
+        original_remove = shutil.rmtree
+
+        def exercise(scenario):
+            descriptors = set()
+            task = self.task / scenario
+            task.mkdir()
+            workspace = CodeQLWorkspace(self.root, task, "server")
+            original_write, original_export = workspace.write, workspace.export
+
+            def track_open(*args, **kwargs):
+                descriptor = original_open(*args, **kwargs)
+                descriptors.add(descriptor)
+                return descriptor
+
+            def track_dup(descriptor):
+                retained = original_dup(descriptor)
+                descriptors.add(retained)
+                return retained
+
+            def track_close(descriptor):
+                original_close(descriptor)
+                descriptors.remove(descriptor)
+
+            def write(*args):
+                if scenario == "initialization":
+                    raise OSError("initialization")
+                return original_write(*args)
+
+            def export():
+                if scenario == "export":
+                    raise OSError("export")
+                return original_export()
+
+            def remove(*args, **kwargs):
+                if scenario == "cleanup":
+                    raise OSError("cleanup")
+                return original_remove(*args, **kwargs)
+
+            remove.avoids_symlink_attacks = True
+
+            def execute():
+                with workspace:
+                    (workspace.path / "server-cargo.stderr.log").write_bytes(b"raw")
+                    if scenario == "cancelled":
+                        raise native.Rejected("cancelado")
+
+            with (
+                patch("tools.quality.codeql_workspace.os.open", side_effect=track_open),
+                patch("tools.quality.codeql_workspace.os.dup", side_effect=track_dup),
+                patch("tools.quality.codeql_workspace.os.close", side_effect=track_close),
+                patch.object(workspace, "write", side_effect=write),
+                patch.object(workspace, "export", side_effect=export),
+                patch("tools.quality.codeql_workspace.shutil.rmtree", new=remove),
+            ):
+                if scenario == "success":
+                    execute()
+                else:
+                    expected = native.Rejected if scenario == "cancelled" else OSError
+                    with self.assertRaises(expected):
+                        execute()
+                # os.fdopen também fecha no runtime C, fora do hook os.close;
+                # conferir o descritor real evita confundir isso com vazamento.
+                for descriptor in descriptors:
+                    with self.assertRaises(OSError) as closed:
+                        os.fstat(descriptor)
+                    self.assertEqual(closed.exception.errno, errno.EBADF)
+        for scenario in ("success", "cancelled", "initialization", "export", "cleanup"):
+            with self.subTest(scenario=scenario):
+                exercise(scenario)
+
+    def test_success_and_error_export_before_removing_only_owned_volume(self):
+        (self.root / ".cache").mkdir(mode=0o755)
+        (self.root / ".cache/ec").mkdir(mode=0o755)
+        (self.root / ".cache").chmod(0o755)
+        (self.root / ".cache/ec").chmod(0o755)
+        for fail in (False, True):
+            with self.subTest(fail=fail):
+                task = self.task / str(fail)
+                task.mkdir()
+                workspace = CodeQLWorkspace(self.root, task, "server")
+                try:
+                    with workspace:
+                        self.assertEqual(workspace.path.stat().st_mode & 0o777, 0o700)
+                        sibling = workspace.path.parent / "preexisting"
+                        sibling.mkdir(exist_ok=True)
+                        (sibling / "keep").write_bytes(b"preserved")
+                        (workspace.path / "server-cargo.stderr.log").write_bytes(b"raw\x00\xff")
+                        (workspace.path / "server-cargo.stderr.status.jsonl").write_bytes(b'{"returncode":17}\n')
+                        (workspace.path / "database.zip").write_bytes(b"discard")
+                        if fail:
+                            raise native.Rejected("extraction failed")
+                except native.Rejected:
+                    self.assertTrue(fail)
+                self.assertFalse(workspace.path.exists())
+                self.assertEqual((sibling / "keep").read_bytes(), b"preserved")
+                self.assertEqual((task / "codeql/server-cargo.stderr.log").read_bytes(), b"raw\x00\xff")
+                self.assertEqual((task / "codeql/server-cargo.stderr.log").stat().st_mode & 0o777, 0o600)
+                self.assertEqual(json.loads((task / "codeql-server-storage.log").read_text())["cleanup"], "removed")
+
+    def test_symlink_ancestry_and_nonprivate_or_wrong_owner_are_rejected(self):
+        cache = self.root / ".cache"
+        cache.symlink_to(self.task, target_is_directory=True)
+        with self.assertRaises(OSError):
+            with self.workspace():
+                self.fail("symlink accepted")
+        cache.unlink()
+        cache.mkdir(mode=0o755)
+        ec = cache / "ec"
+        ec.mkdir(mode=0o755)
+        private = ec / "codeql-runtime"
+        private.mkdir(mode=0o755)
+        private.chmod(0o755)
+        with self.assertRaisesRegex(ValueError, "privado"):
+            with self.workspace():
+                self.fail("nonprivate runtime directory accepted")
+        private.chmod(0o700)
+        original = os.fstat
+        def other_owner(fd):
+            info = original(fd)
+            fields = list(info)
+            fields[4] = os.getuid() + 1
+            return os.stat_result(fields)
+        with patch("tools.quality.codeql_workspace.os.fstat", side_effect=other_owner):
+            with self.assertRaisesRegex(ValueError, "usuário"):
+                with self.workspace():
+                    self.fail("foreign owner accepted")
+
+    def test_swapped_inode_marker_or_ancestor_never_deletes_replacement(self):
+        for mutation in ("volume", "ancestor", "marker", "symlink"):
+            with self.subTest(mutation=mutation):
+                root = self.root / mutation
+                root.mkdir()
+                task = root / "task"
+                task.mkdir()
+                workspace = CodeQLWorkspace(root, task, "server")
+                with self.assertRaises((ValueError, OSError)):
+                    with workspace:
+                        if mutation == "marker":
+                            (workspace.path / ".owner.json").write_bytes(b"wrong run")
+                            replacement = workspace.path
+                        else:
+                            replacement = workspace.path if mutation in ("volume", "symlink") else workspace.path.parent
+                            moved = replacement.with_name(replacement.name + "-moved")
+                            replacement.rename(moved)
+                            if mutation == "symlink":
+                                replacement.symlink_to(moved, target_is_directory=True)
+                            else:
+                                replacement.mkdir(mode=0o700)
+                        (replacement / "keep").write_bytes(b"preserved")
+                self.assertEqual((replacement / "keep").read_bytes(), b"preserved")
+                self.assertEqual(json.loads((task / "codeql-server-storage.log").read_text())["cleanup"], "failed")
+
+    def test_fifo_diagnostic_is_rejected_without_blocking_and_cleanup_is_attempted(self):
+        with self.assertRaisesRegex(ValueError, "não regular"):
+            with self.workspace() as workspace:
+                os.mkfifo(workspace.path / "server-cargo.stderr.log")
+        self.assertFalse(workspace.path.exists())
+        receipt = json.loads((self.task / "codeql-server-storage.log").read_text())
+        self.assertEqual(receipt["cleanup"], "removed")
+        self.assertEqual(receipt["export"], "failed")
+
+    def test_export_or_cleanup_failure_never_approves_or_overwrites_existing_log(self):
+        with self.assertRaises(FileExistsError):
+            with self.workspace() as workspace:
+                (workspace.path / "server-cargo.stderr.log").write_bytes(b"new")
+                (self.task / "codeql/server-cargo.stderr.log").write_bytes(b"old")
+        self.assertEqual((self.task / "codeql/server-cargo.stderr.log").read_bytes(), b"old")
+        self.assertFalse(workspace.path.exists())
+        receipt = json.loads((self.task / "codeql-server-storage.log").read_text())
+        self.assertEqual(receipt["cleanup"], "removed")
+        self.assertEqual(receipt["export"], "failed")
+        second = self.task / "second"
+        second.mkdir()
+        with patch("tools.quality.codeql_workspace.shutil.rmtree", side_effect=OSError("cleanup")) as remove:
+            remove.avoids_symlink_attacks = True
+            with self.assertRaisesRegex(OSError, "cleanup"):
+                with CodeQLWorkspace(self.root, second, "server") as workspace:
+                    (workspace.path / "server-cargo.stderr.log").write_bytes(b"raw")
+        self.assertEqual((second / "codeql/server-cargo.stderr.log").read_bytes(), b"raw")
+        self.assertTrue(workspace.path.exists())
+        self.assertEqual(json.loads((second / "codeql-server-storage.log").read_text())["cleanup"], "failed")
 
 
 if __name__ == "__main__":

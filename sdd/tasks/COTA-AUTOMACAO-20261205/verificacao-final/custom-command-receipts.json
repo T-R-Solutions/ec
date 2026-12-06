@@ -1,0 +1,115 @@
+[
+  {
+    "name": "catalog-native-mutations",
+    "command": [
+      "python3",
+      "-B",
+      "/tmp/cota-independent-final-catalog/probe_catalog.py"
+    ],
+    "exit": 0,
+    "scope": "Per-occurrence duplication/region/flow/source/error tests against complete native baseline; preservation asserted."
+  },
+  {
+    "name": "extra-native-bindings",
+    "command": [
+      "python3",
+      "-B",
+      "/tmp/cota-independent-final-catalog/extra_probes.py"
+    ],
+    "exit": 0,
+    "scope": "Coherent native index reversal, absent occurrence, related source and unselected source."
+  },
+  {
+    "name": "opaque-preservation",
+    "command": [
+      "python3",
+      "-B",
+      "/tmp/cota-independent-final-catalog/preservation.py"
+    ],
+    "exit": 0,
+    "scope": "Only opaque historical prefix/header/hash comparison; current stat and inventory."
+  },
+  {
+    "name": "storage-diagnostic",
+    "command": [
+      "python3",
+      "-B",
+      "/tmp/cota-independent-final-catalog/diagnostic.py"
+    ],
+    "exit": 0,
+    "scope": "Original raw diagnostics and current df/findmnt."
+  },
+  {
+    "name": "focal-native-results",
+    "command": [
+      "python3",
+      "-B",
+      "/tmp/cota-independent-final-catalog/observe_native.py",
+      "run-80a748ecd410cab6"
+    ],
+    "exit": 0,
+    "scope": "Current final lint/governance focal aggregate, inputs and cleanup."
+  },
+  {
+    "name": "earlier-codeql-scope-refusal",
+    "command": [
+      "python3",
+      "-B",
+      "/tmp/cota-independent-final-catalog/observe_scanners.py",
+      "run-53012785abc95494"
+    ],
+    "exit": 1,
+    "scope": "Verifier harness initially assumed old CodeQL raw report zero pending. Refusal correctly exposed two prior concat findings already fixed in current sources; not used for final acceptance."
+  },
+  {
+    "name": "earlier-gitleaks-independent-proof",
+    "command": [
+      "python3",
+      "-B",
+      "/tmp/cota-independent-final-catalog/observe_scanners.py",
+      "run-53012785abc95494",
+      "--gitleaks-only"
+    ],
+    "exit": 0,
+    "scope": "All 633 actual Gitleaks findings independently bound to catalog or same-commit referenced bytes."
+  },
+  {
+    "name": "full-current-scanner-stages",
+    "command": [
+      "python3",
+      "-B",
+      "/tmp/cota-independent-final-catalog/observe_scanners.py",
+      "run-22273704b9f8ce7d",
+      "--runtime-copies"
+    ],
+    "exit": 0,
+    "scope": "Current raw reports copied read-only by verifier, hashed, and fully recomputed before run finalization."
+  },
+  {
+    "name": "fullfinal-native-initial-observer",
+    "command": [
+      "python3",
+      "-B",
+      "/tmp/cota-independent-final-catalog/observe_native.py",
+      "run-22273704b9f8ce7d"
+    ],
+    "exit": 1,
+    "scope": "Observer TypeError on null reviewed_count in non-review scanners; fixed in observer only, initial stderr preserved."
+  },
+  {
+    "name": "fullfinal-native-final-observer",
+    "command": [
+      "python3",
+      "-B",
+      "/tmp/cota-independent-final-catalog/observe_native.py",
+      "run-22273704b9f8ce7d"
+    ],
+    "exit": 0,
+    "scope": "52 check plan equality; full aggregate/exit/current3952hashes/global stability/workspace removal and review scanner conservation; no change to checkout."
+  },
+  {
+    "name": "final-export-comparison",
+    "exit": 0,
+    "scope": "Byte comparison of14raw final exported artifacts with independent pre-final copies/observations; method in final-export-raw-integrity.json."
+  }
+]

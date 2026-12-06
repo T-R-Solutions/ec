@@ -1,0 +1,37 @@
+"""Execução dirigida offline e descarte do snapshot privado; não roda complete."""
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+
+sys.path.insert(0, '/home/rodrigo/Projetos/ec')
+from tools.quality.native_gates import Gate, inventory, write_json
+
+os.umask(0o077)
+check = sys.argv[1]
+if check not in ('secrets', 'bandit'):
+    raise SystemExit('check dirigido inválido')
+task = Path('/tmp/ec-reparo-scanners') / sys.argv[2]
+if task.parent != Path('/tmp/ec-reparo-scanners'):
+    raise SystemExit('diretório de evidência inválido')
+task.mkdir()
+root = Path('/home/rodrigo/Projetos/ec')
+gate = Gate(check, root, task)
+result = {'state': 'error', 'finding_count': None}
+try:
+    gate.prepare()
+    result = gate.execute()
+    after = inventory(root)
+    result['inputs_changed_during_scan'] = sorted(
+        path for path in set(gate.before) | set(after)
+        if gate.before.get(path) != after.get(path)
+    )
+    result['native_executions'] = gate.steps
+    write_json(task / 'classification.json', result)
+finally:
+    if gate.snapshot.is_dir():
+        shutil.rmtree(gate.snapshot)
+    write_json(task / 'cleanup.json', {'private_snapshot_removed': not gate.snapshot.exists()})
+print(json.dumps({key: value for key, value in result.items() if key != 'native_executions'}, ensure_ascii=False))
+raise SystemExit(1 if result['state'] == 'findings' else 0 if result['state'] == 'passed' and not result['inputs_changed_during_scan'] else 2)

@@ -1,0 +1,274 @@
+[
+  {
+    "catalog_index": 0,
+    "target": "server",
+    "rule": "rust/hard-coded-cryptographic-value",
+    "result_sha256": "11340e6d33ccff8bc3a90346d9a26097d863e28e0ac2f48a1a6507caac8347e4",
+    "sources": [
+      {
+        "path": "application/server/backend/crates/ec-server-access/src/password.rs",
+        "sha256": "c082d5af55db7aa7b391dad11f52777ea7f4ff93f7b2d4adead8a8ab68d0a8b6"
+      }
+    ],
+    "observed_disposition": "context-reviewed",
+    "independent_merit": "SARIF primário69, related70 e fluxo69→70 referem somente o literal no módulo cfg(test); duas derivações com saltOS são comparadas e nenhuma conta é provisionada por este teste.",
+    "state": "APPROVED",
+    "final_native_run": "run-22273704b9f8ce7d"
+  },
+  {
+    "catalog_index": 1,
+    "target": "server",
+    "rule": "rust/hard-coded-cryptographic-value",
+    "result_sha256": "3433f2d9385891cdd085750c45f12bbaaed75f1113fe8578564dbc3ede13d8c3",
+    "sources": [
+      {
+        "path": "application/server/backend/crates/ec-server-access/src/password.rs",
+        "sha256": "c082d5af55db7aa7b391dad11f52777ea7f4ff93f7b2d4adead8a8ab68d0a8b6"
+      }
+    ],
+    "observed_disposition": "context-reviewed",
+    "independent_merit": "SARIF primário61, related62 e fluxo61→62 são entradas deliberadas NUL/CR/LF rejeitadas pelas funções de política/hash no módulo cfg(test).",
+    "state": "APPROVED",
+    "final_native_run": "run-22273704b9f8ce7d"
+  },
+  {
+    "catalog_index": 2,
+    "target": "tooling",
+    "rule": "py/overly-permissive-file",
+    "result_sha256": "9244b617539ced1c21562a215e00773b406323aa07cfc08ac4d868eb19fe37dd",
+    "sources": [
+      {
+        "path": "sdd/tools/governance_inventory.py",
+        "sha256": "fed504f4d7248c727f2d25cde1a42f8a846e68b3680e24ba8faefe2d6a6736cd"
+      }
+    ],
+    "observed_disposition": "context-reviewed",
+    "independent_merit": "open0644 em save recebe somente encode(value), manifesto de caminhos/tipos/modos/digests/alvos; validação não permite conteúdo de credenciais. Criação exclusiva no-follow e pais ancorados, para documento público versionado.",
+    "state": "APPROVED",
+    "final_native_run": "run-22273704b9f8ce7d"
+  },
+  {
+    "catalog_index": 3,
+    "target": "tooling",
+    "rule": "py/overly-permissive-file",
+    "result_sha256": "1fb6edbd111a9e675145a524de679b0e05c3046dd9737dc6c31c503e6b6cba83",
+    "sources": [
+      {
+        "path": "tools/governance/visual-review/mechanism.py",
+        "sha256": "4510120ce1482bd814cb440953fdd65cba59d770d7c89a5cbeb5311e5ab38ca0"
+      }
+    ],
+    "observed_disposition": "context-reviewed",
+    "independent_merit": "chmod0755 em TemporaryDirectory local da sonda dá travessia ao UID65534 do container para material sintético e sentinela; não recebe pacote real/credencial.",
+    "state": "APPROVED",
+    "final_native_run": "run-22273704b9f8ce7d"
+  },
+  {
+    "catalog_index": 4,
+    "target": "tooling",
+    "rule": "py/overly-permissive-file",
+    "result_sha256": "314d6a3e97861f391500b69df2f4ef329cd123c62c2c9f75a98e35d34278f347",
+    "sources": [
+      {
+        "path": "sdd/tools/tests/test_closure.py",
+        "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2"
+      }
+    ],
+    "observed_disposition": "context-reviewed",
+    "independent_merit": "chmod0644 é restore interno de self.root privado da fixture, após chmod000; cleanup tolera só arquivo removido.",
+    "state": "APPROVED",
+    "final_native_run": "run-22273704b9f8ce7d"
+  },
+  {
+    "catalog_index": 5,
+    "target": "tooling",
+    "rule": "py/overly-permissive-file",
+    "result_sha256": "db2babc2f8a0705005b9cdc0cc7fc878e3212d458afe8e684a0da4347d9892d9",
+    "sources": [
+      {
+        "path": "sdd/tools/tests/test_closure.py",
+        "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2"
+      }
+    ],
+    "observed_disposition": "context-reviewed",
+    "independent_merit": "chmod0644 restaura src/f.py na raiz TemporaryDirectory da fixture antes de repetir a observação, mantendo pai privado.",
+    "state": "APPROVED",
+    "final_native_run": "run-22273704b9f8ce7d"
+  },
+  {
+    "catalog_index": 6,
+    "target": "tooling",
+    "rule": "py/overly-permissive-file",
+    "result_sha256": "ca7ad9994d46f8d7ac197349a215c81a9eb37ab1d87526718951fa285b763732",
+    "sources": [
+      {
+        "path": "sdd/tools/tests/test_closure.py",
+        "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2"
+      }
+    ],
+    "observed_disposition": "context-reviewed",
+    "independent_merit": "chmod0644 no finally restaura somente src/f.py da fixture local após simulação de ilegibilidade.",
+    "state": "APPROVED",
+    "final_native_run": "run-22273704b9f8ce7d"
+  },
+  {
+    "catalog_index": 7,
+    "target": "tooling",
+    "rule": "py/overly-permissive-file",
+    "result_sha256": "ef4166d2e255fd593ddb0a21c21bcf19cc5e6b42432196220b9b3392665f93a5",
+    "sources": [
+      {
+        "path": "sdd/tools/tests/test_closure.py",
+        "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2"
+      }
+    ],
+    "observed_disposition": "context-reviewed",
+    "independent_merit": "chmod0644 no finally restaura somente self.path de fixture após teste de conflito de registro ilegível.",
+    "state": "APPROVED",
+    "final_native_run": "run-22273704b9f8ce7d"
+  },
+  {
+    "catalog_index": 8,
+    "target": "tooling",
+    "rule": "py/overly-permissive-file",
+    "result_sha256": "4c574b7dbaff82f54157ead59caa72a558da2ee05c511244b5429837905dedc4",
+    "sources": [
+      {
+        "path": "sdd/tools/tests/test_evidence_diagnostics.py",
+        "sha256": "5c9e38f9aa072934ecbb41f01bdb10384b641764dbc105fe598cc4a288ee656e"
+      }
+    ],
+    "observed_disposition": "context-reviewed",
+    "independent_merit": "chmod0644 é restore de input dentro da raiz TemporaryDirectory do teste; não recebe caminho externo.",
+    "state": "APPROVED",
+    "final_native_run": "run-22273704b9f8ce7d"
+  },
+  {
+    "catalog_index": 9,
+    "target": "tooling",
+    "rule": "py/catch-base-exception",
+    "result_sha256": "8db56377fd49ad41cdad4e39d0f7dfe7cd2f5e3d607b29dfd09c1c7134165409",
+    "sources": [
+      {
+        "path": "sdd/tools/closure.py",
+        "sha256": "caf0527140f4d320de1ec09ce184b3b891d928f31e1d8b06f400d6dca458f1f0"
+      }
+    ],
+    "observed_disposition": "context-reviewed",
+    "independent_merit": "catchBaseException executa _undo após atomic_replace; exceções fora de Exception são relançadas, erros normais retornam código de falha. Não transforma interrupção em aceite.",
+    "state": "APPROVED",
+    "final_native_run": "run-22273704b9f8ce7d"
+  },
+  {
+    "catalog_index": 10,
+    "target": "tooling",
+    "rule": "py/catch-base-exception",
+    "result_sha256": "2f1155c80ca9f2de4eb60416ac7b28f5cf584ad0510ff986296c81b230b7fd47",
+    "sources": [
+      {
+        "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+        "sha256": "404c22a23021209324800fad7700b9e06d628ae9c4efe6077bada28a4829bf79"
+      }
+    ],
+    "observed_disposition": "historical-limitation",
+    "independent_merit": "AST confirma handlerBaseException com Assign e sem Raise: deficiência real do probe histórico. Bytes preservados; este probe não foi usado como oráculo nem executado nesta rodada.",
+    "state": "APPROVED",
+    "final_native_run": "run-22273704b9f8ce7d"
+  },
+  {
+    "catalog_index": 11,
+    "target": "tooling",
+    "rule": "py/mixed-returns",
+    "result_sha256": "c4ce03200d409d407ee0ba989ea01bbaee2205ad25e2af7543a261dc45da8b21",
+    "sources": [
+      {
+        "path": "tools/governance/tests/test_rule_text_repetition.py",
+        "sha256": "f949f53d834fc7588ac6fdacce093e02e6097034449931ab7279fb13b0b967ea"
+      }
+    ],
+    "observed_disposition": "context-reviewed",
+    "independent_merit": "first_plain_sentence retorna str quando encontrada; caminho esgotado chama unittest.TestCase.fail que lança failureException. Não há None observável no contrato de teste.",
+    "state": "APPROVED",
+    "final_native_run": "run-22273704b9f8ce7d"
+  },
+  {
+    "catalog_index": 12,
+    "target": "tooling",
+    "rule": "py/unused-import",
+    "result_sha256": "b91c1550357c400811a5268de7ed5483fddb6a16b52ebe7b8985dabeb2e1659b",
+    "sources": [
+      {
+        "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+        "sha256": "404c22a23021209324800fad7700b9e06d628ae9c4efe6077bada28a4829bf79"
+      }
+    ],
+    "observed_disposition": "historical-limitation",
+    "independent_merit": "AST confirma importre sem NameLoad re em todo módulo histórico; deficiência real de higiene preservada, sem consumo atual pelo runner.",
+    "state": "APPROVED",
+    "final_native_run": "run-22273704b9f8ce7d"
+  },
+  {
+    "catalog_index": 13,
+    "target": "tooling",
+    "rule": "py/unused-import",
+    "result_sha256": "cd8be18f54c0bcb1a93167719b98911bfbaf8d456d7ad109a003040a8d878776",
+    "sources": [
+      {
+        "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+        "sha256": "404c22a23021209324800fad7700b9e06d628ae9c4efe6077bada28a4829bf79"
+      }
+    ],
+    "observed_disposition": "historical-limitation",
+    "independent_merit": "AST confirma importclosure as C sem NameLoad C em todo módulo histórico; deficiência real de higiene preservada, sem consumo atual pelo runner.",
+    "state": "APPROVED",
+    "final_native_run": "run-22273704b9f8ce7d"
+  },
+  {
+    "catalog_index": 14,
+    "target": "tooling",
+    "rule": "py/side-effect-in-assert",
+    "result_sha256": "32162c8a71eab32ece443eb39f4dbf702e62bee5291b00862dc9f2d0ff046c9e",
+    "sources": [
+      {
+        "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+        "sha256": "404c22a23021209324800fad7700b9e06d628ae9c4efe6077bada28a4829bf79"
+      }
+    ],
+    "observed_disposition": "historical-limitation",
+    "independent_merit": "AST confirma chamadaf.close na expressãoAssert166: -O removeria a observação. Limitação histórica real, não prova de aceite atual; fonte não executada nesta rodada.",
+    "state": "APPROVED",
+    "final_native_run": "run-22273704b9f8ce7d"
+  },
+  {
+    "catalog_index": 15,
+    "target": "tooling",
+    "rule": "py/unused-import",
+    "result_sha256": "23363f44c04d9b8e7e73fae316b9c8ddeca2a67d6f29eb6a194595771f0be3d8",
+    "sources": [
+      {
+        "path": "sdd/tasks/REPARO-AUTOMACAO-20261205/validacao-atual/ec-verificador-atual-focal.py",
+        "sha256": "e72c562c6a6563467d565a197af06f307db518b6d3810b1cb155421d6c5100d5"
+      }
+    ],
+    "observed_disposition": "historical-limitation",
+    "independent_merit": "AST confirma importhashlib sem NameLoad hashlib no script focal histórico. Deficiência real preservada; fonte não executada nem usada como oráculo.",
+    "state": "APPROVED",
+    "final_native_run": "run-22273704b9f8ce7d"
+  },
+  {
+    "catalog_index": 16,
+    "target": "tooling",
+    "rule": "py/unused-import",
+    "result_sha256": "2f0b852c1f9b71ad6d68b653d73fd68b9c63b7d82c1700ff5d4a865c4528424b",
+    "sources": [
+      {
+        "path": "sdd/tasks/REPARO-AUTOMACAO-20261205/validacao-atual/ec-verificador-atual-gates.py",
+        "sha256": "2a32d447ec9fb881571052d3477a4d53525f6abf1007ae9c78b123e3432fa0a3"
+      }
+    ],
+    "observed_disposition": "historical-limitation",
+    "independent_merit": "AST confirma importhashlib sem NameLoad hashlib no script gates histórico. Deficiência real preservada; fonte não executada nem usada como oráculo.",
+    "state": "APPROVED",
+    "final_native_run": "run-22273704b9f8ce7d"
+  }
+]

@@ -1,0 +1,516 @@
+{
+  "root": "/home/rodrigo/Projetos/ec",
+  "scope": "default",
+  "surfaces": [
+    "scripts",
+    "security"
+  ],
+  "tasks": [
+    {
+      "project": "docs",
+      "name": "sdd",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "docs",
+      "name": "governance",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "docs",
+      "name": "governance-tests",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "scripts",
+      "name": "ruff",
+      "cwd": ".",
+      "depends": [],
+      "executor": "toolbox",
+      "timeout": 900
+    },
+    {
+      "project": "security",
+      "name": "secrets-rules",
+      "cwd": ".",
+      "depends": [],
+      "executor": "toolbox",
+      "timeout": 900
+    },
+    {
+      "project": "security",
+      "name": "secrets",
+      "cwd": ".",
+      "depends": [
+        "security:secrets-rules"
+      ],
+      "executor": "toolbox",
+      "timeout": 900
+    },
+    {
+      "project": "security",
+      "name": "sast-rules",
+      "cwd": ".",
+      "depends": [],
+      "executor": "toolbox",
+      "timeout": 900
+    },
+    {
+      "project": "security",
+      "name": "sast",
+      "cwd": ".",
+      "depends": [
+        "security:sast-rules"
+      ],
+      "executor": "toolbox",
+      "timeout": 4200
+    },
+    {
+      "project": "prepare",
+      "name": "server-cargo",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "prepare",
+      "name": "agent-cargo",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "security",
+      "name": "codeql",
+      "cwd": ".",
+      "depends": [
+        "prepare:server-cargo",
+        "prepare:agent-cargo"
+      ],
+      "executor": "toolbox",
+      "timeout": 14400
+    },
+    {
+      "project": "security",
+      "name": "bandit",
+      "cwd": ".",
+      "depends": [],
+      "executor": "toolbox",
+      "timeout": 900
+    }
+  ],
+  "executed": true,
+  "acceptance_inventory_version": 1,
+  "configuration_sha256": "d8e864fe373de42c62fe9749d841669b76b3b29d12eefd382c766db971fb4ee1",
+  "schema": 1,
+  "results": [
+    {
+      "project": "docs",
+      "task": "sdd",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "."
+    },
+    {
+      "project": "docs",
+      "task": "governance",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "."
+    },
+    {
+      "project": "docs",
+      "task": "governance-tests",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "."
+    },
+    {
+      "project": "scripts",
+      "task": "ruff",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": ".",
+      "finding_count": 0,
+      "native_finding_count": null,
+      "native_suppressed_count": null,
+      "reviewed_count": null,
+      "artifact_count": null,
+      "measurement": null,
+      "tree_finding_count": null,
+      "history_finding_count": null,
+      "image_count": null,
+      "image_results": null,
+      "license_count": null,
+      "license_measurement": null,
+      "native_executions": [
+        {
+          "step": "00-ruff",
+          "tool": "ruff",
+          "returncode": 0,
+          "maintenance": false,
+          "outcome": "native",
+          "native_exit_code": 0,
+          "image": "sha256:8cf322da34f777cef86f18f99266bfc1a7b545d6badbb8b365dd5885b7a8992c",
+          "version": "0.11.13",
+          "database": null,
+          "cleanup": "removed",
+          "published_database": null,
+          "checks": null
+        }
+      ]
+    },
+    {
+      "project": "security",
+      "task": "secrets-rules",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": ".",
+      "finding_count": 0,
+      "native_finding_count": null,
+      "native_suppressed_count": null,
+      "reviewed_count": null,
+      "artifact_count": null,
+      "measurement": null,
+      "tree_finding_count": null,
+      "history_finding_count": null,
+      "image_count": null,
+      "image_results": null,
+      "license_count": null,
+      "license_measurement": null,
+      "native_executions": [
+        {
+          "step": "00-gitleaks",
+          "tool": "gitleaks",
+          "returncode": 10,
+          "maintenance": false,
+          "outcome": "native",
+          "native_exit_code": 10,
+          "image": "sha256:45aeb5e533bff96ba43d08f615ba90ca3cf5f430afdb9fc883bf1e9fc5583f80",
+          "version": "8.30.1",
+          "database": null,
+          "cleanup": "removed",
+          "published_database": null,
+          "checks": null
+        },
+        {
+          "step": "01-gitleaks",
+          "tool": "gitleaks",
+          "returncode": 0,
+          "maintenance": false,
+          "outcome": "native",
+          "native_exit_code": 0,
+          "image": "sha256:45aeb5e533bff96ba43d08f615ba90ca3cf5f430afdb9fc883bf1e9fc5583f80",
+          "version": "8.30.1",
+          "database": null,
+          "cleanup": "removed",
+          "published_database": null,
+          "checks": null
+        },
+        {
+          "step": "02-gitleaks",
+          "tool": "gitleaks",
+          "returncode": 0,
+          "maintenance": false,
+          "outcome": "native",
+          "native_exit_code": 0,
+          "image": "sha256:45aeb5e533bff96ba43d08f615ba90ca3cf5f430afdb9fc883bf1e9fc5583f80",
+          "version": "8.30.1",
+          "database": null,
+          "cleanup": "removed",
+          "published_database": null,
+          "checks": null
+        },
+        {
+          "step": "03-gitleaks",
+          "tool": "gitleaks",
+          "returncode": 10,
+          "maintenance": false,
+          "outcome": "native",
+          "native_exit_code": 10,
+          "image": "sha256:45aeb5e533bff96ba43d08f615ba90ca3cf5f430afdb9fc883bf1e9fc5583f80",
+          "version": "8.30.1",
+          "database": null,
+          "cleanup": "removed",
+          "published_database": null,
+          "checks": null
+        },
+        {
+          "step": "04-gitleaks",
+          "tool": "gitleaks",
+          "returncode": 0,
+          "maintenance": false,
+          "outcome": "native",
+          "native_exit_code": 0,
+          "image": "sha256:45aeb5e533bff96ba43d08f615ba90ca3cf5f430afdb9fc883bf1e9fc5583f80",
+          "version": "8.30.1",
+          "database": null,
+          "cleanup": "removed",
+          "published_database": null,
+          "checks": null
+        },
+        {
+          "step": "05-gitleaks",
+          "tool": "gitleaks",
+          "returncode": 10,
+          "maintenance": false,
+          "outcome": "native",
+          "native_exit_code": 10,
+          "image": "sha256:45aeb5e533bff96ba43d08f615ba90ca3cf5f430afdb9fc883bf1e9fc5583f80",
+          "version": "8.30.1",
+          "database": null,
+          "cleanup": "removed",
+          "published_database": null,
+          "checks": null
+        },
+        {
+          "step": "06-gitleaks",
+          "tool": "gitleaks",
+          "returncode": 10,
+          "maintenance": false,
+          "outcome": "native",
+          "native_exit_code": 10,
+          "image": "sha256:45aeb5e533bff96ba43d08f615ba90ca3cf5f430afdb9fc883bf1e9fc5583f80",
+          "version": "8.30.1",
+          "database": null,
+          "cleanup": "removed",
+          "published_database": null,
+          "checks": null
+        },
+        {
+          "step": "07-gitleaks",
+          "tool": "gitleaks",
+          "returncode": 10,
+          "maintenance": false,
+          "outcome": "native",
+          "native_exit_code": 10,
+          "image": "sha256:45aeb5e533bff96ba43d08f615ba90ca3cf5f430afdb9fc883bf1e9fc5583f80",
+          "version": "8.30.1",
+          "database": null,
+          "cleanup": "removed",
+          "published_database": null,
+          "checks": null
+        }
+      ]
+    },
+    {
+      "project": "security",
+      "task": "secrets",
+      "state": "findings",
+      "reason": "",
+      "returncode": 1,
+      "cwd": ".",
+      "finding_count": 1,
+      "native_finding_count": 510,
+      "native_suppressed_count": null,
+      "reviewed_count": 509,
+      "artifact_count": null,
+      "measurement": null,
+      "tree_finding_count": 243,
+      "history_finding_count": 267,
+      "image_count": null,
+      "image_results": null,
+      "license_count": null,
+      "license_measurement": null,
+      "native_executions": [
+        {
+          "step": "00-gitleaks",
+          "tool": "gitleaks",
+          "returncode": 10,
+          "maintenance": false,
+          "outcome": "native",
+          "native_exit_code": 10,
+          "image": "sha256:45aeb5e533bff96ba43d08f615ba90ca3cf5f430afdb9fc883bf1e9fc5583f80",
+          "version": "8.30.1",
+          "database": null,
+          "cleanup": "removed",
+          "published_database": null,
+          "checks": null
+        },
+        {
+          "step": "01-gitleaks",
+          "tool": "gitleaks",
+          "returncode": 10,
+          "maintenance": false,
+          "outcome": "native",
+          "native_exit_code": 10,
+          "image": "sha256:45aeb5e533bff96ba43d08f615ba90ca3cf5f430afdb9fc883bf1e9fc5583f80",
+          "version": "8.30.1",
+          "database": null,
+          "cleanup": "removed",
+          "published_database": null,
+          "checks": null
+        }
+      ]
+    },
+    {
+      "project": "security",
+      "task": "sast-rules",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": ".",
+      "finding_count": 0,
+      "native_finding_count": null,
+      "native_suppressed_count": null,
+      "reviewed_count": null,
+      "artifact_count": null,
+      "measurement": null,
+      "tree_finding_count": null,
+      "history_finding_count": null,
+      "image_count": null,
+      "image_results": null,
+      "license_count": null,
+      "license_measurement": null,
+      "native_executions": [
+        {
+          "step": "00-opengrep",
+          "tool": "opengrep",
+          "returncode": 0,
+          "maintenance": false,
+          "outcome": "native",
+          "native_exit_code": 0,
+          "image": "sha256:e12eaec681626e1f82b5a08dbb4227a28d0e39e26a7804d6f8afa49da0f9fc4e",
+          "version": "1.33.1",
+          "database": null,
+          "cleanup": "removed",
+          "published_database": null,
+          "checks": null
+        },
+        {
+          "step": "01-opengrep",
+          "tool": "opengrep",
+          "returncode": 0,
+          "maintenance": false,
+          "outcome": "native",
+          "native_exit_code": 0,
+          "image": "sha256:e12eaec681626e1f82b5a08dbb4227a28d0e39e26a7804d6f8afa49da0f9fc4e",
+          "version": "1.33.1",
+          "database": null,
+          "cleanup": "removed",
+          "published_database": null,
+          "checks": null
+        }
+      ]
+    },
+    {
+      "project": "security",
+      "task": "sast",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": ".",
+      "finding_count": 0,
+      "native_finding_count": null,
+      "native_suppressed_count": null,
+      "reviewed_count": null,
+      "artifact_count": null,
+      "measurement": null,
+      "tree_finding_count": null,
+      "history_finding_count": null,
+      "image_count": null,
+      "image_results": null,
+      "license_count": null,
+      "license_measurement": null,
+      "native_executions": [
+        {
+          "step": "00-opengrep",
+          "tool": "opengrep",
+          "returncode": 0,
+          "maintenance": false,
+          "outcome": "native",
+          "native_exit_code": 0,
+          "image": "sha256:e12eaec681626e1f82b5a08dbb4227a28d0e39e26a7804d6f8afa49da0f9fc4e",
+          "version": "1.33.1",
+          "database": null,
+          "cleanup": "removed",
+          "published_database": null,
+          "checks": null
+        }
+      ]
+    },
+    {
+      "project": "prepare",
+      "task": "server-cargo",
+      "state": "blocked",
+      "reason": "pré-requisito ausente; consultar stderr.log",
+      "returncode": 3,
+      "cwd": "."
+    },
+    {
+      "project": "prepare",
+      "task": "agent-cargo",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "."
+    },
+    {
+      "project": "security",
+      "task": "codeql",
+      "state": "blocked",
+      "reason": "dependências não aprovadas",
+      "returncode": null,
+      "cwd": "."
+    },
+    {
+      "project": "security",
+      "task": "bandit",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": ".",
+      "finding_count": 0,
+      "native_finding_count": 565,
+      "native_suppressed_count": null,
+      "reviewed_count": 565,
+      "artifact_count": null,
+      "measurement": null,
+      "tree_finding_count": null,
+      "history_finding_count": null,
+      "image_count": null,
+      "image_results": null,
+      "license_count": null,
+      "license_measurement": null,
+      "native_executions": [
+        {
+          "step": "00-bandit",
+          "tool": "bandit",
+          "returncode": 1,
+          "maintenance": false,
+          "outcome": "native",
+          "native_exit_code": 1,
+          "image": "sha256:4017dbc3a35b7687b748de5444823dad6339f09e6e7fb8c8b84a6b8f351bae8c",
+          "version": "1.9.4",
+          "database": null,
+          "cleanup": "removed",
+          "published_database": null,
+          "checks": null
+        }
+      ]
+    }
+  ],
+  "inputs_sha256": "59d1cce826b0b6bba89b30710ca4c55345638dafd7beea2500513e2fc5fbf1d5",
+  "complete": false,
+  "exit_code": 3,
+  "changed_inputs": [],
+  "updated_lockfiles": [],
+  "cancelled": false,
+  "finished_at": 1796471560
+}

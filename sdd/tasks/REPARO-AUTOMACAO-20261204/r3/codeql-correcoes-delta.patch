@@ -1,0 +1,142 @@
+--- a/scripts/tests/test_native.py
++++ b/scripts/tests/test_native.py
+@@ -2,6 +2,7 @@
+ 
+ import copy
+ import datetime as dt
++import errno
+ import importlib.util
+ import json
+ import os
+@@ -1134,6 +1135,105 @@
+     def workspace(self):
+         return CodeQLWorkspace(self.root, self.task, "server")
+ 
++    def test_bind_closes_source_and_retains_only_owned_duplicate(self):
++        workspace = self.workspace()
++        with patch("tools.quality.codeql_workspace.os.dup", wraps=os.dup) as duplicate:
++            try:
++                retained = workspace.bind(self.root)
++                source = duplicate.call_args.args[0]
++                with self.assertRaises(OSError) as closed:
++                    os.fstat(source)
++                self.assertEqual(closed.exception.errno, errno.EBADF)
++                observed = os.fstat(retained)
++                expected = self.root.stat()
++                self.assertEqual((observed.st_dev, observed.st_ino),
++                                 (expected.st_dev, expected.st_ino))
++            finally:
++                workspace.handles.close()
++        with self.assertRaises(OSError) as closed:
++            os.fstat(retained)
++        self.assertEqual(closed.exception.errno, errno.EBADF)
++        failed = self.workspace()
++        with patch("tools.quality.codeql_workspace.os.dup", side_effect=OSError("dup")) as duplicate:
++            with self.assertRaisesRegex(OSError, "dup"):
++                failed.bind(self.root)
++            with self.assertRaises(OSError) as closed:
++                os.fstat(duplicate.call_args.args[0])
++            self.assertEqual(closed.exception.errno, errno.EBADF)
++        failed.handles.close()
++
++    def test_all_descriptors_close_after_success_interruption_and_io_failures(self):
++        original_open, original_dup, original_close = os.open, os.dup, os.close
++        original_remove = shutil.rmtree
++
++        def exercise(scenario):
++            descriptors = set()
++            task = self.task / scenario
++            task.mkdir()
++            workspace = CodeQLWorkspace(self.root, task, "server")
++            original_write, original_export = workspace.write, workspace.export
++
++            def track_open(*args, **kwargs):
++                descriptor = original_open(*args, **kwargs)
++                descriptors.add(descriptor)
++                return descriptor
++
++            def track_dup(descriptor):
++                retained = original_dup(descriptor)
++                descriptors.add(retained)
++                return retained
++
++            def track_close(descriptor):
++                original_close(descriptor)
++                descriptors.remove(descriptor)
++
++            def write(*args):
++                if scenario == "initialization":
++                    raise OSError("initialization")
++                return original_write(*args)
++
++            def export():
++                if scenario == "export":
++                    raise OSError("export")
++                return original_export()
++
++            def remove(*args, **kwargs):
++                if scenario == "cleanup":
++                    raise OSError("cleanup")
++                return original_remove(*args, **kwargs)
++
++            remove.avoids_symlink_attacks = True
++
++            def execute():
++                with workspace:
++                    (workspace.path / "server-cargo.stderr.log").write_bytes(b"raw")
++                    if scenario == "cancelled":
++                        raise native.Rejected("cancelado")
++
++            with (
++                patch("tools.quality.codeql_workspace.os.open", side_effect=track_open),
++                patch("tools.quality.codeql_workspace.os.dup", side_effect=track_dup),
++                patch("tools.quality.codeql_workspace.os.close", side_effect=track_close),
++                patch.object(workspace, "write", side_effect=write),
++                patch.object(workspace, "export", side_effect=export),
++                patch("tools.quality.codeql_workspace.shutil.rmtree", new=remove),
++            ):
++                if scenario == "success":
++                    execute()
++                else:
++                    expected = native.Rejected if scenario == "cancelled" else OSError
++                    with self.assertRaises(expected):
++                        execute()
++                # os.fdopen também fecha no runtime C, fora do hook os.close;
++                # conferir o descritor real evita confundir isso com vazamento.
++                for descriptor in descriptors:
++                    with self.assertRaises(OSError) as closed:
++                        os.fstat(descriptor)
++                    self.assertEqual(closed.exception.errno, errno.EBADF)
++        for scenario in ("success", "cancelled", "initialization", "export", "cleanup"):
++            with self.subTest(scenario=scenario):
++                exercise(scenario)
++
+     def test_success_and_error_export_before_removing_only_owned_volume(self):
+         (self.root / ".cache").mkdir(mode=0o755)
+         (self.root / ".cache/ec").mkdir(mode=0o755)
+--- a/tools/quality/codeql_workspace.py
++++ b/tools/quality/codeql_workspace.py
+@@ -47,15 +47,19 @@
+         self.path = None
+ 
+     def bind(self, path, *, private=False):
+-        fd = self.handles.enter_context(directory_fd(path))
+-        observed = directory_identity(fd, private=private)
+-        self.bound.append((path, fd, observed, private))
+-        return fd
++        with directory_fd(path) as fd:
++            observed = directory_identity(fd, private=private)
++            retained = os.dup(fd)
++            self.handles.callback(os.close, retained)
++            self.bound.append((path, retained, observed, private))
++            return retained
+ 
+     def child(self, parent, path, *, private=True):
+         try:
+             os.mkdir(path.name, 0o700, dir_fd=parent)
+         except FileExistsError:
++            # mkdir pode encontrar um diretório preexistente ou criado por outro
++            # escritor cooperante; bind abaixo valida ancestrais, UID e modo.
+             pass
+         return self.bind(path, private=private)
+ 

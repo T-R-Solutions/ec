@@ -1,0 +1,131 @@
+"""Constrói candidatos explícitos em /tmp; nunca grava configuração nem declara aceite."""
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--checkout', type=Path, required=True)
+    parser.add_argument('--native-dir', type=Path, required=True)
+    parser.add_argument('--decisions', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    checkout = args.checkout.resolve(strict=True)
+    native = args.native_dir.resolve(strict=True)
+    output = args.output.resolve()
+    if not output.is_relative_to(Path('/tmp')) or output.is_relative_to(checkout):
+        raise ValueError('saída deve ficar em /tmp fora do checkout')
+    if output.exists() or output.with_suffix('.receipt.json').exists():
+        raise ValueError('saída existente; escolher nome novo para preservar os candidatos anteriores')
+    sys.path.insert(0, str(checkout))
+    from tools.quality.automation_config import codeql_projects, load_config, validate_occurrence_reviews
+    from tools.quality.sarif_report import build_occurrence_review, occurrence_identity, review_occurrences
+
+    def sha256(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    def regular(path):
+        location = checkout
+        for part in Path(path).parts:
+            if part in ('..', '') or Path(path).is_absolute():
+                raise ValueError('fonte fora do checkout')
+            location = location / part
+            if location.is_symlink():
+                raise ValueError('fonte contém symlink: ' + path)
+        if not location.is_file():
+            raise ValueError('fonte ausente: ' + path)
+        return location
+
+    config = load_config(checkout / 'scripts/config/automation.json')
+    projects = {p['name']: p for p in codeql_projects(config)}
+    sources = json.loads((native / 'sources.json').read_text())
+    executions = json.loads((native / 'native-executions.json').read_text())
+    manifests = json.loads((native / 'manifest.json').read_text())
+    decisions = json.loads(args.decisions.read_text())
+    if not isinstance(decisions, list):
+        raise ValueError('decisões devem ser lista de análises individuais')
+    extensions = {
+        'rust': ('.rs',), 'python': ('.py',),
+        'javascript-typescript': ('.ts', '.tsx', '.vue', '.js', '.jsx', '.mjs', '.cjs'),
+    }
+    reports, receipts, targets, suites = {}, {}, {}, {}
+    for target, project in projects.items():
+        matches = [item for item in manifests if item['target'] == target]
+        if len(matches) != 1:
+            raise ValueError('manifesto SARIF ausente/ambíguo: ' + target)
+        manifest = matches[0]
+        path = native / (target + '.sarif')
+        if sha256(path) != manifest['sha256']:
+            raise ValueError('bytes SARIF divergentes: ' + target)
+        reports[target] = json.loads(path.read_text())
+        step = manifest['step'] + '-codeql'
+        selected = [item for item in executions if item['step'] == step]
+        if len(selected) != 1:
+            raise ValueError('recibo nativo ausente/ambíguo: ' + target)
+        receipts[target] = selected[0]
+        targets[target] = [name for name in sources if
+                           (project['source'] == '.' or name.startswith(project['source'] + '/'))
+                           and name.endswith(extensions[project['language']])]
+        suites[target] = sha256(regular(project['suite']))
+        if suites[target] != sources[project['suite']]['sha256']:
+            raise ValueError('suíte alterada desde o run nativo: ' + target)
+    identities = {(item['image'], item['version']) for item in executions if item['tool'] == 'codeql'}
+    if len(identities) != 1:
+        raise ValueError('imagem/versão divergentes entre etapas do CodeQL')
+    reviews, selected_occurrences, links = [], set(), []
+    for decision in decisions:
+        target = decision['target']
+        project = projects[target]
+        matches = []
+        for run_index, run in enumerate(reports[target]['runs']):
+            for result_index, result in enumerate(run['results']):
+                observed = occurrence_identity(run, result, project, sources, targets[target],
+                                               suites[target], receipts[target])
+                primary = [dict(path=item['physicalLocation']['artifactLocation']['uri'],
+                                region=item['physicalLocation'].get('region', {}))
+                           for item in observed['semantic_result']['locations']]
+                if observed['identity']['rule']['id'] == decision['rule'] and primary == decision['primary_locations']:
+                    matches.append((run_index, result_index, run, result, observed))
+        if len(matches) != 1:
+            raise ValueError('decisão sem resultado atual único: ' + json.dumps(decision['primary_locations']))
+        run_index, result_index, run, result, observed = matches[0]
+        key = (target, run_index, result_index)
+        if key in selected_occurrences:
+            raise ValueError('duas decisões selecionam a mesma ocorrência')
+        selected_occurrences.add(key)
+        for source in observed['identity']['sources']:
+            if sha256(regular(source['path'])) != source['sha256']:
+                raise ValueError('fonte referida mudou desde o run: ' + source['path'])
+        reviews.append(build_occurrence_review(
+            run, result, project, sources, targets[target], suites[target], receipts[target],
+            disposition=decision['disposition'], reason=decision['reason']))
+        links.append(dict(target=target, run=run_index, result=result_index,
+                          occurrence_sha256=observed['occurrence_sha256'],
+                          authorization_literal=decision['authorization_literal'],
+                          required_oracle=decision['required_oracle'], scope=decision['scope']))
+    validate_occurrence_reviews(reviews, list(projects.values()))
+    replay = {}
+    for target, project in projects.items():
+        replay[target] = review_occurrences(
+            reports[target], project, sources, targets[target], suites[target], receipts[target],
+            [item for item in reviews if item['identity']['target'] == target])
+    counts = {name: sum(item[name] for item in replay.values())
+              for name in ('native_finding_count', 'reviewed_count', 'finding_count', 'unused_review_count')}
+    if counts['native_finding_count'] != counts['reviewed_count'] + counts['finding_count']:
+        raise ValueError('contagens de replay incoerentes')
+    output.write_text(json.dumps(reviews, indent=2, ensure_ascii=False) + '\n')
+    receipt = dict(scope='Candidatos e replay técnico; não constituem aceite independente.',
+                   inputs={str(path): sha256(path) for path in (
+                       args.decisions, native / 'manifest.json', native / 'sources.json',
+                       native / 'native-executions.json')}, links=links, counts=counts, target_results=replay)
+    output.with_suffix('.receipt.json').write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + '\n')
+    print(json.dumps(dict(output=str(output), counts=counts), ensure_ascii=False))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -1,0 +1,39 @@
+import copy,json,sys,hashlib
+from pathlib import Path
+sys.path.insert(0,'/home/rodrigo/Projetos/ec')
+from tools.quality.automation_config import load_config,codeql_projects
+from tools.quality.sarif_report import occurrence_identity,review_occurrences
+root=Path('/home/rodrigo/Projetos/ec');out=Path('/tmp/cota-independent-final-catalog');b=Path('/tmp/cota-codeql-current-native');c=load_config();p=next(x for x in codeql_projects(c) if x['name']=='tooling');r=json.loads((b/'tooling.sarif').read_text());s=json.loads((b/'sources.json').read_text());s={k:dict(v,sha256=hashlib.sha256((root/k).read_bytes()).hexdigest()) for k,v in s.items() if (root/k).is_file()};targets=[k for k in s if k.endswith('.py')];suite=hashlib.sha256((root/p['suite']).read_bytes()).hexdigest();e=json.loads((b/'native-executions.json').read_text())[11];rv=[x for x in c['tools']['codeql']['occurrence_reviews'] if x['identity']['target']=='tooling'];evaluate=lambda report,sources=s,reviews=rv:review_occurrences(report,p,sources,targets,suite,e,reviews)
+base=evaluate(r);cases=[]
+# Coherent permutation of all artifact/rule indices in actual native report.
+z=copy.deepcopy(r)
+for run in z['runs']:
+ ac=len(run['artifacts']);rc=len(run['tool']['driver']['rules']);run['artifacts'].reverse();run['tool']['driver']['rules'].reverse()
+ def remap(x):
+  if isinstance(x,dict):
+   if 'artifactLocation' in x and 'index' in x['artifactLocation']:x['artifactLocation']['index']=ac-1-x['artifactLocation']['index']
+   if 'ruleIndex' in x:x['ruleIndex']=rc-1-x['ruleIndex']
+   if 'rule' in x and isinstance(x['rule'],dict) and 'index' in x['rule']:x['rule']['index']=rc-1-x['rule']['index']
+   for v in x.values():remap(v)
+  elif isinstance(x,list):
+   for v in x:remap(v)
+ remap(run)
+ for i,a in enumerate(run['artifacts']):
+  if 'index' in a.get('location',{}):a['location']['index']=i
+m=evaluate(z);assert (m['finding_count'],m['reviewed_count'])==(base['finding_count'],base['reviewed_count']);cases.append('actual artifact+rule reversal preserves identity')
+# Remove one reviewed occurrence: unused remains auditable and does not add pending.
+z=copy.deepcopy(r);z['runs'][0]['results'].pop(0);m=evaluate(z);assert m['finding_count']==base['finding_count'] and m['unused_review_count']==1 and m['reviewed_count']==base['reviewed_count']-1;cases.append('missing current occurrence has unused review and no new pending')
+# Synthesize a result referring to a second real selected source; review one occurrence.
+z=copy.deepcopy(r);run=z['runs'][0];rr=copy.deepcopy(run['results'][0]);run['results']=[rr];second=next(k for k in targets if k!='sdd/tools/governance_inventory.py'); rr['relatedLocations']=[{'id':123,'physicalLocation':{'artifactLocation':{'uri':second},'region':{'startLine':1,'startColumn':1}}}];ident=occurrence_identity(run,rr,p,s,targets,suite,e)['identity'];assert len(ident['sources'])==2
+review=dict(identity=ident,disposition='context-reviewed',reason='Synthetic isolated binding exercise only; never installed in catalog.')
+assert evaluate(z,reviews=[review])['reviewed_count']==1
+changed=copy.deepcopy(s);changed[second]['sha256']='0'*64;assert evaluate(z,sources=changed,reviews=[review])['finding_count']==1;cases.append('related second source bytes invalidate review')
+rr['relatedLocations'][0]['physicalLocation']['artifactLocation']['uri']='outside-selection.py';assert evaluate(z,reviews=[review])['finding_count']==1;cases.append('reference outside selected source cannot inherit review')
+# Changes to identity dimensions stay pending (using baseline full SARIF).
+for label,mutate in [('suite',lambda:review_occurrences(r,p,s,targets,'0'*64,e,rv)),('target',lambda:review_occurrences(r,dict(p,name='other'),s,targets,suite,e,[dict(x,identity=dict(x['identity'],target='other')) for x in rv])),('descriptor',None)]:
+ if label=='target':continue
+ if label=='descriptor':
+  zz=copy.deepcopy(r);zz['runs'][0]['tool']['driver']['rules'][zz['runs'][0]['results'][0]['ruleIndex']]['shortDescription']={'text':'altered descriptor'};m=evaluate(zz)
+ else:m=mutate()
+ assert m['finding_count']>base['finding_count'];cases.append(label+' mutation remains pending')
+(out/'extra-probes.json').write_text(json.dumps(dict(cases=cases,exit=0),indent=2)+'\n');print(json.dumps(cases))

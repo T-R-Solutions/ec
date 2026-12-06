@@ -1,0 +1,345 @@
+{
+  "original_results": [
+    {
+      "project": "scripts",
+      "task": "ruff",
+      "state": "findings",
+      "returncode": 1,
+      "reason": "",
+      "finding_count": 134,
+      "native_finding_count": null,
+      "reviewed_count": null
+    },
+    {
+      "project": "prepare",
+      "task": "rustsec",
+      "state": "blocked",
+      "returncode": 3,
+      "reason": "pré-requisito ausente; consultar stderr.log"
+    },
+    {
+      "project": "server",
+      "task": "deny",
+      "state": "blocked",
+      "returncode": null,
+      "reason": "dependências não aprovadas"
+    },
+    {
+      "project": "server",
+      "task": "audit",
+      "state": "blocked",
+      "returncode": null,
+      "reason": "dependências não aprovadas"
+    },
+    {
+      "project": "agent",
+      "task": "deny",
+      "state": "blocked",
+      "returncode": null,
+      "reason": "dependências não aprovadas"
+    },
+    {
+      "project": "agent",
+      "task": "audit",
+      "state": "blocked",
+      "returncode": null,
+      "reason": "dependências não aprovadas"
+    },
+    {
+      "project": "security",
+      "task": "secrets",
+      "state": "findings",
+      "returncode": 1,
+      "reason": "",
+      "finding_count": 463,
+      "native_finding_count": 508,
+      "reviewed_count": 45
+    },
+    {
+      "project": "security",
+      "task": "sast",
+      "state": "findings",
+      "returncode": 1,
+      "reason": "",
+      "finding_count": 2,
+      "native_finding_count": null,
+      "reviewed_count": null
+    },
+    {
+      "project": "security",
+      "task": "codeql",
+      "state": "findings",
+      "returncode": 1,
+      "reason": "",
+      "finding_count": 26,
+      "native_finding_count": null,
+      "reviewed_count": null
+    },
+    {
+      "project": "security",
+      "task": "bandit",
+      "state": "findings",
+      "returncode": 1,
+      "reason": "",
+      "finding_count": 439,
+      "native_finding_count": 556,
+      "reviewed_count": 117
+    }
+  ],
+  "rustsec": {
+    "path": "/home/rodrigo/Projetos/ox/.cache/ox/security/generations/prepared-aXuj9a7k/rustsec",
+    "commit": "8dd68b7c17215d78c6e099d5b13e1443128276df",
+    "upstream": "https://github.com/RustSec/advisory-db.git",
+    "results": [
+      {
+        "project": "prepare",
+        "task": "rustsec",
+        "state": "passed",
+        "returncode": 0,
+        "reason": ""
+      },
+      {
+        "project": "server",
+        "task": "deny",
+        "state": "passed",
+        "returncode": 0,
+        "reason": ""
+      },
+      {
+        "project": "server",
+        "task": "audit",
+        "state": "passed",
+        "returncode": 0,
+        "reason": ""
+      },
+      {
+        "project": "agent",
+        "task": "deny",
+        "state": "passed",
+        "returncode": 0,
+        "reason": ""
+      },
+      {
+        "project": "agent",
+        "task": "audit",
+        "state": "passed",
+        "returncode": 0,
+        "reason": ""
+      }
+    ]
+  },
+  "static_native": {
+    "sast": {
+      "exit": 0,
+      "state": "passed",
+      "finding_count": 0,
+      "target_results": null,
+      "classification_sha256": "93962d739b93ca875690ea43e85d98f8642cac285666905912d383389e39e507",
+      "native_executions": [
+        {
+          "step": "00-opengrep",
+          "tool": "opengrep",
+          "version": "1.33.1",
+          "native_exit_code": 0,
+          "image": "sha256:e12eaec681626e1f82b5a08dbb4227a28d0e39e26a7804d6f8afa49da0f9fc4e",
+          "cleanup": "removed"
+        }
+      ]
+    },
+    "sast-rules": {
+      "exit": 0,
+      "state": "passed",
+      "finding_count": 0,
+      "target_results": null,
+      "classification_sha256": "baa70eb9ad983105e47f3e2b28c7053d7f5299589a6c7709c30bb55dc73a8f35",
+      "native_executions": [
+        {
+          "step": "00-opengrep",
+          "tool": "opengrep",
+          "version": "1.33.1",
+          "native_exit_code": 0,
+          "image": "sha256:e12eaec681626e1f82b5a08dbb4227a28d0e39e26a7804d6f8afa49da0f9fc4e",
+          "cleanup": "removed"
+        },
+        {
+          "step": "01-opengrep",
+          "tool": "opengrep",
+          "version": "1.33.1",
+          "native_exit_code": 0,
+          "image": "sha256:e12eaec681626e1f82b5a08dbb4227a28d0e39e26a7804d6f8afa49da0f9fc4e",
+          "cleanup": "removed"
+        }
+      ]
+    },
+    "codeql": {
+      "exit": 1,
+      "state": "findings",
+      "finding_count": 15,
+      "target_results": [
+        {
+          "target": "server",
+          "state": "findings",
+          "finding_count": 2
+        },
+        {
+          "target": "agent",
+          "state": "passed",
+          "finding_count": 0
+        },
+        {
+          "target": "frontend",
+          "state": "passed",
+          "finding_count": 0
+        },
+        {
+          "target": "tooling",
+          "state": "findings",
+          "finding_count": 13
+        }
+      ],
+      "classification_sha256": "1fe4380da3d47425b585610f843be18648489c047f9ebb671f0f3be9572d0551",
+      "native_executions": [
+        {
+          "step": "00-codeql",
+          "tool": "codeql",
+          "version": "2.27.4",
+          "native_exit_code": 0,
+          "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+          "cleanup": "removed"
+        },
+        {
+          "step": "01-codeql",
+          "tool": "codeql",
+          "version": "2.27.4",
+          "native_exit_code": 0,
+          "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+          "cleanup": "removed"
+        },
+        {
+          "step": "02-codeql",
+          "tool": "codeql",
+          "version": "2.27.4",
+          "native_exit_code": 0,
+          "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+          "cleanup": "removed"
+        },
+        {
+          "step": "03-codeql",
+          "tool": "codeql",
+          "version": "2.27.4",
+          "native_exit_code": 0,
+          "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+          "cleanup": "removed"
+        },
+        {
+          "step": "04-codeql",
+          "tool": "codeql",
+          "version": "2.27.4",
+          "native_exit_code": 0,
+          "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+          "cleanup": "removed"
+        },
+        {
+          "step": "05-codeql",
+          "tool": "codeql",
+          "version": "2.27.4",
+          "native_exit_code": 0,
+          "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+          "cleanup": "removed"
+        },
+        {
+          "step": "06-codeql",
+          "tool": "codeql",
+          "version": "2.27.4",
+          "native_exit_code": 0,
+          "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+          "cleanup": "removed"
+        },
+        {
+          "step": "07-codeql",
+          "tool": "codeql",
+          "version": "2.27.4",
+          "native_exit_code": 0,
+          "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+          "cleanup": "removed"
+        },
+        {
+          "step": "08-codeql",
+          "tool": "codeql",
+          "version": "2.27.4",
+          "native_exit_code": 0,
+          "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+          "cleanup": "removed"
+        },
+        {
+          "step": "09-codeql",
+          "tool": "codeql",
+          "version": "2.27.4",
+          "native_exit_code": 0,
+          "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+          "cleanup": "removed"
+        },
+        {
+          "step": "10-codeql",
+          "tool": "codeql",
+          "version": "2.27.4",
+          "native_exit_code": 0,
+          "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+          "cleanup": "removed"
+        },
+        {
+          "step": "11-codeql",
+          "tool": "codeql",
+          "version": "2.27.4",
+          "native_exit_code": 0,
+          "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+          "cleanup": "removed"
+        }
+      ]
+    }
+  },
+  "inputs": {
+    "scripts/ruff": [
+      "scripts/config/native/ruff/ruff.toml",
+      "tools/quality/automation_config.py"
+    ],
+    "prepare/rustsec": [
+      "tools/quality/prepare_automation.py",
+      "tools/quality/automation_config.py"
+    ],
+    "server/deny": [
+      "application/server/backend/Cargo.lock",
+      "application/server/backend/Cargo.toml"
+    ],
+    "server/audit": [
+      "application/server/backend/Cargo.lock"
+    ],
+    "agent/deny": [
+      "application/agents/Cargo.lock",
+      "application/agents/Cargo.toml"
+    ],
+    "agent/audit": [
+      "application/agents/Cargo.lock"
+    ],
+    "security/secrets": [
+      "tools/quality/native_gates.py",
+      "tools/quality/secret_history.py",
+      "scripts/tests/test_security_evidence.py",
+      "scripts/tests/test_history_review.py"
+    ],
+    "security/sast": [
+      "application/server/frontend/src/domains/runs/src/submission.ts",
+      "application/server/frontend/src/domains/runs/src/submission.test.ts"
+    ],
+    "security/codeql": [
+      "codeql-achados-nativos-r1.json",
+      "codeql-r2-mapeamento.json"
+    ],
+    "security/bandit": [
+      "bandit-achados-projecao.json",
+      "bandit-r2-achados-projecao.json",
+      "bandit-r2-delta-material.json",
+      "scripts/config/automation.json"
+    ]
+  }
+}

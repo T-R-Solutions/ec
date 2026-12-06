@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "method": "Leitura de bytes, parse JSON e SHA-256 das referências; sem leitura de .env",
+  "entries": [
+    {
+      "finding": {
+        "path": "sdd/tasks/RETOMADA-REPROVACAO-20261204/aceite-atual/artifact-sha256.json",
+        "sha256": "a46526f15fc96c45fe9d43287562d98d2bdf1b157885166f50444c8339c470db",
+        "rule": "generic-api-key",
+        "line": 111
+      },
+      "reference": {
+        "path": "tools/quality/secret_history.py",
+        "sha256": "8a470c72376e2ad50d5b6db709f22bf28005fed0240a2f158662ce4df8c8d2c9"
+      },
+      "mapping_key": "inputs/tools/quality/secret_history.py",
+      "mapping_key_on_native_line": true,
+      "value_equals_reference_sha256": true,
+      "decision": "Revisão explícita exata da árvore, sem alterar manifesto histórico nem ampliar prova automática."
+    },
+    {
+      "finding": {
+        "path": "sdd/tasks/RETOMADA-REPROVACAO-20261204/preservacao-base.json",
+        "sha256": "84cee5381bd70f3d13361b7bbf8717b70da9838e169eea8dab9a3b858bb00c9b",
+        "rule": "generic-api-key",
+        "line": 38
+      },
+      "reference": {
+        "path": "sdd/tasks/REPARO-AUTOMACAO-20261204/secrets-final-cleanup.json",
+        "sha256": "8bd61e9264cd43dbe7cb5deb354e79264e0527050d43591c5697fd232d80f7a8"
+      },
+      "mapping_key": "sdd/tasks/REPARO-AUTOMACAO-20261204/secrets-final-cleanup.json",
+      "mapping_key_on_native_line": true,
+      "value_equals_reference_sha256": true,
+      "decision": "Revisão explícita exata da árvore, sem alterar manifesto histórico nem ampliar prova automática."
+    }
+  ]
+}

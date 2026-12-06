@@ -1,0 +1,199 @@
+--- preexisting/sdd/tools/closure.py
++++ repair/sdd/tools/closure.py
+@@ -24,6 +24,7 @@
+ from __future__ import annotations
+ 
+ import datetime
++import importlib
+ import re
+ import shlex
+ import subprocess
+@@ -33,9 +34,10 @@
+ 
+ sys.dont_write_bytecode = True
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+-import sddtask as T  # noqa: E402
+-import validate as V  # noqa: E402
+-import governance_inventory as G  # noqa: E402
++# O bootstrap precisa impedir caches antes de carregar os módulos locais.
++G = importlib.import_module("governance_inventory")
++T = importlib.import_module("sddtask")
++V = importlib.import_module("validate")
+ 
+ BLOCKS = ("estrutura", "observação", "veredito", "outra task")
+ ACCEPTED = ("APPROVED", "NOT APPLICABLE")
+@@ -112,7 +114,7 @@
+ 
+ 
+ def today() -> str:
+-    return datetime.date.today().isoformat()
++    return datetime.datetime.now().astimezone().date().isoformat()
+ 
+ 
+ def _final_layer(text: str) -> list[tuple[int, str]]:
+--- preexisting/sdd/tools/sddtask.py
++++ repair/sdd/tools/sddtask.py
+@@ -52,7 +52,7 @@
+ import stat
+ import sys
+ from dataclasses import dataclass, field
+-from datetime import date
++from datetime import date, datetime
+ from pathlib import Path
+ 
+ SHA_RE = re.compile(r"^[0-9a-f]{64}$")
+@@ -941,7 +941,7 @@
+         revision = f"r{number}"
+         snapshot = inventory.capture(root, path.stem, revision)
+         manifest = inventory.save(root, snapshot, "base")
+-        suffix = (f"\n## Revisão {revision} — {date.today().isoformat()}\n\nMotivo: {reason.strip()}\n\n"
++        suffix = (f"\n## Revisão {revision} — {datetime.now().astimezone().date().isoformat()}\n\nMotivo: {reason.strip()}\n\n"
+                   + inventory.line("Base", manifest) + "\n")
+         rows = raw.splitlines(keepends=True)
+         header_revision = None
+@@ -1222,7 +1222,7 @@
+     except OSError as exc:
+         print(f"erro de escrita: {exc}", file=sys.stderr)
+         return 2
+-    print(f"elevado: sdd/tasks/{path.name} (rota Completa). Preencher as seções 3–6 e rodar "
++    print(f"elevado: sdd/tasks/{path.name} (rota Completa). Preencher as seções 3\u20136 e rodar "
+           f"`validate.py --root . --task {path.stem} --matrix` (etapa 6).")
+     return 0
+ 
+--- preexisting/sdd/tools/tests/test_closure.py
++++ repair/sdd/tools/tests/test_closure.py
+@@ -527,7 +527,7 @@
+         for exits, expected, fails in cases:
+             with self.subTest(exits={k: v[0] for k, v in exits.items()}):
+                 self.write(before.decode())
+-                code, out = self.close("--declare", "--governance", runner=lambda argv, cwd: exits[Path(argv[2]).name])
++                code, out = self.close("--declare", "--governance", runner=lambda argv, cwd, *, exits=exits: exits[Path(argv[2]).name])
+                 self.assertEqual(code, expected, out)
+                 for name, (raw, _) in exits.items():
+                     self.assertRegex(out, rf"estrutura +INFO {re.escape(name)} +exit {raw}: ")
+@@ -962,7 +962,7 @@
+                 os.chmod(self.path, mode)
+                 seen: list[int] = []
+ 
+-                def second_fails(*a, **kw):
++                def second_fails(*a, seen=seen, **kw):
+                     if kw.get("text") is None:
+                         seen.append(_mode(self.path))
+                         return [C.Finding("observação", "FAIL", "AC-01", "falha injetada", "x")]
+@@ -986,7 +986,7 @@
+                 os.chmod(self.path, mode)
+                 seen: list[int] = []
+ 
+-                def replace(src, dst):
++                def replace(src, dst, *, seen=seen):
+                     seen.append(_mode(src))
+                     return real(src, dst)
+ 
+@@ -1055,7 +1055,7 @@
+             ("- AC-01: <condição> | método: <…> | esperado: <…>", TV.AC1),
+             ("- Arquivos/saídas: <…>", "- Arquivos/saídas: `src/f.py`."),
+             ("Suposições: <`SUPOSIÇÃO: …` | nenhuma>", "Suposições: nenhuma"),
+-            ("| etapas 1–2 | <…> |", "| etapas 1–2 | AC-01 com método e esperado |"),
++            ("| etapas 1\u20132 | <…> |", "| etapas 1\u20132 | AC-01 com método e esperado |"),
+             ("Falhas e tentativas abandonadas: <… | nenhuma>", "Falhas e tentativas abandonadas: nenhuma"),
+             ("Conferência de impacto de layout: <superfícies consideradas, mudança efetiva e fundamento; extensão é "
+              "sinal de inspeção, não decisão>.", "Conferência de impacto de layout: só `src/f.py`, sem tela."),
+--- preexisting/sdd/tools/tests/test_sddtask.py
++++ repair/sdd/tools/tests/test_sddtask.py
+@@ -384,7 +384,7 @@
+                 ).replace(b"| AC-01 | `<64 hex>` |", f"| AC-01 | `{sha(AC1)}` |".encode())
+                 seen = []
+ 
+-                def replace(src, dst):
++                def replace(src, dst, *, before=before, expected=expected, seen=seen):
+                     self.assertEqual(Path(src).parent, self.path.parent)
+                     self.assertEqual(Path(dst), self.path)
+                     self.assertEqual(self.path.read_bytes(), before, "original intacto até a troca")
+@@ -406,11 +406,11 @@
+                     reached = []
+ 
+                     @contextlib.contextmanager
+-                    def failing_file(path, *args, **kwargs):
++                    def failing_file(path, *args, reached=reached, stage=stage, **kwargs):
+                         with real_open(path, *args, **kwargs) as fh:
+                             real_write = fh.write
+ 
+-                            def partial(data):
++                            def partial(data, *, reached=reached, stage=stage):
+                                 reached.append(stage)
+                                 written = real_write(data[:19])
+                                 if stage == "partial":
+@@ -436,10 +436,10 @@
+                         else:
+                             operation = "fsync" if stage.endswith("fsync") else "replace"
+ 
+-                            def fail(*args):
++                            def fail(*args, reached=reached, stage=stage):
+                                 reached.append(stage)
+                                 if stage.startswith("interrupt"):
+-                                    raise KeyboardInterrupt()
++                                    raise KeyboardInterrupt
+                                 raise OSError(f"falha {stage}")
+ 
+                             stack.enter_context(patch.object(sddtask.os, operation, side_effect=fail))
+@@ -469,13 +469,13 @@
+                 external = before + b"\nEdicao concorrente\n"
+                 reached = []
+ 
+-                def digest(data):
++                def digest(data, *, external=external, reached=reached, stage=stage):
+                     if data == b"a = 2\n":
+                         reached.append(stage)
+                         self.path.write_bytes(external)
+                     return real_digest(data)
+ 
+-                def sync(fd):
++                def sync(fd, *, external=external, reached=reached, stage=stage):
+                     real_fsync(fd)
+                     reached.append(stage)
+                     self.path.write_bytes(external)
+@@ -735,7 +735,8 @@
+         task = sddtask.parse(self.path)
+         observations, _ = sddtask.effective_observations(task)
+         inputs, _ = sddtask.recorded_inputs(task)
+-        keep = lambda row: {k: v for k, v in row.items() if k not in ("_line", "line")}
++        def keep(row):
++            return {k: v for k, v in row.items() if k not in ("_line", "line")}
+         return {
+             "criteria": [(c.id, c.sha256) for c in task.criteria],
+             "inputs": {k: v["sha256"] for k, v in inputs.items()},
+@@ -761,8 +762,8 @@
+                 for key in before:
+                     if key == "revisions":
+                         self.assertEqual([r for r, _ in after[key]], [r for r, _ in before[key]])
+-                        self.assertEqual([[(n, [l for _, l in ls]) for n, ls in s.items()] for _, s in after[key]],
+-                                         [[(n, [l for _, l in ls]) for n, ls in s.items()] for _, s in before[key]])
++                        self.assertEqual([[(n, [line for _, line in ls]) for n, ls in s.items()] for _, s in after[key]],
++                                         [[(n, [line for _, line in ls]) for n, ls in s.items()] for _, s in before[key]])
+                     else:
+                         self.assertEqual(after[key], before[key], key)
+                 task = sddtask.parse(self.path)
+@@ -790,11 +791,11 @@
+                           .replace("| D-01 | REQ-01 | | |", "| D-01 | REQ-01 | ajuste | nenhuma: reparo |")
+                           .replace("| T-01 | D-01 | | — | | | |",
+                                    "| T-01 | D-01 | `src/a.py` (implementador) | — | AC-01, AC-02 | exit 0 | `software-testing` |")
+-                          .replace("| `.codex/skills/prompt/SKILL.md` | etapas 1–2 | <…> |",
+-                                   "| `.codex/skills/prompt/SKILL.md` | etapas 1–2 | ACs |\n"
++                          .replace("| `.codex/skills/prompt/SKILL.md` | etapas 1\u20132 | <…> |",
++                                   "| `.codex/skills/prompt/SKILL.md` | etapas 1\u20132 | ACs |\n"
+                                    "| `.codex/skills/software-testing/SKILL.md` | etapa 5 | casos |"))
+                 self.path.write_text(filled)
+-                self.assertEqual(self.validate_matrix(), 0, "seções 3–5 preenchidas: matriz exit 0")
++                self.assertEqual(self.validate_matrix(), 0, "seções 3\u20135 preenchidas: matriz exit 0")
+                 self.path.unlink()
+ 
+     def validate_matrix(self) -> int:
+@@ -861,7 +862,7 @@
+                 os.chmod(self.path, mode)
+                 seen: list[int] = []
+ 
+-                def replace(src, dst):
++                def replace(src, dst, *, seen=seen):
+                     seen.append(stat.S_IMODE(os.stat(src).st_mode))
+                     return real(src, dst)
+ 

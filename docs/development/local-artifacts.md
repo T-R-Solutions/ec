@@ -12,7 +12,8 @@ do checkout; o texto deles está no histórico do Git (commit `0dd3fc6`).
 | Log ou artefato citado na seção 8 do registro | `sdd/tasks/<ID>/`, até 1 MiB por arquivo | versionado | permanente |
 | Saída bruta de task que a seção 8 não cita | `.local/tasks/<ID>/` | ignorado | descartável; fora da rotação |
 | Logs do runner `scripts/automate.sh` | `.local/logs/AAAA-MM-DD/` | ignorado | duas datas |
-| Temporários do runner (builds, snapshots dos scanners, caches npm, capturas) | `/tmp/ec-automation-UID-HASH/run-ID/` | fora do checkout | apagados no encerramento |
+| Temporários do runner (builds, snapshots dos scanners, caches npm, capturas) | `.cache/ec/automation-runtime/run-ID/` | ignorado | removidos após exportação íntegra; conservados se ela falhar |
+| Volume pesado CodeQL por alvo (base, arquivo-fonte, target e dependências Cargo) | `.cache/ec/codeql-runtime/<run-task-aleatório>/` | ignorado | efêmero; exportação e limpeza ao terminar o alvo |
 | Caches operacionais, se surgirem | `.cache/ec/` | ignorado | sem garantia; não são backup |
 | Insumos originais recebidos (referências, marcas, exportações) | `.inputs/` | ignorado | do mantenedor |
 | Capacidade duradoura | `sdd/specs/<capacidade>.md` | versionado | spec viva |
@@ -82,7 +83,7 @@ caminho ignorado. Nas três rodadas do AC-12 de REVISOR-VISUAL-20261127, os inve
 
 ## Logs do runner
 
-`scripts/local-state.py` (`runtime-path`, `prepare`, `finish`) é o auxiliar do runner; não é um
+`scripts/local-state.py` (`runtime-path`, `prepare`, `create-workspace`, `finish`) é o auxiliar do runner; não é um
 verificador. O runner escolhe a data local do host no início da execução e mantém no máximo
 duas datas: antes de abrir a terceira, exclui a mais antiga. Várias execuções no mesmo dia não
 se apagam; execução que atravessa a meia-noite fica na data de início; relógio anterior à
@@ -101,14 +102,55 @@ rotação o apague e registre o sha256 pela ferramenta (`sddtask.py evidence`).
 
 ## Temporários, lock e recuperação
 
-O lock cooperativo fica em `/tmp/ec-automation-UID-HASH/workspace.lock`, separado das datas
-que expiram, e não é apagado enquanto processos possam usar seu inode. O supervisor trata
-INT/TERM/HUP e faz exportação e limpeza no EXIT. SIGKILL, queda do host ou falha de
-filesystem podem deixar temporários em `/tmp`; a recuperação exige inspecionar processos e
-remover só o workspace órfão. A retenção recusa links, conteúdo inesperado e mounts nas datas;
-protege escritores cooperantes, sem alegar isolamento contra o mesmo usuário.
+O workspace do runner fica em `.cache/ec/automation-runtime/run-ID/` no filesystem
+do projeto, incluindo builds, snapshots, cobertura, caches npm e capturas. O helper
+cria `automation-runtime` e cada run com modo 0700 e confere UID e ancestrais sem
+seguir symlinks; `.cache` e `.cache/ec` preexistentes não precisam mudar de modo.
+O marcador `.automation-workspace.json` (0600) vincula root, caminho, dispositivo
+e inode. Vínculo, dono, modo ou inode incompatível impede exportação/exclusão.
 
-Caches Cargo vêm de `CARGO_HOME` ou `~/.cargo`; não há cache Cargo duplicado no checkout.
+O lock cooperativo continua em `/tmp/ec-automation-UID-HASH/workspace.lock`, separado
+das datas que expiram e do armazenamento volumoso. Manter esse caminho preserva
+a exclusão mútua com runners anteriores; não apagar o lock enquanto processos
+possam usar seu inode. O supervisor trata INT/TERM/HUP e faz a finalização no EXIT.
+Mesmo que uma regravação de metadados falhe, tenta restaurar serviços e chamar o
+helper de exportação. Erro de finalização retorna exit 2. O agregado exportado
+usa o exit real, conserva as linhas das tarefas e inclui erro de finalização
+quando necessário, sem manter `complete=true` de um estado anterior.
+
+Com exportação íntegra, sucesso e falha de tarefa removem apenas o run próprio.
+Falha de exportação conserva a árvore do run, sem poda seletiva, para recuperação.
+Escrita parcial dos recibos finais é invalidada antes de tentar registrar erro;
+se a cota também impedir o diagnóstico, recibos ausentes ou truncados não aprovam
+a execução. SIGKILL, queda do host ou erro de filesystem podem deixar órfãos em
+`.cache/ec/automation-runtime/`; versões antigas podem ter deixado runs em `/tmp`.
+Para recuperar, obter o mesmo lock, conferir processos, marcador e identidade e
+preservar os dados antes de remover somente o órfão identificado. Não excluir
+todo o runtime nem usar a rotação de logs para limpar órfãos. Criação interrompida
+antes do marcador deixa diretório para inspeção manual e recusa remoção automática.
+A retenção recusa links, conteúdo inesperado e mounts nas datas; as garantias
+protegem escritores cooperantes, sem alegar isolamento contra o mesmo usuário.
+
+O CodeQL usa um volume por alvo em `.cache/ec/codeql-runtime/<run-task-aleatório>/`
+para não armazenar bases e cópias grandes de Cargo no tmpfs de `/tmp`. Os diretórios
+`codeql-runtime`, o volume e `task/codeql` são 0700; arquivos exportados são 0600.
+Ancestrais são abertos sem seguir symlinks e conferidos por UID e identidade; `.cache`
+e `.cache/ec` preexistentes não precisam mudar de modo. O volume tem marcador com
+vínculo ao root/task e token aleatório. Só esse volume pode ser removido; diretórios
+preexistentes ou com inode/vínculo trocado são preservados e produzem erro. O lock
+cooperativo continua no mesmo caminho em `/tmp` e não é substituído pelo volume.
+
+Ao terminar cada alvo, inclusive em falha e INT/TERM/HUP, o gate exporta stderr/status
+Cargo/rustc completos para o diretório leve `task/codeql/`, e o supervisor os conserva
+como `.log` nas duas datas. O recibo `codeql-<alvo>-storage.log` registra exportação e
+limpeza. Falha de exportação não dispensa a tentativa de limpeza segura e impede
+aprovação. SIGKILL ou queda do host também podem deixar volumes em `.cache/ec/codeql-runtime/`:
+confira o marcador, os processos e o run correspondente antes de remover somente
+o órfão identificado. A retenção de logs não remove esses órfãos. As garantias
+protegem escritores cooperantes; processos hostis do mesmo UID estão fora desse limite.
+
+Caches Cargo vêm de `CARGO_HOME` ou `~/.cargo`; CodeQL copia somente dependências
+preparadas para seu volume efêmero, sem transportar configuração ou credenciais do host.
 Downloads exigem pedido explícito ([AGENTS.md](../../AGENTS.md#permissões-que-exigem-pedido-explícito));
 falta de dependência offline não autoriza download nem equivale a aprovação.
 

@@ -1,0 +1,121 @@
+{
+  "tool": "Bandit 1.9.4",
+  "previous_native_sha256": "4257570ea64809848c00d7bd70366d071932f535de0d74ced24450a01ba509d2",
+  "current_native_sha256": "d33365282cd558300a29fddf71d52ea9d2c6b9b0baf73c0a69d70031457157bc",
+  "previous_policy_sha256": "c2e988558826bf346a336378f48e6c4f21f8549c31db34bfaaa21f85b987b88e",
+  "current_policy_sha256": "7e6876a05a6e09d9e862f5a4c2c8a646e343bed35a827123826f41e2c34b5718",
+  "native_total": 560,
+  "native_unaffected": 553,
+  "before": {
+    "reviewed": 553,
+    "pending": 7
+  },
+  "after": {
+    "reviewed": 560,
+    "pending": 0
+  },
+  "changed_reviews": [
+    {
+      "arquivo": "sdd/tools/closure.py",
+      "sha256_anterior": "3e1b40821a9a497c9e62dea000694b335d3ac95501d913b9bb1a617660c5ca38",
+      "sha256_atual": "caf0527140f4d320de1ec09ce184b3b891d928f31e1d8b06f400d6dca458f1f0",
+      "regras": {
+        "B404": {
+          "anterior": [
+            30
+          ],
+          "atual": [
+            30
+          ],
+          "disparador_identico": true
+        },
+        "B603": {
+          "anterior": [
+            77
+          ],
+          "atual": [
+            90
+          ],
+          "disparador_identico": true
+        },
+        "B110": {
+          "anterior": [
+            557
+          ],
+          "atual": [
+            578
+          ],
+          "disparador_identico": true
+        }
+      }
+    },
+    {
+      "arquivo": "sdd/tools/tests/test_closure.py",
+      "sha256_anterior": "44d758d6892c28429b8bbbea6eaf9171c5bd6104dd52035f1f9a1b23b19dfa0e",
+      "sha256_atual": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2",
+      "regras": {
+        "B404": {
+          "anterior": [
+            18
+          ],
+          "atual": [
+            18
+          ],
+          "disparador_identico": true
+        },
+        "B603": {
+          "anterior": [
+            708
+          ],
+          "atual": [
+            709
+          ],
+          "disparador_identico": true
+        }
+      }
+    },
+    {
+      "arquivo": "sdd/tools/tests/test_validate.py",
+      "sha256_anterior": "3fad17e28a1c70c8a36903584fcae823f259b5e26f355c510a8eeae31e561dff",
+      "sha256_atual": "0ce6ccae6c1c9afcb69184273f36701aa8e12558960942a97eebf21a6b3724c3",
+      "regras": {
+        "B404": {
+          "anterior": [
+            11
+          ],
+          "atual": [
+            11
+          ],
+          "disparador_identico": true
+        },
+        "B603": {
+          "anterior": [
+            564
+          ],
+          "atual": [
+            567
+          ],
+          "disparador_identico": true
+        }
+      }
+    }
+  ],
+  "post_write_recheck": {
+    "image": "sha256:4017dbc3a35b7687b748de5444823dad6339f09e6e7fb8c8b84a6b8f351bae8c",
+    "native_exit": 1,
+    "native_sha256": "9fd31dc27deba8d58f13ac74f69cacbddafc453b067f44a442f3832c5e513438",
+    "native_count": 560,
+    "reviewed_count": 560,
+    "pending": [],
+    "inputs": 69,
+    "stable": true,
+    "classification_exit": 0,
+    "candidate_projection_unchanged": true,
+    "network": "none",
+    "selector": "source_files(load_config(), root, \"python\")",
+    "native_argv": "bandit --ignore-nosec --ini /project/.bandit -c /project/scripts/config/native/bandit/bandit.yaml -f json -o /out/native.json <alvos canônicos>",
+    "classifier": "tools.quality.native_gates.bandit_review",
+    "previous_projection": "sdd/tasks/REPARO-AUTOMACAO-20261204/bandit-achados-projecao.json",
+    "native_retention": "projeção preserva campos usados na revisão e omite trechos de código"
+  }
+}

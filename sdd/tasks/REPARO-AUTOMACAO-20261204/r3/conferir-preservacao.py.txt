@@ -1,0 +1,48 @@
+"""Confronta o checkout com a base observada; não lê credenciais privadas."""
+
+import hashlib
+import json
+import subprocess
+from pathlib import Path
+
+
+root = Path(__file__).resolve().parents[4]
+folder = Path(__file__).resolve().parent
+base = json.loads((folder / "preservacao-base.json").read_text())
+policy = json.loads((folder / "preservacao-politica.json").read_text())
+allowed = set(policy["allowed_changes"])
+expected = {item["path"]: item["sha256"] for item in base["files"]}
+failures = []
+changed = []
+for name, digest in expected.items():
+    path = root / name
+    current = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+    if current != digest:
+        changed.append(name)
+        if name not in allowed:
+            failures.append("arquivo protegido alterado: " + name)
+
+observed = set()
+for args in (("diff", "--name-only", "HEAD"), ("ls-files", "--others", "--exclude-standard")):
+    observed.update(subprocess.check_output(["git", *args], cwd=root, text=True).splitlines())
+for name in observed - set(expected):
+    if name not in allowed and not name.startswith(policy["new_evidence_prefix"]):
+        failures.append("delta fora do escopo: " + name)
+
+record = (root / "sdd/tasks/REPARO-AUTOMACAO-20261204.md").read_text()
+prior = record.split("## Revisão r3 — 2026-12-04", 1)[0]
+prior = "\n".join(
+    line for line in prior.splitlines()
+    if not line.startswith(("- Estado:", "- Revisão atual:"))
+) + "\n"
+if hashlib.sha256(prior.encode()).hexdigest() != policy["historical_layers_sha256"]:
+    failures.append("camadas r1/r2 alteradas")
+
+print(json.dumps({
+    "protected_files_unchanged": len(expected) - len(changed),
+    "changed_initial_files": sorted(changed),
+    "new_changed_paths": sorted(observed - set(expected)),
+    "historical_layers_preserved": "camadas r1/r2 alteradas" not in failures,
+    "failures": failures,
+}, indent=2, ensure_ascii=False))
+raise SystemExit(bool(failures))

@@ -1,0 +1,47 @@
+[
+  {
+    "argv": [
+      "python3",
+      "sdd/tools/validate.py",
+      "--root",
+      "."
+    ],
+    "exit": 0,
+    "stdout": "PASS: estrutura, 24 task(s), 5 spec(s). Formato e coerência declarada; não prova comportamento do produto.\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "python3",
+      "tools/governance/scripts/check-ox.py"
+    ],
+    "exit": 0,
+    "stdout": "PASS: SDD, normative IDs, skill map, local links and external-content inspection. No product acceptance.\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "scripts.tests.test_automation_config",
+      "scripts.tests.test_shell.ShellTests.test_missing_tool_and_dependency_block",
+      "scripts.tests.test_shell.ShellTests.test_cargo_lock_update_is_retained_but_requires_final_resolution_run",
+      "scripts.tests.test_shell.ShellTests.test_cargo_lock_update_does_not_hide_source_mutation"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "aviso: descoberta Rustup falhou; consumidores Rust identificarão o recurso ausente\naviso: descoberta Rustup falhou; consumidores Rust identificarão o recurso ausente\n----------------------------------------------------------------------\nRan 23 tests in 3.670s\n\nOK\n"
+  },
+  {
+    "argv": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,12 @@
+import os,sys,subprocess,json,time,hashlib
+from pathlib import Path
+root=Path('/home/rodrigo/Projetos/ec'); out=Path('/tmp/cota-independent-codeql-final')
+env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',TMPDIR=str(out/'tmp'))
+commands=[['python3','-B','-m','unittest','discover','-s','scripts/tests','-p',p,'-v'] for p in ['test_security_evidence.py','test_automation_config.py','test_local_state.py','test_native.py','test_shell.py']]
+commands += [['python3','-B','-m','unittest','discover','-s','sdd/tools/tests','-p','test_terminal_gate.py','-v']]
+rows=[]
+for i,cmd in enumerate(commands):
+ t=time.time(); p=subprocess.run(cmd,cwd=root,env=env,capture_output=True)
+ (out/f'suite-{i}.stdout.log').write_bytes(p.stdout);(out/f'suite-{i}.stderr.log').write_bytes(p.stderr)
+ rows.append(dict(command=cmd,exit=p.returncode,seconds=round(time.time()-t,2),stdout_sha256=hashlib.sha256(p.stdout).hexdigest(),stderr_sha256=hashlib.sha256(p.stderr).hexdigest()))
+ (out/'suite-results.json').write_text(json.dumps(rows,indent=2));print(json.dumps(rows[-1]),flush=True)

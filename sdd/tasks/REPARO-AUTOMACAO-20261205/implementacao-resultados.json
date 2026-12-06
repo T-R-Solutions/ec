@@ -1,0 +1,57 @@
+{
+  "files": {
+    "tools/quality/prepare_automation.py": "7bb0df952fcbc7db4f7fa54db1500f3322f4f8f8014eff54119c7e1f06fb28bb",
+    "scripts/tests/test_automation_config.py": "42de817880b42965a2af41a456e447b2be5349a69d13b989d330f1bd52c1621e",
+    "docs/development/verification-tools.md": "b390b1ec17593efe6ce4ced71e51ead817cff859b94db85ab00290a4a074be28"
+  },
+  "preexisting_documentation_preserved": true,
+  "checks": [
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest scripts.tests.test_automation_config.PreparationTests -v",
+      "exit": 1,
+      "log": "implementacao-regressao-antes.log",
+      "scope": "regression sensitivity before production repair; initial tests included timeout cases later removed because Cargo subprocess has no configured timeout"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest scripts.tests.test_automation_config -v",
+      "exit": 0,
+      "tests": 25,
+      "log": "implementacao-regressao-depois.log",
+      "scope": "intermediate implementation including mocked timeout cases"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/tests -v",
+      "exit": 0,
+      "tests": 228,
+      "seconds": 132.228,
+      "log": "implementacao-suite-scripts.log",
+      "scope": "supporting suite; started before removing unreachable timeout handling/tests and documentation; inputs changed while running; does not attest final input hashes"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest scripts.tests.test_automation_config -v",
+      "exit": 0,
+      "tests": 25,
+      "log": "implementacao-regressao-final.log",
+      "scope": "final implementation, both components and all three native failure phases; lock preservation and main blocked/3 with inherited native stderr"
+    },
+    {
+      "command": "EC_RUST_TOOLCHAIN=stable-x86_64-unknown-linux-gnu python3 tools/quality/prepare_automation.py cargo server",
+      "exit": 3,
+      "metadata": "implementacao-preparo-server.json",
+      "scope": "real mandatory offline preparation; Cargo update native exit101 for yanked pin-project-lite .17; Cargo.lock unchanged"
+    },
+    {
+      "command": "git diff --check -- tools/quality/prepare_automation.py scripts/tests/test_automation_config.py docs/development/verification-tools.md",
+      "exit": 0,
+      "log": "implementacao-diff-check.log",
+      "scope": "assigned source files"
+    }
+  ],
+  "limits": [
+    "No complete verification, downloads, central maintenance, commit or publication executed",
+    "No agent update or Cargo.lock writes performed by this implementation; server preparation preserved observed digest",
+    "No new timeout or recovery transaction; outer supervisor deadlines unchanged",
+    "Real mandatory Cargo preparation remains blocked by offline dependency selection; locked consumer diagnostics are separate and owned by root",
+    "Independent acceptance and SDD record are owned by coordination"
+  ]
+}

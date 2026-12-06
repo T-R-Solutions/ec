@@ -1,0 +1,321 @@
+[
+  {
+    "target": "server",
+    "rule": "rust/hard-coded-cryptographic-value",
+    "primary_locations": [
+      {
+        "path": "application/server/backend/crates/ec-server-access/src/password.rs",
+        "region": {
+          "startLine": 69,
+          "startColumn": 24,
+          "endColumn": 46
+        }
+      }
+    ],
+    "disposition": "context-reviewed",
+    "reason": "Módulo cfg(test); valor sintético usado para verificar preservação de espaços, salt aleatório e Argon2id. Função produtiva obtém salt de /dev/urandom e os dois hashes precisam diferir.",
+    "required_oracle": "salted_argon2id_accepts_only_the_original_password; verificar salt, parâmetros, ausência de conta e senha alterada rejeitados.",
+    "authorization_literal": "Autorizar revisão por ocorrência",
+    "scope": "Justificativa candidata após inspeção atual; identidade completa será construída do SARIF atual e aceita independentemente, não do seletor primário desta planilha."
+  },
+  {
+    "target": "server",
+    "rule": "rust/hard-coded-cryptographic-value",
+    "primary_locations": [
+      {
+        "path": "application/server/backend/crates/ec-server-access/src/password.rs",
+        "region": {
+          "startLine": 61,
+          "startColumn": 22,
+          "endColumn": 82
+        }
+      }
+    ],
+    "disposition": "context-reviewed",
+    "reason": "Módulo cfg(test); entradas com NUL/CR/LF são deliberadamente rejeitadas por valid_password e hash_password. Não provisionam conta nem segredo reutilizado.",
+    "required_oracle": "policy_counts_characters_and_preserves_spaces; verificar retorno password_policy para cada entrada inválida.",
+    "authorization_literal": "Autorizar revisão por ocorrência",
+    "scope": "Justificativa candidata após inspeção atual; identidade completa será construída do SARIF atual e aceita independentemente, não do seletor primário desta planilha."
+  },
+  {
+    "target": "tooling",
+    "rule": "py/overly-permissive-file",
+    "primary_locations": [
+      {
+        "path": "sdd/tools/governance_inventory.py",
+        "region": {
+          "startLine": 213,
+          "startColumn": 14,
+          "endColumn": 109
+        }
+      }
+    ],
+    "disposition": "context-reviewed",
+    "reason": "save grava encode(value) com caminhos/tipos/modos/digests e alvos de symlink, sem bytes das fontes; arquivo público de governança criado por O_EXCL/O_NOFOLLOW, diretórios abertos sem seguir links. Não grava credencial privada nesse manifesto.",
+    "required_oracle": "Inspecionar _scan/save e schema; testes test_manifest_tampering_identity_and_schema_rejected, test_manifest_symlink_and_traversal_do_not_read_external, test_task_artifacts_symlink_refuses_save.",
+    "authorization_literal": "Autorizar revisão por ocorrência",
+    "scope": "Justificativa candidata após inspeção atual; identidade completa será construída do SARIF atual e aceita independentemente, não do seletor primário desta planilha."
+  },
+  {
+    "target": "tooling",
+    "rule": "py/overly-permissive-file",
+    "primary_locations": [
+      {
+        "path": "tools/governance/visual-review/mechanism.py",
+        "region": {
+          "startLine": 241,
+          "startColumn": 13,
+          "endColumn": 34
+        }
+      }
+    ],
+    "disposition": "context-reviewed",
+    "reason": "TemporaryDirectory contém somente material sintético e checkout de sentinela criado na função; chmod 0755 permite ao UID 65534 do container ler mounts read-only. Não é chmod de checkout real nem pacote privado.",
+    "required_oracle": "Inspecionar construção antes de chmod e argv --user 65534:65534/mounts ro; probes públicos não constituem aceite de isolamento visual real.",
+    "authorization_literal": "Autorizar revisão por ocorrência",
+    "scope": "Justificativa candidata após inspeção atual; identidade completa será construída do SARIF atual e aceita independentemente, não do seletor primário desta planilha."
+  },
+  {
+    "target": "tooling",
+    "rule": "py/overly-permissive-file",
+    "primary_locations": [
+      {
+        "path": "sdd/tools/tests/test_closure.py",
+        "region": {
+          "startLine": 703,
+          "startColumn": 17,
+          "endColumn": 40
+        }
+      }
+    ],
+    "disposition": "context-reviewed",
+    "reason": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário.",
+    "required_oracle": "Conferir Base/ValidatorTests.setUp e repetir casos UnreadableInputTests/rollback aplicáveis como usuário não root; preservar testes de negação e bytes.",
+    "authorization_literal": "Autorizar revisão por ocorrência",
+    "scope": "Justificativa candidata após inspeção atual; identidade completa será construída do SARIF atual e aceita independentemente, não do seletor primário desta planilha."
+  },
+  {
+    "target": "tooling",
+    "rule": "py/overly-permissive-file",
+    "primary_locations": [
+      {
+        "path": "sdd/tools/tests/test_closure.py",
+        "region": {
+          "startLine": 776,
+          "startColumn": 9,
+          "endColumn": 48
+        }
+      }
+    ],
+    "disposition": "context-reviewed",
+    "reason": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário.",
+    "required_oracle": "Conferir Base/ValidatorTests.setUp e repetir casos UnreadableInputTests/rollback aplicáveis como usuário não root; preservar testes de negação e bytes.",
+    "authorization_literal": "Autorizar revisão por ocorrência",
+    "scope": "Justificativa candidata após inspeção atual; identidade completa será construída do SARIF atual e aceita independentemente, não do seletor primário desta planilha."
+  },
+  {
+    "target": "tooling",
+    "rule": "py/overly-permissive-file",
+    "primary_locations": [
+      {
+        "path": "sdd/tools/tests/test_closure.py",
+        "region": {
+          "startLine": 903,
+          "startColumn": 13,
+          "endColumn": 33
+        }
+      }
+    ],
+    "disposition": "context-reviewed",
+    "reason": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário.",
+    "required_oracle": "Conferir Base/ValidatorTests.setUp e repetir casos UnreadableInputTests/rollback aplicáveis como usuário não root; preservar testes de negação e bytes.",
+    "authorization_literal": "Autorizar revisão por ocorrência",
+    "scope": "Justificativa candidata após inspeção atual; identidade completa será construída do SARIF atual e aceita independentemente, não do seletor primário desta planilha."
+  },
+  {
+    "target": "tooling",
+    "rule": "py/overly-permissive-file",
+    "primary_locations": [
+      {
+        "path": "sdd/tools/tests/test_closure.py",
+        "region": {
+          "startLine": 939,
+          "startColumn": 13,
+          "endColumn": 39
+        }
+      }
+    ],
+    "disposition": "context-reviewed",
+    "reason": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário.",
+    "required_oracle": "Conferir Base/ValidatorTests.setUp e repetir casos UnreadableInputTests/rollback aplicáveis como usuário não root; preservar testes de negação e bytes.",
+    "authorization_literal": "Autorizar revisão por ocorrência",
+    "scope": "Justificativa candidata após inspeção atual; identidade completa será construída do SARIF atual e aceita independentemente, não do seletor primário desta planilha."
+  },
+  {
+    "target": "tooling",
+    "rule": "py/overly-permissive-file",
+    "primary_locations": [
+      {
+        "path": "sdd/tools/tests/test_evidence_diagnostics.py",
+        "region": {
+          "startLine": 527,
+          "startColumn": 17,
+          "endColumn": 40
+        }
+      }
+    ],
+    "disposition": "context-reviewed",
+    "reason": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário.",
+    "required_oracle": "Conferir Base/ValidatorTests.setUp e repetir casos UnreadableInputTests/rollback aplicáveis como usuário não root; preservar testes de negação e bytes.",
+    "authorization_literal": "Autorizar revisão por ocorrência",
+    "scope": "Justificativa candidata após inspeção atual; identidade completa será construída do SARIF atual e aceita independentemente, não do seletor primário desta planilha."
+  },
+  {
+    "target": "tooling",
+    "rule": "py/catch-base-exception",
+    "primary_locations": [
+      {
+        "path": "sdd/tools/closure.py",
+        "region": {
+          "startLine": 658,
+          "startColumn": 5,
+          "endColumn": 33
+        }
+      }
+    ],
+    "disposition": "context-reviewed",
+    "reason": "Após troca atômica, exceção na releitura chama _undo; casos fora de Exception são relançados. Não converte KeyboardInterrupt/SystemExit em sucesso nem oculta falha. Remover catch amplo deixaria escrita concluída sem restituição.",
+    "required_oracle": "test_keyboard_interrupt_on_recheck_reverts_then_propagates e test_system_exit_on_recheck_reverts_then_propagates; conferir _undo preserva alterações concorrentes.",
+    "authorization_literal": "Autorizar revisão por ocorrência",
+    "scope": "Justificativa candidata após inspeção atual; identidade completa será construída do SARIF atual e aceita independentemente, não do seletor primário desta planilha."
+  },
+  {
+    "target": "tooling",
+    "rule": "py/catch-base-exception",
+    "primary_locations": [
+      {
+        "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+        "region": {
+          "startLine": 98,
+          "startColumn": 17,
+          "endColumn": 45
+        }
+      }
+    ],
+    "disposition": "context-reviewed",
+    "reason": "Probe captura tipo de falha injetada e exige ocorrência, bytes preservados e ausência de temporários. O arquivo é evidência histórica preservada, não caminho produtivo; não substituir bytes de sua observação.",
+    "required_oracle": "Inspecionar linhas 83–106 e identidade histórica. Não usar classificação como dispensa de captura ampla nova em outro arquivo/linha.",
+    "authorization_literal": "Autorizar revisão por ocorrência",
+    "scope": "Justificativa candidata após inspeção atual; identidade completa será construída do SARIF atual e aceita independentemente, não do seletor primário desta planilha."
+  },
+  {
+    "target": "tooling",
+    "rule": "py/mixed-returns",
+    "primary_locations": [
+      {
+        "path": "tools/governance/tests/test_rule_text_repetition.py",
+        "region": {
+          "startLine": 80,
+          "startColumn": 5,
+          "endColumn": 41
+        }
+      }
+    ],
+    "disposition": "context-reviewed",
+    "reason": "first_plain_sentence retorna str no caminho encontrado; caminho esgotado chama unittest.TestCase.fail, cuja implementação local lança failureException. Não há retorno misto observável.",
+    "required_oracle": "Inspecionar unittest.TestCase.fail e testar documento com sentença e sem sentença; o segundo deve lançar AssertionError.",
+    "authorization_literal": "Autorizar revisão por ocorrência",
+    "scope": "Justificativa candidata após inspeção atual; identidade completa será construída do SARIF atual e aceita independentemente, não do seletor primário desta planilha."
+  },
+  {
+    "target": "tooling",
+    "rule": "py/unused-import",
+    "primary_locations": [
+      {
+        "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+        "region": {
+          "startLine": 8,
+          "endColumn": 10
+        }
+      }
+    ],
+    "disposition": "historical-limitation",
+    "reason": "Import sem uso confirmado (re na linha 8; closure as C na linha 21). Preservar prova histórica vinculada; nenhuma referência de execução desse probe encontrada em scripts, tools ou sdd/tools. Não alegar que a regra está errada.",
+    "required_oracle": "Busca das referências aos aliases e ausência de consumidor ativo; comparação por digest da prova histórica. Não editar evidência para reduzir contagem.",
+    "authorization_literal": "Autorizar revisão por ocorrência",
+    "scope": "Justificativa candidata após inspeção atual; identidade completa será construída do SARIF atual e aceita independentemente, não do seletor primário desta planilha."
+  },
+  {
+    "target": "tooling",
+    "rule": "py/unused-import",
+    "primary_locations": [
+      {
+        "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+        "region": {
+          "startLine": 21,
+          "endColumn": 20
+        }
+      }
+    ],
+    "disposition": "historical-limitation",
+    "reason": "Import sem uso confirmado (re na linha 8; closure as C na linha 21). Preservar prova histórica vinculada; nenhuma referência de execução desse probe encontrada em scripts, tools ou sdd/tools. Não alegar que a regra está errada.",
+    "required_oracle": "Busca das referências aos aliases e ausência de consumidor ativo; comparação por digest da prova histórica. Não editar evidência para reduzir contagem.",
+    "authorization_literal": "Autorizar revisão por ocorrência",
+    "scope": "Justificativa candidata após inspeção atual; identidade completa será construída do SARIF atual e aceita independentemente, não do seletor primário desta planilha."
+  },
+  {
+    "target": "tooling",
+    "rule": "py/side-effect-in-assert",
+    "primary_locations": [
+      {
+        "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+        "region": {
+          "startLine": 166,
+          "startColumn": 17,
+          "endColumn": 41
+        }
+      }
+    ],
+    "disposition": "historical-limitation",
+    "reason": "assert f.close()[0] == 0 executa uma observação somente sem otimização; Python -O a removeria. Não usar essa prova antiga como oráculo atual nem alterá-la retroativamente; o runner atual não referencia esse probe.",
+    "required_oracle": "Inspeção de AST do assert/call e consumidores atuais; uma nova reexecução exigiria oráculo atual separado, sem substituir o arquivo histórico.",
+    "authorization_literal": "Autorizar revisão por ocorrência",
+    "scope": "Justificativa candidata após inspeção atual; identidade completa será construída do SARIF atual e aceita independentemente, não do seletor primário desta planilha."
+  },
+  {
+    "target": "tooling",
+    "rule": "py/unused-import",
+    "primary_locations": [
+      {
+        "path": "sdd/tasks/REPARO-AUTOMACAO-20261205/validacao-atual/ec-verificador-atual-focal.py",
+        "region": {
+          "startLine": 1,
+          "endColumn": 62
+        }
+      }
+    ],
+    "disposition": "historical-limitation",
+    "reason": "Import hashlib não usado em script retido como evidência histórica. Fonte original permanece inalterada e não há consumidor atual em scripts, tools ou sdd/tools. Trata-se de limitação real de higiene, sem alegar falso positivo; a prova não é usada como oráculo atual.",
+    "required_oracle": "AST identifica import sem uso; busca de consumidores atuais e hash da prova histórica permanecem conferíveis. Não executar nem editar a prova.",
+    "authorization_literal": "Autorizar revisão dos dois avisos",
+    "scope": "Justificativa candidata individual; identidade completa será construída do SARIF atual e aceita independentemente."
+  },
+  {
+    "target": "tooling",
+    "rule": "py/unused-import",
+    "primary_locations": [
+      {
+        "path": "sdd/tasks/REPARO-AUTOMACAO-20261205/validacao-atual/ec-verificador-atual-gates.py",
+        "region": {
+          "startLine": 1,
+          "endColumn": 37
+        }
+      }
+    ],
+    "disposition": "historical-limitation",
+    "reason": "Import hashlib não usado em script retido como evidência histórica. Fonte original permanece inalterada e não há consumidor atual em scripts, tools ou sdd/tools. Trata-se de limitação real de higiene, sem alegar falso positivo; a prova não é usada como oráculo atual.",
+    "required_oracle": "AST identifica import sem uso; busca de consumidores atuais e hash da prova histórica permanecem conferíveis. Não executar nem editar a prova.",
+    "authorization_literal": "Autorizar revisão dos dois avisos",
+    "scope": "Justificativa candidata individual; identidade completa será construída do SARIF atual e aceita independentemente."
+  }
+]

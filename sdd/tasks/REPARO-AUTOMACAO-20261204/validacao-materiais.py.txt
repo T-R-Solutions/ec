@@ -1,0 +1,67 @@
+import collections
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, '/home/rodrigo/Projetos/ec')
+from tools.quality.automation_config import environment, load_config
+from tools.quality.native_gates import bandit_review, gitleaks_review, gitleaks_history_review
+from tools.quality.secret_history import history_blob_identities, snapshot_digest_identities
+root = Path('/home/rodrigo/Projetos/ec')
+def read(p): return json.loads(Path(p).read_text())
+c = load_config()
+# Replay the classification against actual native finding metadata and fresh Git proofs.
+p = Path('/tmp/ec-reparo-scanners/secrets-final')
+tree = read(p/'00-gitleaks/results/native.json')
+history = read(p/'01-gitleaks/results/native.json')
+assert all('Secret' not in row and 'Match' not in row for row in tree + history)
+assert not any(row['File'].removeprefix('/project/') == '.env' for row in history)
+history_sources = history_blob_identities(root, history, 5, 8_000_000)
+roots = [x['root'] for x in c['tools']['yara-x']['catalogs']]
+hr = gitleaks_history_review(history, history_sources, c['tools']['gitleaks']['triage'], roots)
+assert hr == read(p/'gitleaks-history-review.json')
+print('history proof replay:', hr['native_finding_count'], 'native,', hr['reviewed_count'], 'reviewed,', hr['finding_count'], 'pending')
+tree_sources = read(p/'sources.json')
+digests = snapshot_digest_identities(root, root, tree, 5, 8_000_000)
+tr = gitleaks_review(tree, tree_sources, c['tools']['gitleaks']['triage'], digest_sources=digests)
+assert tr == read(p/'gitleaks-review.json')
+assert len(tr['pending']) == 1 and tr['pending'][0]['source'] == '.env'
+print('tree proof replay:', tr['native_finding_count'], 'native,', tr['reviewed_count'], 'reviewed,', tr['finding_count'], 'pending private credential')
+# New finding locations and source changes must remain pending.
+item = next(x for x in tree if x['File'].removeprefix('/project/') in digests)
+changed = dict(item, StartColumn=item['StartColumn'] + 1)
+assert gitleaks_review([changed], tree_sources, c['tools']['gitleaks']['triage'], digest_sources=digests)['finding_count'] == 1
+print('new occurrence coordinate counterexample: rejected')
+p = Path('/tmp/ec-reparo-scanners/bandit-final')
+br = read(p/'00-bandit/results/native.json')
+bs = read(p/'sources.json')
+for item in br['results']:
+ name = item['filename'].removeprefix('/project/')
+ assert hashlib.sha256((root/name).read_bytes()).hexdigest() == bs[name]['sha256']
+reviewed = bandit_review(br, bs, c['tools']['bandit']['triage'])
+assert reviewed == read(p/'bandit-review.json')
+assert reviewed['finding_count'] == 0
+mutated = dict(br, results=[dict(br['results'][0], line_number=999999)])
+assert bandit_review(mutated, bs, c['tools']['bandit']['triage'])['finding_count'] == 1
+print('Bandit replay:', reviewed['native_finding_count'], 'native,', reviewed['reviewed_count'], 'reviewed; new line rejected')
+# Preserve historical evidence against Git, without reading its prose or reporting digests.
+tracked = subprocess.check_output(['git','ls-files'], cwd=root, text=True).splitlines()
+names = [n for n in tracked if 'runner-inputs' in n or n == 'sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py']
+for name in names:
+ assert (root/name).read_bytes() == subprocess.check_output(['git','show','HEAD:'+name], cwd=root)
+print('historical probes/maps identical to HEAD:', len(names))
+# The source identity material must match current bytes, not just its filename.
+p = root/'sdd/tasks/REPARO-AUTOMACAO-20261204'
+for name, digest in read(p/'fontes-codigo-finais.json').items():
+ assert hashlib.sha256((root/name).read_bytes()).hexdigest() == digest
+print('23 final source identities match current bytes')
+selected = environment(c, root, {k:v for k,v in os.environ.items() if k != 'EC_RUSTSEC_DB'})['EC_RUSTSEC_DB']
+assert Path(selected).is_dir()
+assert selected == '/home/rodrigo/Projetos/ox/.cache/ox/security/generations/prepared-aXuj9a7k/rustsec'
+print('default RustSec discovery selected existing prepared offline checkout')
+v = read('/tmp/ec-reparo-verificacao-final/previous-view.json')
+print('previous evidence freshness:', dict(collections.Counter(x.get('status', x.get('state','unknown')) for x in v['freshness'])))
+print('all material assertions passed')

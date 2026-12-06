@@ -1,0 +1,87 @@
+{
+  "path": "scripts/tests/test_native.py",
+  "before_sha256": "5318151b8119f34f26fa4ea4947f6fe63f1d20698d9b21b41de52416e68a86a3",
+  "after_sha256": "4ce30da2c07d69219d1fc62620d43f435cf5f3a5ae2dcb2e486ee92d34509896",
+  "patch": "/tmp/cota-codeql-t15-delivery/implementation.patch",
+  "subprocess_run_calls": [
+    {
+      "line": 334,
+      "function": "invoke"
+    },
+    {
+      "line": 403,
+      "function": "test_native_gates_reach_executor_without_legacy_contract"
+    },
+    {
+      "line": 929,
+      "function": "test_invalid_codeql_configuration_exits_two_before_any_native_execution"
+    },
+    {
+      "line": 941,
+      "function": "invoke_codeql_config"
+    },
+    {
+      "line": 1122,
+      "function": "test_supervisor_does_not_record_synthetic_secret_in_task_argv"
+    },
+    {
+      "line": 1160,
+      "function": "test_cancel_observed_after_last_command_never_publishes_approval"
+    },
+    {
+      "line": 1210,
+      "function": "test_large_native_inventory_survives_aggregation_without_argv_limits"
+    }
+  ],
+  "semantics": "AST dos2métodos idêntico após reinserir somente o literal original no uso da variável program.",
+  "all_subprocess_calls": [
+    {
+      "line": 334,
+      "method": "subprocess.run",
+      "function": "invoke"
+    },
+    {
+      "line": 403,
+      "method": "subprocess.run",
+      "function": "test_native_gates_reach_executor_without_legacy_contract"
+    },
+    {
+      "line": 801,
+      "method": "subprocess.Popen",
+      "function": "test_cancel_waits_for_executor_cleanup_and_never_approves"
+    },
+    {
+      "line": 929,
+      "method": "subprocess.run",
+      "function": "test_invalid_codeql_configuration_exits_two_before_any_native_execution"
+    },
+    {
+      "line": 941,
+      "method": "subprocess.run",
+      "function": "invoke_codeql_config"
+    },
+    {
+      "line": 1023,
+      "method": "subprocess.Popen",
+      "function": "test_codeql_cancellation_exports_logs_and_removes_volume"
+    },
+    {
+      "line": 1122,
+      "method": "subprocess.run",
+      "function": "test_supervisor_does_not_record_synthetic_secret_in_task_argv"
+    },
+    {
+      "line": 1160,
+      "method": "subprocess.run",
+      "function": "test_cancel_observed_after_last_command_never_publishes_approval"
+    },
+    {
+      "line": 1210,
+      "method": "subprocess.run",
+      "function": "test_large_native_inventory_survives_aggregation_without_argv_limits"
+    }
+  ],
+  "subprocess_import_lines": [
+    11
+  ]
+}

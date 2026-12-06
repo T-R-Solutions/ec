@@ -1,0 +1,103 @@
+{
+  "source": ".local/logs/2026-12-04/run-38NIndsu-automate.results.log",
+  "exit_code": 2,
+  "changed_inputs": [
+    "sdd/tasks/REPARO-AUTOMACAO-20261204.md",
+    "sdd/tasks/REPARO-AUTOMACAO-20261204/diagnostico-original.json",
+    "sdd/tasks/REPARO-AUTOMACAO-20261204/preexistentes.json",
+    "sdd/tasks/REPARO-AUTOMACAO-20261204/ruff-preexistentes.json"
+  ],
+  "updated_lockfiles": [],
+  "results": [
+    {
+      "project": "docs",
+      "task": "sdd",
+      "state": "passed",
+      "returncode": 0,
+      "reason": ""
+    },
+    {
+      "project": "docs",
+      "task": "governance",
+      "state": "error",
+      "returncode": 1,
+      "reason": "comando falhou; consultar stderr.log/stdout.log"
+    },
+    {
+      "project": "docs",
+      "task": "governance-tests",
+      "state": "passed",
+      "returncode": 0,
+      "reason": ""
+    },
+    {
+      "project": "prepare",
+      "task": "server-cargo",
+      "state": "passed",
+      "returncode": 0,
+      "reason": ""
+    },
+    {
+      "project": "prepare",
+      "task": "rustsec",
+      "state": "passed",
+      "returncode": 0,
+      "reason": ""
+    },
+    {
+      "project": "server",
+      "task": "deny",
+      "state": "passed",
+      "returncode": 0,
+      "reason": ""
+    },
+    {
+      "project": "server",
+      "task": "audit",
+      "state": "passed",
+      "returncode": 0,
+      "reason": ""
+    },
+    {
+      "project": "prepare",
+      "task": "agent-cargo",
+      "state": "passed",
+      "returncode": 0,
+      "reason": ""
+    },
+    {
+      "project": "agent",
+      "task": "deny",
+      "state": "passed",
+      "returncode": 0,
+      "reason": ""
+    },
+    {
+      "project": "agent",
+      "task": "audit",
+      "state": "passed",
+      "returncode": 0,
+      "reason": ""
+    },
+    {
+      "project": "scripts",
+      "task": "input-stability",
+      "state": "error",
+      "returncode": null,
+      "reason": "inputs alterados durante execução"
+    }
+  ],
+  "rustsec": {
+    "path": "/home/rodrigo/Projetos/ox/.cache/ox/security/generations/prepared-aXuj9a7k/rustsec",
+    "commit": "8dd68b7c17215d78c6e099d5b13e1443128276df",
+    "upstream": "https://github.com/RustSec/advisory-db.git",
+    "observed_direct_checks": {
+      "prepare": 0,
+      "server-deny": 0,
+      "server-audit": 0,
+      "agent-deny": 0,
+      "agent-audit": 0
+    },
+    "limits": "Base disponível antes do pedido; sem downloads, comandos diretos relatados pela raiz; verificação independente final requerida."
+  }
+}

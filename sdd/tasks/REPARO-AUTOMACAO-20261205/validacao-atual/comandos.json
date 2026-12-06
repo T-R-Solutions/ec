@@ -1,0 +1,61 @@
+[
+  {
+    "argv": [
+      "python3",
+      "-B",
+      "/tmp/ec-verificador-atual-focal.py"
+    ],
+    "exit": 0,
+    "evidence": "observacoes.json",
+    "notes": "2 preparos reais x update/fetch offline exit0; 4 parti\u00e7\u00f5es sint\u00e9ticas"
+  },
+  {
+    "argv": [
+      "python3",
+      "-B",
+      "/tmp/ec-verificador-atual-gates.py"
+    ],
+    "exit": 0,
+    "evidence": "gates-observacoes.json"
+  },
+  {
+    "argv": [
+      "python3",
+      "-B",
+      "/tmp/ec-verificador-atual-inspecao.py"
+    ],
+    "exit": 0,
+    "evidence": "inspecao-observacoes.json",
+    "notes": "Primeira vers\u00e3o saiu 1 ao detectar drift em duas tasks; vers\u00e3o final registra drift, sem aprov\u00e1-lo"
+  },
+  {
+    "argv": [
+      "/usr/bin/python3",
+      "-B",
+      "-m",
+      "unittest",
+      "scripts.tests.test_automation_config.PreparationTests.test_cargo_updates_and_fetches_only_offline_in_declared_workspace",
+      "scripts.tests.test_quality.QualityTests.test_codeql_zero_exit_with_results_is_findings",
+      "scripts.tests.test_quality.QualityTests.test_codeql_rejects_partial_diagnostics_suppressions_and_empty_suite",
+      "scripts.tests.test_native.NativeTests.test_invalid_first_receipt_preserves_failure_without_poisoning_valid_targets",
+      "scripts.tests.test_native.NativeTests.test_expired_database_and_divergent_identity_rejected",
+      "scripts.tests.test_native.NativeTests.test_codeql_storage_and_valid_identity_rotation_still_rejects",
+      "scripts.tests.test_native.NativeTests.test_bandit_new_finding_preserves_native_count_and_blocks",
+      "-v"
+    ],
+    "exit": 0,
+    "evidence": [
+      "unittest.stdout.log",
+      "unittest.stderr.log"
+    ]
+  },
+  {
+    "argv": [
+      "python3",
+      "-B",
+      "/tmp/ec-verificador-atual-erywr8du/runtime-bases.py"
+    ],
+    "exit": 0,
+    "evidence": "runtime-e-bases-observacoes.json"
+  }
+]

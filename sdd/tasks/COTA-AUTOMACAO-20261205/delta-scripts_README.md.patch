@@ -1,0 +1,45 @@
+--- .local/cota-preimages-20261205/scripts/README.md	2026-12-05 16:19:37.673473634 -0300
++++ scripts/README.md	2026-12-05 16:30:49.036700339 -0300
+@@ -63,12 +63,16 @@
+ ## Preparo, execução e encerramento
+ 
+ 1. Validar configuração e grafo antes de executar. `plan` não prepara recursos.
+-2. Criar ambiente selecionado, lock do checkout e workspace temporário privado.
++2. Criar ambiente selecionado, lock do checkout e workspace privado em
++   `.cache/ec/automation-runtime/run-ID/` no filesystem do projeto.
+ 3. Executar os recursos `prepare:*` necessários antes dos consumidores. Falha de
+    um recurso bloqueia os dependentes, mantendo independentes executáveis.
+ 4. Executar tarefas com deadlines, streams separados e classificação conservadora.
+ 5. Comparar entradas, restaurar serviços iniciados pelo run, exportar logs e
+-   descartar temporários. Falha de limpeza impede aprovação.
++   descartar o run próprio após exportação íntegra. Falha de serviço ou escrita não
++   interrompe as tentativas restantes de finalização e impede aprovação. Falha de
++   exportação conserva o run para recuperação e retorna exit 2; o agregado exportado
++   reflete o exit real, mesmo se os metadados anteriores ainda indicavam sucesso.
+ 
+ Cargo resolve e verifica disponibilidade offline uma vez por workspace, antes
+ de consumir o grafo. Reutiliza o cache do usuário; não baixa crates implicitamente.
+@@ -117,7 +121,13 @@
+ O volume pesado de cada alvo (base, arquivo-fonte, target e dependências Cargo)
+ fica em `.cache/ec/codeql-runtime/<run-task-aleatório>/`, privado (0700), montado
+ somente em `/ec-codeql`. Isso evita consumir a quota do tmpfs de `/tmp` com essas
+-cópias. O lock e o restante do run continuam em `/tmp/ec-automation-UID-HASH/`.
++cópias. O restante do run fica em `.cache/ec/automation-runtime/run-ID/`.
++Somente o lock cooperativo continua em `/tmp/ec-automation-UID-HASH/workspace.lock`,
++para manter exclusão mútua com runners anteriores. O helper cria runtime/run 0700
++e valida UID, caminhos sem symlinks e marcador vinculado ao root/path/inode antes
++de remover o run. `.cache` e `.cache/ec` preexistentes mantêm seu modo. Falha de
++exportação ou SIGKILL pode deixar run órfão: conferir marcador e processos sob o
++mesmo lock antes de recuperar apenas a execução identificada.
+ Em sucesso, falha ou cancelamento, o gate exporta stderr/status Cargo/rustc para
+ `task/codeql/`, registra `codeql-<alvo>-storage.log` e tenta remover somente o
+ volume criado, após conferir dono, inode e vínculo à execução. Falha de exportação
+@@ -216,7 +226,7 @@
+ | Saída humana em `lib/progress.sh` | `stacks/ec/progress.sh`, com tarefas e resultados Ec; opções em `presentation` |
+ | Diretório `.local/logs/AAAA-MM-DD` e duas datas | Mesma organização, implementada por `local-state.py`; política canônica em [artefatos locais](../docs/development/local-artifacts.md) |
+ | Nomes e publicação dos logs | Convenção Ec `run-ID-ordem-projeto-ferramenta.{stdout,stderr,result}.log`, agregados e recibos preservados |
+-| Temporários e locks | `/tmp/ec-automation-UID-HASH/`, workspace por run e lock cooperativo; volume pesado CodeQL por alvo em `.cache/ec/codeql-runtime/`; limpeza limitada ao volume criado |
++| Temporários e locks | `.cache/ec/automation-runtime/run-ID/`, privado no projeto; lock cooperativo compatível em `/tmp/ec-automation-UID-HASH/workspace.lock`; volume CodeQL por alvo em `.cache/ec/codeql-runtime/`; limpeza limitada ao run/volume próprio após exportação íntegra |
+ | Cache particular `.cache/ox` | Ec consome Cargo preparado pelo usuário e Toolbox selecionada; não cria cópia de cache Ox |
+ | Locale, saída das ferramentas e offline | `environment.defaults`, incluindo C.UTF-8, NO_COLOR, Python sem bytecode e Cargo offline; Ec acrescenta npm offline |
+ | Descoberta da Toolbox | `discovery.toolbox`, com caminhos relativos ao projeto/usuário e overrides existentes |

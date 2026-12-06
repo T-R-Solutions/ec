@@ -62,78 +62,197 @@
       "executor": "toolbox",
       "triage": {
         "application/integration/tests/e2e/frontend_browser.py": {
-          "sha256": "b8f75070ce6513a180d79709392eff3fb4af447a2b94aa9fbcfc202af5778618",
+          "sha256": "4c659d3904f7e0281a12ca6d2b50b7178b881d288b2f26334c0fdea32eb6c2f1",
           "rules": [
-            {
-              "id": "B101",
-              "lines": [
-                70,
-                72,
-                73,
-                74,
-                75,
-                85,
-                104,
-                109,
-                111,
-                112,
-                116,
-                123,
-                124,
-                125,
-                127,
-                131,
-                132,
-                139,
-                140,
-                141,
-                147,
-                148,
-                149,
-                155,
-                158,
-                167,
-                170,
-                171,
-                181,
-                184,
-                185,
-                196,
-                197,
-                201,
-                203,
-                204
-              ],
-              "reason": "Oráculos HTTP/DOM/foco e proteção de screenshots do harness real de login. settings.py é importado antes de main por publication_http e rejeita -O/PYTHONOPTIMIZE; os asserts não implementam autorização do produto. O teste test_optimized_harness_cannot_drop_assertions_and_report_success comprova a rejeição de otimização."
-            },
             {
               "id": "B404",
               "lines": [
-                12
+                11
               ],
-              "reason": "Import usado somente nas duas chamadas Docker revisadas abaixo; o harness usa serviços locais dedicados, não executa programa recebido por HTTP."
+              "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+            },
+            {
+              "id": "B101",
+              "lines": [
+                35,
+                68,
+                70,
+                71,
+                144,
+                147,
+                152,
+                153,
+                154,
+                157,
+                160,
+                161,
+                173,
+                176,
+                182,
+                187,
+                189,
+                203,
+                204,
+                208,
+                215,
+                216,
+                217,
+                219,
+                224,
+                225,
+                226,
+                235,
+                240,
+                242,
+                243,
+                253,
+                254,
+                258,
+                260,
+                261,
+                262,
+                268,
+                269,
+                270,
+                281,
+                287,
+                292,
+                293,
+                294,
+                295,
+                296,
+                297,
+                307,
+                308,
+                315,
+                320,
+                321,
+                322,
+                323,
+                341,
+                346,
+                348,
+                350,
+                361,
+                363,
+                364,
+                365,
+                366,
+                368,
+                420,
+                422,
+                423,
+                424,
+                425,
+                442,
+                465,
+                469,
+                471,
+                472,
+                476,
+                484,
+                485,
+                486,
+                488,
+                492,
+                493,
+                496,
+                497,
+                501,
+                503,
+                510,
+                522,
+                523,
+                524,
+                528,
+                531,
+                532,
+                533,
+                539,
+                540,
+                543,
+                552,
+                555,
+                556,
+                566,
+                569,
+                570,
+                582,
+                583,
+                587,
+                589,
+                592,
+                594,
+                595,
+                600,
+                607,
+                609
+              ],
+              "reason": "Oráculos da jornada real: HTTP/DOM/foco, bytes YAML, recibos e persistência, execução Agent, logs/artefatos, autorização e sessão, reflow e estado privado. settings.py é carregado por publication_http antes da execução e rejeita -O/PYTHONOPTIMIZE; essas linhas verificam o produto e não implementam sua autorização. A regressão test_optimized_harness_cannot_drop_assertions_and_report_success cobre a recusa de otimização."
+            },
+            {
+              "id": "B607",
+              "lines": [
+                44,
+                47,
+                48,
+                53,
+                377,
+                640
+              ],
+              "reason": "Git e Docker são programas literais do PATH confiável do operador/runner; init/add/commit/rev-parse só na fixture temporária, createdb/dropdb só no banco UUID dedicado. A revisão não cobre PATH de terceiros. Todos os argumentos são separados."
             },
             {
               "id": "B603",
               "lines": [
-                33,
-                231
+                44,
+                47,
+                48,
+                53,
+                278,
+                377,
+                430,
+                640
               ],
-              "reason": "Docker exec com argv separado, comandos literais createdb/dropdb, container e usuário da configuração local confiável e nome de banco gerado por UUID em publication_http. Sem shell=True; dados da sessão/browser não selecionam programa ou argumentos."
+              "reason": "Chamadas locais revisadas: git init/add/commit/rev-parse em repositório temporário criado pelo teste, docker exec createdb/dropdb no container configurado e banco UUID do harness, Agent compilado no caminho fixo do checkout com configuração privada, e CLI set-password do backend fixo com senha por stdin. argv separado, sem shell=True; respostas HTTP/browser não selecionam executável."
+            }
+          ]
+        },
+        "application/integration/tests/integration/agent_http.py": {
+          "sha256": "1f73692778fc6d8e023ac2436db8814112737fec2c57cea956f7ca6dae3b365b",
+          "rules": [
+            {
+              "id": "B404",
+              "lines": [
+                6
+              ],
+              "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
             },
             {
               "id": "B607",
               "lines": [
                 33,
-                231
+                54,
+                58,
+                59,
+                74,
+                478
               ],
-              "reason": "docker é selecionado pelo PATH confiável do operador/runner. Esta revisão exige instalação e PATH locais confiáveis; não cobre execução em PATH controlado por terceiros. Argumentos são separados e banco UUID dedicado."
-            }
-          ]
-        },
-        "application/integration/tests/integration/agent_http.py": {
-          "sha256": "42ab1b9033be9d5bc8fbad5bebf530c5aacd23ce8145645ce9a04b6ad52dbeb2",
-          "rules": [
+              "reason": "Somente Docker e Git literais resolvidos pelo PATH confiável do operador. Docker usa container local configurado/banco UUID; Git usa fixture temporária própria. Não cobre PATH controlado por terceiros; argv separado."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                33,
+                54,
+                58,
+                59,
+                74,
+                145,
+                478
+              ],
+              "reason": "Docker literal cria/remove somente banco UUID no container configurado; Git literal init/add/commit/rev-parse opera na fixture TemporaryDirectory; Popen usa AGENT absoluto fixo do build e configuração0600 criada pelo harness. argv separado, sem shell=True e sem comando vindo do HTTP."
+            },
             {
               "id": "B101",
               "lines": [
@@ -189,45 +308,20 @@
                 464,
                 465
               ],
-              "reason": "Oráculo dos harnesses de integração/E2E. settings.py, importado direta ou transitivamente por publication_http, rejeita Python otimizado antes dos serviços; a regressão cobre -O. Não é decisão de autorização de produção."
-            },
-            {
-              "id": "B404",
-              "lines": [
-                6
-              ],
-              "reason": "Import de subprocess da automação/teste local. As chamadas concretas foram revisadas por B603/B607; não há shell=True nem entrada remota promovida a programa."
-            },
-            {
-              "id": "B603",
-              "lines": [
-                33,
-                54,
-                58,
-                59,
-                74,
-                145,
-                478
-              ],
-              "reason": "Automação/harness local revisado: argv em lista, executável de ferramenta/binário compilado/fixture selecionado pelo operador, argumentos separados e sem shell=True. Os programas Bash/Python com -c são literais dos testes; valores seguem em parâmetros separados."
-            },
-            {
-              "id": "B607",
-              "lines": [
-                33,
-                54,
-                58,
-                59,
-                74,
-                478
-              ],
-              "reason": "Executável literal do PATH confiável do operador (Bash, Git, Docker ou jq), com argv separado. Fixtures de PATH são explícitas e descartáveis; não é execução de comando fornecido por usuário HTTP."
+              "reason": "Oráculos da integração Agent: migrações, checkout fixado, resultado/processos, limites de logs/artefatos, recibos/replay, fencing e recuperação. publication_http importa settings antes de main e recusa -O/PYTHONOPTIMIZE; nenhuma decisão de autorização do produto depende desses asserts."
             }
           ]
         },
         "application/integration/tests/integration/orchestration_http.py": {
-          "sha256": "ecb7d7d7ad47f98e2d425da935f05e3d63f06fdcc05140ee47abbb00e4276ca7",
+          "sha256": "fe6772caeb64d349fda97b1a6cf3c1e2966383b8add7b969ec255e61e36dd39a",
           "rules": [
+            {
+              "id": "B404",
+              "lines": [
+                9
+              ],
+              "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+            },
             {
               "id": "B101",
               "lines": [
@@ -238,134 +332,128 @@
                 175,
                 179,
                 185,
-                232,
-                258,
-                272,
+                191,
+                233,
+                259,
                 273,
-                309,
-                314,
+                274,
+                310,
                 315,
                 316,
-                320,
-                322,
-                339,
+                317,
+                321,
+                323,
                 340,
                 341,
-                343,
+                342,
                 344,
-                353,
-                362,
+                345,
+                354,
                 363,
-                370,
-                372,
+                364,
+                371,
                 373,
-                377,
-                381,
-                386,
-                393,
+                374,
+                378,
+                382,
+                387,
                 394,
                 395,
-                398,
+                396,
                 399,
                 400,
-                404,
+                401,
                 405,
-                411,
+                406,
                 412,
                 413,
                 414,
                 415,
-                432,
+                416,
                 433,
                 434,
-                436,
-                439,
+                435,
+                437,
                 440,
-                445,
+                441,
                 446,
-                448,
-                452,
-                466,
+                447,
+                449,
+                453,
                 467,
                 468,
                 469,
                 470,
-                477,
+                471,
                 478,
                 479,
                 480,
                 481,
-                486,
-                488,
-                494,
-                504,
-                514,
+                482,
+                487,
+                489,
+                495,
+                505,
                 515,
                 516,
-                518,
+                517,
                 519,
-                522,
+                520,
                 523,
-                526,
+                524,
                 527,
                 528,
-                536,
+                529,
                 537,
-                563,
+                538,
                 564,
-                572,
-                587,
-                590,
-                594,
-                600,
-                602,
+                565,
+                573,
+                588,
+                591,
+                595,
+                601,
                 603,
-                613,
-                615,
+                604,
+                614,
                 616,
-                623,
-                627,
+                617,
+                624,
                 628,
-                630,
-                640,
-                641
+                629,
+                631,
+                641,
+                642
               ],
-              "reason": "Oráculo dos harnesses de integração/E2E. settings.py, importado direta ou transitivamente por publication_http, rejeita Python otimizado antes dos serviços; a regressão cobre -O. Não é decisão de autorização de produção."
-            },
-            {
-              "id": "B404",
-              "lines": [
-                9
-              ],
-              "reason": "Import de subprocess da automação/teste local. As chamadas concretas foram revisadas por B603/B607; não há shell=True nem entrada remota promovida a programa."
-            },
-            {
-              "id": "B603",
-              "lines": [
-                84,
-                138,
-                197,
-                198,
-                214,
-                281,
-                297,
-                660
-              ],
-              "reason": "Automação/harness local revisado: argv em lista, executável de ferramenta/binário compilado/fixture selecionado pelo operador, argumentos separados e sem shell=True. Os programas Bash/Python com -c são literais dos testes; valores seguem em parâmetros separados."
+              "reason": "Oráculos HTTP/SQL de migrações, imutabilidade/replay, corrida de reservas, autorização, lease/fencing, cancelamento e recuperação transacional. publication_http importa settings e rejeita execução otimizada antes de main; asserts não são controles do Server."
             },
             {
               "id": "B607",
               "lines": [
                 84,
                 138,
-                197,
                 198,
-                214,
-                281,
-                297,
-                660
+                199,
+                215,
+                282,
+                298,
+                661
               ],
-              "reason": "Executável literal do PATH confiável do operador (Bash, Git, Docker ou jq), com argv separado. Fixtures de PATH são explícitas e descartáveis; não é execução de comando fornecido por usuário HTTP."
+              "reason": "Docker e Git literais do PATH confiável do operador: serviços locais dedicados e fixture Git temporária, sem executar programa recebido do usuário remoto. A revisão pressupõe PATH confiável e argumentos separados."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                84,
+                138,
+                198,
+                199,
+                215,
+                282,
+                298,
+                661
+              ],
+              "reason": "Docker exec psql/createdb/dropdb usa container configurado e banco UUID dedicado; SQL de lock é programa literal de fixture. Git init/commits/rev-parse usa repositório temporário, identidade de teste e mensagens literais. Não recebe executável do HTTP; argv separado e sem shell=True."
             }
           ]
         },
@@ -474,47 +562,47 @@
           ]
         },
         "scripts/local-state.py": {
-          "sha256": "6eb05741c7b048eb1ba7c7f085762d2fdd9a56249e7ffcdebf9027447f1bde63",
+          "sha256": "f0b9daf782de00915d9741dcbcb7a83e59a3818821e5e40e816601303853bd5e",
           "rules": [
             {
               "id": "B108",
               "lines": [
-                48
+                49
               ],
-              "reason": "Namespace /tmp derivado de UID/hash. local-state.py abre ancestrais com O_NOFOLLOW e exige dono/modo 0700; o teste usa o mesmo namespace e remove sua fixture. Não é um arquivo temporário aberto por nome inseguro."
+              "reason": "Namespace de lock em /tmp derivado de UID/hash. private_directory abre ancestrais com O_NOFOLLOW e exige dono atual e modo 0700 nessa chamada. O workspace de dados tem diretório próprio no checkout."
             },
             {
               "id": "B110",
               "lines": [
                 36
               ],
-              "reason": "FileExistsError é seguido por validação de dono/modo usando descritor sem seguir links; a existência não constitui aceite."
+              "reason": "FileExistsError é seguido por abertura sem seguir links e validação de dono por descritor. Lock, workspace e logs exigem também modo 0700. Somente ancestrais .cache/ec admitem modos existentes."
             }
           ]
         },
         "scripts/tests/test_automation_config.py": {
-          "sha256": "9a076de28b998467fa1969d3ef69172b8c09b3f82dc16ac65e4fa89795c3ec7d",
+          "sha256": "6a5b61b3033e278d8ecbbb4bb2fb0018f73cbff44383c32f4814759a25507e74",
           "rules": [
-            {
-              "id": "B104",
-              "lines": [
-                437
-              ],
-              "reason": "0.0.0.0 é somente dado do mock docker inspect em test_wrong_postgres_binding_is_rejected_before_start. prepare.command é mockado e inspect_postgres deve lançar Unavailable; nenhum socket público é aberto."
-            },
             {
               "id": "B404",
               "lines": [
                 6
               ],
-              "reason": "Import de subprocess para testar o guard de otimização do harness; a única chamada atual está revisada em B603."
+              "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
             },
             {
               "id": "B603",
               "lines": [
                 31
               ],
-              "reason": "sys.executable executa -O e import literal de settings em cwd do checkout para exigir rejeição de asserts desabilitados; sem shell, sem serviço/rede e timeout de 10 segundos."
+              "reason": "Interpretador corrente sys.executable lança apenas import literal de application.integration.tests.settings com -O; teste exige erro para provar que otimização não remove oráculos silenciosamente. cwd é raiz conhecida; sem shell e sem serviços."
+            },
+            {
+              "id": "B104",
+              "lines": [
+                474
+              ],
+              "reason": "0.0.0.0 é campo HostIp de dicionário fixture de docker inspect para verificar rejeição de publicação em todas as interfaces. O teste não faz bind nem inicia esse serviço."
             }
           ]
         },
@@ -589,33 +677,84 @@
           ]
         },
         "scripts/tests/test_native.py": {
-          "sha256": "051d4b2a78c23ed51eb59220ad4fa592d5df671fd25bc8838f4bcef3d1120d2f",
+          "sha256": "4ce30da2c07d69219d1fc62620d43f435cf5f3a5ae2dcb2e486ee92d34509896",
           "rules": [
             {
               "id": "B404",
               "lines": [
-                10
+                11
               ],
-              "reason": "Import para testes locais dos gates/supervisor; as seis chamadas atuais estão revisadas por B603 e a seleção de Git por B607."
+              "reason": "Importação de subprocess para gate versionado, Git da fixture e harnesses literais revisados individualmente; import não executa conteúdo de relatório."
             },
             {
               "id": "B603",
               "lines": [
-                314,
-                383,
-                721,
-                888,
-                926,
-                976
+                334
               ],
-              "reason": "Chamadas do teste usam /bin/bash com scanner-gate versionado e executor fixture, Git com argumentos literais em raiz temporária, ou Bash -c com harness literal. Raízes/plans são parâmetros posicionais, sem interpolação de entrada externa no programa; os harnesses exercitam redação, cancelamento e inventário grande."
+              "reason": "invoke executa /bin/bash absoluto e scanner-gate.sh versionado com check passado como argumento separado por testes locais e validado pelo gate. TOOLBOX_BIN aponta explicitamente ao executor sintético privado da fixture; env selecionado, capture_output e prazo 30 s, sem shell=True."
             },
             {
               "id": "B607",
               "lines": [
-                383
+                403
               ],
-              "reason": "git vem do PATH confiável do ambiente de teste, com -C e raiz temporária; operações init/config/add/commit e mensagem são definidas no teste. PATH controlado por atacante não está coberto pela revisão."
+              "reason": "git literal é encontrado no PATH confiado ao operador e recebe somente init/commit de tabela fixa contra repositório descartável da fixture; não cobre PATH hostil."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                403
+              ],
+              "reason": "Git recebe argv literal de init/commit --allow-empty para preparar histórico no self.root TemporaryDirectory da fixture. -C separa o alvo; não há rede, shell=True ou operação sobre repositório real."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                801
+              ],
+              "reason": "Teste de cancelamento inicia /bin/bash absoluto com scanner-gate.sh versionado e check ruff literal, executor fixture explícito e streams capturados. Sinais atingem processo da própria fixture; conteúdo de relatório não seleciona comando."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                1023
+              ],
+              "reason": "Teste de cancelamento CodeQL inicia /bin/bash absoluto com scanner-gate.sh versionado e check codeql literal, env de executor fixture explícito e streams capturados. Não executa código de relatório nem shell=True; cleanup do processo é registrado pelo teste."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                1122
+              ],
+              "reason": "Teste de redação executa harness Bash literal que carrega common/inputs/runtime versionados. ROOT, diretório e plano seguem como parâmetros posicionais citados; probe sintética é argumento da tarefa fixture, nunca programa shell interpolado."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                1160
+              ],
+              "reason": "Teste de cancelamento tardio executa harness Bash literal com override execute_task fixo e módulos versionados; ROOT/fixture/plano seguem como argumentos posicionais. Alteração de função existe só no subprocesso de teste, sem código vindo do plano."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                1210
+              ],
+              "reason": "Teste de inventário volumoso executa harness Bash literal com Python heredoc fixo para produzir 2000 registros sintéticos na fixture. Diretórios/plano seguem como parâmetros posicionais; conteúdo de relatório não entra no programa, sem shell=True."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                929
+              ],
+              "reason": "sys.executable recebe programa Python literal do teste, que importa o gate versionado sob patch local de load_config com ValueError sintético. Cwd e ambiente são da fixture, timeout explícito, sem shell e sem conteúdo externo executável."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                941
+              ],
+              "reason": "sys.executable recebe programa Python literal. O arquivo de configuração passado em argv é escrito pelo próprio teste em raiz temporária e validado por load_config antes do gate. Executor de scanners é substituído pela fixture; sem shell."
             }
           ]
         },
@@ -651,75 +790,113 @@
           ]
         },
         "scripts/tests/test_runtime_coverage.py": {
-          "sha256": "e705fccac091c6d30ff4b8e8feac548d730892cef032bc8f0bf6012c714f4689",
+          "sha256": "6b5018ea501efa257db37f1b3d349f34bb2dfeb19bc4a08cae78ba9c6c578311",
           "rules": [
             {
               "id": "B404",
               "lines": [
                 6
               ],
-              "reason": "Import de subprocess da automação/teste local. As chamadas concretas foram revisadas por B603/B607; não há shell=True nem entrada remota promovida a programa."
+              "reason": "Import usado para construir e capturar CalledProcessError sintético; subprocess.run do coletor está substituído por patch/side_effect local durante os testes. O módulo não inicia processos reais."
             }
           ]
         },
         "scripts/tests/test_shell.py": {
-          "sha256": "b8d1a4be5b7c9ec75cdae481c17e3827c40750c70fb00702b5eef65bdcecc902",
+          "sha256": "9aa367158174452ce63290df0ebf44a483cf9ad237239711dd828d30f239abfe",
           "rules": [
             {
-              "id": "B105",
+              "id": "B404",
               "lines": [
-                557
+                12
               ],
-              "reason": "Valor literal de redação usado como campo Secret da fixture do parser Gitleaks para conferir consistência relatório/exit. Não é uma credencial nem é utilizado para autenticação."
+              "reason": "Importação de subprocess para as quatro chamadas locais de teste revisadas abaixo; a importação não executa conteúdo da fixture."
             },
             {
               "id": "B108",
               "lines": [
-                34
+                35
               ],
-              "reason": "Namespace /tmp/ec-automation-UID-HASH é derivado da raiz criada por TemporaryDirectory do próprio teste e coincide com o contrato do runner. Os testes exercitam diretório privado/lock; tearDown remove apenas o namespace dessa fixture. Não é nome de arquivo aberto para armazenar segredo."
-            },
-            {
-              "id": "B110",
-              "lines": [
-                520
-              ],
-              "reason": "ProcessLookupError na limpeza significa que o grupo do processo fixture já encerrou; somente esse erro é aceito. Outros erros propagam e communicate(timeout=5) permanece obrigatório após a tentativa de término."
-            },
-            {
-              "id": "B404",
-              "lines": [
-                11
-              ],
-              "reason": "Import das rotinas shell/start_tasks e teste de caminho rejeitado; chamadas concretas revisadas em B603/B607."
-            },
-            {
-              "id": "B603",
-              "lines": [
-                42,
-                82,
-                451
-              ],
-              "reason": "Bash recebe script versionado ou harness literal; caminhos e valores da fixture seguem em argv/posicionais. start_tasks usa plan temporário gerado pelo teste; o teste de inside exige rejeição de ../outside. Nenhum input remoto vira código shell."
+              "reason": "Namespace /tmp/ec-automation-UID-hash calculado a partir do TemporaryDirectory aleatório exclusivo da fixture para localizar seu runtime e removê-lo no tearDown. O runner cria área privada e valida propriedade; não armazena credencial em arquivo de nome previsível compartilhado."
             },
             {
               "id": "B607",
               "lines": [
-                42,
-                82,
-                451
+                43
               ],
-              "reason": "bash é dependência local resolvida pelo PATH confiável do operador/runner. Scripts versionados e programas literais; esta revisão não aceita PATH sob controle de atacante."
+              "reason": "bash literal é resolvido pelo PATH confiado ao operador do teste; script versionado local e argumentos separados. Não cobre PATH controlado por terceiros."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                43
+              ],
+              "reason": "Executa bash com caminho de script versionado sob SCRIPTS e argumentos separados fornecidos por testes locais; cwd é fixture privada, timeout 30 s, sem shell=True ou montagem de programa a partir de relatório."
+            },
+            {
+              "id": "B607",
+              "lines": [
+                106
+              ],
+              "reason": "bash literal do PATH confiado ao operador executa o harness local de start_tasks; caminhos, atraso e flags de falha da fixture são argumentos posicionais, sem executável recebido do plano."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                106
+              ],
+              "reason": "Executa harness Bash literal de start_tasks com ROOT, fixture, plano, atraso e duas flags booleanas como parâmetros posicionais. As flags selecionam falhas sintéticas de I/O no harness; caminhos são citados e run_plan recebe o plano da fixture sem interpolação como código nesta chamada."
+            },
+            {
+              "id": "B607",
+              "lines": [
+                374
+              ],
+              "reason": "bash literal do PATH confiável do operador executa somente harness de heartbeat e progress.sh do checkout; nenhuma seleção de executável por relatório."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                374
+              ],
+              "reason": "Teste de heartbeat executa harness Bash literal que carrega progress.sh versionado por parâmetro posicional citado, usa configuração e sleep literais e fixture como cwd; argumentos não viram código dinâmico."
+            },
+            {
+              "id": "B607",
+              "lines": [
+                576
+              ],
+              "reason": "bash literal depende do PATH confiado ao operador; executa programa fixo do teste de rejeição de traversal, sem comando recebido de entrada externa."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                576
+              ],
+              "reason": "Programa Bash fixo carrega common.sh versionado por parâmetro citado e testa inside contra ../outside na fixture; ambos os caminhos são argumentos separados, sem interpolação em código ou shell=True."
+            },
+            {
+              "id": "B110",
+              "lines": [
+                645
+              ],
+              "reason": "Ignora somente ProcessLookupError ao terminar o grupo do filho da própria fixture: significa que o filho já terminou. communicate com prazo ainda drena/aguarda; outros erros de limpeza propagam, sem aprovar scanner."
+            },
+            {
+              "id": "B105",
+              "lines": [
+                682
+              ],
+              "reason": "Secret *** é marcador sintético de redação no teste de consistência entre relatório e exit; não é credencial operacional nem exclusão de achado real."
             }
           ]
         },
         "tools/quality/automation_config.py": {
-          "sha256": "ccba8dfda5da44621be9c8cc50fe87101d96d8394dc806d108189656982e353b",
+          "sha256": "4930652101bd4f4998f90640cff6b4288487e5afe835fee803dd253031fa4129",
           "rules": [
             {
               "id": "B112",
               "lines": [
-                723
+                788
               ],
               "reason": "Somente FileNotFoundError ao consultar raiz declarada do inventário é ignorado. PermissionError e demais erros propagam; links são devolvidos para rejeição pelo consumidor e arquivos em lugar de diretório são rejeitados. O consumidor SAST exige explicitamente os três componentes em native_gates.Gate.targets(kind=sast); este continue não aprova a disponibilidade deles."
             },
@@ -733,7 +910,7 @@
             {
               "id": "B603",
               "lines": [
-                594
+                659
               ],
               "reason": "Executável rustup resolvido por shutil.which no PATH selecionado pelo operador; argv literal show active-toolchain, ambiente limitado e RUSTUP_AUTO_INSTALL=0. Timeout do catálogo e falha preservada como recurso indisponível pelos consumidores; não executa comando recebido pelo produto."
             }
@@ -759,60 +936,110 @@
           ]
         },
         "tools/quality/collect_runtime_coverage.py": {
-          "sha256": "a2146f35c4ac1dee79dcf8aeb115fdbf52f53bc50b1577406b286ddad1355ab6",
+          "sha256": "78241f5ee97c25a07d9ed7f3bb2a242da8583c1fdef7d6a4acf0608b245252f1",
           "rules": [
             {
               "id": "B404",
               "lines": [
                 6
               ],
-              "reason": "Import de subprocess da automação/teste local. As chamadas concretas foram revisadas por B603/B607; não há shell=True nem entrada remota promovida a programa."
+              "reason": "A linha 6 importa subprocess para cinco chamadas analisadas abaixo: show-env (70), build instrumentado (82), build companheiro (106), harnesses (132) e login (145). Não há execução no import. Origem: Coletor local chamado por scripts/stacks/rust/check.sh:113. Limites: Segurança do módulo depende dos cinco fluxos concretos, não apenas da ausência de shell=True."
             },
             {
               "id": "B603",
               "lines": [
-                70,
-                82,
-                106,
+                70
+              ],
+              "reason": "As linhas 70–76 passam cargo=[rustup,run,channel,cargo] com sufixo literal llvm-cov/show-env/--offline (71), workspace configurado (72), check=True (73), stdout em pipe/texto (74–75). O stdout é salvo como dado e interpretado com shlex.split por linha; aceita uma atribuição de chave allowlisted e exige instrument-coverage e LLVM_PROFILE_FILE. Nunca avalia shell. Antes de construir, CARGO_TARGET_DIR resolvido deve coincidir com COVERAGE_DIR/target (79–81). Origem: Component é choices server/agent; canal do argumento local --channel vem do wrapper Rust que exige regex e define offline/auto-install=0. workspaces vêm dos componentes Rust do JSON local; COVERAGE_DIR é diretório privado criado pelo wrapper de cobertura. Limites: CLI direta do coletor não valida canal por regex nem define offline/auto-install globalmente; o fluxo revisado depende do wrapper. show-env é de ferramenta local confiada e pode fornecer RUSTC_WRAPPER autorizado; allowlist de chaves não autentica executáveis. PATH/caches/manifest de build continuam confiáveis."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                82
+              ],
+              "reason": "As linhas 82–87 executam cargo prefixado pelo toolchain selecionado, com argumentos fixos build/--workspace/--offline/--all-features (83), cwd do componente configurado (84), ambiente já interpretado e validado (85) e check=True (86). target foi previamente comparado à área privada desta medição (79–81). Origem: Mesmo canal local validado pelo wrapper; ambiente de instrumentação do show-env tratado como dados e sem avaliação de shell. Limites: Offline limita resolução de rede do Cargo, não transforma build scripts em sandbox nem bloqueia rede de código arbitrário. Revisão assume fontes/dependências/ferramentas locais confiáveis; não cobre builds hostis nem uso standalone sem supervisor."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                106
+              ],
+              "reason": "As linhas 106–111 usam o mesmo argv fixo cargo build offline/workspace/all-features (107), workspace do componente companheiro escolhido por enumeração server↔agent (108), companion_env com CARGO_TARGET_DIR=COVERAGE_DIR/companion (109) e check=True (110). As variáveis de cobertura/wrappers listadas em 90–105 são removidas para impedir mistura de instrumentação. Origem: Companion é derivado de component choices; workspace é configuração local; ambiente é cópia do ambiente do runner com target exclusivo. Limites: Confiança permanece nas fontes/dependências/canal/PATH locais. Limpeza da instrumentação é seletiva, não limpeza completa de ambiente e não é isolamento de build hostil."
+            },
+            {
+              "id": "B603",
+              "lines": [
                 132
               ],
-              "reason": "Automação/harness local revisado: argv em lista, executável de ferramenta/binário compilado/fixture selecionado pelo operador, argumentos separados e sem shell=True. Os programas Bash/Python com -c são literais dos testes; valores seguem em parâmetros separados."
+              "reason": "B603 exige seguir o argv: não há shell=True nem comando recebido pelo produto. As linhas 132–143 passam lista com bash (134), script versionado integration.sh derivado de root (135), projeto literal integration (136), interpretador sys.executable (137) e caminho de harness enumerado em 119–123 (138), cwd=root (140), runtime_env (141) e check=True (142). O shell executa um arquivo concreto; integration.sh valida projeto, faz preflight PostgreSQL e exec \"$@\" preserva fronteiras de argumentos. Origem: Root é EC_ROOT do runner; harnesses são publication_http/orchestration_http/agent_http, escolhidos apenas por component server/agent. runtime_env define binários já construídos, perfil LLVM e parada graciosa. Limites: Não elimina risco de PATH/local checkout adulterado e não isola testes hostis. Execução direta fora de scripts/stacks/rust/check.sh não recebe automaticamente o mesmo ambiente/prazo. A expressão com root não faz confinamento autônomo contra symlink."
             },
             {
               "id": "B607",
               "lines": [
                 132
               ],
-              "reason": "Executável literal do PATH confiável do operador (Bash, Git, Docker ou jq), com argv separado. Fixtures de PATH são explícitas e descartáveis; não é execução de comando fornecido por usuário HTTP."
+              "reason": "B607 marca o nome parcial bash em 134: resolução depende do PATH herdado do operador; o runner não impõe allowlist de diretórios. As linhas 132–143 passam lista com bash (134), script versionado integration.sh derivado de root (135), projeto literal integration (136), interpretador sys.executable (137) e caminho de harness enumerado em 119–123 (138), cwd=root (140), runtime_env (141) e check=True (142). O shell executa um arquivo concreto; integration.sh valida projeto, faz preflight PostgreSQL e exec \"$@\" preserva fronteiras de argumentos. Origem: Root é EC_ROOT do runner; harnesses são publication_http/orchestration_http/agent_http, escolhidos apenas por component server/agent. runtime_env define binários já construídos, perfil LLVM e parada graciosa. Limites: Não elimina risco de PATH/local checkout adulterado e não isola testes hostis. Execução direta fora de scripts/stacks/rust/check.sh não recebe automaticamente o mesmo ambiente/prazo. A expressão com root não faz confinamento autônomo contra symlink."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                145
+              ],
+              "reason": "B603 corresponde à lista fechada que executa o harness de login, sem interpretar dado como código. As linhas 145–156 só executam para component=server (144): bash (147), integration.sh (148), integration (149), sys.executable (150), caminho literal password_login_http.py sob root (151), cwd=root (153), runtime_env já definido (154), check=True (155). Não recebe nome de arquivo ou comando de usuário HTTP. Origem: Componente limitado pelo argparse; root e runtime_env do runner; script de login é caminho fixo no checkout. Limites: Assume PATH, checkout, ferramentas e serviços de teste locais confiáveis; não é mecanismo para executar harness arbitrário nem garantia de isolamento. Standalone perde o limite do supervisor."
+            },
+            {
+              "id": "B607",
+              "lines": [
+                145
+              ],
+              "reason": "B607 corresponde a bash em 147, resolvido pelo PATH do operador, que é precondição local explícita. As linhas 145–156 só executam para component=server (144): bash (147), integration.sh (148), integration (149), sys.executable (150), caminho literal password_login_http.py sob root (151), cwd=root (153), runtime_env já definido (154), check=True (155). Não recebe nome de arquivo ou comando de usuário HTTP. Origem: Componente limitado pelo argparse; root e runtime_env do runner; script de login é caminho fixo no checkout. Limites: Assume PATH, checkout, ferramentas e serviços de teste locais confiáveis; não é mecanismo para executar harness arbitrário nem garantia de isolamento. Standalone perde o limite do supervisor."
             }
           ]
         },
         "tools/quality/native_gates.py": {
-          "sha256": "3de2f36ba6bd891e1f49c765fd019d76da3cfbe5af485e48676e0803c736cf62",
+          "sha256": "3621d0eacec833d70c141b1df6c316c5be1e172951188ddd29e8ad1de0e6d2e5",
           "rules": [
             {
               "id": "B404",
               "lines": [
                 15
               ],
-              "reason": "Import de subprocess da automação/teste local. As chamadas concretas foram revisadas por B603/B607; não há shell=True nem entrada remota promovida a programa."
+              "reason": "Importação de subprocess usada por Gate.run, Gate.parse e Gate.redact_trivy, chamadas revisadas individualmente; não executa conteúdo dos relatórios. CLI local e catálogo validado definem os checks."
             },
             {
               "id": "B603",
               "lines": [
-                664,
-                771,
-                1366
+                700
               ],
-              "reason": "Automação/harness local revisado: argv em lista, executável de ferramenta/binário compilado/fixture selecionado pelo operador, argumentos separados e sem shell=True. Os programas Bash/Python com -c são literais dos testes; valores seguem em parâmetros separados."
+              "reason": "Gate.run constrói command como lista: bash, scripts/toolbox.sh versionado, tool validado como executor Toolbox, diretórios locais e opções das rotas internas, com -- antes do argv nativo. Env é selecionado, stdin DEVNULL, streams exclusivos e sessão própria; relatório não seleciona comando. PATH/TOOLBOX_BIN são confiados ao operador. Prazo/logs e diagnóstico são verificados, mas processo separado não prova isolamento nem concede download."
             },
             {
               "id": "B607",
               "lines": [
-                771,
-                1366
+                825
               ],
-              "reason": "Executável literal do PATH confiável do operador (Bash, Git, Docker ou jq), com argv separado. Fixtures de PATH são explícitas e descartáveis; não é execução de comando fornecido por usuário HTTP."
+              "reason": "bash literal de Gate.parse depende do PATH confiado ao operador. O programa é check-report.sh versionado sob CODE; kind, relatório e expected.json seguem como argumentos, sem executável recebido do scanner. Não cobre PATH ou checkout adulterados por terceiros."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                825
+              ],
+              "reason": "Gate.parse executa bash e check-report.sh versionado, kind interno, caminhos locais, exit convertido em string e expected.json como argumentos separados. O parser usa filtros jq fixos com parâmetros citados; dados do relatório não são eval nem código. PATH/parser locais são confiados; revisão não demonstra sandbox e captura não impõe prazo autônomo."
+            },
+            {
+              "id": "B607",
+              "lines": [
+                1424
+              ],
+              "reason": "jq literal de Gate.redact_trivy é resolvido pelo PATH confiado ao operador; filtro -f é versionado e relatório é argumento separado. Não cobre executável trocado por operador nem amplia confiança para campos futuros do Trivy."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                1424
+              ],
+              "reason": "Gate.redact_trivy executa jq com -f e redact-trivy.jq versionado sob CODE, passando relatório local como argumento separado; JSON do scanner é dado, não filtro interpolado. Filtro remove valores/trechos de secrets e rejeita supressão conhecida. Confia no jq/PATH e filtro locais; não prova redação automática de todo campo futuro."
             }
           ]
         },
@@ -843,30 +1070,484 @@
           ]
         },
         "tools/quality/secret_history.py": {
-          "sha256": "e32f52415f662ff0b49ed2a8bda7d8c5f0724bbc67d427294fde1d2c67d1f2aa",
+          "sha256": "8a470c72376e2ad50d5b6db709f22bf28005fed0240a2f158662ce4df8c8d2c9",
           "rules": [
             {
               "id": "B404",
               "lines": [
                 7
               ],
-              "reason": "Import de subprocess da automação/teste local. As chamadas concretas foram revisadas por B603/B607; não há shell=True nem entrada remota promovida a programa."
-            },
-            {
-              "id": "B603",
-              "lines": [
-                32,
-                128
-              ],
-              "reason": "Automação/harness local revisado: argv em lista, executável de ferramenta/binário compilado/fixture selecionado pelo operador, argumentos separados e sem shell=True. Os programas Bash/Python com -c são literais dos testes; valores seguem em parâmetros separados. A leitura de blobs históricos usa commit/caminho validados, flags locais sem filtros e conteúdo não exportado."
+              "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
             },
             {
               "id": "B607",
               "lines": [
-                32,
-                128
+                33,
+                124,
+                225
               ],
-              "reason": "Executável literal do PATH confiável do operador (Bash, Git, Docker ou jq), com argv separado. Fixtures de PATH são explícitas e descartáveis; não é execução de comando fornecido por usuário HTTP."
+              "reason": "Git literal do PATH confiável do runner; inventário/show/log são de leitura com argv separado. Revisão exige Git confiável local e não cobre PATH controlado por terceiros; ambiente impede configuração pessoal e fetch implícito."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                33,
+                124,
+                225
+              ],
+              "reason": "Git só recebe subcomandos locais fixos de inventário, show e log; commit deve ser hex40/64, caminho é canônico relativo interno e log só admite runner-inputs de task. Sem shell, textconv/ext-diff, configuração global, substituição de objetos ou lazy fetch; blob limitado, referência validada e hash comparado antes da prova."
+            },
+            {
+              "id": "B112",
+              "lines": [
+                237
+              ],
+              "reason": "Snapshot corrente só é provado se blob do último commit local existir e for idêntico. ValueError de blob ausente/limite retorna sem prova e mantém finding pendente, inclusive deleção/reintrodução; não aprova silenciosamente nem suprime relatório nativo."
+            }
+          ]
+        },
+        "application/integration/tests/e2e/pipeline_form.py": {
+          "sha256": "7fb87a9084884fecb5efd3ba4da47e1727d6c61f07b9cb78c233dc524e99be4f",
+          "rules": [
+            {
+              "id": "B101",
+              "lines": [
+                42,
+                47,
+                105,
+                121,
+                122,
+                124,
+                137,
+                147,
+                163,
+                174,
+                176,
+                178,
+                180,
+                183,
+                184,
+                195,
+                200,
+                204,
+                209,
+                216,
+                218,
+                221,
+                224,
+                231,
+                241,
+                250,
+                252,
+                253,
+                257,
+                258,
+                259,
+                264,
+                265,
+                266,
+                270,
+                284,
+                296,
+                301,
+                302,
+                303
+              ],
+              "reason": "Oráculos do Formulário: campos e readonly, projeção e validação HTTP, bytes originais/candidatos, comparação/confirmação, rascunho, publicação/recibos/PostgreSQL e reflow. workflow é chamado pelo frontend_browser depois de publication_http/settings, que rejeita -O/PYTHONOPTIMIZE. Asserts pertencem ao teste; não concedem autorização do backend."
+            }
+          ]
+        },
+        "scripts/tests/test_history_review.py": {
+          "sha256": "c8bc16994c526a782e3cb30505d3d68976dcdecd28ef5729ff9b29f932cc721a",
+          "rules": [
+            {
+              "id": "B105",
+              "lines": [
+                110
+              ],
+              "reason": "Secret recebe marcador sintético new-secret em contraprova que exige finding pendente, inclusive quando regra/linha têm prova de digest. Não autentica em serviço e não representa credencial do usuário."
+            }
+          ]
+        },
+        "sdd/tools/closure.py": {
+          "sha256": "caf0527140f4d320de1ec09ce184b3b891d928f31e1d8b06f400d6dca458f1f0",
+          "rules": [
+            {
+              "id": "B404",
+              "lines": [
+                30
+              ],
+              "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                90
+              ],
+              "reason": "run_command é runner de _commands: argv construído apenas de sys.executable e GOVERNANCE_COMMANDS literais (validate.py/check-ox.py/run-tests.py), com raiz observada como argumento. Registro da task não escolhe programa/comando; sem shell=True. Injeção de runner só API interna de testes."
+            },
+            {
+              "id": "B110",
+              "lines": [
+                578
+              ],
+              "reason": "Captura inicial do inventário trata OSError/ValueError/UnicodeDecodeError sem aprovar: inventory_start fica None e evaluate revalida base/inventário e devolve falhas antes de qualquer declaração. Testes de inventário inválido exigem recusa; exceção não concede estado concluído."
+            }
+          ]
+        },
+        "sdd/tools/governance_inventory.py": {
+          "sha256": "fed504f4d7248c727f2d25cde1a42f8a846e68b3680e24ba8faefe2d6a6736cd",
+          "rules": [
+            {
+              "id": "B112",
+              "lines": [
+                110,
+                115
+              ],
+              "reason": "FileNotFoundError nas raízes normativas opcionais significa superfície ausente e é representado pela ausência no inventário; _scan é repetido e exige igualdade. Arquivos que desaparecem durante visit geram erro; links e tipos indevidos são rejeitados. Não é captura genérica de falha de segurança."
+            },
+            {
+              "id": "B110",
+              "lines": [
+                203
+              ],
+              "reason": "FileExistsError em mkdir da pasta da task só permite abrir a pasta existente com O_DIRECTORY|O_NOFOLLOW; conteúdo-base e precondições são validados depois. Caminho existente por link/arquivo não é aceito e outros erros propagam."
+            }
+          ]
+        },
+        "sdd/tools/tests/test_closure.py": {
+          "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2",
+          "rules": [
+            {
+              "id": "B404",
+              "lines": [
+                18
+              ],
+              "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                709
+              ],
+              "reason": "sys.executable executa sddtask.py versionado e argumentos de testes locais de CLI; --root aponta para TemporaryDirectory da fixture. Sem shell, sem programa recebido no registro, stdout/stderr e exit são oráculos."
+            }
+          ]
+        },
+        "sdd/tools/tests/test_evidence_diagnostics.py": {
+          "sha256": "5c9e38f9aa072934ecbb41f01bdb10384b641764dbc105fe598cc4a288ee656e",
+          "rules": [
+            {
+              "id": "B404",
+              "lines": [
+                18
+              ],
+              "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                550
+              ],
+              "reason": "sys.executable executa apenas TOOLS/sddtask.py evidence --check, taskID de fixture e --root temporário; teste observa exit1 e diagnóstico, sem shell ou executável derivado da evidência."
+            }
+          ]
+        },
+        "sdd/tools/tests/test_task_view.py": {
+          "sha256": "1380fa02eafee632b7349429fb6a11ec522147ac4811d89a6a21a81b827be1dc",
+          "rules": [
+            {
+              "id": "B404",
+              "lines": [
+                8
+              ],
+              "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                85
+              ],
+              "reason": "cmd começa com sys.executable e sddtask.py/validate.py versionado para comandos de consulta definidos pelos testes; --root e argumentos apontam a fixtures temporárias. Lista argv e env de teste, sem shell ou programa do conteúdo da task."
+            }
+          ]
+        },
+        "sdd/tools/tests/test_validate.py": {
+          "sha256": "0ce6ccae6c1c9afcb69184273f36701aa8e12558960942a97eebf21a6b3724c3",
+          "rules": [
+            {
+              "id": "B404",
+              "lines": [
+                11
+              ],
+              "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                567
+              ],
+              "reason": "sys.executable lança TOOLS/validate.py --root na fixture temporária com opções literais de cada caso. Sem shell e sem seleção de executável pelo documento validado; exit e saída são asserções do teste."
+            }
+          ]
+        },
+        "sdd/tools/tests/test_visual_gate.py": {
+          "sha256": "55537c44db4cbb2ccb686d3e4423f72bf7a08f73211ffd011566c9bc64590ae2",
+          "rules": [
+            {
+              "id": "B404",
+              "lines": [
+                11
+              ],
+              "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                59,
+                61,
+                80,
+                269
+              ],
+              "reason": "OpenSSL absoluto /usr/bin/openssl gera chave RSA2048 temporária, extrai pública e assina payload canônico exclusivamente da fixture; CLEAN_ENV fixo. Outro processo usa sys.executable e cópias locais dos validadores com argv literal para testar independência de cwd. Sem shell, chave real de autoridade ou comando do request."
+            }
+          ]
+        },
+        "sdd/tools/visual_gate.py": {
+          "sha256": "9599b26b33e4c60bb1fea481641326dde156b18f935abd9c75ce0f1569d1f8e7",
+          "rules": [
+            {
+              "id": "B404",
+              "lines": [
+                14
+              ],
+              "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                184
+              ],
+              "reason": "Verificação de assinatura usa OPENSSL absoluto validado por protected_file (arquivo regular, dono/permissão protegidos), CLEAN_ENV, argumentos dgst/verify literais e arquivos privados TemporaryDirectory. Payload/assinatura nunca viram programa; sem shell. Falha criptográfica recusa qualificação."
+            }
+          ]
+        },
+        "tools/governance/scripts/governance_support.py": {
+          "sha256": "600ab5522eca804dca96057e8cd4248a13ba7b4ba69e69190773ea4e99f07300",
+          "rules": [
+            {
+              "id": "B404",
+              "lines": [
+                15
+              ],
+              "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+            },
+            {
+              "id": "B607",
+              "lines": [
+                50
+              ],
+              "reason": "git é literal resolvido por PATH confiável do executor de governança. Subcomando ls-files e opções são fixos; -C recebe caminho local como argumento separado. Revisão não cobre executável Git malicioso no PATH."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                50
+              ],
+              "reason": "Git recebe ls-files -co --exclude-standard -z e a raiz local em argv. GIT_OPTIONAL_LOCKS=0 e --no-optional-locks limitam efeitos do inventário; GIT_CEILING_DIRECTORIES delimita descoberta à raiz fornecida. Nomes retornados são dados do inventário. Git e sua configuração local pertencem ao ambiente confiável do operador."
+            }
+          ]
+        },
+        "tools/governance/tests/test_check_ox.py": {
+          "sha256": "84f166023d49ac400f4d80510355e6c6b93d79ebfb0e22e9f13d93be826486d9",
+          "rules": [
+            {
+              "id": "B404",
+              "lines": [
+                10
+              ],
+              "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                275,
+                288
+              ],
+              "reason": "sys.executable -B executa SCRIPT/check-ox.py versionado; run_cli recebe opções literais das fixtures e test_real_repository_passes usa nenhum argumento externo. Sem shell; saída/exit do próprio check são oráculos."
+            },
+            {
+              "id": "B607",
+              "lines": [
+                226
+              ],
+              "reason": "git literal vem do PATH confiável do executor dos testes. Todos os subcomandos são escolhidos pelo próprio teste para seu repositório temporário."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                226
+              ],
+              "reason": "Helper de fixture usa argv separado e -C para a raiz criada por TemporaryDirectory. Chamadores fornecem init/add/commit/worktree e caminhos da fixture; o worktree e o commit são descartáveis e o subprocesso não usa shell."
+            }
+          ]
+        },
+        "tools/governance/tests/test_codex_prompt_input.py": {
+          "sha256": "ecdfa56ebc36b4618765c2a3fa36d41c4b6b95b62a191edb9e5d88578202eeb8",
+          "rules": [
+            {
+              "id": "B404",
+              "lines": [
+                17
+              ],
+              "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                60,
+                64
+              ],
+              "reason": "unshare vem de shutil.which no PATH confiável; Codex vem de EC_CODEX_BIN explícito do operador ou which e deve existir como arquivo. argv literal usa unshare -rn para sonda true e codex debug prompt-input com texto fixo. Sem shell; namespace de rede obrigatório ou skip honesto, timeout definido. Não aceita programa do conteúdo recuperado."
+            }
+          ]
+        },
+        "tools/governance/tests/test_contract_mutations.py": {
+          "sha256": "dccbf20d53256953c68a41d34b06e6241fd682911cba7bec0aa27c5cc50fc861",
+          "rules": [
+            {
+              "id": "B404",
+              "lines": [
+                18
+              ],
+              "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                54
+              ],
+              "reason": "sys.executable -B lança CHECK_OX absoluto versionado com --root da fixture temporária e PYTHONPATH local fixo. Conteúdo mutado é dado analisado pelo check, não seleciona processo nem vira shell."
+            }
+          ]
+        },
+        "tools/governance/tests/test_skill_map_contract.py": {
+          "sha256": "6841a82d1c19e051f8647a8d02b8981ebbe20ab95d74b80257652e7f2553b475",
+          "rules": [
+            {
+              "id": "B112",
+              "lines": [
+                148
+              ],
+              "reason": "UnicodeDecodeError exclui apenas arquivos binários da busca textual por formulações; contrato de catálogo/frontmatter e mapa de skills é conferido separadamente. Erros de I/O e validação não são capturados; não permite skill textual inválida por exceção genérica."
+            }
+          ]
+        },
+        "tools/governance/tests/test_visual_intake.py": {
+          "sha256": "3174fe341545f8024a563e667624666a853cb2fb33308895ebf98fd782f02f26",
+          "rules": [
+            {
+              "id": "B404",
+              "lines": [
+                6
+              ],
+              "reason": "Import usado somente para CompletedProcess de fixture; chamadas do mecanismo a subprocess.run estão substituídas por patch no teste. Não executa launcher ou OpenSSL real."
+            }
+          ]
+        },
+        "tools/governance/tests/test_visual_probes.py": {
+          "sha256": "9ec4307c3c6f9bde11f175fa76f12bfe2a9c0f9414cbcc0a5dd1aeba6a60f36e",
+          "rules": [
+            {
+              "id": "B404",
+              "lines": [
+                7
+              ],
+              "reason": "Import usado para CompletedProcess e patch de subprocess.run em git_probe da fixture. Exec carrega somente constantes locais revisadas; testes não executam comando recuperado de dados externos."
+            },
+            {
+              "id": "B102",
+              "lines": [
+                18,
+                29,
+                43
+              ],
+              "reason": "exec roda somente constantes PROBE_FUNCTIONS/PROBE_MAIN do mecanismo local importado e programa montado por probe_program com host/porta literais e caminho positivo validado e repr. Namespace de fixture e patch de os.open/sondas impedem efeito real de rede; request/documentos externos não fornecem código."
+            }
+          ]
+        },
+        "tools/governance/visual-review/mechanism.py": {
+          "sha256": "4510120ce1482bd814cb440953fdd65cba59d770d7c89a5cbeb5311e5ab38ca0",
+          "rules": [
+            {
+              "id": "B404",
+              "lines": [
+                16
+              ],
+              "reason": "Import de subprocess usado somente nas chamadas locais de argv revisadas neste arquivo; não executa código por si. A triagem B603/B607 identifica origens, efeitos e limites das chamadas concretas."
+            },
+            {
+              "id": "B108",
+              "lines": [
+                31,
+                244
+              ],
+              "reason": "Literais /tmp e /dev/shm são pontos de montagem permitidos na sonda, não abertura de arquivo inseguro. O outro /tmp é tmpfs do container com nosuid,nodev,noexec e limite16m; material local está em TemporaryDirectory privado, sem credenciais do usuário."
+            },
+            {
+              "id": "B607",
+              "lines": [
+                211,
+                217,
+                229,
+                240,
+                268,
+                270
+              ],
+              "reason": "Docker e Git literais do PATH confiável do operador executam inspect/network create/inspect/rm e init de fixture. Revisão pressupõe executáveis confiáveis e não cobre PATH de terceiros. Nomes de recursos são UUID gerados internamente e argumentos separados."
+            },
+            {
+              "id": "B603",
+              "lines": [
+                211,
+                217,
+                227,
+                229,
+                240,
+                254,
+                268,
+                270,
+                274,
+                395,
+                416
+              ],
+              "reason": "Diagnóstico: Docker/Git literais com listas argv, imagem local inspecionada em ID e --pull never, rede internal e nomes UUID para listener/cleanup, checkout e material sintéticos temporários. run_diagnostic recebe command apenas do diagnostic_environment interno, não do request. Revisão privilegiada valida launcher absoluto protegido/hash, chave privada/permissões e CLEAN_ENV; assinatura usa OpenSSL protegido e payload por stdin. Nenhum request seleciona executável e não há shell=True."
+            },
+            {
+              "id": "B103",
+              "lines": [
+                241
+              ],
+              "reason": "chmod0755 da base TemporaryDirectory permite travessia ao UID65534 do container que lê somente material sintético/sentinela. A pasta não contém chave, token ou sessão; fixtures são descartadas no finally. Arquivos de autoridade usam validação protegida separada."
+            }
+          ]
+        },
+        "tools/quality/codeql_workspace.py": {
+          "sha256": "0f9c99fdc1a64f2df22a1aa72dd3e72f09b59321d0185ec13b938ae077ebfaaf",
+          "rules": [
+            {
+              "id": "B110",
+              "lines": [
+                60
+              ],
+              "reason": "FileExistsError de mkdir significa somente diretório já existente; o comentário explica o escritor cooperante. child chama bind imediatamente, que abre ancestrais com O_NOFOLLOW, verifica UID/modo e device/inode, duplica o descritor validado e registra fechamento no ExitStack; o descritor original fecha ao sair do with. verify revalida vínculos antes de exportar/remover. Outros erros propagam; não aceita objeto existente sem validação nem concede isolamento contra processos do mesmo UID."
+            },
+            {
+              "id": "B112",
+              "lines": [
+                113
+              ],
+              "reason": "Ignora apenas FileNotFoundError dos quatro nomes fixos de diagnóstico cargo/rustc ao exportar. Alvos não Rust ou falhas antes da compilação podem não gerar esses arquivos; ausência permite continuar exportando os demais, não aprova o alvo. validate_status mantém a exigência independente dos registros críticos Rust. Arquivo presente exige no-follow, regularidade e dono; demais erros falham exportação/gate."
             }
           ]
         }
@@ -927,6 +1608,188 @@
                 549
               ],
               "reason": "Indicador público literal do catálogo YARA importado e conferido por tree hash; não é credencial Ec. Revisão limitada ao conteúdo e à ocorrência na árvore atual, sem autorização para histórico."
+            }
+          ]
+        },
+        "sdd/tasks/REPARO-AUTOMACAO-20261205/full-mWOgMCS6/automate.inputs-after.log": {
+          "sha256": "9bcf9c0b2a8b670d8b7fc57bc95926ce1dade328c4cb397de97fbbcf57ba3485",
+          "rules": [
+            {
+              "id": "generic-api-key",
+              "lines": [
+                24,
+                30,
+                33,
+                58,
+                68,
+                135,
+                145,
+                174,
+                186,
+                234,
+                312,
+                404,
+                409,
+                548,
+                552,
+                708,
+                711,
+                788,
+                789,
+                792,
+                845,
+                846,
+                847,
+                887,
+                888,
+                889,
+                996,
+                1007,
+                1053,
+                1077,
+                1081,
+                1088,
+                1132,
+                1133,
+                1134,
+                1135,
+                1136,
+                1137,
+                1138,
+                1190,
+                1276,
+                1277,
+                1359,
+                1382,
+                1493,
+                1528,
+                1608,
+                1666,
+                1667,
+                1668,
+                1745,
+                1837,
+                1945,
+                2537,
+                2540,
+                2541,
+                2604,
+                3658
+              ],
+              "reason": "Linha de manifesto imutável de entradas do runner, com par caminho local/SHA-256. O digest do manifesto coincide com inputs_sha256 do recibo; os SHA-256 das fontes apontadas foram recalculados sobre os bytes correspondentes. A revisão vale para esta regra, estas linhas e o hash exato do arquivo na árvore atual."
+            },
+            {
+              "id": "sumologic-access-token",
+              "lines": [
+                2228,
+                3096,
+                3280,
+                3284
+              ],
+              "reason": "Linha de manifesto imutável de entradas do runner, com par caminho local/SHA-256. O digest do manifesto coincide com inputs_sha256 do recibo; os SHA-256 das fontes apontadas foram recalculados sobre os bytes correspondentes. A revisão vale para esta regra, estas linhas e o hash exato do arquivo na árvore atual."
+            }
+          ]
+        },
+        "sdd/tasks/REPARO-AUTOMACAO-20261205/full-mWOgMCS6/automate.inputs.log": {
+          "sha256": "9bcf9c0b2a8b670d8b7fc57bc95926ce1dade328c4cb397de97fbbcf57ba3485",
+          "rules": [
+            {
+              "id": "generic-api-key",
+              "lines": [
+                24,
+                30,
+                33,
+                58,
+                68,
+                135,
+                145,
+                174,
+                186,
+                234,
+                312,
+                404,
+                409,
+                548,
+                552,
+                708,
+                711,
+                788,
+                789,
+                792,
+                845,
+                846,
+                847,
+                887,
+                888,
+                889,
+                996,
+                1007,
+                1053,
+                1077,
+                1081,
+                1088,
+                1132,
+                1133,
+                1134,
+                1135,
+                1136,
+                1137,
+                1138,
+                1190,
+                1276,
+                1277,
+                1359,
+                1382,
+                1493,
+                1528,
+                1608,
+                1666,
+                1667,
+                1668,
+                1745,
+                1837,
+                1945,
+                2537,
+                2540,
+                2541,
+                2604,
+                3658
+              ],
+              "reason": "Linha de manifesto imutável de entradas do runner, com par caminho local/SHA-256. O digest do manifesto coincide com inputs_sha256 do recibo; os SHA-256 das fontes apontadas foram recalculados sobre os bytes correspondentes. A revisão vale para esta regra, estas linhas e o hash exato do arquivo na árvore atual."
+            },
+            {
+              "id": "sumologic-access-token",
+              "lines": [
+                2228,
+                3096,
+                3280,
+                3284
+              ],
+              "reason": "Linha de manifesto imutável de entradas do runner, com par caminho local/SHA-256. O digest do manifesto coincide com inputs_sha256 do recibo; os SHA-256 das fontes apontadas foram recalculados sobre os bytes correspondentes. A revisão vale para esta regra, estas linhas e o hash exato do arquivo na árvore atual."
+            }
+          ]
+        },
+        "sdd/tasks/RETOMADA-REPROVACAO-20261204/aceite-atual/artifact-sha256.json": {
+          "sha256": "a46526f15fc96c45fe9d43287562d98d2bdf1b157885166f50444c8339c470db",
+          "rules": [
+            {
+              "id": "generic-api-key",
+              "lines": [
+                111
+              ],
+              "reason": "Valor da chave inputs/tools/quality/secret_history.py comprovado como SHA-256 dos bytes de tools/quality/secret_history.py; não é credencial. Revisão manual limitada a esta regra/linha e ao hash exato deste manifesto na árvore atual, sem alterar prova histórica nem autorizar outra ocorrência ou histórico Git."
+            }
+          ]
+        },
+        "sdd/tasks/RETOMADA-REPROVACAO-20261204/preservacao-base.json": {
+          "sha256": "84cee5381bd70f3d13361b7bbf8717b70da9838e169eea8dab9a3b858bb00c9b",
+          "rules": [
+            {
+              "id": "generic-api-key",
+              "lines": [
+                38
+              ],
+              "reason": "Valor da chave sdd/tasks/REPARO-AUTOMACAO-20261204/secrets-final-cleanup.json comprovado como SHA-256 dos bytes de sdd/tasks/REPARO-AUTOMACAO-20261204/secrets-final-cleanup.json; não é credencial. Revisão manual limitada a esta regra/linha e ao hash exato deste manifesto na árvore atual, sem alterar prova histórica nem autorizar outra ocorrência ou histórico Git."
             }
           ]
         }
@@ -1007,6 +1870,518 @@
           "source": ".",
           "language": "python",
           "suite": "scripts/rules/codeql/codeql-python.qls"
+        }
+      ],
+      "occurrence_reviews": [
+        {
+          "identity": {
+            "target": "server",
+            "source": "application/server/backend",
+            "language": "rust",
+            "suite": {
+              "path": "scripts/rules/codeql/codeql-rust.qls",
+              "sha256": "c6a362d2dcc4f6f5da472e1c9b0c2e07099e7b593e6b34e07c8eb48e76bb83b4"
+            },
+            "tool": {
+              "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+              "version": "2.27.4",
+              "sarif_sha256": "6fd76a7497674a8aa496c011bd98cbfe7d84e60996de72a2d4f29addd2f7ecc7"
+            },
+            "rule": {
+              "id": "rust/hard-coded-cryptographic-value",
+              "descriptor_sha256": "29aafad285fec83ec753db12fb6f2919a61c5ce994268e64d655e52f31c6edc1"
+            },
+            "result_sha256": "11340e6d33ccff8bc3a90346d9a26097d863e28e0ac2f48a1a6507caac8347e4",
+            "run_sha256": "04bb0a927a275567f9eec89098be5a8a9a42b130d092072b0a84b58ed8ef4b35",
+            "sources": [
+              {
+                "path": "application/server/backend/crates/ec-server-access/src/password.rs",
+                "sha256": "c082d5af55db7aa7b391dad11f52777ea7f4ff93f7b2d4adead8a8ab68d0a8b6"
+              }
+            ]
+          },
+          "disposition": "context-reviewed",
+          "reason": "Módulo cfg(test); valor sintético usado para verificar preservação de espaços, salt aleatório e Argon2id. Função produtiva obtém salt de /dev/urandom e os dois hashes precisam diferir."
+        },
+        {
+          "identity": {
+            "target": "server",
+            "source": "application/server/backend",
+            "language": "rust",
+            "suite": {
+              "path": "scripts/rules/codeql/codeql-rust.qls",
+              "sha256": "c6a362d2dcc4f6f5da472e1c9b0c2e07099e7b593e6b34e07c8eb48e76bb83b4"
+            },
+            "tool": {
+              "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+              "version": "2.27.4",
+              "sarif_sha256": "6fd76a7497674a8aa496c011bd98cbfe7d84e60996de72a2d4f29addd2f7ecc7"
+            },
+            "rule": {
+              "id": "rust/hard-coded-cryptographic-value",
+              "descriptor_sha256": "29aafad285fec83ec753db12fb6f2919a61c5ce994268e64d655e52f31c6edc1"
+            },
+            "result_sha256": "3433f2d9385891cdd085750c45f12bbaaed75f1113fe8578564dbc3ede13d8c3",
+            "run_sha256": "04bb0a927a275567f9eec89098be5a8a9a42b130d092072b0a84b58ed8ef4b35",
+            "sources": [
+              {
+                "path": "application/server/backend/crates/ec-server-access/src/password.rs",
+                "sha256": "c082d5af55db7aa7b391dad11f52777ea7f4ff93f7b2d4adead8a8ab68d0a8b6"
+              }
+            ]
+          },
+          "disposition": "context-reviewed",
+          "reason": "Módulo cfg(test); entradas com NUL/CR/LF são deliberadamente rejeitadas por valid_password e hash_password. Não provisionam conta nem segredo reutilizado."
+        },
+        {
+          "identity": {
+            "target": "tooling",
+            "source": ".",
+            "language": "python",
+            "suite": {
+              "path": "scripts/rules/codeql/codeql-python.qls",
+              "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+            },
+            "tool": {
+              "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+              "version": "2.27.4",
+              "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+            },
+            "rule": {
+              "id": "py/overly-permissive-file",
+              "descriptor_sha256": "2441a442cb61f8fbc79d2c3c05852f952e4f2f62e5145ae9a8387a2f06b8b6e1"
+            },
+            "result_sha256": "9244b617539ced1c21562a215e00773b406323aa07cfc08ac4d868eb19fe37dd",
+            "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+            "sources": [
+              {
+                "path": "sdd/tools/governance_inventory.py",
+                "sha256": "fed504f4d7248c727f2d25cde1a42f8a846e68b3680e24ba8faefe2d6a6736cd"
+              }
+            ]
+          },
+          "disposition": "context-reviewed",
+          "reason": "save grava encode(value) com caminhos/tipos/modos/digests e alvos de symlink, sem bytes das fontes; arquivo público de governança criado por O_EXCL/O_NOFOLLOW, diretórios abertos sem seguir links. Não grava credencial privada nesse manifesto."
+        },
+        {
+          "identity": {
+            "target": "tooling",
+            "source": ".",
+            "language": "python",
+            "suite": {
+              "path": "scripts/rules/codeql/codeql-python.qls",
+              "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+            },
+            "tool": {
+              "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+              "version": "2.27.4",
+              "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+            },
+            "rule": {
+              "id": "py/overly-permissive-file",
+              "descriptor_sha256": "2441a442cb61f8fbc79d2c3c05852f952e4f2f62e5145ae9a8387a2f06b8b6e1"
+            },
+            "result_sha256": "1fb6edbd111a9e675145a524de679b0e05c3046dd9737dc6c31c503e6b6cba83",
+            "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+            "sources": [
+              {
+                "path": "tools/governance/visual-review/mechanism.py",
+                "sha256": "4510120ce1482bd814cb440953fdd65cba59d770d7c89a5cbeb5311e5ab38ca0"
+              }
+            ]
+          },
+          "disposition": "context-reviewed",
+          "reason": "TemporaryDirectory contém somente material sintético e checkout de sentinela criado na função; chmod 0755 permite ao UID 65534 do container ler mounts read-only. Não é chmod de checkout real nem pacote privado."
+        },
+        {
+          "identity": {
+            "target": "tooling",
+            "source": ".",
+            "language": "python",
+            "suite": {
+              "path": "scripts/rules/codeql/codeql-python.qls",
+              "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+            },
+            "tool": {
+              "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+              "version": "2.27.4",
+              "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+            },
+            "rule": {
+              "id": "py/overly-permissive-file",
+              "descriptor_sha256": "2441a442cb61f8fbc79d2c3c05852f952e4f2f62e5145ae9a8387a2f06b8b6e1"
+            },
+            "result_sha256": "314d6a3e97861f391500b69df2f4ef329cd123c62c2c9f75a98e35d34278f347",
+            "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+            "sources": [
+              {
+                "path": "sdd/tools/tests/test_closure.py",
+                "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2"
+              }
+            ]
+          },
+          "disposition": "context-reviewed",
+          "reason": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário."
+        },
+        {
+          "identity": {
+            "target": "tooling",
+            "source": ".",
+            "language": "python",
+            "suite": {
+              "path": "scripts/rules/codeql/codeql-python.qls",
+              "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+            },
+            "tool": {
+              "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+              "version": "2.27.4",
+              "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+            },
+            "rule": {
+              "id": "py/overly-permissive-file",
+              "descriptor_sha256": "2441a442cb61f8fbc79d2c3c05852f952e4f2f62e5145ae9a8387a2f06b8b6e1"
+            },
+            "result_sha256": "db2babc2f8a0705005b9cdc0cc7fc878e3212d458afe8e684a0da4347d9892d9",
+            "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+            "sources": [
+              {
+                "path": "sdd/tools/tests/test_closure.py",
+                "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2"
+              }
+            ]
+          },
+          "disposition": "context-reviewed",
+          "reason": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário."
+        },
+        {
+          "identity": {
+            "target": "tooling",
+            "source": ".",
+            "language": "python",
+            "suite": {
+              "path": "scripts/rules/codeql/codeql-python.qls",
+              "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+            },
+            "tool": {
+              "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+              "version": "2.27.4",
+              "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+            },
+            "rule": {
+              "id": "py/overly-permissive-file",
+              "descriptor_sha256": "2441a442cb61f8fbc79d2c3c05852f952e4f2f62e5145ae9a8387a2f06b8b6e1"
+            },
+            "result_sha256": "ca7ad9994d46f8d7ac197349a215c81a9eb37ab1d87526718951fa285b763732",
+            "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+            "sources": [
+              {
+                "path": "sdd/tools/tests/test_closure.py",
+                "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2"
+              }
+            ]
+          },
+          "disposition": "context-reviewed",
+          "reason": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário."
+        },
+        {
+          "identity": {
+            "target": "tooling",
+            "source": ".",
+            "language": "python",
+            "suite": {
+              "path": "scripts/rules/codeql/codeql-python.qls",
+              "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+            },
+            "tool": {
+              "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+              "version": "2.27.4",
+              "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+            },
+            "rule": {
+              "id": "py/overly-permissive-file",
+              "descriptor_sha256": "2441a442cb61f8fbc79d2c3c05852f952e4f2f62e5145ae9a8387a2f06b8b6e1"
+            },
+            "result_sha256": "ef4166d2e255fd593ddb0a21c21bcf19cc5e6b42432196220b9b3392665f93a5",
+            "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+            "sources": [
+              {
+                "path": "sdd/tools/tests/test_closure.py",
+                "sha256": "a9ea26024e385fe29b41e022acf4890ff47fff9243724279f798699c7a7bd0b2"
+              }
+            ]
+          },
+          "disposition": "context-reviewed",
+          "reason": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário."
+        },
+        {
+          "identity": {
+            "target": "tooling",
+            "source": ".",
+            "language": "python",
+            "suite": {
+              "path": "scripts/rules/codeql/codeql-python.qls",
+              "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+            },
+            "tool": {
+              "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+              "version": "2.27.4",
+              "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+            },
+            "rule": {
+              "id": "py/overly-permissive-file",
+              "descriptor_sha256": "2441a442cb61f8fbc79d2c3c05852f952e4f2f62e5145ae9a8387a2f06b8b6e1"
+            },
+            "result_sha256": "4c574b7dbaff82f54157ead59caa72a558da2ee05c511244b5429837905dedc4",
+            "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+            "sources": [
+              {
+                "path": "sdd/tools/tests/test_evidence_diagnostics.py",
+                "sha256": "5c9e38f9aa072934ecbb41f01bdb10384b641764dbc105fe598cc4a288ee656e"
+              }
+            ]
+          },
+          "disposition": "context-reviewed",
+          "reason": "Caminho deriva de self.root de ValidatorTests, criado por TemporaryDirectory; restaura leitura após simulação chmod 000, em finally/addCleanup ou antes da segunda observação. Diretório pai privado limita acesso; não recebe caminho real do usuário."
+        },
+        {
+          "identity": {
+            "target": "tooling",
+            "source": ".",
+            "language": "python",
+            "suite": {
+              "path": "scripts/rules/codeql/codeql-python.qls",
+              "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+            },
+            "tool": {
+              "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+              "version": "2.27.4",
+              "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+            },
+            "rule": {
+              "id": "py/catch-base-exception",
+              "descriptor_sha256": "deb9db3d006200847e8e06dd0cbb0c10911d85341d64ce7bb34c8d3b8194e36e"
+            },
+            "result_sha256": "8db56377fd49ad41cdad4e39d0f7dfe7cd2f5e3d607b29dfd09c1c7134165409",
+            "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+            "sources": [
+              {
+                "path": "sdd/tools/closure.py",
+                "sha256": "caf0527140f4d320de1ec09ce184b3b891d928f31e1d8b06f400d6dca458f1f0"
+              }
+            ]
+          },
+          "disposition": "context-reviewed",
+          "reason": "Após troca atômica, exceção na releitura chama _undo; casos fora de Exception são relançados. Não converte KeyboardInterrupt/SystemExit em sucesso nem oculta falha. Remover catch amplo deixaria escrita concluída sem restituição."
+        },
+        {
+          "identity": {
+            "target": "tooling",
+            "source": ".",
+            "language": "python",
+            "suite": {
+              "path": "scripts/rules/codeql/codeql-python.qls",
+              "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+            },
+            "tool": {
+              "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+              "version": "2.27.4",
+              "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+            },
+            "rule": {
+              "id": "py/catch-base-exception",
+              "descriptor_sha256": "deb9db3d006200847e8e06dd0cbb0c10911d85341d64ce7bb34c8d3b8194e36e"
+            },
+            "result_sha256": "2f1155c80ca9f2de4eb60416ac7b28f5cf584ad0510ff986296c81b230b7fd47",
+            "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+            "sources": [
+              {
+                "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+                "sha256": "404c22a23021209324800fad7700b9e06d628ae9c4efe6077bada28a4829bf79"
+              }
+            ]
+          },
+          "disposition": "historical-limitation",
+          "reason": "O probe histórico captura BaseException sem relançar a interrupção. Essa limitação do oráculo histórico foi confirmada no código. A execução de aceite atual preserva os bytes e usa oráculos próprios. A revisão é vinculada apenas a esta ocorrência e identidade."
+        },
+        {
+          "identity": {
+            "target": "tooling",
+            "source": ".",
+            "language": "python",
+            "suite": {
+              "path": "scripts/rules/codeql/codeql-python.qls",
+              "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+            },
+            "tool": {
+              "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+              "version": "2.27.4",
+              "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+            },
+            "rule": {
+              "id": "py/mixed-returns",
+              "descriptor_sha256": "89e471fad43fcd7ed7e1e439c289334aa808c7ae434aa86c4f5d30aaa3e014c6"
+            },
+            "result_sha256": "c4ce03200d409d407ee0ba989ea01bbaee2205ad25e2af7543a261dc45da8b21",
+            "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+            "sources": [
+              {
+                "path": "tools/governance/tests/test_rule_text_repetition.py",
+                "sha256": "f949f53d834fc7588ac6fdacce093e02e6097034449931ab7279fb13b0b967ea"
+              }
+            ]
+          },
+          "disposition": "context-reviewed",
+          "reason": "first_plain_sentence retorna str no caminho encontrado; caminho esgotado chama unittest.TestCase.fail, cuja implementação local lança failureException. Não há retorno misto observável."
+        },
+        {
+          "identity": {
+            "target": "tooling",
+            "source": ".",
+            "language": "python",
+            "suite": {
+              "path": "scripts/rules/codeql/codeql-python.qls",
+              "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+            },
+            "tool": {
+              "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+              "version": "2.27.4",
+              "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+            },
+            "rule": {
+              "id": "py/unused-import",
+              "descriptor_sha256": "83ece0fb15a8a58e05b58e5ca9fe27589a2824f1d31b1accee2df39d29e3f5d6"
+            },
+            "result_sha256": "b91c1550357c400811a5268de7ed5483fddb6a16b52ebe7b8985dabeb2e1659b",
+            "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+            "sources": [
+              {
+                "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+                "sha256": "404c22a23021209324800fad7700b9e06d628ae9c4efe6077bada28a4829bf79"
+              }
+            ]
+          },
+          "disposition": "historical-limitation",
+          "reason": "Import sem uso confirmado (re na linha 8; closure as C na linha 21). Preservar prova histórica vinculada; nenhuma referência de execução desse probe encontrada em scripts, tools ou sdd/tools. Não alegar que a regra está errada."
+        },
+        {
+          "identity": {
+            "target": "tooling",
+            "source": ".",
+            "language": "python",
+            "suite": {
+              "path": "scripts/rules/codeql/codeql-python.qls",
+              "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+            },
+            "tool": {
+              "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+              "version": "2.27.4",
+              "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+            },
+            "rule": {
+              "id": "py/unused-import",
+              "descriptor_sha256": "83ece0fb15a8a58e05b58e5ca9fe27589a2824f1d31b1accee2df39d29e3f5d6"
+            },
+            "result_sha256": "cd8be18f54c0bcb1a93167719b98911bfbaf8d456d7ad109a003040a8d878776",
+            "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+            "sources": [
+              {
+                "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+                "sha256": "404c22a23021209324800fad7700b9e06d628ae9c4efe6077bada28a4829bf79"
+              }
+            ]
+          },
+          "disposition": "historical-limitation",
+          "reason": "Import sem uso confirmado (re na linha 8; closure as C na linha 21). Preservar prova histórica vinculada; nenhuma referência de execução desse probe encontrada em scripts, tools ou sdd/tools. Não alegar que a regra está errada."
+        },
+        {
+          "identity": {
+            "target": "tooling",
+            "source": ".",
+            "language": "python",
+            "suite": {
+              "path": "scripts/rules/codeql/codeql-python.qls",
+              "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+            },
+            "tool": {
+              "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+              "version": "2.27.4",
+              "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+            },
+            "rule": {
+              "id": "py/side-effect-in-assert",
+              "descriptor_sha256": "b368f33e195f7b4f5263734b62a636a2d34da432040cb03978de92d652933909"
+            },
+            "result_sha256": "32162c8a71eab32ece443eb39f4dbf702e62bee5291b00862dc9f2d0ff046c9e",
+            "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+            "sources": [
+              {
+                "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+                "sha256": "404c22a23021209324800fad7700b9e06d628ae9c4efe6077bada28a4829bf79"
+              }
+            ]
+          },
+          "disposition": "historical-limitation",
+          "reason": "assert f.close()[0] == 0 executa uma observação somente sem otimização; Python -O a removeria. Não usar essa prova antiga como oráculo atual nem alterá-la retroativamente; o runner atual não referencia esse probe."
+        },
+        {
+          "identity": {
+            "target": "tooling",
+            "source": ".",
+            "language": "python",
+            "suite": {
+              "path": "scripts/rules/codeql/codeql-python.qls",
+              "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+            },
+            "tool": {
+              "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+              "version": "2.27.4",
+              "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+            },
+            "rule": {
+              "id": "py/unused-import",
+              "descriptor_sha256": "83ece0fb15a8a58e05b58e5ca9fe27589a2824f1d31b1accee2df39d29e3f5d6"
+            },
+            "result_sha256": "23363f44c04d9b8e7e73fae316b9c8ddeca2a67d6f29eb6a194595771f0be3d8",
+            "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+            "sources": [
+              {
+                "path": "sdd/tasks/REPARO-AUTOMACAO-20261205/validacao-atual/ec-verificador-atual-focal.py",
+                "sha256": "e72c562c6a6563467d565a197af06f307db518b6d3810b1cb155421d6c5100d5"
+              }
+            ]
+          },
+          "disposition": "historical-limitation",
+          "reason": "Import hashlib não usado em script retido como evidência histórica. Fonte original permanece inalterada e não há consumidor atual em scripts, tools ou sdd/tools. Trata-se de limitação real de higiene, sem alegar falso positivo; a prova não é usada como oráculo atual."
+        },
+        {
+          "identity": {
+            "target": "tooling",
+            "source": ".",
+            "language": "python",
+            "suite": {
+              "path": "scripts/rules/codeql/codeql-python.qls",
+              "sha256": "d84739fa8453e735762046106872230a216c339d4dac461fe16298c332da6ec6"
+            },
+            "tool": {
+              "image": "sha256:1c840b129a031ce60662c90232233c049687d983759bc8ebc70fbbad45591417",
+              "version": "2.27.4",
+              "sarif_sha256": "5b6f107a12297e5afb49997e458671d2f7d09f9ba70fac7fb93fbfdea59c8aee"
+            },
+            "rule": {
+              "id": "py/unused-import",
+              "descriptor_sha256": "83ece0fb15a8a58e05b58e5ca9fe27589a2824f1d31b1accee2df39d29e3f5d6"
+            },
+            "result_sha256": "2f0b852c1f9b71ad6d68b653d73fd68b9c63b7d82c1700ff5d4a865c4528424b",
+            "run_sha256": "0e1a1dbff57f33804e7afdcc05f9cc5a75445cbb750f1d31df972fbd0d72b50e",
+            "sources": [
+              {
+                "path": "sdd/tasks/REPARO-AUTOMACAO-20261205/validacao-atual/ec-verificador-atual-gates.py",
+                "sha256": "2a32d447ec9fb881571052d3477a4d53525f6abf1007ae9c78b123e3432fa0a3"
+              }
+            ]
+          },
+          "disposition": "historical-limitation",
+          "reason": "Import hashlib não usado em script retido como evidência histórica. Fonte original permanece inalterada e não há consumidor atual em scripts, tools ou sdd/tools. Trata-se de limitação real de higiene, sem alegar falso positivo; a prova não é usada como oráculo atual."
         }
       ]
     }

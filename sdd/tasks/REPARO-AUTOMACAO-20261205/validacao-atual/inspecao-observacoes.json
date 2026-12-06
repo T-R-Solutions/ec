@@ -1,0 +1,155 @@
+{
+  "entry_files": {
+    "tools/quality/prepare_automation.py": true,
+    "scripts/tests/test_automation_config.py": true,
+    "scripts/README.md": true,
+    "docs/development/verification-tools.md": true,
+    "application/server/backend/Cargo.lock": false,
+    "application/agents/Cargo.lock": true
+  },
+  "r3_history_preserved": true,
+  "retention": {
+    "count": 143,
+    "all_byte_identical": true,
+    "local_only": [
+      "41-security-codeql.codeql-agent-dependencies.log",
+      "41-security-codeql.codeql-server-dependencies.log"
+    ]
+  },
+  "inputs": {
+    "count": 3659,
+    "before_after_identical": true,
+    "changed_current": [
+      "sdd/tasks/REPARO-AUTOMACAO-20261204.md",
+      "sdd/tasks/REPARO-AUTOMACAO-20261205.md"
+    ],
+    "unchanged_current": 3657,
+    "changed_current_sha256": {
+      "sdd/tasks/REPARO-AUTOMACAO-20261204.md": "7b02104347d6f04d1fc909b3ac8d069934888b31a29d7f68178152b4d178f888",
+      "sdd/tasks/REPARO-AUTOMACAO-20261205.md": "f881ca814a4a1c1ac6d53e14b90ece547bede23e1233c659502e1c7dd3e02e7f"
+    }
+  },
+  "runs": {
+    "original_counts": {
+      "passed": 31,
+      "blocked": 20,
+      "findings": 1
+    },
+    "current_counts": {
+      "passed": 48,
+      "error": 3,
+      "findings": 1
+    },
+    "current_exit": 2,
+    "inventory_complete": true,
+    "receipts_52_match": true,
+    "originally_blocked_current": [
+      {
+        "check": "prepare:server-cargo",
+        "current_state": "passed"
+      },
+      {
+        "check": "server:check",
+        "current_state": "passed"
+      },
+      {
+        "check": "server:clippy",
+        "current_state": "passed"
+      },
+      {
+        "check": "server:test",
+        "current_state": "passed"
+      },
+      {
+        "check": "server:deny",
+        "current_state": "passed"
+      },
+      {
+        "check": "server:audit",
+        "current_state": "passed"
+      },
+      {
+        "check": "server:geiger",
+        "current_state": "passed"
+      },
+      {
+        "check": "server:coverage",
+        "current_state": "passed"
+      },
+      {
+        "check": "server:harness-build",
+        "current_state": "passed"
+      },
+      {
+        "check": "agent:coverage",
+        "current_state": "passed"
+      },
+      {
+        "check": "security:dependencies",
+        "current_state": "passed"
+      },
+      {
+        "check": "security:trivy",
+        "current_state": "error"
+      },
+      {
+        "check": "security:codeql",
+        "current_state": "findings"
+      },
+      {
+        "check": "security:grype",
+        "current_state": "error"
+      },
+      {
+        "check": "security:syft",
+        "current_state": "error"
+      },
+      {
+        "check": "integration:publication_http",
+        "current_state": "passed"
+      },
+      {
+        "check": "integration:orchestration_http",
+        "current_state": "passed"
+      },
+      {
+        "check": "integration:agent_http",
+        "current_state": "passed"
+      },
+      {
+        "check": "e2e:chromium",
+        "current_state": "passed"
+      },
+      {
+        "check": "e2e:firefox",
+        "current_state": "passed"
+      }
+    ],
+    "original_copy_byte_identical_to_raw": true
+  },
+  "lock": {
+    "only_delta": "pin-project-lite 0.2.17 -> 0.2.19",
+    "current_sha256": "416f036d5f03d0ad29b187eaca56cf598fe86d4a3664aff483f8615149606951"
+  },
+  "package": {
+    "not_yanked": true,
+    "checksum_index_cache_lock_identical": true,
+    "bytes": 33860
+  },
+  "credential": {
+    "regular": true,
+    "mode": "0600",
+    "parent_mode": "0700",
+    "origin_absent": true,
+    "identity_matches_old_source_in_memory": true
+  },
+  "layout": {
+    "impact": false,
+    "reason": "Somente lock, migra\u00e7\u00e3o privada e evid\u00eancias; fontes produtivas e scripts preservados frente \u00e0 entrada."
+  },
+  "limits": [
+    "N\u00e3o foram lidos os registros integrais nem pareceres anteriores.",
+    "N\u00e3o h\u00e1 comprova\u00e7\u00e3o de encerramento nem aprova\u00e7\u00e3o de gate com os dois registros atuais alterados.",
+    "N\u00e3o executada nova complete nem download."
+  ]
+}

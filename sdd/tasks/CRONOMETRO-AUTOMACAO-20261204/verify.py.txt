@@ -1,0 +1,166 @@
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import select
+import subprocess
+import sys
+import time
+import unittest
+
+REPO = Path('/home/rodrigo/Projetos/ec')
+ART = Path(__file__).parent
+os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
+sys.dont_write_bytecode = True
+INPUTS = [
+    'scripts/stacks/ec/progress.sh', 'scripts/stacks/ec/runtime.sh',
+    'scripts/tests/test_shell.py', 'scripts/README.md',
+    'scripts/config/automation.json', 'scripts/tests/test_native.py',
+    'scripts/stacks/ec/common.sh', 'scripts/stacks/ec/inputs.sh',
+    'scripts/stacks/ec/environment.sh', 'scripts/local-state.py',
+    'tools/quality/automation_config.py', 'tools/quality/prepare_automation.py',
+]
+def hashes():
+    return {p: hashlib.sha256((REPO / p).read_bytes()).hexdigest() for p in INPUTS}
+
+before = hashes()
+(ART / 'inputs-before.json').write_text(json.dumps(before, indent=2))
+
+HARNESS = '''set -euo pipefail
+CODE=$1 ROOT=$2
+source "$CODE/scripts/stacks/ec/common.sh"
+source "$CODE/scripts/stacks/ec/inputs.sh"
+source "$CODE/scripts/stacks/ec/runtime.sh"
+PLAN=$(cat "$3")
+sha256sum() {
+    if [[ ${2:-} == "$ROOT/README.md" ]]; then sleep 3; fi
+    command sha256sum "$@"
+}
+run_plan
+'''
+(ART / 'phase-harness.sh').write_text(HARNESS)
+fixture = ART / 'phase-workspace'
+fixture.mkdir()
+(fixture / 'README.md').write_text('discardable inventory fixture\n')
+(fixture / 'AGENTS.md').write_text('discardable fixture\n')
+task = dict(project='scripts', name='slow', argv=['bash', '-c', 'printf raw-output; sleep 3.3'], cwd='.', depends=[], timeout=10)
+plan = dict(schema=1, tasks=[task], surfaces=['scripts'])
+plan_path = fixture / 'plan.json'
+plan_path.write_text(json.dumps(plan, indent=2))
+
+env = dict(os.environ, TERM='xterm', NO_COLOR='1', PYTHONDONTWRITEBYTECODE='1', TMPDIR=str(ART))
+master, slave = os.openpty()
+started = time.monotonic()
+process = subprocess.Popen(['bash', str(ART/'phase-harness.sh'), str(REPO), str(fixture), str(plan_path)], cwd=fixture, env=env, stdout=subprocess.PIPE, stderr=slave)
+os.close(slave)
+chunks = []
+raw = b''
+while True:
+    assert time.monotonic()-started < 40, 'phase run deadline'
+    if not select.select([master], [], [], .1)[0]:
+        continue
+    try:
+        part = os.read(master, 65536)
+    except OSError:
+        break
+    if not part:
+        break
+    raw += part
+    chunks.append(dict(elapsed=time.monotonic()-started, text=part.decode(errors='replace')))
+os.close(master)
+out, _ = process.communicate(timeout=5)
+(ART/'phases.stdout').write_bytes(out)
+(ART/'phases.stderr.pty').write_bytes(raw)
+(ART/'phases.events.json').write_text(json.dumps(chunks, indent=2, ensure_ascii=False))
+(ART/'phases.exit').write_text(str(process.returncode)+'\n')
+assert process.returncode == 0, raw
+assert b'decorrido:' not in out
+assert b'scripts:slow: passed (exit=0)' in out
+phases = re.split(rb'\[\d/3\] (?:Prepara[^\r\n]+|"scripts:slow"|Finaliza[^\r\n]+)\r\n', raw)
+assert len(phases) == 4, raw
+phase_results = []
+for ordinal, text in enumerate(phases[1:], 1):
+    ticks = re.findall(rb'\[(\d)/3\] total: [^\r\n]+decorrido: (\d+):(\d{2})', text)
+    assert ticks, text
+    assert {int(t[0]) for t in ticks} == {ordinal}, ticks
+    values = [int(m)*60+int(s) for _, m, s in ticks]
+    assert values == sorted(values), values
+    assert values[0] == 0 and values[-1] > 0, values
+    end = text.index(b' | dura')
+    assert b'decorrido:' not in text[end:], text
+    phase_results.append(dict(phase=ordinal, observed_seconds=values))
+(ART/'phases.assertions.json').write_text(json.dumps(phase_results, indent=2))
+
+# The test interval deliberately separates terminal refresh (1s) from heartbeat (2s).
+HB = '''set -euo pipefail
+source "$1"
+configuration() { printf '%s\\n' '{"enabled":true,"refresh_seconds":1,"heartbeat_seconds":2}'; }
+progress_init 1
+progress_begin preparation
+sleep 4.5
+progress_end passed 0
+progress_begin scripts:next
+sleep .3
+progress_end passed 0
+sleep 2.2
+'''
+(ART/'heartbeat-harness.sh').write_text(HB)
+started = time.monotonic()
+p = subprocess.Popen(['bash',str(ART/'heartbeat-harness.sh'),str(REPO/'scripts/stacks/ec/progress.sh')], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+lines = []
+events = []
+for line in iter(p.stderr.readline, b''):
+    lines.append(line)
+    events.append(dict(elapsed=time.monotonic()-started, text=line.decode(errors='replace')))
+out, _ = p.communicate(timeout=5)
+raw = b''.join(lines)
+(ART/'heartbeat.stdout').write_bytes(out)
+(ART/'heartbeat.stderr').write_bytes(raw)
+(ART/'heartbeat.events.json').write_text(json.dumps(events, indent=2, ensure_ascii=False))
+(ART/'heartbeat.exit').write_text(str(p.returncode)+'\n')
+assert p.returncode == 0 and out == b''
+assert b'\r' not in raw and b'\x1b' not in raw
+assert all(x.endswith(b'\n') for x in lines)
+ticks = [x for x in events if 'decorrido:' in x['text']]
+assert len(ticks) == 4, ticks
+assert [re.search(r'decorrido: (\d+:\d+)', x['text']).group(1) for x in ticks] == ['00:00','00:02','00:04','00:00'], ticks
+intervals = [ticks[n]['elapsed']-ticks[n-1]['elapsed'] for n in (1,2)]
+assert all(1.8 < x < 2.6 for x in intervals), intervals
+assert 'decorrido:' not in events[-1]['text']
+(ART/'heartbeat.assertions.json').write_text(json.dumps(dict(ticks=ticks, intervals=intervals, no_late_tick_after_next_phase=True), indent=2))
+
+spec = importlib.util.spec_from_file_location('shell_verification', REPO/'scripts/tests/test_shell.py')
+shell = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(shell)
+spec = importlib.util.spec_from_file_location('native_verification', REPO/'scripts/tests/test_native.py')
+native = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(native)
+names = [
+    'test_raw_bytes_exit_and_continuation',
+    'test_progress_is_plain_bounded_and_does_not_echo_untrusted_output',
+    'test_progress_tty_color_no_color_and_dumb_terminal',
+    'test_progress_updates_elapsed_during_inventory_check_and_finalization',
+    'test_progress_uses_heartbeat_with_redirected_stderr',
+    'test_progress_rejects_success_when_service_cleanup_fails',
+    'test_progress_early_metadata_and_final_inventory_errors_never_announce_100',
+    'test_missing_tool_and_dependency_block',
+    'test_timeout_retains_partial_logs',
+    'test_lock_prevents_execution',
+    'test_cancellation_stops_group_and_later_tasks',
+    'test_runner_death_releases_lock_while_workload_exists',
+    'test_shell_syntax',
+]
+suite = unittest.TestSuite(shell.ShellTests(name) for name in names)
+suite.addTest(native.NativeTests('test_cancel_observed_after_last_command_never_publishes_approval'))
+with (ART/'regressions.stderr').open('w') as log:
+    result = unittest.TextTestRunner(stream=log,verbosity=2).run(suite)
+regression_exit = 0 if result.wasSuccessful() else 1
+(ART/'regressions.exit').write_text(str(regression_exit)+'\n')
+(ART/'regressions.stdout').write_text('')
+after = hashes()
+(ART/'inputs-after.json').write_text(json.dumps(after, indent=2))
+assert before == after, 'review inputs changed'
+print(json.dumps(dict(phases=phase_results, heartbeat_intervals=intervals, regression_tests=result.testsRun, regressions_exit=regression_exit, inputs_unchanged=before == after)))
+sys.exit(regression_exit)

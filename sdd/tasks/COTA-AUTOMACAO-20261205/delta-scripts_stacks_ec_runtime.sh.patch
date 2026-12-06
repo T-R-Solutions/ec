@@ -1,0 +1,40 @@
+--- .local/cota-preimages-20261205/scripts/stacks/ec/runtime.sh	2026-12-05 16:19:37.673107663 -0300
++++ scripts/stacks/ec/runtime.sh	2026-12-05 16:28:35.133461704 -0300
+@@ -66,8 +66,7 @@
+     exec 9> "${lock}"
+     flock -n 9 || blocked 'outra verificação usa este checkout'
+     LOG_DIR=$(python3 "${CODE}/scripts/local-state.py" prepare --root "${ROOT}" --lock-fd 9)
+-    RUN_DIR=$(mktemp -d "${parent}/run-XXXXXXXX")
+-    chmod 700 "${RUN_DIR}"
++    RUN_DIR=$(python3 "${CODE}/scripts/local-state.py" create-workspace --root "${ROOT}" --lock-fd 9)
+     trap 'finish_run "$?"' EXIT
+     CANCELLED=0 ACTIVE_PID=''
+     local task_count log_reference
+@@ -206,8 +205,15 @@
+ finish_run() {
+     local code=$1 publication_code=0 quoted_run finalization_error=0
+     trap - EXIT
++    # EXIT deve tentar serviço e exportação mesmo após uma escrita falhar.
++    set +e
++    if [[ ${PROGRESS_RECORDED:-false} != true ]]; then
++        code=2 finalization_error=1
++    elif (( code != 0 && code != 1 && code != 3 )); then
++        code=2
++    fi
+     if [[ ${PROGRESS_ACTIVE:-false} == true && ${PROGRESS_ID} == finalization ]]; then
+-        if [[ ${PROGRESS_RECORDED} != true ]]; then finalization_error=1; fi
++        if [[ ${PROGRESS_RECORDED} != true ]]; then finalization_error=1; code=2; fi
+     else
+         if [[ ${PROGRESS_ACTIVE:-false} == true ]]; then
+             local interrupted=error
+@@ -221,7 +227,9 @@
+         printf 'error: limpeza de serviços de teste incompleta\n' >&2
+         code=2 publication_code=2
+         if [[ -f ${RUN_DIR}/results.json ]]; then
+-            jq '.complete=false | .exit_code=2 | .service_cleanup="failed"' "${RUN_DIR}/results.json" | atomic_json "${RUN_DIR}/results.json"
++            if ! jq '.complete=false | .exit_code=2 | .service_cleanup="failed"' "${RUN_DIR}/results.json" | atomic_json "${RUN_DIR}/results.json"; then
++                printf 'error: não foi possível registrar falha de limpeza de serviços\n' >&2
++            fi
+         fi
+     fi
+     if ! python3 "${CODE}/scripts/local-state.py" finish --root "${ROOT}" --lock-fd 9 \

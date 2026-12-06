@@ -1,0 +1,56 @@
+{
+  "original_diagnostic": [
+    {
+      "path": "sdd/tasks/COTA-AUTOMACAO-20261205/original-agent-coverage.stderr.log",
+      "sha256": "2fc1a9398dd4af020445efebc196c1b7a22706c7e4ce54d3dcfbe2ec3d09b239",
+      "quota_messages": 11,
+      "kernel_122_present": true,
+      "path_tmp_companion_present": true,
+      "finish_write_failure_present": false
+    },
+    {
+      "path": "sdd/tasks/COTA-AUTOMACAO-20261205/saida-fornecida-pelo-usuario.log",
+      "sha256": "9dab71d3eaf1695419cfc4c8e1558c62660e58c51038fd96a8633fd2f85fc902",
+      "quota_messages": 1,
+      "kernel_122_present": true,
+      "path_tmp_companion_present": false,
+      "finish_write_failure_present": false
+    }
+  ],
+  "current_filesystem_commands": [
+    {
+      "command": [
+        "df",
+        "-h",
+        "/home/rodrigo/Projetos/ec",
+        "/tmp"
+      ],
+      "exit": 0,
+      "stdout": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p3  1.4T  587G  819G  42% /home/rodrigo/Projetos/ec\ntmpfs            31G   23G  8.6G  73% /tmp\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "df",
+        "-i",
+        "/home/rodrigo/Projetos/ec",
+        "/tmp"
+      ],
+      "exit": 0,
+      "stdout": "Filesystem        Inodes   IUsed     IFree IUse% Mounted on\n/dev/nvme0n1p3 147401216 3196405 144204811    3% /home/rodrigo/Projetos/ec\ntmpfs            1048576  309459    739117   30% /tmp\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "findmnt",
+        "-no",
+        "TARGET,FSTYPE,OPTIONS",
+        "/tmp"
+      ],
+      "exit": 0,
+      "stdout": "/tmp tmpfs ro,nosuid,nodev,seclabel,size=32335656k,nr_inodes=1048576,inode64,usrquota\n/tmp tmpfs rw,nosuid,nodev,seclabel,size=32335656k,nr_inodes=1048576,inode64,usrquota\n",
+      "stderr": ""
+    }
+  ],
+  "interpretation": "Kernel EDQUOT122 identifies quota exhaustion in tmpfs user-quota namespace; available global bytes/inodes do not contradict per-user quota failure. No historical numeric quota consumption/limit capture exists; no claim to exact limit. Recovery inventory measured independently in preservation.json."
+}

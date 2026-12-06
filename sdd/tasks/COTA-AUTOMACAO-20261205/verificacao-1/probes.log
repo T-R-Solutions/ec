@@ -1,0 +1,14 @@
+test_real_project_filesystem_and_cooperative_lock (__main__.IndependentProbes.test_real_project_filesystem_and_cooperative_lock) ... ok
+test_service_attempt_and_export_independent_of_metadata (__main__.IndependentProbes.test_service_attempt_and_export_independent_of_metadata) ... ok
+test_short_writes_and_persistent_edquot_conserve_workspace (__main__.IndependentProbes.test_short_writes_and_persistent_edquot_conserve_workspace) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.856s
+
+OK
+project filesystem verified; held legacy lock blocks contender; cleanup preserves sibling and symlink target
+{"scenario": "normal", "process_exit": 0, "complete": true, "docker_calls": "stop aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "exported_exit": 0, "cleanup": "discarded"}
+{"scenario": "docker_failure_and_metadata_failure", "process_exit": 2, "complete": false, "docker_calls": "stop aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "exported_exit": 2, "cleanup": "discarded"}
+{"scenario": "metadata_failure_after_stop", "process_exit": 2, "complete": false, "docker_calls": "stop aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "exported_exit": 2, "cleanup": "discarded"}
+{"scenario": "early_write", "process_exit": 2, "complete": false, "docker_calls": "", "exported_exit": 2, "cleanup": "discarded"}
+short writes complete; persistent EDQUOT invalidates both receipts and preserves workspace

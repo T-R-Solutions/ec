@@ -1,0 +1,172 @@
+[
+  {
+    "target": "server",
+    "targets": 18,
+    "result": {
+      "state": "findings",
+      "finding_count": 2
+    },
+    "findings": [
+      {
+        "rule": "rust/hard-coded-cryptographic-value",
+        "uri": "crates/ec-server-access/src/password.rs",
+        "line": 69
+      },
+      {
+        "rule": "rust/hard-coded-cryptographic-value",
+        "uri": "crates/ec-server-access/src/password.rs",
+        "line": 61
+      }
+    ],
+    "notification_levels": {
+      "note": 68,
+      "none": 22
+    },
+    "metrics": [
+      {
+        "rule": {
+          "id": "rust/summary/number-of-files-extracted-with-errors",
+          "index": 24
+        },
+        "ruleId": "rust/summary/number-of-files-extracted-with-errors",
+        "ruleIndex": 24,
+        "value": 0
+      },
+      {
+        "rule": {
+          "id": "rust/summary/number-of-successfully-extracted-files",
+          "index": 25
+        },
+        "ruleId": "rust/summary/number-of-successfully-extracted-files",
+        "ruleIndex": 25,
+        "value": 18
+      }
+    ]
+  },
+  {
+    "target": "agent",
+    "targets": 9,
+    "result": {
+      "state": "passed",
+      "finding_count": 0
+    },
+    "findings": [],
+    "notification_levels": {
+      "note": 68,
+      "none": 12
+    },
+    "metrics": [
+      {
+        "rule": {
+          "id": "rust/summary/number-of-files-extracted-with-errors",
+          "index": 24
+        },
+        "ruleId": "rust/summary/number-of-files-extracted-with-errors",
+        "ruleIndex": 24,
+        "value": 0
+      },
+      {
+        "rule": {
+          "id": "rust/summary/number-of-successfully-extracted-files",
+          "index": 25
+        },
+        "ruleId": "rust/summary/number-of-successfully-extracted-files",
+        "ruleIndex": 25,
+        "value": 9
+      }
+    ]
+  },
+  {
+    "target": "frontend",
+    "targets": 50,
+    "result": {
+      "state": "passed",
+      "finding_count": 0
+    },
+    "findings": [],
+    "notification_levels": {
+      "none": 106
+    },
+    "metrics": []
+  },
+  {
+    "target": "tooling",
+    "targets": 88,
+    "result": {
+      "state": "findings",
+      "finding_count": 13
+    },
+    "findings": [
+      {
+        "rule": "py/overly-permissive-file",
+        "uri": "sdd/tools/governance_inventory.py",
+        "line": 213
+      },
+      {
+        "rule": "py/overly-permissive-file",
+        "uri": "tools/governance/visual-review/mechanism.py",
+        "line": 241
+      },
+      {
+        "rule": "py/overly-permissive-file",
+        "uri": "sdd/tools/tests/test_closure.py",
+        "line": 703
+      },
+      {
+        "rule": "py/overly-permissive-file",
+        "uri": "sdd/tools/tests/test_closure.py",
+        "line": 776
+      },
+      {
+        "rule": "py/overly-permissive-file",
+        "uri": "sdd/tools/tests/test_closure.py",
+        "line": 903
+      },
+      {
+        "rule": "py/overly-permissive-file",
+        "uri": "sdd/tools/tests/test_closure.py",
+        "line": 939
+      },
+      {
+        "rule": "py/overly-permissive-file",
+        "uri": "sdd/tools/tests/test_evidence_diagnostics.py",
+        "line": 527
+      },
+      {
+        "rule": "py/catch-base-exception",
+        "uri": "sdd/tools/closure.py",
+        "line": 658
+      },
+      {
+        "rule": "py/catch-base-exception",
+        "uri": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+        "line": 98
+      },
+      {
+        "rule": "py/mixed-returns",
+        "uri": "tools/governance/tests/test_rule_text_repetition.py",
+        "line": 80
+      },
+      {
+        "rule": "py/unused-import",
+        "uri": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+        "line": 8
+      },
+      {
+        "rule": "py/unused-import",
+        "uri": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+        "line": 21
+      },
+      {
+        "rule": "py/side-effect-in-assert",
+        "uri": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+        "line": 166
+      }
+    ],
+    "notification_levels": {
+      "none": 410,
+      "note": 25
+    },
+    "metrics": []
+  }
+]

@@ -1,0 +1,45 @@
+
+> ec-frontend@0.1.0 test
+> vitest run src/domains/runs/src/submission.test.ts -t recibos JSON
+
+
+ RUN  v4.1.12 /home/rodrigo/Projetos/ec/application/server/frontend
+
+ ❯ src/domains/runs/src/submission.test.ts (5 tests | 1 failed | 4 skipped) 7ms
+   × recibos JSON exigem hashes string ASCII minúsculos de comprimento exato 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/domains/runs/src/submission.test.ts > recibos JSON exigem hashes string ASCII minúsculos de comprimento exato
+AssertionError: expected { …(5) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "configHash": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  ],
+  "requestId": "d78deb80-8e72-439a-8ace-3bac54ac381c",
+  "revisionId": 3,
+  "runId": 7,
+}
+
+ ❯ src/domains/runs/src/submission.test.ts:43:58
+     41|   for(const invalid of [[valid],null,123,{},valid.slice(1),valid+'a',v…
+     42|    api.mockResolvedValue(JSON.parse(JSON.stringify({...ok,[field]:inva…
+     43|    expect(await store.submit(api,'ec',3,true,'receipt')).toBeUndefined…
+       |                                                          ^
+     44|    expect(d.pending).toBe(sent);expect(d.receipt).toBeUndefined()
+     45|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  13:40:22
+   Duration  149ms (transform 34ms, setup 0ms, import 54ms, tests 7ms, environment 17ms)
+

@@ -63,12 +63,16 @@ integram essa enumeração. Adição/remoção de perfis também invalida o reci
 ## Preparo, execução e encerramento
 
 1. Validar configuração e grafo antes de executar. `plan` não prepara recursos.
-2. Criar ambiente selecionado, lock do checkout e workspace temporário privado.
+2. Criar ambiente selecionado, lock do checkout e workspace privado em
+   `.cache/ec/automation-runtime/run-ID/` no filesystem do projeto.
 3. Executar os recursos `prepare:*` necessários antes dos consumidores. Falha de
    um recurso bloqueia os dependentes, mantendo independentes executáveis.
 4. Executar tarefas com deadlines, streams separados e classificação conservadora.
 5. Comparar entradas, restaurar serviços iniciados pelo run, exportar logs e
-   descartar temporários. Falha de limpeza impede aprovação.
+   descartar o run próprio após exportação íntegra. Falha de serviço ou escrita não
+   interrompe as tentativas restantes de finalização e impede aprovação. Falha de
+   exportação conserva o run para recuperação e retorna exit 2; o agregado exportado
+   reflete o exit real, mesmo se os metadados anteriores ainda indicavam sucesso.
 
 Cargo resolve e verifica disponibilidade offline uma vez por workspace, antes
 de consumir o grafo. Reutiliza o cache do usuário; não baixa crates implicitamente.
@@ -114,6 +118,21 @@ CodeQL executa create/resolve/analyze para os componentes declarados e para a
 automação Python adicional, com suítes security-and-quality por linguagem. O extrator Docker usa o toolchain host selecionado e cópia
 privada apenas das dependências Cargo, sem copiar credenciais/configuração pessoal.
 
+O volume pesado de cada alvo (base, arquivo-fonte, target e dependências Cargo)
+fica em `.cache/ec/codeql-runtime/<run-task-aleatório>/`, privado (0700), montado
+somente em `/ec-codeql`. Isso evita consumir a quota do tmpfs de `/tmp` com essas
+cópias. O restante do run fica em `.cache/ec/automation-runtime/run-ID/`.
+Somente o lock cooperativo continua em `/tmp/ec-automation-UID-HASH/workspace.lock`,
+para manter exclusão mútua com runners anteriores. O helper cria runtime/run 0700
+e valida UID, caminhos sem symlinks e marcador vinculado ao root/path/inode antes
+de remover o run. `.cache` e `.cache/ec` preexistentes mantêm seu modo. Falha de
+exportação ou SIGKILL pode deixar run órfão: conferir marcador e processos sob o
+mesmo lock antes de recuperar apenas a execução identificada.
+Em sucesso, falha ou cancelamento, o gate exporta stderr/status Cargo/rustc para
+`task/codeql/`, registra `codeql-<alvo>-storage.log` e tenta remover somente o
+volume criado, após conferir dono, inode e vínculo à execução. Falha de exportação
+ou limpeza impede aprovação; SIGKILL pode deixar órfão para recuperação manual.
+
 ## Navegadores
 
 `e2e:playwright` verifica a sessão com API simulada. `e2e:chromium` e `e2e:firefox`
@@ -135,6 +154,11 @@ Não se afirma cobertura de leitor de tela ou certificação WCAG por esse ensai
 A agregação mantém `2 erro > 3 bloqueado > 1 achados > 0 aprovado/medido`.
 Um processo nativo sem relatório completo ou com limpeza falha não aprova.
 O relatório agregado separa tarefa, retorno nativo, estado e motivo.
+`native-executions` conserva também chamadas sem recibo ou com recibo inválido.
+Somente recibos validados estabelecem identidade para as próximas etapas; uma
+falha inicial continua erro, sem criar divergência artificial por identidade ausente.
+Troca real de imagem, versão, base ou Checks Bundle permanece rejeitada, com a
+mesma política de substituição explícita das bases expiradas.
 
 Somente logs privados de duas datas permanecem em `.local/logs/AAAA-MM-DD/`.
 Além de stdout/stderr, permanecem resultados nativos JSON/SARIF como `.log`,
@@ -154,7 +178,11 @@ Para citar um log como evidência de task, copie-o para `sdd/tasks/<ID>/` antes 
 
 CodeQL exige extração saudável comprovada pelos diagnósticos e métricas nativos;
 a presença de um arquivo em SARIF não basta. Cargo/rustc do extrator preservam
-stderr em logs privados. Geiger usa o plugin instalado com identidades resolvidas.
+stderr em logs privados. Revisões CodeQL são individuais e vinculam resultado,
+regiões/fluxos, fontes referidas, suíte e identidades disponíveis da ferramenta e
+consulta; ocorrências adicionais ou divergentes continuam pendentes. SARIF bruto e
+contagens nativa/revisada/pendente são preservados. Geiger usa o plugin instalado
+com identidades resolvidas.
 Bandit mantém o scan integral e aplica somente a triagem por hash/regra/linha
 registrada na configuração canônica; o resultado distingue contagem bruta,
 revisada e pendente. Gitleaks usa a mesma vinculação para indicadores públicos
@@ -185,9 +213,10 @@ A apresentação humana foi adaptada de `ox/scripts/lib/progress.sh` para o
 supervisor Ec. O bloco `presentation` de `config/automation.json` controla
 `enabled` (ativação), `refresh_seconds` (atualização em terminal) e
 `heartbeat_seconds` (sinal periódico de atividade em saída redirecionada).
-As fases exibem atividade, duração, estado e referências dos logs em stderr;
-o stdout mantém as linhas compactas da automação. O progresso conta etapas
-observadas e não estima o trabalho interno de uma ferramenta. Concluir etapas
+O stderr mostra o tempo decorrido durante cada fase, incluindo os inventários
+inicial e final e a publicação dos logs. Ao terminar uma fase, mostra duração,
+estado e referência dos logs. O stdout mantém as linhas compactas da automação.
+O progresso conta etapas observadas e não estima o trabalho interno de uma ferramenta. Concluir etapas
 não significa aprovar checks. Cancelamento e encerramento incompleto não anunciam
 100%. Cores e atualização da linha dependem de TTY e TERM; `NO_COLOR` informado
 pelo usuário desliga cores. Ferramentas continuam recebendo os defaults próprios.
@@ -201,7 +230,7 @@ ou atribuir uma causa que o resultado não demonstrou.
 | Saída humana em `lib/progress.sh` | `stacks/ec/progress.sh`, com tarefas e resultados Ec; opções em `presentation` |
 | Diretório `.local/logs/AAAA-MM-DD` e duas datas | Mesma organização, implementada por `local-state.py`; política canônica em [artefatos locais](../docs/development/local-artifacts.md) |
 | Nomes e publicação dos logs | Convenção Ec `run-ID-ordem-projeto-ferramenta.{stdout,stderr,result}.log`, agregados e recibos preservados |
-| Temporários e locks | `/tmp/ec-automation-UID-HASH/`, workspace por run e lock cooperativo; limpeza pelo supervisor |
+| Temporários e locks | `.cache/ec/automation-runtime/run-ID/`, privado no projeto; lock cooperativo compatível em `/tmp/ec-automation-UID-HASH/workspace.lock`; volume CodeQL por alvo em `.cache/ec/codeql-runtime/`; limpeza limitada ao run/volume próprio após exportação íntegra |
 | Cache particular `.cache/ox` | Ec consome Cargo preparado pelo usuário e Toolbox selecionada; não cria cópia de cache Ox |
 | Locale, saída das ferramentas e offline | `environment.defaults`, incluindo C.UTF-8, NO_COLOR, Python sem bytecode e Cargo offline; Ec acrescenta npm offline |
 | Descoberta da Toolbox | `discovery.toolbox`, com caminhos relativos ao projeto/usuário e overrides existentes |

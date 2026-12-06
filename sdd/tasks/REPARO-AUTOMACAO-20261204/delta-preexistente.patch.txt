@@ -1,0 +1,306 @@
+--- a/sdd/tools/closure.py
++++ b/sdd/tools/closure.py
+@@ -39,6 +39,8 @@
+ 
+ BLOCKS = ("estrutura", "observação", "veredito", "outra task")
+ ACCEPTED = ("APPROVED", "NOT APPLICABLE")
++RESUME_ANALYSIS = ("retornar à análise (workflow, etapa 2) e replanejar, executar, testar e validar "
++                   "em nova sessão, ou registrar bloqueio com condição de retomada")
+ # Superfícies de governança da etapa 9, passo 2; registros de task não contam.
+ GOVERNANCE_SURFACES = ("AGENTS.md", "sdd/", ".codex/", "tools/governance/")
+ # Checks da etapa 9, passo 2, executados uma vez por `--governance` na raiz do checkout; o exit
+@@ -210,8 +212,8 @@
+             resume = "registrar o SHA-256 completo ou reobservar o AC"
+         elif status == "stale" and r.get("phase") == T.POST_CLOSE:
+             what = "o AC" if r["kind"] == "input" else r["id"]
+-            resume = (f"reobservar {what} numa nova `## Revisão rN — <data>`, com novos I-n; "
+-                      "as linhas antigas ficam como estão (Evidência e retomada)")
++            resume = (f"reobservar {what} numa nova `## Revisão rN — <data>`, com novos I-n, "
++                      "e as linhas antigas ficam como estão (Evidência e retomada)")
+         elif status == "stale":
+             what = "o AC" if r["kind"] == "input" else r["id"]
+             resume = (f"reobservar {what} em nova linha e mover a anterior para `### … (obsoletas)` "
+@@ -232,6 +234,8 @@
+             resume = "restaurar a leitura do arquivo (permissão, E/S) e repetir `close`, ou reobservar o AC sem ele"
+         else:
+             resume = "manter uma linha por ID na camada"
++        if status in ("stale", "missing", "no-checked-input", "unreadable"):
++            resume = f"{RESUME_ANALYSIS}. Para a evidência, {resume}"
+         diagnosis = f" ({r['diagnosis']})" if r.get("diagnosis") else ""
+         for target in targets:
+             out.append(Finding("observação", "FAIL", target, f"{r['kind']} {r['id']} {status}{diagnosis}", resume))
+@@ -256,7 +260,7 @@
+             out.append(Finding("veredito", "FAIL", c.id, f"pendente de {c.pending}",
+                                f"responder {c.pending} na seção 2 e reescrever o AC (workflow, etapa 2)"))
+         elif obs is None:
+-            out.append(Finding("veredito", "FAIL", c.id, "sem observação vigente", "observar o AC (workflow, etapa 8, passo 1)"))
++            out.append(Finding("veredito", "FAIL", c.id, "sem observação vigente", RESUME_ANALYSIS))
+         elif state == "APPROVED":
+             out.append(Finding("veredito", "OK", c.id, "APPROVED"))
+         elif state == "NOT APPLICABLE" and c.id in visual:
+@@ -268,11 +272,11 @@
+         elif state == "NOT APPLICABLE":
+             out.append(Finding("veredito", "OK", c.id, "NOT APPLICABLE com motivo"))
+         elif state == "UNVERIFIED":
+-            out.append(Finding("veredito", "FAIL", c.id, "UNVERIFIED", "executar o método e registrar a observação"))
++            out.append(Finding("veredito", "FAIL", c.id, "UNVERIFIED", RESUME_ANALYSIS))
+         elif state == "REJECTED":
+-            out.append(Finding("veredito", "FAIL", c.id, "REJECTED", "corrigir na etapa 7 e reobservar"))
++            out.append(Finding("veredito", "FAIL", c.id, "REJECTED", RESUME_ANALYSIS))
+         elif state == "INCONCLUSIVE":
+-            out.append(Finding("veredito", "FAIL", c.id, "INCONCLUSIVE", "obter evidência suficiente e reobservar"))
++            out.append(Finding("veredito", "FAIL", c.id, "INCONCLUSIVE", RESUME_ANALYSIS))
+         else:
+             out.append(Finding("veredito", "FAIL", c.id, f"estado '{state}' fora dos cinco estados",
+                                "usar um dos cinco estados (GOV-05)"))
+--- a/sdd/tools/sddtask.py
++++ b/sdd/tools/sddtask.py
+@@ -800,12 +800,12 @@
+ # Data do ID: o grupo de 8 dígitos seguido só do sufixo de repetição (`-2`, `-3`, ...).
+ ID_DATE_RE = re.compile(r"-(?P<date>\d{8})(?:-(?:[2-9]|[1-9]\d{1,2}))?$")
+ LOCAL_NA = "NOT APPLICABLE — rota Local"  # corpo das seções 3, 5 e 6 dos registros Local anteriores
+-# Rota Local (sdd/workflow.md, Rotas): etapas 3, 5 e 6 inferidas da rota, sem seção no registro,
+-# e contexto do validador implícito (a raiz). Registros anteriores com as seções em LOCAL_NA
+-# continuam válidos; LOCAL_NA_SECTIONS fica como nome de compatibilidade.
++# Rota Local (sdd/workflow.md, Rotas): etapas 3, 5 e 6 inferidas da rota, sem seção no registro.
++# O contexto do validador permanece nas novas tasks de ambas as rotas. Registros anteriores
++# com as seções em LOCAL_NA continuam válidos. LOCAL_NA_SECTIONS mantém compatibilidade.
+ LOCAL_OMITTED_SECTIONS = (3, 5, 6)
+ LOCAL_NA_SECTIONS = LOCAL_OMITTED_SECTIONS
+-LOCAL_OMITTED_LINES = ("Contexto do validador:",)
++VALIDATOR_CONTEXT_PREFIX = "Contexto do validador:"
+ 
+ 
+ def next_input_id(path: Path) -> str:
+@@ -832,9 +832,9 @@
+ def new_record(template: str, tid: str, route: str, title: str, opened: str) -> str:
+     """Registro inicial a partir do template (sdd/workflow.md, Identificação e revisões).
+ 
+-    Preenche ID, título, data de abertura, rota e estado `aberta`; remove comentários HTML de
+-    linha inteira. Na rota Local, as seções 3, 5 e 6 e a linha do contexto do validador são
+-    omitidas e a seção 4 fica só com a tabela Skills lidas (sdd/workflow.md, Rotas).
++    Preenche ID, título, data de abertura, rota e estado `aberta` e remove comentários HTML de
++    linha inteira. Na rota Local, as seções 3, 5 e 6 são omitidas e a seção 4 fica só com a
++    tabela Skills lidas (sdd/workflow.md, Rotas).
+     """
+     out: list[str] = []
+     comment = False
+@@ -863,7 +863,7 @@
+         result = out[:heads[0][0]] if heads else out
+         for k, (i, num) in enumerate(heads):
+             end = heads[k + 1][0] if k + 1 < len(heads) else len(out)
+-            body = [line for line in out[i + 1:end] if not line.startswith(LOCAL_OMITTED_LINES)]
++            body = out[i + 1:end]
+             if num in LOCAL_OMITTED_SECTIONS:
+                 continue
+             if num == 4:
+@@ -1185,12 +1185,12 @@
+             adr = next(line for line in plan if line.startswith("ADR:"))
+             last = max((heads[4] + 1 + i for i, line in enumerate(section4) if line.strip()), default=heads[4])
+             inserts.setdefault(last + 1, []).extend([eol, f"{adr}{eol}"])
+-    if 8 in heads:  # contexto do validador da rota Completa, omitido na Local
++    if 8 in heads:  # compatibilidade com Locais antigas sem contexto do validador
+         later = sorted(i for n, i in heads.items() if n > 8)
+         end = later[0] if later else first_rev
+         section8 = lines[heads[8] + 1:end]
+-        context = next((line for line in full[8] if line.startswith(LOCAL_OMITTED_LINES)), None)
+-        if context and not any(line.startswith(LOCAL_OMITTED_LINES) for line in section8):
++        context = next((line for line in full[8] if line.startswith(VALIDATOR_CONTEXT_PREFIX)), None)
++        if context and not any(line.startswith(VALIDATOR_CONTEXT_PREFIX) for line in section8):
+             last = max((heads[8] + 1 + i for i, line in enumerate(section8) if line.strip()), default=heads[8])
+             inserts.setdefault(last + 1, []).extend([eol, f"{context}{eol}"])
+     for num in (3, 5, 6):
+--- a/sdd/tools/tests/test_closure.py
++++ b/sdd/tools/tests/test_closure.py
+@@ -84,6 +84,12 @@
+     def fail_lines(self, out: str, block: str) -> list[str]:
+         return [line for line in out.splitlines() if line.startswith(f"{block:<11} FAIL ")]
+ 
++    def assert_analysis_resume(self, resume: str) -> None:
++        self.assertTrue(resume.startswith("retornar à análise (workflow, etapa 2)"), resume)
++        self.assertIn("replanejar, executar, testar e validar em nova sessão", resume)
++        self.assertIn("bloqueio com condição de retomada", resume)
++        self.assertLess(resume.index("análise"), resume.index("reobservar"), resume)
++
+     def assertFail(self, out: str, block: str, target: str, fragment: str = "") -> None:
+         lines = [line for line in self.fail_lines(out, block) if line[17:].startswith(target) and fragment in line]
+         self.assertTrue(lines, f"esperado {block} FAIL {target} '{fragment}' em:\n{out}")
+@@ -139,6 +145,9 @@
+                 code, out = self.close("--declare")
+                 self.assertEqual(code, 1, out)
+                 self.assertFail(out, "veredito", "AC-02", state)
++                self.assertIn("retornar à análise (workflow, etapa 2) e replanejar, executar, testar e validar "
++                              "em nova sessão, ou registrar bloqueio com condição de retomada", out)
++                self.assertNotIn("corrigir na etapa 7 e reobservar", out)
+                 self.assertEqual(self.path.read_bytes(), before)
+                 # Contraprova (A03): o gate anterior aceita o mesmo registro com hashes atuais.
+                 code, out = self.cli("evidence", "--task", ID, "--check", "--require-all")
+@@ -212,27 +221,58 @@
+         """Task corrente já fechada: retomada em `## Revisão rN`, linhas antigas como estão."""
+         self.write(self.record())
+         self.assertEqual(self.close("--declare")[0], 0)
++        before = self.path.read_bytes()
+         (self.root / "src/f.py").write_text("f = 3\n")
+         code, out = self.close()
+         self.assertEqual(code, 1, out)
+         resume = self.resume(out, "observação", "AC-01→I-01", "alterado após o fechamento")
++        self.assert_analysis_resume(resume)
+         self.assertIn("## Revisão rN — <data>", resume)
++        self.assertIn("novos I-n", resume)
+         self.assertIn("as linhas antigas ficam como estão", resume)
+         self.assertNotIn("obsoletas", resume)
++        self.assertEqual(self.path.read_bytes(), before)
+         (self.root / "src/f.py").unlink()
+         code, out = self.close()
+         self.assertEqual(code, 1, out)
+-        self.assertIn("## Revisão rN", self.resume(out, "observação", "AC-01→I-01", "missing"))
++        resume = self.resume(out, "observação", "AC-01→I-01", "missing")
++        self.assert_analysis_resume(resume)
++        self.assertIn("restaurar o arquivo", resume)
++        self.assertIn("## Revisão rN", resume)
++        self.assertEqual(self.path.read_bytes(), before)
+ 
+     def test_open_task_resume_keeps_obsolete_subsection(self) -> None:
+         """Antes do fechamento, observação substituída vai para `### … (obsoletas)` (GOV-05)."""
+-        self.write(self.record())
++        before = self.write(self.record())
+         (self.root / "src/f.py").write_text("f = 3\n")
+-        code, out = self.close()
+-        self.assertEqual(code, 1, out)
+-        resume = self.resume(out, "observação", "AC-01→I-01", "stale")
+-        self.assertIn("(obsoletas)", resume)
++        for args in ((), ("--declare",)):
++            with self.subTest(args=args):
++                code, out = self.close(*args)
++                self.assertEqual(code, 1, out)
++                resume = self.resume(out, "observação", "AC-01→I-01", "stale")
++                self.assert_analysis_resume(resume)
++                self.assertIn("(obsoletas)", resume)
++                self.assertNotIn("Revisão", resume)
++                self.assertEqual(self.path.read_bytes(), before)
++        (self.root / "src/f.py").unlink()
++        code, out = self.close("--declare")
++        self.assertEqual(code, 1, out)
++        resume = self.resume(out, "observação", "AC-01→I-01", "missing")
++        self.assert_analysis_resume(resume)
++        self.assertIn("restaurar o arquivo", resume)
+         self.assertNotIn("Revisão", resume)
++        self.assertEqual(self.path.read_bytes(), before)
++
++    def test_unchecked_inputs_resume_requires_analysis(self) -> None:
++        text = self.record().replace("`src/f.py` | material", "saída sem conferência | material")
++        text = text.replace("`src/t.py` | oráculo", "oráculo sem conferência | oráculo")
++        before = self.write(text)
++        code, out = self.close("--declare")
++        self.assertEqual(code, 1, out)
++        resume = self.resume(out, "observação", "AC-01", "no-checked-input")
++        self.assert_analysis_resume(resume)
++        self.assertIn("citar input conferido", resume)
++        self.assertEqual(self.path.read_bytes(), before)
+ 
+     def test_fixable_failure_suggests_fix_before_hand_mark(self) -> None:
+         """Falha corrigível (hashes vazios): corrigir e repetir `--declare` antes de marcar à mão."""
+@@ -729,6 +769,8 @@
+         self.assertNoCrash(code, out)
+         for target in ("AC-01→I-01", "AC-02→I-01"):
+             self.assertFail(out, "observação", target, "input I-01 unreadable (leitura falhou: PermissionError")
++            line = next(line for line in self.fail_lines(out, "observação") if line[17:].startswith(target))
++            self.assert_analysis_resume(line.partition(" → retomada: ")[2])
+         self.assertEqual(self.path.read_bytes(), before, "declaração recusada não escreve")
+         os.chmod(self.root / "src/f.py", 0o644)
+         self.assertEqual(self.close("--declare")[0], 0)
+@@ -970,6 +1012,7 @@
+             "<`SUPOSIÇÃO: …` | nenhuma>": 1,
+             "<… | nenhuma>": 1,
+             "<superfícies consideradas, mudança efetiva e fundamento; extensão é sinal de inspeção, não decisão>": 1,
++            "<sessão Codex nova por rodada, identificador, pacote neutro, contexto observado e limites — workflow.md#papel-verificador>": 1,
+             "<caminhos | sem impacto: motivo>": 1,
+             "<atualizado | sem mudança>": 1,
+             "<nenhum | ACs reobservados>": 1,
+@@ -996,7 +1039,7 @@
+         task = T.parse(self.path)
+         self.assertEqual(sorted(task.sections), [1, 2, 4, 7, 8, 9])
+         self.assertNotIn(T.LOCAL_NA, text)
+-        self.assertLessEqual(len(text.splitlines()), 81)
++        self.assertLessEqual(len(text.splitlines()), 83)  # inclui o campo de contexto e sua separação
+         self.assert_local_placeholders(text)
+         fills = [
+             ("- Rota: Local — <motivo em uma linha>", "- Rota: Local — reparo reversível de f"),
+@@ -1021,6 +1064,9 @@
+              "| I-01 | `src/f.py` | material | <64 hex> |\n| I-02 | `src/t.py` | oráculo | <64 hex> |\n"),
+             ("| Estado |\n|---|---|---|---|---|---|\n",
+              "| Estado |\n|---|---|---|---|---|---|\n| AC-01 | <64 hex> | unittest | I-01, I-02 | exit 0 | APPROVED |\n"),
++            ("Contexto do validador: <sessão Codex nova por rodada, identificador, pacote neutro, contexto observado "
++             "e limites — workflow.md#papel-verificador>",
++             "Contexto do validador: fixture de sessão nova rodada 1, pacote neutro, checkout compartilhado"),
+             ("- Documentação: <caminhos | sem impacto: motivo>", "- Documentação: sem impacto: só código"),
+             ("- `sdd/project.md`: <atualizado | sem mudança>", "- `sdd/project.md`: sem mudança"),
+             ("- Inputs da seção 8 alterados no fechamento: <nenhum | ACs reobservados>",
+--- a/sdd/tools/tests/test_sddtask.py
++++ b/sdd/tools/tests/test_sddtask.py
+@@ -584,7 +584,8 @@
+         self.assertNotIn("<!--", text)
+         self.assertEqual(sorted(task.sections), [1, 2, 4, 7, 8, 9], "etapas 3, 5 e 6 inferidas da rota")
+         self.assertNotIn(sddtask.LOCAL_NA, text)
+-        self.assertNotIn("Contexto do validador:", text)
++        self.assertEqual(text.count("Contexto do validador:"), 1)
++        self.assertIn("sessão Codex nova por rodada", task.section_text(8))
+         self.assertNotIn("\n\n\n", text, "seção omitida não deixa linhas em branco repetidas")
+         self.assertEqual([t.header[0] for t in task.tables(4)], ["SKILL.md"])
+         self.assertEqual([t.header[0] for t in task.tables(8)], ["Input", "AC"])
+@@ -700,7 +701,7 @@
+         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+             return sddtask.main([args[0], "--root", str(self.root), *args[1:]])
+ 
+-    def local_record(self, legacy: bool) -> None:
++    def local_record(self, legacy: bool, legacy_context: bool = True) -> None:
+         """Local nova (formato atual) ou antiga (seções 3, 5 e 6 em NOT APPLICABLE), com
+         observação e hashes gravados por `evidence`."""
+         shutil.rmtree(self.root / "sdd/tasks/FIX-20261124", ignore_errors=True)
+@@ -717,11 +718,16 @@
+                             "| AC-01 | <64 hex> | unittest | I-01; sem oráculo separado: exit no critério | exit 0 | APPROVED |\n"
+                             "| AC-02 | <64 hex> | leitura | I-01 | pendente de execução | UNVERIFIED |\n")
+         text += "\n## Revisão r2 — 2026-11-25 — ajuste\n\nMotivo: nova observação.\n\n### 8. Validação\n\nsem mudança\n"
++        context = next(line for line in text.splitlines() if line.startswith("Contexto do validador:"))
+         if legacy:
++            text = text.replace(context + "\n", "")
+             na = f"\n\n{sddtask.LOCAL_NA}\n\n"
+             text = text.replace("## 4. Plano", f"## 3. Especificação{na}## 4. Plano")
+             text = text.replace("## 7. Execução", f"## 5. Itens de trabalho{na}## 6. Coerência{na}## 7. Execução")
+-            text = text.replace("\n## 9. Fechamento", "Contexto do validador: raiz, rota Local\n\n## 9. Fechamento")
++            if legacy_context:
++                text = text.replace("\n## 9. Fechamento", "Contexto do validador: raiz, rota Local\n\n## 9. Fechamento")
++        else:
++            text = text.replace(context, "Contexto do validador: sessão Codex rodada 1, pacote neutro conferido, checkout compartilhado")
+         self.path.write_text(text)
+         self.assertEqual(self.run_cmd("evidence", "--task", "FIX-20261124", "--write"), 0)
+ 
+@@ -743,10 +749,10 @@
+         }
+ 
+     def test_elevate_preserves_ids_hashes_and_observations(self) -> None:
+-        for legacy in (False, True):
+-            with self.subTest(formato="Local antiga com NA" if legacy else "Local nova"):
++        for legacy, legacy_context in ((False, True), (True, True), (True, False)):
++            with self.subTest(legacy=legacy, contexto=legacy_context):
+                 self.path.unlink(missing_ok=True)
+-                self.local_record(legacy)
++                self.local_record(legacy, legacy_context)
+                 before = self.snapshot()
+                 raw_before = self.path.read_text()
+                 self.assertEqual(self.run_cmd("elevate", "--task", "FIX-20261124", "--reason", "risco de migração"), 0)
+@@ -761,6 +767,14 @@
+                         self.assertEqual(after[key], before[key], key)
+                 task = sddtask.parse(self.path)
+                 self.assertEqual(task.meta["Rota"], "Completa — risco de migração")
++                contexts_before = [line for line in raw_before.splitlines() if line.startswith("Contexto do validador:")]
++                contexts_after = [line for line in raw.splitlines() if line.startswith("Contexto do validador:")]
++                if contexts_before:
++                    self.assertEqual(contexts_after, contexts_before, "contexto existente preservado literalmente")
++                else:
++                    template_context = next(line for line in TEMPLATE.read_text().splitlines()
++                                            if line.startswith("Contexto do validador:"))
++                    self.assertEqual(contexts_after, [template_context], "legado recebe somente o campo ausente")
+                 self.assertEqual(sorted(task.sections), list(range(1, 10)))
+                 self.assertNotIn(sddtask.LOCAL_NA, raw)
+                 self.assertEqual([t.header[0] for t in task.tables(4)], ["Decisão", "SKILL.md"])

@@ -1,0 +1,628 @@
+{
+  "root": "/home/rodrigo/Projetos/ec",
+  "scope": "complete",
+  "surfaces": [
+    "agent",
+    "docs",
+    "e2e",
+    "frontend",
+    "integration",
+    "scripts",
+    "security",
+    "server"
+  ],
+  "tasks": [
+    {
+      "project": "docs",
+      "name": "sdd",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "docs",
+      "name": "governance",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "docs",
+      "name": "governance-tests",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "scripts",
+      "name": "syntax",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "scripts",
+      "name": "shellcheck",
+      "cwd": ".",
+      "depends": [],
+      "executor": "toolbox",
+      "timeout": 900
+    },
+    {
+      "project": "scripts",
+      "name": "ruff",
+      "cwd": ".",
+      "depends": [],
+      "executor": "toolbox",
+      "timeout": 900
+    },
+    {
+      "project": "scripts",
+      "name": "tests",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "server",
+      "name": "fmt",
+      "cwd": "application/server/backend",
+      "depends": [],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "prepare",
+      "name": "server-cargo",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "server",
+      "name": "check",
+      "cwd": "application/server/backend",
+      "depends": [
+        "prepare:server-cargo"
+      ],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "server",
+      "name": "clippy",
+      "cwd": "application/server/backend",
+      "depends": [
+        "prepare:server-cargo"
+      ],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "server",
+      "name": "test",
+      "cwd": "application/server/backend",
+      "depends": [
+        "prepare:server-cargo"
+      ],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "server",
+      "name": "machete",
+      "cwd": "application/server/backend",
+      "depends": [],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "prepare",
+      "name": "rustsec",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "server",
+      "name": "deny",
+      "cwd": "application/server/backend",
+      "depends": [
+        "prepare:server-cargo",
+        "prepare:rustsec"
+      ],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "server",
+      "name": "audit",
+      "cwd": "application/server/backend",
+      "depends": [
+        "prepare:server-cargo",
+        "prepare:rustsec"
+      ],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "server",
+      "name": "geiger",
+      "cwd": "application/server/backend",
+      "depends": [
+        "prepare:server-cargo"
+      ],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "prepare",
+      "name": "agent-cargo",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "prepare",
+      "name": "postgres",
+      "cwd": ".",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "server",
+      "name": "coverage",
+      "cwd": "application/server/backend",
+      "depends": [
+        "prepare:server-cargo",
+        "prepare:agent-cargo",
+        "prepare:postgres"
+      ],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "server",
+      "name": "harness-build",
+      "cwd": "application/server/backend",
+      "depends": [
+        "prepare:server-cargo"
+      ],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "agent",
+      "name": "fmt",
+      "cwd": "application/agents",
+      "depends": [],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "agent",
+      "name": "check",
+      "cwd": "application/agents",
+      "depends": [
+        "prepare:agent-cargo"
+      ],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "agent",
+      "name": "clippy",
+      "cwd": "application/agents",
+      "depends": [
+        "prepare:agent-cargo"
+      ],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "agent",
+      "name": "test",
+      "cwd": "application/agents",
+      "depends": [
+        "prepare:agent-cargo"
+      ],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "agent",
+      "name": "machete",
+      "cwd": "application/agents",
+      "depends": [],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "agent",
+      "name": "deny",
+      "cwd": "application/agents",
+      "depends": [
+        "prepare:agent-cargo",
+        "prepare:rustsec"
+      ],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "agent",
+      "name": "audit",
+      "cwd": "application/agents",
+      "depends": [
+        "prepare:agent-cargo",
+        "prepare:rustsec"
+      ],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "agent",
+      "name": "geiger",
+      "cwd": "application/agents",
+      "depends": [
+        "prepare:agent-cargo"
+      ],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "agent",
+      "name": "coverage",
+      "cwd": "application/agents",
+      "depends": [
+        "prepare:agent-cargo",
+        "prepare:server-cargo",
+        "prepare:postgres"
+      ],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "agent",
+      "name": "harness-build",
+      "cwd": "application/agents",
+      "depends": [
+        "prepare:agent-cargo"
+      ],
+      "executor": "cargo",
+      "timeout": 900
+    },
+    {
+      "project": "frontend",
+      "name": "typecheck",
+      "cwd": "application/server/frontend",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "frontend",
+      "name": "test",
+      "cwd": "application/server/frontend",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "frontend",
+      "name": "build",
+      "cwd": "application/server/frontend",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "frontend",
+      "name": "coverage",
+      "cwd": "application/server/frontend",
+      "depends": [],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "security",
+      "name": "secrets-rules",
+      "cwd": ".",
+      "depends": [],
+      "executor": "toolbox",
+      "timeout": 900
+    },
+    {
+      "project": "security",
+      "name": "secrets",
+      "cwd": ".",
+      "depends": [
+        "security:secrets-rules"
+      ],
+      "executor": "toolbox",
+      "timeout": 900
+    },
+    {
+      "project": "security",
+      "name": "sast-rules",
+      "cwd": ".",
+      "depends": [],
+      "executor": "toolbox",
+      "timeout": 900
+    },
+    {
+      "project": "security",
+      "name": "sast",
+      "cwd": ".",
+      "depends": [
+        "security:sast-rules"
+      ],
+      "executor": "toolbox",
+      "timeout": 4200
+    },
+    {
+      "project": "security",
+      "name": "dependencies",
+      "cwd": ".",
+      "depends": [
+        "prepare:server-cargo",
+        "prepare:agent-cargo"
+      ],
+      "executor": "toolbox",
+      "timeout": 900
+    },
+    {
+      "project": "security",
+      "name": "trivy",
+      "cwd": ".",
+      "depends": [
+        "prepare:server-cargo",
+        "prepare:agent-cargo"
+      ],
+      "executor": "toolbox",
+      "timeout": 7200
+    },
+    {
+      "project": "security",
+      "name": "codeql",
+      "cwd": ".",
+      "depends": [
+        "prepare:server-cargo",
+        "prepare:agent-cargo"
+      ],
+      "executor": "toolbox",
+      "timeout": 14400
+    },
+    {
+      "project": "security",
+      "name": "grype",
+      "cwd": ".",
+      "depends": [
+        "prepare:server-cargo",
+        "prepare:agent-cargo"
+      ],
+      "executor": "toolbox",
+      "timeout": 7200
+    },
+    {
+      "project": "security",
+      "name": "bandit",
+      "cwd": ".",
+      "depends": [],
+      "executor": "toolbox",
+      "timeout": 900
+    },
+    {
+      "project": "security",
+      "name": "syft",
+      "cwd": ".",
+      "depends": [
+        "prepare:server-cargo",
+        "prepare:agent-cargo"
+      ],
+      "executor": "toolbox",
+      "timeout": 7200
+    },
+    {
+      "project": "security",
+      "name": "yara-x",
+      "cwd": ".",
+      "depends": [],
+      "executor": "toolbox",
+      "timeout": 7200
+    },
+    {
+      "project": "integration",
+      "name": "publication_http",
+      "cwd": ".",
+      "depends": [
+        "server:harness-build",
+        "agent:harness-build",
+        "prepare:postgres"
+      ],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "integration",
+      "name": "orchestration_http",
+      "cwd": ".",
+      "depends": [
+        "server:harness-build",
+        "agent:harness-build",
+        "prepare:postgres"
+      ],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "integration",
+      "name": "agent_http",
+      "cwd": ".",
+      "depends": [
+        "server:harness-build",
+        "agent:harness-build",
+        "prepare:postgres"
+      ],
+      "executor": "host",
+      "timeout": 900
+    },
+    {
+      "project": "e2e",
+      "name": "playwright",
+      "cwd": ".",
+      "depends": [
+        "frontend:build"
+      ],
+      "executor": "toolbox",
+      "timeout": 900
+    },
+    {
+      "project": "e2e",
+      "name": "chromium",
+      "cwd": ".",
+      "depends": [
+        "server:harness-build",
+        "agent:harness-build",
+        "frontend:build",
+        "prepare:postgres"
+      ],
+      "executor": "browser",
+      "timeout": 900
+    },
+    {
+      "project": "e2e",
+      "name": "firefox",
+      "cwd": ".",
+      "depends": [
+        "server:harness-build",
+        "agent:harness-build",
+        "frontend:build",
+        "prepare:postgres"
+      ],
+      "executor": "browser",
+      "timeout": 900
+    }
+  ],
+  "executed": true,
+  "acceptance_inventory_version": 1,
+  "configuration_sha256": "d8e864fe373de42c62fe9749d841669b76b3b29d12eefd382c766db971fb4ee1",
+  "schema": 1,
+  "results": [
+    {
+      "project": "docs",
+      "task": "sdd",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "."
+    },
+    {
+      "project": "docs",
+      "task": "governance",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "."
+    },
+    {
+      "project": "docs",
+      "task": "governance-tests",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "."
+    },
+    {
+      "project": "scripts",
+      "task": "syntax",
+      "state": "passed",
+      "reason": "",
+      "returncode": 0,
+      "cwd": "."
+    },
+    {
+      "project": "scripts",
+      "task": "shellcheck",
+      "state": "error",
+      "reason": "diagnóstico ausente do executor; origem não determinada, consultar streams",
+      "returncode": 2,
+      "cwd": ".",
+      "finding_count": null,
+      "native_finding_count": null,
+      "native_suppressed_count": null,
+      "reviewed_count": null,
+      "artifact_count": null,
+      "measurement": null,
+      "tree_finding_count": null,
+      "history_finding_count": null,
+      "image_count": null,
+      "image_results": null,
+      "license_count": null,
+      "license_measurement": null,
+      "native_executions": [
+        {
+          "step": "00-shellcheck",
+          "tool": "shellcheck",
+          "returncode": 2,
+          "maintenance": false,
+          "outcome": null,
+          "native_exit_code": null,
+          "image": null,
+          "version": null,
+          "database": null,
+          "cleanup": null,
+          "published_database": null,
+          "checks": null
+        }
+      ]
+    },
+    {
+      "project": "scripts",
+      "task": "ruff",
+      "state": "error",
+      "reason": "diagnóstico ausente do executor; origem não determinada, consultar streams",
+      "returncode": 2,
+      "cwd": ".",
+      "finding_count": null,
+      "native_finding_count": null,
+      "native_suppressed_count": null,
+      "reviewed_count": null,
+      "artifact_count": null,
+      "measurement": null,
+      "tree_finding_count": null,
+      "history_finding_count": null,
+      "image_count": null,
+      "image_results": null,
+      "license_count": null,
+      "license_measurement": null,
+      "native_executions": [
+        {
+          "step": "00-ruff",
+          "tool": "ruff",
+          "returncode": 2,
+          "maintenance": false,
+          "outcome": null,
+          "native_exit_code": null,
+          "image": null,
+          "version": null,
+          "database": null,
+          "cleanup": null,
+          "published_database": null,
+          "checks": null
+        }
+      ]
+    }
+  ],
+  "inputs_sha256": "9bcf9c0b2a8b670d8b7fc57bc95926ce1dade328c4cb397de97fbbcf57ba3485",
+  "complete": false,
+  "exit_code": 2
+}

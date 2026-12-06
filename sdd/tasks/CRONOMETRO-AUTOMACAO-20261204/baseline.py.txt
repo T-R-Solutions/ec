@@ -1,0 +1,54 @@
+import json
+import os
+from pathlib import Path
+import re
+import select
+import subprocess
+import time
+
+ART = Path(__file__).parent
+REPO = Path('/home/rodrigo/Projetos/ec')
+overlay = ART/'baseline-code'
+(overlay/'scripts/stacks/ec').mkdir(parents=True)
+for name in ('progress.sh','runtime.sh'):
+    result = subprocess.run(['git','show','140960055263deb998dd8566a979a109c29657e2:scripts/stacks/ec/'+name],cwd=REPO,capture_output=True,check=True)
+    (overlay/'scripts/stacks/ec'/name).write_bytes(result.stdout)
+(overlay/'scripts/stacks/ec/environment.sh').symlink_to(REPO/'scripts/stacks/ec/environment.sh')
+for name in ('common.sh','inputs.sh'):
+    (overlay/'scripts/stacks/ec'/name).symlink_to(REPO/'scripts/stacks/ec'/name)
+(overlay/'scripts/local-state.py').symlink_to(REPO/'scripts/local-state.py')
+(overlay/'tools').symlink_to(REPO/'tools',target_is_directory=True)
+# Libraries calculating their own code root must resolve current configuration.
+(overlay/'scripts/config').symlink_to(REPO/'scripts/config',target_is_directory=True)
+fixture = ART/'baseline-workspace'
+fixture.mkdir()
+(fixture/'README.md').write_text('discardable baseline fixture\n')
+(fixture/'AGENTS.md').write_text('fixture\n')
+plan = json.loads((ART/'phase-workspace/plan.json').read_text())
+(fixture/'plan.json').write_text(json.dumps(plan))
+master,slave = os.openpty()
+env = dict(os.environ,TERM='xterm',NO_COLOR='1',PYTHONDONTWRITEBYTECODE='1',TMPDIR=str(ART))
+p = subprocess.Popen(['bash',str(ART/'phase-harness.sh'),str(overlay),str(fixture),str(fixture/'plan.json')],cwd=fixture,env=env,stdout=subprocess.PIPE,stderr=slave)
+os.close(slave)
+raw = b''
+started = time.monotonic()
+while True:
+    assert time.monotonic()-started < 40
+    if not select.select([master],[],[],.1)[0]: continue
+    try: part = os.read(master,65536)
+    except OSError: break
+    if not part: break
+    raw += part
+os.close(master)
+out,_ = p.communicate(timeout=5)
+(ART/'baseline.stdout').write_bytes(out)
+(ART/'baseline.stderr.pty').write_bytes(raw)
+(ART/'baseline.exit').write_text(str(p.returncode)+'\n')
+phases = raw.split(b' | dura')
+values = [re.findall(rb'decorrido: (\d+:\d+)',s) for s in phases[:3]]
+assert p.returncode == 0,raw
+assert values[0] == [b'00:00'],values
+assert values[2] == [b'00:00'],values
+report = dict(expected_old_logic_rejected_AC01=True,observed_phase_values=[[s.decode() for s in v] for v in values],runner_exit=p.returncode,limit='Baseline runtime/progress from the identified commit; remaining adapters/configuration are current.')
+(ART/'baseline.assertions.json').write_text(json.dumps(report,indent=2))
+print(json.dumps(report))

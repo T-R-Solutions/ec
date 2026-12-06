@@ -63,6 +63,67 @@ def unique(pairs):
     return result
 
 
+def validate_occurrence_reviews(reviews, projects):
+    """Schema próprio: uma entrada nunca aprova mais de uma ocorrência."""
+    if not isinstance(reviews, list):
+        raise ValueError("revisões CodeQL devem ser lista")
+    seen = set()
+    projects = {p["name"]: p for p in projects}
+    def digest(value):
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
+            raise ValueError("SHA-256 de revisão CodeQL inválido")
+    for review in reviews:
+        fields(review, ("identity", "disposition", "reason"))
+        if review["disposition"] not in ("context-reviewed", "historical-limitation") or not isinstance(
+            review["reason"], str
+        ) or not review["reason"].strip() or "\x00" in review["reason"]:
+            raise ValueError("disposição/justificativa CodeQL inválida")
+        item = review["identity"]
+        fields(item, ("target", "source", "language", "suite", "tool", "rule",
+                      "result_sha256", "run_sha256", "sources"))
+        if not isinstance(item["target"], str):
+            raise ValueError("nome de alvo CodeQL inválido")
+        project = projects.get(item["target"])
+        if project is None or any(item[k] != project[k] for k in ("source", "language")):
+            raise ValueError("alvo de revisão CodeQL fora da configuração")
+        fields(item["suite"], ("path", "sha256"))
+        internal(item["suite"]["path"])
+        if item["suite"]["path"] != project["suite"]:
+            raise ValueError("suíte de revisão CodeQL divergente")
+        digest(item["suite"]["sha256"])
+        fields(item["tool"], ("image", "version", "sarif_sha256"))
+        tool = item["tool"]
+        if not isinstance(tool["image"], str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", tool["image"]):
+            raise ValueError("imagem CodeQL deve ser imutável")
+        if not isinstance(tool["version"], str) or not tool["version"].strip() or "\x00" in tool["version"]:
+            raise ValueError("versão CodeQL ausente")
+        digest(tool["sarif_sha256"])
+        fields(item["rule"], ("id", "descriptor_sha256"))
+        if not isinstance(item["rule"]["id"], str) or not item["rule"]["id"].strip():
+            raise ValueError("regra CodeQL ausente")
+        digest(item["rule"]["descriptor_sha256"])
+        for key in ("result_sha256", "run_sha256"):
+            digest(item[key])
+        if not isinstance(item["sources"], list) or not item["sources"]:
+            raise ValueError("fontes de revisão CodeQL ausentes")
+        paths = []
+        for source in item["sources"]:
+            fields(source, ("path", "sha256"))
+            internal(source["path"])
+            if PurePosixPath(source["path"]).as_posix() != source["path"] or source["path"] == ".":
+                raise ValueError("fonte CodeQL não canônica")
+            if project["source"] != "." and not source["path"].startswith(project["source"] + "/"):
+                raise ValueError("fonte CodeQL fora do alvo")
+            digest(source["sha256"])
+            paths.append(source["path"])
+        if paths != sorted(set(paths)):
+            raise ValueError("fontes CodeQL duplicadas ou não ordenadas")
+        key = json.dumps(item, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        if key in seen:
+            raise ValueError("revisão CodeQL duplicada/ambígua")
+        seen.add(key)
+
+
 def load_config(path=CONFIG_PATH):
     if not Path(path).is_file() or Path(path).is_symlink():
         raise ValueError("configuração deve ser arquivo regular")
@@ -132,7 +193,7 @@ def load_config(path=CONFIG_PATH):
         fields(
             tool,
             ("executor",),
-            ("timeout", "triage", "decode_depth", "additional_projects", "catalogs"),
+            ("timeout", "triage", "occurrence_reviews", "decode_depth", "additional_projects", "catalogs"),
         )
         if "catalogs" in tool:
             if (
@@ -192,6 +253,10 @@ def load_config(path=CONFIG_PATH):
                 internal(project["suite"])
                 if project["language"] not in ("rust", "javascript-typescript", "python"):
                     raise ValueError("linguagem CodeQL não suportada pelo consumidor")
+        if "occurrence_reviews" in tool:
+            if name != "codeql":
+                raise ValueError("revisão por ocorrência pertence somente ao CodeQL")
+            validate_occurrence_reviews(tool["occurrence_reviews"], codeql_projects(value))
         if "decode_depth" in tool:
             if name != "gitleaks":
                 raise ValueError("profundidade de decodificação pertence ao Gitleaks")

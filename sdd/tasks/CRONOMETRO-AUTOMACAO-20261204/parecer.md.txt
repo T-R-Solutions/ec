@@ -1,0 +1,46 @@
+# Parecer independente — CRONOMETRO-AUTOMACAO-20261204
+
+Estado: **APPROVED para AC-01 e AC-02**, nos inputs identificados abaixo. Não encontrei requisito do pedido literal omitido pelos critérios ou pela entrega: o campo existente passa a contar a duração da fase ativa, inclusive preparação, check e finalização.
+
+Contexto: sessão de verificação com pacote neutro, sem histórico herdado da execução. Inspecionei o checkout compartilhado e os quatro arquivos indicados, comparando-os com `140960055263deb998dd8566a979a109c29657e2`. Não consultei registros da task, sessões ou relatos de execução. Nenhuma implementação ou entrada do gate foi editada. O checkout compartilhado não oferece isolamento técnico; os hashes dos 12 inputs diretos foram capturados antes dos testes e novamente depois, sem alteração. Autoridades e skills lidas constam do manifesto de inputs.
+
+## AC-01 — APPROVED
+
+Método: `python3 /tmp/ec-cronometro-verifier-aOiLGQvd/verify.py`, exit **0**. O script executa o supervisor real em pseudoterminal com `TERM=xterm`, `NO_COLOR=1`, uma task `scripts:slow` com `sleep 3.3` e inventários reais. Um wrapper de `sha256sum` acrescenta três segundos ao hash de `README.md` em cada inventário; o restante da execução usa o código atual. A leitura do PTY é contínua e tem deadline de 40 segundos.
+
+Oráculo: o pedido exige tempo crescente durante a fase, antes do resultado, e os critérios exigem ausência de linhas tardias de fases anteriores. A análise separa os três cabeçalhos, exige ordinal exclusivo por segmento, duração inicial zero, valores monotônicos com último valor positivo e ausência de ticks após o resultado.
+
+Observado: **preparação [0,1,2,3] s; check [0,1,2,3] s; finalização [0,1,2,3] s**. Cada fase foi concluída antes do próximo cabeçalho e não houve tick após seu resultado. O supervisor saiu com **0**. Stdout continha `Logs: ...` e `scripts:slow: passed (exit=0)`, sem `decorrido:`. As saídas brutas do check permaneceram em seu arquivo de log. O próprio teste de regressão de inventário/check/finalização também passou.
+
+Evidências: `phases.stdout`, `phases.stderr.pty` (bytes do terminal), `phases.events.json` (instantes monotônicos de recepção), `phases.assertions.json`, `phases.exit` e logs publicados em `phase-workspace/.local/logs/`.
+
+Controle negativo independente: `python3 /tmp/ec-cronometro-verifier-aOiLGQvd/baseline.py`, exit **0**, executou o mesmo plano com apenas `progress.sh` e `runtime.sh` extraídos da base identificada, em overlay descartável. O oráculo detectou a falha esperada: preparação e finalização exibiram somente `[00:00]`, embora o check exibisse `[00:00,00:01,00:02,00:03]`. O exit 0 desse controle significa que a reprodução esperada foi confirmada; não aprova o comportamento antigo. Evidências em `baseline.{stdout,stderr.pty,exit,assertions.json}`. Limite: adaptadores e configuração restantes são atuais; não se trata de reprodução integral de todo o commit antigo.
+
+## AC-02 — APPROVED
+
+Método: o mesmo `verify.py` executa uma observação própria do stderr redirecionado, com `refresh_seconds=1`, `heartbeat_seconds=2`, fase de 4,5 segundos, transição para fase curta e mais 2,2 segundos após seu término. Testei a cadência de dois segundos explicitamente prevista pelo método do critério; o valor vigente de configuração em produção é 30 segundos.
+
+Observado: ticks da primeira fase **00:00, 00:02, 00:04**, intervalos de recepção **2,002901475 s e 2,001802745 s**. A fase seguinte começou em **00:00**, sem tick tardio após os dois resultados. Todas as linhas recebidas terminaram em LF, sem `ESC` ou CR. Stdout permaneceu vazio nesse harness. Exit **0**. Evidências: `heartbeat-harness.sh`, `heartbeat.stdout`, `heartbeat.stderr`, `heartbeat.events.json`, `heartbeat.assertions.json` e `heartbeat.exit`.
+
+Regressões repetidas pelo verificador: **14 testes, 33,136 segundos, exit 0**, com o log detalhado em `regressions.stderr` e exit em `regressions.exit`. Cobrem saída bruta binária e exit 17 com continuação, separação de saída humana/bruta, ausência de eco de controles não confiáveis, cores/NO_COLOR/TERM=dumb, atualização nas três fases, heartbeat redirecionado, falha de limpeza, metadados inválidos e inventário final inválido sem anúncio de 100%, dependência ausente, timeout com log parcial, lock impedindo execução (exit 3), cancelamento com bloqueio da task seguinte (exit 2), morte do supervisor liberando lock enquanto o workload ainda existe, sintaxe shell e cancelamento observado após o último comando sem publicação de aprovação.
+
+As identidades completas dos testes estão em `verify.py` e no log. Testes bem-sucedidos não imprimem as saídas capturadas internamente: nesse grupo, a evidência é a execução das assertions atuais, além das saídas brutas preservadas dos dois cenários próprios descritos acima.
+
+## Inputs e impacto
+
+`inputs-roles.json` fornece **caminho absoluto, papel e sha256** dos sujeitos, configuração, oráculos, dependências, autoridades, skills e harnesses. `inputs-before.json`, `inputs-after.json` e `inputs-final.json` registram os 12 inputs diretos; seus hashes coincidem. Sujeitos principais:
+
+| Input | Papel | sha256 |
+|---|---|---|
+| `scripts/stacks/ec/progress.sh` | sujeito | `8d40b6047a88b0bf9602078b128291fa3e24b25e08f2c95c3062f751b0a89d6a` |
+| `scripts/stacks/ec/runtime.sh` | sujeito | `2c2c9eb51107fefe5caff37168e5d0ced8bb5a5b823af2c7c28d2aeccc2eaff3` |
+| `scripts/tests/test_shell.py` | sujeito e oráculo de regressão | `258061569bda7439ce2ce780164587077d61d8e49f68aeb600fbc5abc27e57b3` |
+| `scripts/README.md` | sujeito documental | `e6614472d04bd8363bfea7690b4fed4e442dd7f578f5bb62c4bcd6e8d4cfe3b5` |
+| `scripts/config/automation.json` | configuração | `7e6876a05a6e09d9e862f5a4c2c8a646e343bed35a827123826f41e2c34b5718` |
+| `scripts/tests/test_native.py` | oráculo de supervisão | `41bdf3afbce5918bba0a62482637cf108469ccd80cb8e3409b56e0defc5eb4b2` |
+
+Impacto efetivo: **sem mudança de layout**. A superfície afetada é a apresentação humana do runner em stderr: o campo e os três tipos de fase já existiam na base. A mudança observada atualiza o valor no campo existente e inicia a finalização antes do inventário final; rótulos, hierarquia e disposição foram preservados. A revisão de layout protegida não é aplicável a essa alteração. Essa conclusão deriva da comparação dos quatro arquivos e dos bytes renderizados no PTY; não é alegação de isolamento visual.
+
+Limites: testes locais, offline e com fixtures; nenhuma suíte completa, ferramenta de scanner, download ou carga real de 54 checks foi executada. A cadência de produção de 30 segundos foi inspecionada na configuração, não aguardada em execução; a seleção do intervalo foi exercitada com 1 e 2 segundos distintos. Os inventários reais receberam demora artificial e o check era um comando shell controlado. A conclusão cobre os arquivos e contratos especificados, não alterações concorrentes fora desse recorte. Qualquer mudança nos inputs vinculados exige reavaliar as observações dependentes.
+
+Comandos e exits estão também em `commands-exits.json`. Nenhuma lacuna bloqueante observada no recorte autorizado.

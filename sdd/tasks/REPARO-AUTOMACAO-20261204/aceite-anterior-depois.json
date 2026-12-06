@@ -1,0 +1,93 @@
+{
+  "command": "python3 sdd/tools/sddtask.py view --task VERIFICACAO-INDEPENDENTE-20261204 --json",
+  "exit": 0,
+  "task": {
+    "id": "VERIFICACAO-INDEPENDENTE-20261204",
+    "title": "Validação independente e retorno à análise no Codex",
+    "path": "sdd/tasks/VERIFICACAO-INDEPENDENTE-20261204.md",
+    "route": "Completa — a mudança altera a independência do aceite e a retomada por reprovação",
+    "recorded_state": "concluída",
+    "declared_revision": "r1",
+    "observed_revision": "r1",
+    "revision_matches": true
+  },
+  "criteria": [
+    {
+      "id": "AC-01",
+      "recorded_state": "APPROVED",
+      "needs_reobservation": false
+    },
+    {
+      "id": "AC-02",
+      "recorded_state": "APPROVED",
+      "needs_reobservation": false
+    },
+    {
+      "id": "AC-03",
+      "recorded_state": "APPROVED",
+      "needs_reobservation": true
+    },
+    {
+      "id": "AC-04",
+      "recorded_state": "APPROVED",
+      "needs_reobservation": true
+    }
+  ],
+  "pending": {
+    "questions": [],
+    "unobserved": [],
+    "without_accepted_state": [],
+    "dependents": {
+      "AC-03": [
+        "I-09",
+        "I-10"
+      ],
+      "AC-04": [
+        "I-12",
+        "I-13"
+      ]
+    },
+    "evidence_problems": [
+      {
+        "kind": "input",
+        "id": "I-09",
+        "recorded": "26f627f3d2edf4068ee0a35fcd8e05a70b98d785fe2faf0cd3078bec4ecd5e87",
+        "layer": "r0",
+        "current": "3e1b40821a9a497c9e62dea000694b335d3ac95501d913b9bb1a617660c5ca38",
+        "status": "stale",
+        "diagnosis": "alterado após o fechamento (bytes divergentes)",
+        "phase": "pós-fechamento"
+      },
+      {
+        "kind": "input",
+        "id": "I-10",
+        "recorded": "b7d46d53732df4ce326a8c018bcea8045e890db7da5b4637a37f792b5976fb90",
+        "layer": "r0",
+        "current": "44d758d6892c28429b8bbbea6eaf9171c5bd6104dd52035f1f9a1b23b19dfa0e",
+        "status": "stale",
+        "diagnosis": "alterado após o fechamento (bytes divergentes)",
+        "phase": "pós-fechamento"
+      },
+      {
+        "kind": "input",
+        "id": "I-12",
+        "recorded": "20cdcc300dd1ff4b1ecfba750dcde0e959224bc86d64b3bb47e38dc0bf0e483d",
+        "layer": "r0",
+        "current": "6aef2cacd552d5448f46f38b2afb52da4fc2a7c18351ab3f9b05529d6e88e7e5",
+        "status": "stale",
+        "diagnosis": "alterado após o fechamento (bytes divergentes)",
+        "phase": "pós-fechamento"
+      },
+      {
+        "kind": "input",
+        "id": "I-13",
+        "recorded": "5b0c6cfa22c79295821dd67e3204c396acb7d420a0d912e0203cd5f1e4cef857",
+        "layer": "r0",
+        "current": "5856a77e4fb02302c41bb9117c6bfc24a8637e1f18edc47b7be87ba24a3332b3",
+        "status": "stale",
+        "diagnosis": "alterado após o fechamento (bytes divergentes)",
+        "phase": "pós-fechamento"
+      }
+    ]
+  }
+}

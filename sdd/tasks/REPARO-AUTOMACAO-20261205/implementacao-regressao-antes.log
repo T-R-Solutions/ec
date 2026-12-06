@@ -1,0 +1,119 @@
+test_cargo_failure_context_covers_every_phase_and_timeout (scripts.tests.test_automation_config.PreparationTests.test_cargo_failure_context_covers_every_phase_and_timeout) ... 
+  test_cargo_failure_context_covers_every_phase_and_timeout (scripts.tests.test_automation_config.PreparationTests.test_cargo_failure_context_covers_every_phase_and_timeout) (component='server', phase=['--version'], error='CalledProcessError') ... ERROR
+test_cargo_failure_context_covers_every_phase_and_timeout (scripts.tests.test_automation_config.PreparationTests.test_cargo_failure_context_covers_every_phase_and_timeout) ... ERROR
+test_cargo_failure_preserves_concurrent_lock_mutation (scripts.tests.test_automation_config.PreparationTests.test_cargo_failure_preserves_concurrent_lock_mutation) ... ERROR
+test_cargo_fetch_failure_preserves_lock_written_by_update (scripts.tests.test_automation_config.PreparationTests.test_cargo_fetch_failure_preserves_lock_written_by_update) ... ERROR
+test_cargo_main_blocks_with_native_stderr_preserved (scripts.tests.test_automation_config.PreparationTests.test_cargo_main_blocks_with_native_stderr_preserved) ... FAIL
+test_cargo_update_failure_blocks_fetch_and_preserves_lock (scripts.tests.test_automation_config.PreparationTests.test_cargo_update_failure_blocks_fetch_and_preserves_lock) ... ERROR
+test_cargo_updates_and_fetches_only_offline_in_declared_workspace (scripts.tests.test_automation_config.PreparationTests.test_cargo_updates_and_fetches_only_offline_in_declared_workspace) ... ok
+test_cleanup_does_not_require_readable_configuration (scripts.tests.test_automation_config.PreparationTests.test_cleanup_does_not_require_readable_configuration) ... ok
+test_llvm_requires_identical_compiler_metadata (scripts.tests.test_automation_config.PreparationTests.test_llvm_requires_identical_compiler_metadata) ... ok
+test_postgres_restores_only_container_started_by_run (scripts.tests.test_automation_config.PreparationTests.test_postgres_restores_only_container_started_by_run) ... ok
+test_wrong_postgres_binding_is_rejected_before_start (scripts.tests.test_automation_config.PreparationTests.test_wrong_postgres_binding_is_rejected_before_start) ... ok
+
+======================================================================
+ERROR: test_cargo_failure_context_covers_every_phase_and_timeout (scripts.tests.test_automation_config.PreparationTests.test_cargo_failure_context_covers_every_phase_and_timeout) (component='server', phase=['--version'], error='CalledProcessError')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/scripts/tests/test_automation_config.py", line 485, in test_cargo_failure_context_covers_every_phase_and_timeout
+    prepare.prepare_cargo(self.config, self.root, component)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/tools/quality/prepare_automation.py", line 55, in prepare_cargo
+    command(prefix + ["--version"])
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/unittest/mock.py", line 1238, in _execute_mock_call
+    raise result
+subprocess.CalledProcessError: Command '['cargo', '--version']' returned non-zero exit status 101.
+
+======================================================================
+ERROR: test_cargo_failure_context_covers_every_phase_and_timeout (scripts.tests.test_automation_config.PreparationTests.test_cargo_failure_context_covers_every_phase_and_timeout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/scripts/tests/test_automation_config.py", line 486, in test_cargo_failure_context_covers_every_phase_and_timeout
+    message = str(caught.exception)
+                  ^^^^^^^^^^^^^^^^
+AttributeError: '_AssertRaisesContext' object has no attribute 'exception'
+
+======================================================================
+ERROR: test_cargo_failure_preserves_concurrent_lock_mutation (scripts.tests.test_automation_config.PreparationTests.test_cargo_failure_preserves_concurrent_lock_mutation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/scripts/tests/test_automation_config.py", line 465, in test_cargo_failure_preserves_concurrent_lock_mutation
+    prepare.prepare_cargo(self.config, self.root, "server")
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/tools/quality/prepare_automation.py", line 57, in prepare_cargo
+    command(prefix + ["update", "--offline"], cwd=workspace)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/unittest/mock.py", line 1240, in _execute_mock_call
+    result = effect(*args, **kwargs)
+  File "/home/rodrigo/Projetos/ec/scripts/tests/test_automation_config.py", line 458, in run
+    raise subprocess.CalledProcessError(101, argv)
+subprocess.CalledProcessError: Command '['rustup', 'run', 'active-fixture', 'cargo', 'update', '--offline']' returned non-zero exit status 101.
+
+======================================================================
+ERROR: test_cargo_fetch_failure_preserves_lock_written_by_update (scripts.tests.test_automation_config.PreparationTests.test_cargo_fetch_failure_preserves_lock_written_by_update)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/scripts/tests/test_automation_config.py", line 446, in test_cargo_fetch_failure_preserves_lock_written_by_update
+    prepare.prepare_cargo(self.config, self.root, "server")
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/tools/quality/prepare_automation.py", line 58, in prepare_cargo
+    command(prefix + ["fetch", "--offline"], cwd=workspace)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/unittest/mock.py", line 1240, in _execute_mock_call
+    result = effect(*args, **kwargs)
+  File "/home/rodrigo/Projetos/ec/scripts/tests/test_automation_config.py", line 439, in run
+    raise subprocess.CalledProcessError(101, argv)
+subprocess.CalledProcessError: Command '['rustup', 'run', 'active-fixture', 'cargo', 'fetch', '--offline']' returned non-zero exit status 101.
+
+======================================================================
+ERROR: test_cargo_update_failure_blocks_fetch_and_preserves_lock (scripts.tests.test_automation_config.PreparationTests.test_cargo_update_failure_blocks_fetch_and_preserves_lock)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/scripts/tests/test_automation_config.py", line 425, in test_cargo_update_failure_blocks_fetch_and_preserves_lock
+    prepare.prepare_cargo(self.config, self.root, "server")
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigo/Projetos/ec/tools/quality/prepare_automation.py", line 57, in prepare_cargo
+    command(prefix + ["update", "--offline"], cwd=workspace)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/unittest/mock.py", line 1238, in _execute_mock_call
+    raise result
+subprocess.CalledProcessError: Command '['cargo', 'update', '--offline']' returned non-zero exit status 101.
+
+======================================================================
+FAIL: test_cargo_main_blocks_with_native_stderr_preserved (scripts.tests.test_automation_config.PreparationTests.test_cargo_main_blocks_with_native_stderr_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/scripts/tests/test_automation_config.py", line 530, in test_cargo_main_blocks_with_native_stderr_preserved
+    self.assertIn(b"server", result.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'server' not found in b"native cargo diagnostic\r\nblocked: Command '['/usr/bin/python3', '/tmp/ec preparation nlwlchy1/cargo_fixture.py', 'update', '--offline']' returned non-zero exit status 101.\n"
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.111s
+
+FAILED (failures=1, errors=5)

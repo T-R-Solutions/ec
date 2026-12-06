@@ -1,0 +1,37 @@
+import collections
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+run = Path(sys.argv[1])
+old = Path('sdd/tasks/REPARO-AUTOMACAO-20261204/r3/codeql-completo')
+summary = []
+for index, target in [(2, 'server'), (5, 'agent'), (8, 'frontend'), (11, 'tooling')]:
+    current = run / '41-security-codeql' / f'{index:02d}-codeql/results/native.sarif'
+    previous = old / f'{index:02d}-codeql.native.sarif.log'
+    if not current.exists():
+        summary.append({'target': target, 'available': False})
+        continue
+    def observations(path):
+        data = json.loads(path.read_text())
+        tuples = []
+        for sarif_run in data.get('runs', []):
+            for result in sarif_run.get('results', []):
+                for location in result.get('locations', []):
+                    physical = location.get('physicalLocation', {})
+                    uri = physical.get('artifactLocation', {}).get('uri', '')
+                    region = physical.get('region', {})
+                    tuples.append((result.get('ruleId'), uri, region.get('startLine'),
+                                   region.get('startColumn'), region.get('endLine'),
+                                   region.get('endColumn')))
+        return collections.Counter(tuples)
+    now, before = observations(current), observations(previous)
+    summary.append({'target': target, 'available': True,
+                    'current_sha256': hashlib.sha256(current.read_bytes()).hexdigest(),
+                    'previous_sha256': hashlib.sha256(previous.read_bytes()).hexdigest(),
+                    'current_location_count': sum(now.values()),
+                    'previous_location_count': sum(before.values()),
+                    'added': [dict(location=list(k), count=v) for k, v in (now-before).items()],
+                    'removed': [dict(location=list(k), count=v) for k, v in (before-now).items()]})
+print(json.dumps(summary, indent=2, ensure_ascii=False))

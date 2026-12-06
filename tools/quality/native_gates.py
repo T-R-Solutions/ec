@@ -28,10 +28,20 @@ from tools.quality.automation_config import (
     source_files,
     verify_catalogs,
 )
-from tools.quality.secret_history import history_blob_identities, history_identity, history_options
+from tools.quality.codeql_workspace import CodeQLWorkspace
+from tools.quality.secret_history import (
+    history_blob_identities,
+    history_identity,
+    history_options,
+    snapshot_digest_identities,
+)
 from tools.quality.syft_inventory import verify_lock_inventory
 
-AUTOMATION = load_config()
+try:
+    AUTOMATION = load_config()
+except (OSError, ValueError, KeyError, TypeError):
+    print("error: configuração da automação inválida", file=sys.stderr)
+    raise SystemExit(2) from None
 LOCKS = tuple(c["lockfile"] for c in AUTOMATION["components"].values())
 SCANNERS = {t["name"]: t["tool"] for t in AUTOMATION["tasks"] if t["executor"] == "toolbox"}
 CHECKS = tuple(SCANNERS)
@@ -490,41 +500,64 @@ def bandit_review(report, sources, reviews):
     )
 
 
-def gitleaks_review(report, sources, reviews, *, history=False):
-    """Revisões da árvore atual jamais aprovam credenciais de outro commit."""
-    return reviewed_findings(
-        [
-            dict(source=relative(item["File"]), rule=item["RuleID"], line=item["StartLine"])
-            for item in report
-        ],
-        sources,
-        {} if history else reviews,
-    )
+def _digest_proof_for(item, source):
+    if "Secret" in item or "Match" in item:
+        return None
+    for proof in source.get("verified_digest_findings", []):
+        if (
+            proof.get("rule") == item["RuleID"]
+            and proof.get("rule") in ("generic-api-key", "sumologic-access-token")
+            and all(proof.get(field) == item.get(native) for field, native in (
+                ("line", "StartLine"), ("end_line", "EndLine"),
+                ("start_column", "StartColumn"), ("end_column", "EndColumn"),
+            ))
+            and (not item.get("Commit") or proof.get("commit") == item["Commit"])
+            and re.fullmatch(r"[0-9a-f]{64}", proof.get("reference_sha256", ""))
+            and proof.get("reference")
+        ):
+            return proof
+    return None
+
+
+def gitleaks_review(report, sources, reviews, *, history=False, digest_sources=None):
+    """Revisão atual e provas de snapshot são independentes de arquivos correntes."""
+    reviewed, pending = [], []
+    for item in report:
+        path = relative(item["File"])
+        key = item.get("Commit", "") + ":" + path if history else path
+        finding = dict(source=key, rule=item["RuleID"], line=item["StartLine"])
+        result = reviewed_findings([finding], sources, reviews if not history or digest_sources is not None else {})
+        source = (digest_sources or {}).get(key, {})
+        digest = source.get("sha256")
+        proof = _digest_proof_for(item, source)
+        if proof and isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest) and digest == sources.get(key, {}).get("sha256"):
+            reviewed.append(dict(finding,
+                                 reason="SHA-256 comprovado contra bytes da referência no mesmo commit do snapshot; não é credencial.",
+                                 sha256=digest, proof=proof))
+        elif result["reviewed"]:
+            reviewed.extend(result["reviewed"])
+        else:
+            pending.append(finding)
+    return dict(state="findings" if pending else "passed", finding_count=len(pending),
+                native_finding_count=len(report), reviewed_count=len(reviewed),
+                reviewed=reviewed, pending=pending)
 
 
 def gitleaks_history_review(report, sources, tree_reviews, catalog_roots):
-    """Requer prova histórica: hash referenciado ou bytes de indicador público."""
+    """Histórico exige prova no commit ou identidade exata do indicador público."""
     proofs = {}
-    findings = []
     for item in report:
         path = relative(item["File"])
         key = item["Commit"] + ":" + path
-        line = item["StartLine"]
         source = sources.get(key, {})
-        findings.append(dict(source=key, rule=item["RuleID"], line=line))
-        if line in source.get("verified_digest_lines", []):
-            proof = proofs.setdefault(key, dict(sha256=source.get("sha256"), rules=[]))
-            rule = dict(id=item["RuleID"], lines=[line], reason="SHA-256 comprovado contra os bytes do arquivo referenciado no mesmo commit; não é credencial.")
-            if rule not in proof["rules"]:
-                proof["rules"].append(rule)
-        elif any(path.startswith(root + "/") for root in catalog_roots):
+        if any(path.startswith(root + "/") for root in catalog_roots):
             review = tree_reviews.get(path, {})
             if source.get("sha256") == review.get("sha256") and source.get("sha256"):
                 proofs[key] = dict(sha256=source["sha256"], rules=[
                     dict(rule, reason="Bytes históricos idênticos ao indicador público importado e revisado: " + rule["reason"])
                     for rule in review.get("rules", [])
                 ])
-    return reviewed_findings(findings, sources, proofs)
+    return gitleaks_review(report, sources, proofs, history=True, digest_sources=sources)
 
 
 class Gate:
@@ -532,6 +565,9 @@ class Gate:
         self.check, self.root, self.task = check, root, task
         self.snapshot = task / "sources"
         self.steps = []
+        # Inventário bruto é diagnóstico; somente recibos validados podem
+        # estabelecer a identidade comparada com próximas chamadas.
+        self.validated_steps = []
         self.process = None
         self.cancelled = False
         self.cancel_signal = signal.SIGTERM
@@ -703,7 +739,12 @@ class Gate:
                 report = results / filename
                 if report.is_file() and not report.is_symlink():
                     shutil.copyfile(report, step / (filename + ".log"))
-        value = read_json(step / "diagnostic.json") if (step / "diagnostic.json").exists() else {}
+        receipt_error = None
+        try:
+            value = read_json(step / "diagnostic.json") if (step / "diagnostic.json").exists() else {}
+            require(isinstance(value, dict), "diagnóstico do executor não é objeto")
+        except (OSError, ValueError, Rejected) as error:
+            value, receipt_error = {}, error
         record = {
             "step": step.name,
             "tool": tool,
@@ -724,11 +765,19 @@ class Gate:
         write_json(step / "exit.json", record)
         write_json(self.task / "native-executions.json", self.steps)
         require(interruption is None, interruption)
+        if receipt_error is not None:
+            raise receipt_error
         require(
             bool(value),
             "diagnóstico ausente do executor; origem não determinada, consultar streams",
         )
-        provenance = diagnostic(value, tool, code, maintenance=maintenance)
+        deferred_database_error = None
+        try:
+            provenance = diagnostic(value, tool, code, maintenance=maintenance)
+        except (ExpiredDatabase, MissingDatabase) as error:
+            # Envelope íntegro: ausência/idade da base permite renovação, sem
+            # dispensar a identidade de imagem/versão observada neste recibo.
+            provenance, deferred_database_error = None, error
         if provenance is not None:
             write_json(
                 self.task / (tool + "-database.json"),
@@ -738,7 +787,7 @@ class Gate:
             trivy_checks(value)
         require(not self.cancelled, "execução cancelada após término nativo")
         # Uma sequência não mistura versões/bases após troca central concorrente.
-        for previous in self.steps[:-1]:
+        for previous in self.validated_steps:
             if previous["tool"] == tool:
                 require(
                     all(previous[k] == record[k] for k in ("image", "version")),
@@ -748,6 +797,8 @@ class Gate:
                     not maintenance
                     and not previous.get("maintenance")
                     and not previous.get("superseded")
+                    and previous["database"]
+                    and record["database"]
                 ):
                     require(
                         previous["database"] == record["database"],
@@ -763,6 +814,9 @@ class Gate:
                         previous["checks"] == record["checks"],
                         "Checks Bundle central mudou entre etapas; repetir o gate",
                     )
+        self.validated_steps.append(record)
+        if deferred_database_error is not None:
+            raise deferred_database_error
         return step, code
 
     def parse(self, kind, report, code, targets=()):
@@ -850,10 +904,14 @@ class Gate:
         )
         step, code = self.secrets()
         tree = self.parse("secrets", step / "results/native.json", code)
+        tree_data = read_json(step / "results/native.json")
+        digest_sources = snapshot_digest_identities(
+            self.root, self.snapshot, tree_data, AUTOMATION["runtime"]["probe_timeout"],
+            AUTOMATION["runtime"]["native_log_bytes"],
+        )
         review = gitleaks_review(
-            read_json(step / "results/native.json"),
-            self.before,
-            AUTOMATION["tools"]["gitleaks"].get("triage", {}),
+            tree_data, self.before, AUTOMATION["tools"]["gitleaks"].get("triage", {}),
+            digest_sources=digest_sources,
         )
         write_json(self.task / "gitleaks-review.json", review)
         try:
@@ -1646,17 +1704,22 @@ class Gate:
         )
 
     def codeql(self):
+        from tools.quality.automation_config import validate_occurrence_reviews
+
         projects = codeql_projects(AUTOMATION)
+        validate_occurrence_reviews(AUTOMATION["tools"]["codeql"].get("occurrence_reviews", []), projects)
         require(
             {"server": "rust", "agent": "rust", "frontend": "javascript-typescript"}.items()
             <= {p["name"]: p["language"] for p in projects}.items(),
             "três alvos CodeQL obrigatórios",
         )
-        counts, outcomes = 0, []
+        counts, native_counts, reviewed_counts, outcomes = 0, 0, 0, []
         for project in projects:
             try:
                 parsed = self.codeql_project(project)
                 counts += parsed["finding_count"]
+                native_counts += parsed["native_finding_count"]
+                reviewed_counts += parsed["reviewed_count"]
                 outcomes.append(dict(target=project["name"], **parsed))
             except (Blocked, Rejected) as error:
                 outcomes.append({
@@ -1677,12 +1740,15 @@ class Gate:
             else "blocked"
             if any(p["state"] == "blocked" for p in outcomes)
             else "findings"
-            if counts
+            if any(p["state"] == "findings" for p in outcomes)
             else "passed"
         )
         return {
             "state": state,
             "finding_count": counts,
+            "native_finding_count": native_counts,
+            "reviewed_count": reviewed_counts,
+            "unused_review_count": sum(p.get("unused_review_count", 0) for p in outcomes),
             "target_results": outcomes,
             "reason": "; ".join(
                 p["target"] + ": " + p.get("reason", p["state"])
@@ -1693,6 +1759,12 @@ class Gate:
         }
 
     def codeql_project(self, project):
+        require(not self.cancelled, "execução cancelada")
+        with CodeQLWorkspace(self.root, self.task, project["name"]) as workspace:
+            return self._codeql_project(project, workspace)
+
+    def _codeql_project(self, project, storage):
+        workspace = storage.path
         name, source = project["name"], project["source"]
         require(
             project in codeql_projects(AUTOMATION), "projeto CodeQL fora da configuração canônica"
@@ -1713,11 +1785,10 @@ class Gate:
         require("version:" not in suite.read_text(), "packs CodeQL pertencem ao bundle central")
         options = [
             "--mount",
-            str(self.task / "codeql") + ":/ec-codeql:rw",
+            str(workspace) + ":/ec-codeql:rw",
             "--workdir",
             "/project/" + source,
         ]
-        (self.task / "codeql").mkdir(exist_ok=True)
         if project["language"] == "rust":
             runtime = {}
             for key, dest in (
@@ -1733,7 +1804,7 @@ class Gate:
                     options += ["--mount", str(runtime[key]) + ":" + dest + ":ro"]
             # Cargo precisa de locks/cache graváveis. Copiar só dependências preparadas;
             # não transportar config/credentials/tokens do host nem baixar pacotes.
-            private_cargo = self.task / "codeql" / ("cargo-" + name)
+            private_cargo = workspace / ("cargo-" + name)
             private_cargo.mkdir()
             dependency_inputs = {}
             for folder in ("registry", "git"):
@@ -1741,6 +1812,7 @@ class Gate:
                 if origin.exists():
                     require(not origin.is_symlink(), "symlink no cache Cargo")
                     for path in origin.rglob("*"):
+                        require(not self.cancelled, "execução cancelada")
                         require(
                             not path.is_symlink(), "symlink não revisado nas dependências Cargo"
                         )
@@ -1750,6 +1822,7 @@ class Gate:
                             ] = identity(path)
                     shutil.copytree(origin, private_cargo / folder)
             for path, observed in dependency_inputs.items():
+                require(not self.cancelled, "execução cancelada")
                 require(
                     identity(private_cargo / path) == observed
                     and identity(runtime["EC_CODEQL_CARGO_HOME"] / path) == observed,
@@ -1759,7 +1832,7 @@ class Gate:
             channel = os.environ.get("EC_RUST_TOOLCHAIN")
             if not channel or not re.fullmatch(r"[a-zA-Z0-9_.-]+", channel):
                 raise Blocked("CodeQL Rust requer o toolchain ativo selecionado pelo runner")
-            launchers = self.task / "codeql" / ("launchers-" + name)
+            launchers = workspace / ("launchers-" + name)
             launchers.mkdir()
             binary_root = "/ec-rustup/toolchains/" + channel + "/bin/"
             for executable in ("cargo", "rustc"):
@@ -1799,6 +1872,7 @@ class Gate:
                 "RUSTC=/ec-rust-launchers/rustc",
             ]
         database = "/ec-codeql/" + name
+        storage.verify()
         step, code = self.run(
             "codeql",
             [
@@ -1816,11 +1890,13 @@ class Gate:
             from tools.quality.codeql_rust import validate_status
 
             try:
+                storage.verify()
                 validate_status(
-                    self.task / "codeql", name, AUTOMATION["runtime"]["native_log_bytes"]
+                    workspace, name, AUTOMATION["runtime"]["native_log_bytes"]
                 )
             except ValueError as error:
                 raise Rejected(str(error)) from error
+        storage.verify()
         info, code = self.run(
             "codeql", ["resolve", "database", "--format=json", database], options=options
         )
@@ -1828,6 +1904,7 @@ class Gate:
         # O resolver retorna metadados opacos; não inventar campo "finalised".
         # create finaliza a base e analyze rejeita bases não finalizadas.
         require(code == 0 and isinstance(status, dict) and status, "base CodeQL não resolvida")
+        storage.verify()
         step, code = self.run(
             "codeql",
             [
@@ -1846,11 +1923,18 @@ class Gate:
             options=options,
         )
         report = read_json(step / "results/native.sarif")
-        from tools.quality.sarif_report import evaluate
+        from tools.quality.sarif_report import review_occurrences
 
         require(code == 0, "análise CodeQL falhou")
         try:
-            return evaluate(report, targets, source, project["language"])
+            require(self.validated_steps and self.validated_steps[-1]["step"] == step.name,
+                    "recibo validado da análise CodeQL ausente")
+            return review_occurrences(
+                report, project, self.before, targets, identity(suite)["sha256"],
+                self.validated_steps[-1],
+                [review for review in AUTOMATION["tools"]["codeql"].get("occurrence_reviews", [])
+                 if review["identity"]["target"] == name],
+            )
         except ValueError as error:
             raise Rejected(str(error)) from error
 

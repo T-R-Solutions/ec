@@ -1,0 +1,145 @@
+[
+  {
+    "check": "sarif",
+    "target": "server",
+    "target_count": 18,
+    "result": {
+      "state": "findings",
+      "finding_count": 2
+    }
+  },
+  {
+    "check": "sarif",
+    "target": "agent",
+    "target_count": 9,
+    "result": {
+      "state": "passed",
+      "finding_count": 0
+    }
+  },
+  {
+    "check": "sarif",
+    "target": "frontend",
+    "target_count": 50,
+    "result": {
+      "state": "passed",
+      "finding_count": 0
+    }
+  },
+  {
+    "check": "sarif",
+    "target": "tooling",
+    "target_count": 88,
+    "result": {
+      "state": "findings",
+      "finding_count": 13
+    }
+  },
+  {
+    "check": "codeql-12-receipts",
+    "stable_identity": true,
+    "cleanup": true
+  },
+  {
+    "check": "bandit",
+    "native": {
+      "state": "findings",
+      "finding_count": 565
+    },
+    "triaged": {
+      "state": "passed",
+      "finding_count": 0,
+      "native_finding_count": 565,
+      "reviewed_count": 565
+    },
+    "changed_digest_fails": 128
+  },
+  {
+    "check": "gitleaks",
+    "tree": {
+      "state": "passed",
+      "finding_count": 0,
+      "native_finding_count": 242,
+      "reviewed_count": 242
+    },
+    "history": {
+      "state": "passed",
+      "finding_count": 0,
+      "native_finding_count": 267,
+      "reviewed_count": 267
+    },
+    "origin_absent_from_sources": true
+  },
+  {
+    "check": "database",
+    "tool": "40-security-trivy-00-trivy",
+    "data_timestamp": "2026-12-04T01:00:32.428471+00:00",
+    "metadata_keys": [
+      "checks",
+      "checks_runtime",
+      "cleanup",
+      "database",
+      "database_metadata",
+      "finished_at",
+      "image",
+      "native_exit_code",
+      "oom_killed",
+      "outcome",
+      "phase",
+      "repo_digests",
+      "run",
+      "runtime_exit_code",
+      "selinux",
+      "started_at",
+      "tool",
+      "version"
+    ],
+    "state": "expired_expected"
+  },
+  {
+    "check": "database",
+    "tool": "42-security-grype-00-grype",
+    "data_timestamp": null,
+    "metadata_keys": [
+      "cleanup",
+      "database",
+      "finished_at",
+      "image",
+      "native_exit_code",
+      "oom_killed",
+      "outcome",
+      "phase",
+      "repo_digests",
+      "run",
+      "runtime_exit_code",
+      "selinux",
+      "started_at",
+      "tool",
+      "version"
+    ],
+    "state": "expired_expected"
+  },
+  {
+    "check": "database",
+    "tool": "44-security-syft-00-grype",
+    "data_timestamp": null,
+    "metadata_keys": [
+      "cleanup",
+      "database",
+      "finished_at",
+      "image",
+      "native_exit_code",
+      "oom_killed",
+      "outcome",
+      "phase",
+      "repo_digests",
+      "run",
+      "runtime_exit_code",
+      "selinux",
+      "started_at",
+      "tool",
+      "version"
+    ],
+    "state": "expired_expected"
+  }
+]

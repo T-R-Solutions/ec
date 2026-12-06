@@ -1,0 +1,813 @@
+--- a/docs/development/local-artifacts.md
++++ b/docs/development/local-artifacts.md
+@@ -13,6 +13,7 @@
+ | Saída bruta de task que a seção 8 não cita | `.local/tasks/<ID>/` | ignorado | descartável; fora da rotação |
+ | Logs do runner `scripts/automate.sh` | `.local/logs/AAAA-MM-DD/` | ignorado | duas datas |
+ | Temporários do runner (builds, snapshots dos scanners, caches npm, capturas) | `/tmp/ec-automation-UID-HASH/run-ID/` | fora do checkout | apagados no encerramento |
++| Volume pesado CodeQL por alvo (base, arquivo-fonte, target e dependências Cargo) | `.cache/ec/codeql-runtime/<run-task-aleatório>/` | ignorado | efêmero; exportação e limpeza ao terminar o alvo |
+ | Caches operacionais, se surgirem | `.cache/ec/` | ignorado | sem garantia; não são backup |
+ | Insumos originais recebidos (referências, marcas, exportações) | `.inputs/` | ignorado | do mantenedor |
+ | Capacidade duradoura | `sdd/specs/<capacidade>.md` | versionado | spec viva |
+@@ -108,7 +109,26 @@
+ remover só o workspace órfão. A retenção recusa links, conteúdo inesperado e mounts nas datas;
+ protege escritores cooperantes, sem alegar isolamento contra o mesmo usuário.
+ 
+-Caches Cargo vêm de `CARGO_HOME` ou `~/.cargo`; não há cache Cargo duplicado no checkout.
++O CodeQL usa um volume por alvo em `.cache/ec/codeql-runtime/<run-task-aleatório>/`
++para não armazenar bases e cópias grandes de Cargo no tmpfs de `/tmp`. Os diretórios
++`codeql-runtime`, o volume e `task/codeql` são 0700; arquivos exportados são 0600.
++Ancestrais são abertos sem seguir symlinks e conferidos por UID e identidade; `.cache`
++e `.cache/ec` preexistentes não precisam mudar de modo. O volume tem marcador com
++vínculo ao root/task e token aleatório. Só esse volume pode ser removido; diretórios
++preexistentes ou com inode/vínculo trocado são preservados e produzem erro. O lock
++cooperativo continua no mesmo caminho em `/tmp` e não é substituído pelo volume.
++
++Ao terminar cada alvo, inclusive em falha e INT/TERM/HUP, o gate exporta stderr/status
++Cargo/rustc completos para o diretório leve `task/codeql/`, e o supervisor os conserva
++como `.log` nas duas datas. O recibo `codeql-<alvo>-storage.log` registra exportação e
++limpeza. Falha de exportação não dispensa a tentativa de limpeza segura e impede
++aprovação. SIGKILL ou queda do host também podem deixar volumes em `.cache/ec/codeql-runtime/`:
++confira o marcador, os processos e o run correspondente antes de remover somente
++o órfão identificado. A retenção de logs não remove esses órfãos. As garantias
++protegem escritores cooperantes; processos hostis do mesmo UID estão fora desse limite.
++
++Caches Cargo vêm de `CARGO_HOME` ou `~/.cargo`; CodeQL copia somente dependências
++preparadas para seu volume efêmero, sem transportar configuração ou credenciais do host.
+ Downloads exigem pedido explícito ([AGENTS.md](../../AGENTS.md#permissões-que-exigem-pedido-explícito));
+ falta de dependência offline não autoriza download nem equivale a aprovação.
+ 
+--- a/docs/development/verification-tools.md
++++ b/docs/development/verification-tools.md
+@@ -144,6 +144,27 @@
+ validador: resolve severidade efetiva, rejeita falhas/avisos de extração e baixa
+ qualidade, exige fontes extraídas e métricas Rust suficientes. `artifacts` não
+ é prova de extração saudável.
++
++O gate mantém o inventário bruto de todas as chamadas nativas e compara identidades
++somente depois de validar recibo, origem, término/limpeza e proveniência aplicável.
++Ausência ou invalidade do recibo mantém o alvo em erro; o próximo alvo válido pode
++estabelecer a identidade sem comparar campos ausentes da falha anterior. Imagem,
++versão, base e Checks Bundle realmente divergentes continuam rejeitados. Renovação
++de base mantém a marcação explícita `superseded` e o vínculo à publicação.
++Envelope íntegro com base ausente ou expirada continua fixando imagem/versão
++durante a renovação; só bases identificadas participam da comparação de snapshots.
++
++Bases CodeQL, arquivos-fonte compactados, targets, lançadores e cópias privadas de
++Cargo ficam por alvo em `.cache/ec/codeql-runtime/<run-task-aleatório>/`, com dono
++atual e modo 0700. O mount gravável continua restrito a `/ec-codeql`; lock, snapshot
++de fontes e demais temporários continuam em `/tmp`. O inventário canônico já não
++percorre `.cache` da raiz; fontes elegíveis adjacentes continuam incluídas, sem
++nova regra de exclusão. O diretório leve `task/codeql/` recebe somente stderr/status
++Cargo/rustc; `codeql-<alvo>-storage.log` registra exportação e limpeza e acompanha os
++logs do run. A exportação usa os bytes completos, inclusive em falha ou cancelamento.
++Falha de exportação ainda tenta limpar o volume próprio, conserva diagnóstico e
++impede aprovação. Falha de identidade/dono/vínculo recusa a remoção do substituto.
++Recuperação de órfãos após SIGKILL: [artefatos locais](local-artifacts.md#temporários-lock-e-recuperação).
+ 
+ Bandit mantém `--ignore-nosec`, todas as fontes e severidades. A triagem autorizada
+ fica somente em `tools.bandit.triage` de `scripts/config/automation.json`: hash
+--- a/scripts/README.md
++++ b/scripts/README.md
+@@ -114,6 +114,15 @@
+ automação Python adicional, com suítes security-and-quality por linguagem. O extrator Docker usa o toolchain host selecionado e cópia
+ privada apenas das dependências Cargo, sem copiar credenciais/configuração pessoal.
+ 
++O volume pesado de cada alvo (base, arquivo-fonte, target e dependências Cargo)
++fica em `.cache/ec/codeql-runtime/<run-task-aleatório>/`, privado (0700), montado
++somente em `/ec-codeql`. Isso evita consumir a quota do tmpfs de `/tmp` com essas
++cópias. O lock e o restante do run continuam em `/tmp/ec-automation-UID-HASH/`.
++Em sucesso, falha ou cancelamento, o gate exporta stderr/status Cargo/rustc para
++`task/codeql/`, registra `codeql-<alvo>-storage.log` e tenta remover somente o
++volume criado, após conferir dono, inode e vínculo à execução. Falha de exportação
++ou limpeza impede aprovação; SIGKILL pode deixar órfão para recuperação manual.
++
+ ## Navegadores
+ 
+ `e2e:playwright` verifica a sessão com API simulada. `e2e:chromium` e `e2e:firefox`
+@@ -135,6 +144,11 @@
+ A agregação mantém `2 erro > 3 bloqueado > 1 achados > 0 aprovado/medido`.
+ Um processo nativo sem relatório completo ou com limpeza falha não aprova.
+ O relatório agregado separa tarefa, retorno nativo, estado e motivo.
++`native-executions` conserva também chamadas sem recibo ou com recibo inválido.
++Somente recibos validados estabelecem identidade para as próximas etapas; uma
++falha inicial continua erro, sem criar divergência artificial por identidade ausente.
++Troca real de imagem, versão, base ou Checks Bundle permanece rejeitada, com a
++mesma política de substituição explícita das bases expiradas.
+ 
+ Somente logs privados de duas datas permanecem em `.local/logs/AAAA-MM-DD/`.
+ Além de stdout/stderr, permanecem resultados nativos JSON/SARIF como `.log`,
+@@ -202,7 +216,7 @@
+ | Saída humana em `lib/progress.sh` | `stacks/ec/progress.sh`, com tarefas e resultados Ec; opções em `presentation` |
+ | Diretório `.local/logs/AAAA-MM-DD` e duas datas | Mesma organização, implementada por `local-state.py`; política canônica em [artefatos locais](../docs/development/local-artifacts.md) |
+ | Nomes e publicação dos logs | Convenção Ec `run-ID-ordem-projeto-ferramenta.{stdout,stderr,result}.log`, agregados e recibos preservados |
+-| Temporários e locks | `/tmp/ec-automation-UID-HASH/`, workspace por run e lock cooperativo; limpeza pelo supervisor |
++| Temporários e locks | `/tmp/ec-automation-UID-HASH/`, workspace por run e lock cooperativo; volume pesado CodeQL por alvo em `.cache/ec/codeql-runtime/`; limpeza limitada ao volume criado |
+ | Cache particular `.cache/ox` | Ec consome Cargo preparado pelo usuário e Toolbox selecionada; não cria cópia de cache Ox |
+ | Locale, saída das ferramentas e offline | `environment.defaults`, incluindo C.UTF-8, NO_COLOR, Python sem bytecode e Cargo offline; Ec acrescenta npm offline |
+ | Descoberta da Toolbox | `discovery.toolbox`, com caminhos relativos ao projeto/usuário e overrides existentes |
+--- a/scripts/tests/test_local_state.py
++++ b/scripts/tests/test_local_state.py
+@@ -70,6 +70,7 @@
+         (task / "codeql-server-dependencies.json").write_text(
+             '{"registry/source":{"sha256":"fixture"}}'
+         )
++        (task / "codeql-server-storage.log").write_bytes(b'{"cleanup":"removed"}\n')
+         codeql = task / "codeql"
+         codeql.mkdir()
+         (codeql / "server-cargo.stderr.log").write_bytes(b"cargo stderr\x00\xff")
+@@ -107,6 +108,10 @@
+             (log_dir / "run-example-01-integration-publication_http.result.log").read_text(),
+             '{"state":"error","returncode":17}',
+         )
++        self.assertEqual(
++            (log_dir / "run-example-00-scripts-ruff.codeql-server-storage.log").read_bytes(),
++            b'{"cleanup":"removed"}\n',
++        )
+         self.assertTrue(all(p.suffix == ".log" and p.is_file() for p in log_dir.iterdir()))
+         self.assertEqual((log_dir / "run-example-automate.exit.log").stat().st_mode & 0o777, 0o600)
+ 
+--- a/scripts/tests/test_native.py
++++ b/scripts/tests/test_native.py
+@@ -12,11 +12,13 @@
+ import time
+ import unittest
+ from pathlib import Path
++from unittest.mock import patch
+ 
+ ROOT = Path(__file__).resolve().parents[2]
+ SPEC = importlib.util.spec_from_file_location("ec_native", ROOT / "tools/quality/native_gates.py")
+ native = importlib.util.module_from_spec(SPEC)
+ SPEC.loader.exec_module(native)
++CodeQLWorkspace = native.CodeQLWorkspace
+ 
+ # Fronteira Toolbox simulada: recebe argv nativo e produz fixtures documentadas.
+ EXECUTOR = r"""
+@@ -155,6 +157,7 @@
+         mount=[a[i+1] for i,value in enumerate(a) if value=='--mount' and a[i+1].endswith(':/ec-codeql:rw')][0]
+         directory=Path(mount.removesuffix(':/ec-codeql:rw'))
+         name=argv[2].split('/')[-1]
++        directory.joinpath(name+'-cargo.stderr.log').write_bytes(b'cargo raw\x00\xff')
+         for executable in ('cargo','rustc'):
+             directory.joinpath(name+'-'+executable+'.stderr.status.jsonl').write_text(json.dumps({
+                 'tool':executable,'operation':'check' if executable=='cargo' else 'compile',
+@@ -227,6 +230,14 @@
+     for key in ('TOOLBOX_STATE','DOCKER_HOST','DOCKER_CONTEXT','DOCKER_CONFIG','DOCKER_TLS_VERIFY','DOCKER_CERT_PATH'):
+         assert os.environ[key]=='selected value '+key
+ if MODE=='rotate' and int(out.parent.name.split('-')[0])>0: value['image']='sha256:'+'c'*64
++if MODE=='rotate-version' and int(out.parent.name.split('-')[0])>0: value['version']='fixture-2'
++if MODE=='rotate-database' and int(out.parent.name.split('-')[0])>0: value['database']='c'*64
++if tool=='codeql' and int(out.parent.name.split('-')[0])==0:
++    if MODE=='first-missing-receipt': sys.exit(17)
++    if MODE=='first-invalid-receipt': diag.write_text('{'); sys.exit(17)
++    if MODE=='first-wrong-tool': value['tool']='ruff'
++    if MODE=='first-cleanup-failed': value['cleanup']='failed'
++    if MODE.startswith('first-'): value['image']='sha256:'+'d'*64
+ if MODE in ('infrastructure', 'infrastructure-cleanup'): value.update(outcome='infrastructure',native_exit_code=None); code=125
+ if MODE in ('cleanup', 'infrastructure-cleanup'): value['cleanup']='failed'
+ if MODE=='native125': value['native_exit_code']=125; code=125
+@@ -537,6 +548,56 @@
+         self.executor("environment")
+         self.assertEqual(self.invoke("ruff").returncode, 0)
+ 
++    def test_expired_valid_receipt_preserves_image_identity_after_superseded(self):
++        self.executor("expired")
++        gate = native.Gate("trivy", self.root, self.task)
++        with patch.dict(os.environ, self.env):
++            gate.prepare()
++            with self.assertRaises(native.ExpiredDatabase):
++                gate.run("trivy", ["version", "--format", "json"])
++            gate.steps[-1]["superseded"] = True
++            self.executor()
++            binary = Path(self.env["TOOLBOX_BIN"])
++            binary.write_text(binary.read_text().replace(
++                "'image':'sha256:'+'a'*64", "'image':'sha256:'+'c'*64",
++            ))
++            with self.assertRaisesRegex(native.Rejected, "identidade central mudou"):
++                gate.run("trivy", ["version", "--format", "json"])
++        self.assertEqual(len(gate.steps), 2)
++        self.assertEqual(len(gate.validated_steps), 1)
++        self.assertTrue(gate.validated_steps[0]["superseded"])
++
++    def test_missing_database_envelope_preserves_image_and_version_during_refresh(self):
++        for tool in ("trivy", "grype"):
++            for field, rotated in (("image", "sha256:" + "c" * 64), ("version", "fixture-2")):
++                with self.subTest(tool=tool, field=field):
++                    self.task = self.root / ("task-missing-" + tool + "-" + field)
++                    self.task.mkdir()
++                    self.env["EC_TASK_DIR"] = str(self.task)
++                    self.env["EC_" + tool.upper() + "_REFRESH"] = "1"
++                    (self.root / "refreshed-fixture").unlink(missing_ok=True)
++                    self.executor()
++                    binary = Path(self.env["TOOLBOX_BIN"])
++                    fixture = binary.read_text()
++                    assignment = "value[" + repr(field) + "]=" + repr(rotated)
++                    marker = "    diag.write_text(json.dumps(value))\n    sys.exit(code)"
++                    fixture = fixture.replace(marker, "    " + assignment + "\n" + marker, 1)
++                    ending = fixture.rindex("diag.write_text(json.dumps(value))")
++                    fixture = fixture[:ending] + (
++                        "if ORIGINAL.joinpath('refreshed-fixture').exists(): " + assignment
++                        + "\nelse: value.pop('database',None)\n"
++                    ) + fixture[ending:]
++                    binary.write_text(fixture)
++                    gate = native.Gate(tool, self.root, self.task)
++                    with patch.dict(os.environ, self.env):
++                        gate.prepare()
++                        with self.assertRaisesRegex(native.Rejected, "identidade central mudou"):
++                            gate.prepare_database(tool, getattr(gate, tool + "_database"))
++                    self.assertEqual(len(gate.steps), 2)
++                    self.assertEqual(len(gate.validated_steps), 1)
++                    self.assertTrue(gate.validated_steps[0]["superseded"])
++                    self.assertIsNone(gate.validated_steps[0]["database"])
++
+     def test_expired_trivy_upstream_database_rejected_before_scan(self):
+         self.executor("expired")
+         self.assertEqual(self.invoke("trivy").returncode, 2)
+@@ -622,6 +683,16 @@
+         self.executor("rotate")
+         self.assertEqual(self.invoke("secrets-rules").returncode, 2)
+         self.assertIn("identidade central mudou", self.classification()["reason"])
++
++    def test_valid_version_and_database_rotation_still_invalidate_gate(self):
++        for mode, check in (("rotate-version", "secrets-rules"), ("rotate-database", "grype")):
++            with self.subTest(mode=mode):
++                self.task = self.root / ("task-" + mode)
++                self.task.mkdir()
++                self.env["EC_TASK_DIR"] = str(self.task)
++                self.executor(mode)
++                self.assertEqual(self.invoke(check).returncode, 2)
++                self.assertIn("identidade central mudou", self.classification()["reason"])
+ 
+     def test_sbom_incomplete_and_malformed_grype_dismissals_rejected(self):
+         artifacts = [
+@@ -812,6 +883,63 @@
+         self.assertEqual(len(receipt["pending"]), 1)
+         self.assertEqual(classified["native_executions"][0]["native_exit_code"], 1)
+ 
++    def rust_environment(self):
++        for key in ("EC_CODEQL_RUSTUP_HOME", "EC_CODEQL_CARGO_HOME", "EC_CODEQL_CARGO_BIN"):
++            directory = self.root / key
++            directory.mkdir(exist_ok=True)
++            self.env[key] = str(directory)
++
++    def test_invalid_first_receipt_preserves_failure_without_poisoning_valid_targets(self):
++        self.rust_environment()
++        for mode in ("first-missing-receipt", "first-invalid-receipt", "first-wrong-tool",
++                     "first-cleanup-failed"):
++            with self.subTest(mode=mode):
++                self.task = self.root / ("task-" + mode)
++                self.task.mkdir()
++                self.env["EC_TASK_DIR"] = str(self.task)
++                self.executor(mode)
++                result = self.invoke("codeql")
++                self.assertEqual(result.returncode, 2, result.stderr + result.stdout)
++                classified = self.classification()
++                self.assertEqual([item["state"] for item in classified["target_results"]],
++                                 ["error", "passed", "passed", "passed"])
++                self.assertNotIn("identidade central mudou", classified["reason"])
++                self.assertEqual(len(classified["native_executions"]), 10)
++                self.assertEqual(classified["native_executions"][0]["returncode"],
++                                 17 if mode in ("first-missing-receipt", "first-invalid-receipt") else 0)
++                self.assertFalse(list((self.root / ".cache/ec/codeql-runtime").iterdir()))
++                self.assertEqual((self.task / "codeql/server-cargo.stderr.log").read_bytes(),
++                                 b"cargo raw\x00\xff")
++
++    def test_codeql_storage_and_valid_identity_rotation_still_rejects(self):
++        self.rust_environment()
++        self.executor("rotate")
++        result = self.invoke("codeql")
++        self.assertEqual(result.returncode, 2, result.stderr + result.stdout)
++        self.assertIn("identidade central mudou", self.classification()["reason"])
++        self.assertFalse(list((self.root / ".cache/ec/codeql-runtime").iterdir()))
++
++    def test_codeql_cancellation_exports_logs_and_removes_volume(self):
++        self.rust_environment()
++        self.executor("cancel")
++        process = subprocess.Popen(
++            ["/bin/bash", str(ROOT / "scripts/stacks/ec/scanner-gate.sh"), "codeql"],
++            env=self.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
++        )
++        self.addCleanup(lambda: process.poll() is None and process.kill())
++        deadline = time.monotonic() + 10
++        while not list(self.task.glob("??-*/results/ready")) and time.monotonic() < deadline:
++            time.sleep(0.03)
++        self.assertTrue(list(self.task.glob("??-*/results/ready")))
++        process.send_signal(signal.SIGTERM)
++        out, err = process.communicate(timeout=10)
++        self.assertEqual(process.returncode, 2, out + err)
++        self.assertTrue(list(self.task.glob("??-*/results/cleanup-complete")))
++        self.assertFalse(list((self.root / ".cache/ec/codeql-runtime").iterdir()))
++        self.assertEqual((self.task / "codeql/server-cargo.stderr.log").read_bytes(),
++                         b"cargo raw\x00\xff")
++        self.assertEqual(self.classification()["state"], "error")
++
+     def test_codeql_build_failure_cannot_pass_with_healthy_sarif(self):
+         for key in ("EC_CODEQL_RUSTUP_HOME", "EC_CODEQL_CARGO_HOME", "EC_CODEQL_CARGO_BIN"):
+             directory = self.root / key
+@@ -837,8 +965,16 @@
+             self.classification()["targets"], ["server", "agent", "frontend", "tooling"]
+         )
+         self.assertEqual(len(list(self.task.glob("??-*/results/native.sarif"))), 4)
++        self.assertFalse(list((self.root / ".cache/ec/codeql-runtime").iterdir()))
++        self.assertFalse(any(path.is_dir() for path in (self.task / "codeql").iterdir()))
++        self.assertEqual(len(list(self.task.glob("codeql-*-storage.log"))), 4)
+         for capture in self.task.glob("??-*/results/capture.json"):
+             args = json.loads(capture.read_text())
++            mounts = [args[index + 1] for index, arg in enumerate(args) if arg == "--mount"]
++            storage = next(value.removesuffix(":/ec-codeql:rw") for value in mounts
++                           if value.endswith(":/ec-codeql:rw"))
++            self.assertTrue(Path(storage).is_relative_to(self.root / ".cache/ec/codeql-runtime"))
++            self.assertFalse(Path(storage).exists())
+             self.assertNotIn("--download", args)
+             self.assertNotIn("--project-write", args)
+             self.assertNotIn("version:", " ".join(args))
+@@ -987,5 +1123,129 @@
+         self.assertTrue(data["complete"])
+ 
+ 
++class CodeQLStorageTests(unittest.TestCase):
++    def setUp(self):
++        self.temp = tempfile.TemporaryDirectory(prefix="ec-codeql-storage-")
++        self.addCleanup(self.temp.cleanup)
++        self.root = Path(self.temp.name)
++        self.task = self.root / "run-fixture/00-security-codeql"
++        self.task.mkdir(parents=True)
++
++    def workspace(self):
++        return CodeQLWorkspace(self.root, self.task, "server")
++
++    def test_success_and_error_export_before_removing_only_owned_volume(self):
++        (self.root / ".cache").mkdir(mode=0o755)
++        (self.root / ".cache/ec").mkdir(mode=0o755)
++        (self.root / ".cache").chmod(0o755)
++        (self.root / ".cache/ec").chmod(0o755)
++        for fail in (False, True):
++            with self.subTest(fail=fail):
++                task = self.task / str(fail)
++                task.mkdir()
++                workspace = CodeQLWorkspace(self.root, task, "server")
++                try:
++                    with workspace:
++                        self.assertEqual(workspace.path.stat().st_mode & 0o777, 0o700)
++                        sibling = workspace.path.parent / "preexisting"
++                        sibling.mkdir(exist_ok=True)
++                        (sibling / "keep").write_bytes(b"preserved")
++                        (workspace.path / "server-cargo.stderr.log").write_bytes(b"raw\x00\xff")
++                        (workspace.path / "server-cargo.stderr.status.jsonl").write_bytes(b'{"returncode":17}\n')
++                        (workspace.path / "database.zip").write_bytes(b"discard")
++                        if fail:
++                            raise native.Rejected("extraction failed")
++                except native.Rejected:
++                    self.assertTrue(fail)
++                self.assertFalse(workspace.path.exists())
++                self.assertEqual((sibling / "keep").read_bytes(), b"preserved")
++                self.assertEqual((task / "codeql/server-cargo.stderr.log").read_bytes(), b"raw\x00\xff")
++                self.assertEqual((task / "codeql/server-cargo.stderr.log").stat().st_mode & 0o777, 0o600)
++                self.assertEqual(json.loads((task / "codeql-server-storage.log").read_text())["cleanup"], "removed")
++
++    def test_symlink_ancestry_and_nonprivate_or_wrong_owner_are_rejected(self):
++        cache = self.root / ".cache"
++        cache.symlink_to(self.task, target_is_directory=True)
++        with self.assertRaises(OSError):
++            with self.workspace():
++                self.fail("symlink accepted")
++        cache.unlink()
++        cache.mkdir(mode=0o755)
++        ec = cache / "ec"
++        ec.mkdir(mode=0o755)
++        private = ec / "codeql-runtime"
++        private.mkdir(mode=0o755)
++        private.chmod(0o755)
++        with self.assertRaisesRegex(ValueError, "privado"):
++            with self.workspace():
++                self.fail("nonprivate runtime directory accepted")
++        private.chmod(0o700)
++        original = os.fstat
++        def other_owner(fd):
++            info = original(fd)
++            fields = list(info)
++            fields[4] = os.getuid() + 1
++            return os.stat_result(fields)
++        with patch("tools.quality.codeql_workspace.os.fstat", side_effect=other_owner):
++            with self.assertRaisesRegex(ValueError, "usuário"):
++                with self.workspace():
++                    self.fail("foreign owner accepted")
++
++    def test_swapped_inode_marker_or_ancestor_never_deletes_replacement(self):
++        for mutation in ("volume", "ancestor", "marker", "symlink"):
++            with self.subTest(mutation=mutation):
++                root = self.root / mutation
++                root.mkdir()
++                task = root / "task"
++                task.mkdir()
++                workspace = CodeQLWorkspace(root, task, "server")
++                with self.assertRaises((ValueError, OSError)):
++                    with workspace:
++                        if mutation == "marker":
++                            (workspace.path / ".owner.json").write_bytes(b"wrong run")
++                            replacement = workspace.path
++                        else:
++                            replacement = workspace.path if mutation in ("volume", "symlink") else workspace.path.parent
++                            moved = replacement.with_name(replacement.name + "-moved")
++                            replacement.rename(moved)
++                            if mutation == "symlink":
++                                replacement.symlink_to(moved, target_is_directory=True)
++                            else:
++                                replacement.mkdir(mode=0o700)
++                        (replacement / "keep").write_bytes(b"preserved")
++                self.assertEqual((replacement / "keep").read_bytes(), b"preserved")
++                self.assertEqual(json.loads((task / "codeql-server-storage.log").read_text())["cleanup"], "failed")
++
++    def test_fifo_diagnostic_is_rejected_without_blocking_and_cleanup_is_attempted(self):
++        with self.assertRaisesRegex(ValueError, "não regular"):
++            with self.workspace() as workspace:
++                os.mkfifo(workspace.path / "server-cargo.stderr.log")
++        self.assertFalse(workspace.path.exists())
++        receipt = json.loads((self.task / "codeql-server-storage.log").read_text())
++        self.assertEqual(receipt["cleanup"], "removed")
++        self.assertEqual(receipt["export"], "failed")
++
++    def test_export_or_cleanup_failure_never_approves_or_overwrites_existing_log(self):
++        with self.assertRaises(FileExistsError):
++            with self.workspace() as workspace:
++                (workspace.path / "server-cargo.stderr.log").write_bytes(b"new")
++                (self.task / "codeql/server-cargo.stderr.log").write_bytes(b"old")
++        self.assertEqual((self.task / "codeql/server-cargo.stderr.log").read_bytes(), b"old")
++        self.assertFalse(workspace.path.exists())
++        receipt = json.loads((self.task / "codeql-server-storage.log").read_text())
++        self.assertEqual(receipt["cleanup"], "removed")
++        self.assertEqual(receipt["export"], "failed")
++        second = self.task / "second"
++        second.mkdir()
++        with patch("tools.quality.codeql_workspace.shutil.rmtree", side_effect=OSError("cleanup")) as remove:
++            remove.avoids_symlink_attacks = True
++            with self.assertRaisesRegex(OSError, "cleanup"):
++                with CodeQLWorkspace(self.root, second, "server") as workspace:
++                    (workspace.path / "server-cargo.stderr.log").write_bytes(b"raw")
++        self.assertEqual((second / "codeql/server-cargo.stderr.log").read_bytes(), b"raw")
++        self.assertTrue(workspace.path.exists())
++        self.assertEqual(json.loads((second / "codeql-server-storage.log").read_text())["cleanup"], "failed")
++
++
+ if __name__ == "__main__":
+     unittest.main()
+--- a/scripts/tests/test_security_scope.py
++++ b/scripts/tests/test_security_scope.py
+@@ -56,6 +56,24 @@
+                 with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                     verify_lock_inventory(root, components, data)
+ 
++    def test_root_codeql_cache_is_outside_inputs_without_excluding_adjacent_sources(self):
++        config = load_config()
++        with tempfile.TemporaryDirectory() as temp:
++            root = Path(temp)
++            names = (".cache/ec/codeql-runtime/run-task/private.rs",
++                     "tools/quality/codeql_workspace.py", "application/server/frontend/src/cache.mjs",
++                     "scripts/check.py", ".env")
++            for name in names:
++                path = root / name
++                path.parent.mkdir(parents=True, exist_ok=True)
++                path.write_text("fixture")
++            for scope in ("all", "trivy", "inventory"):
++                with self.subTest(scope=scope):
++                    self.assertEqual(set(source_files(config, root, scope)), set(names[1:]) | {"AGENTS.md", "README.md"})
++            sast = select_files(config, source_files(config, root, "all"), "sast")
++            self.assertLessEqual(set(names[1:4]), set(sast))
++            self.assertNotIn(names[0], sast)
++
+     def test_dotenv_is_not_lost_to_gitignore_or_generated_exclusions(self):
+         config = load_config()
+         with tempfile.TemporaryDirectory() as temp:
+--- /dev/null
++++ b/tools/quality/codeql_workspace.py
+@@ -0,0 +1,157 @@
++"""Volume CodeQL efêmero no checkout; diagnóstico leve permanece no run em /tmp."""
++
++import contextlib
++import json
++import os
++import re
++import secrets
++import shutil
++import stat
++from pathlib import Path
++
++
++@contextlib.contextmanager
++def directory_fd(path):
++    """Abrir ancestrais sem links; descritores ancoram exportação e limpeza."""
++    fd = os.open("/", os.O_RDONLY | os.O_DIRECTORY)
++    try:
++        for part in Path(path).absolute().parts[1:]:
++            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
++            os.close(fd)
++            fd = child
++        yield fd
++    finally:
++        os.close(fd)
++
++
++def directory_identity(fd, *, private=False):
++    info = os.fstat(fd)
++    if info.st_uid != os.getuid() or (private and stat.S_IMODE(info.st_mode) != 0o700):
++        raise ValueError("diretório CodeQL deve pertencer ao usuário e ser privado")
++    return info.st_dev, info.st_ino
++
++
++class CodeQLWorkspace:
++    """Cada alvo cria e remove apenas seu volume, vinculado ao root/task observados.
++
++    O lock cooperativo do runner permanece obrigatório no chamador. Não há
++    promessa de isolamento contra processos hostis do mesmo UID ou SIGKILL.
++    """
++
++    def __init__(self, root, task, target):
++        if not re.fullmatch(r"[a-z0-9_-]+", target):
++            raise ValueError("alvo CodeQL inválido")
++        self.root, self.task, self.target = Path(root).absolute(), Path(task).absolute(), target
++        self.handles = contextlib.ExitStack()
++        self.bound = []
++        self.path = None
++
++    def bind(self, path, *, private=False):
++        fd = self.handles.enter_context(directory_fd(path))
++        observed = directory_identity(fd, private=private)
++        self.bound.append((path, fd, observed, private))
++        return fd
++
++    def child(self, parent, path, *, private=True):
++        try:
++            os.mkdir(path.name, 0o700, dir_fd=parent)
++        except FileExistsError:
++            pass
++        return self.bind(path, private=private)
++
++    def verify(self):
++        for path, _fd, observed, private in self.bound:
++            with directory_fd(path) as current:
++                if directory_identity(current, private=private) != observed:
++                    raise ValueError("caminho/inode CodeQL mudou durante execução")
++
++    def __enter__(self):
++        try:
++            root_fd, task_fd = self.bind(self.root), self.bind(self.task)
++            cache = self.root / ".cache"
++            cache_fd = self.child(root_fd, cache, private=False)
++            ec = cache / "ec"
++            ec_fd = self.child(cache_fd, ec, private=False)
++            parent = ec / "codeql-runtime"
++            self.parent_fd = self.child(ec_fd, parent)
++            self.output_fd = self.child(task_fd, self.task / "codeql")
++            self.task_fd = task_fd
++            self.name = self.task.parent.name + "-" + self.task.name + "-" + secrets.token_hex(12)
++            self.path = parent / self.name
++            os.mkdir(self.name, 0o700, dir_fd=self.parent_fd)
++            self.workspace_fd = self.bind(self.path, private=True)
++            self.marker = json.dumps({
++                "root": str(self.root), "task": str(self.task), "target": self.target,
++                "root_identity": directory_identity(root_fd),
++                "task_identity": directory_identity(task_fd), "token": self.name,
++            }, sort_keys=True).encode()
++            self.write(self.workspace_fd, ".owner.json", self.marker)
++            self.verify()
++            return self
++        except (OSError, ValueError):
++            # Uma inicialização incompleta preserva o volume para inspeção, nunca
++            # remove um caminho sem todos os vínculos e o marcador conferidos.
++            self.handles.close()
++            raise
++
++    @staticmethod
++    def write(parent, name, data):
++        fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=parent)
++        with os.fdopen(fd, "wb") as stream:
++            stream.write(data)
++
++    def export(self):
++        for tool in ("cargo", "rustc"):
++            for suffix in (".stderr.log", ".stderr.status.jsonl"):
++                name = self.target + "-" + tool + suffix
++                try:
++                    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self.workspace_fd)
++                except FileNotFoundError:
++                    continue
++                with os.fdopen(fd, "rb") as source:
++                    info = os.fstat(source.fileno())
++                    if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid():
++                        raise ValueError("diagnóstico CodeQL não regular ou de outro usuário")
++                    dest = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
++                                   0o600, dir_fd=self.output_fd)
++                    with os.fdopen(dest, "wb") as output:
++                        shutil.copyfileobj(source, output)
++
++    def __exit__(self, _kind, error, _traceback):
++        status = {"target": self.target, "workspace": str(self.path),
++                  "cleanup": "failed", "export": "failed"}
++        failure = None
++        try:
++            self.verify()
++            fd = os.open(".owner.json", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
++                         dir_fd=self.workspace_fd)
++            with os.fdopen(fd, "rb") as marker:
++                info = os.fstat(marker.fileno())
++                if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
++                        or marker.read(len(self.marker) + 1) != self.marker):
++                    raise ValueError("vínculo CodeQL com a execução mudou")
++            try:
++                self.export()
++                status["export"] = "complete"
++            except (OSError, ValueError) as export_error:
++                failure = export_error
++                status["export_error"] = type(export_error).__name__
++            # Falta de espaço no destino de logs não impede limpar o volume
++            # próprio, desde que os vínculos continuem válidos.
++            self.verify()
++            if not shutil.rmtree.avoids_symlink_attacks:
++                raise ValueError("limpeza CodeQL requer rmtree ancorado em descritores")
++            shutil.rmtree(self.name, dir_fd=self.parent_fd)
++            status["cleanup"] = "removed"
++        except (OSError, ValueError) as cleanup_error:
++            status["cleanup_error"] = type(cleanup_error).__name__
++            if failure is None:
++                failure = cleanup_error
++        finally:
++            try:
++                self.write(self.task_fd, "codeql-" + self.target + "-storage.log",
++                           (json.dumps(status, ensure_ascii=False) + "\n").encode())
++            finally:
++                self.handles.close()
++        if failure is not None:
++            raise failure from error
+--- a/tools/quality/native_gates.py
++++ b/tools/quality/native_gates.py
+@@ -28,6 +28,7 @@
+     source_files,
+     verify_catalogs,
+ )
++from tools.quality.codeql_workspace import CodeQLWorkspace
+ from tools.quality.secret_history import (
+     history_blob_identities,
+     history_identity,
+@@ -560,6 +561,9 @@
+         self.check, self.root, self.task = check, root, task
+         self.snapshot = task / "sources"
+         self.steps = []
++        # Inventário bruto é diagnóstico; somente recibos validados podem
++        # estabelecer a identidade comparada com próximas chamadas.
++        self.validated_steps = []
+         self.process = None
+         self.cancelled = False
+         self.cancel_signal = signal.SIGTERM
+@@ -731,7 +735,12 @@
+                 report = results / filename
+                 if report.is_file() and not report.is_symlink():
+                     shutil.copyfile(report, step / (filename + ".log"))
+-        value = read_json(step / "diagnostic.json") if (step / "diagnostic.json").exists() else {}
++        receipt_error = None
++        try:
++            value = read_json(step / "diagnostic.json") if (step / "diagnostic.json").exists() else {}
++            require(isinstance(value, dict), "diagnóstico do executor não é objeto")
++        except (OSError, ValueError, Rejected) as error:
++            value, receipt_error = {}, error
+         record = {
+             "step": step.name,
+             "tool": tool,
+@@ -752,11 +761,19 @@
+         write_json(step / "exit.json", record)
+         write_json(self.task / "native-executions.json", self.steps)
+         require(interruption is None, interruption)
++        if receipt_error is not None:
++            raise receipt_error
+         require(
+             bool(value),
+             "diagnóstico ausente do executor; origem não determinada, consultar streams",
+         )
+-        provenance = diagnostic(value, tool, code, maintenance=maintenance)
++        deferred_database_error = None
++        try:
++            provenance = diagnostic(value, tool, code, maintenance=maintenance)
++        except (ExpiredDatabase, MissingDatabase) as error:
++            # Envelope íntegro: ausência/idade da base permite renovação, sem
++            # dispensar a identidade de imagem/versão observada neste recibo.
++            provenance, deferred_database_error = None, error
+         if provenance is not None:
+             write_json(
+                 self.task / (tool + "-database.json"),
+@@ -766,7 +783,7 @@
+             trivy_checks(value)
+         require(not self.cancelled, "execução cancelada após término nativo")
+         # Uma sequência não mistura versões/bases após troca central concorrente.
+-        for previous in self.steps[:-1]:
++        for previous in self.validated_steps:
+             if previous["tool"] == tool:
+                 require(
+                     all(previous[k] == record[k] for k in ("image", "version")),
+@@ -776,6 +793,8 @@
+                     not maintenance
+                     and not previous.get("maintenance")
+                     and not previous.get("superseded")
++                    and previous["database"]
++                    and record["database"]
+                 ):
+                     require(
+                         previous["database"] == record["database"],
+@@ -791,6 +810,9 @@
+                         previous["checks"] == record["checks"],
+                         "Checks Bundle central mudou entre etapas; repetir o gate",
+                     )
++        self.validated_steps.append(record)
++        if deferred_database_error is not None:
++            raise deferred_database_error
+         return step, code
+ 
+     def parse(self, kind, report, code, targets=()):
+@@ -1725,6 +1747,12 @@
+         }
+ 
+     def codeql_project(self, project):
++        require(not self.cancelled, "execução cancelada")
++        with CodeQLWorkspace(self.root, self.task, project["name"]) as workspace:
++            return self._codeql_project(project, workspace)
++
++    def _codeql_project(self, project, storage):
++        workspace = storage.path
+         name, source = project["name"], project["source"]
+         require(
+             project in codeql_projects(AUTOMATION), "projeto CodeQL fora da configuração canônica"
+@@ -1745,11 +1773,10 @@
+         require("version:" not in suite.read_text(), "packs CodeQL pertencem ao bundle central")
+         options = [
+             "--mount",
+-            str(self.task / "codeql") + ":/ec-codeql:rw",
++            str(workspace) + ":/ec-codeql:rw",
+             "--workdir",
+             "/project/" + source,
+         ]
+-        (self.task / "codeql").mkdir(exist_ok=True)
+         if project["language"] == "rust":
+             runtime = {}
+             for key, dest in (
+@@ -1765,7 +1792,7 @@
+                     options += ["--mount", str(runtime[key]) + ":" + dest + ":ro"]
+             # Cargo precisa de locks/cache graváveis. Copiar só dependências preparadas;
+             # não transportar config/credentials/tokens do host nem baixar pacotes.
+-            private_cargo = self.task / "codeql" / ("cargo-" + name)
++            private_cargo = workspace / ("cargo-" + name)
+             private_cargo.mkdir()
+             dependency_inputs = {}
+             for folder in ("registry", "git"):
+@@ -1773,6 +1800,7 @@
+                 if origin.exists():
+                     require(not origin.is_symlink(), "symlink no cache Cargo")
+                     for path in origin.rglob("*"):
++                        require(not self.cancelled, "execução cancelada")
+                         require(
+                             not path.is_symlink(), "symlink não revisado nas dependências Cargo"
+                         )
+@@ -1782,6 +1810,7 @@
+                             ] = identity(path)
+                     shutil.copytree(origin, private_cargo / folder)
+             for path, observed in dependency_inputs.items():
++                require(not self.cancelled, "execução cancelada")
+                 require(
+                     identity(private_cargo / path) == observed
+                     and identity(runtime["EC_CODEQL_CARGO_HOME"] / path) == observed,
+@@ -1791,7 +1820,7 @@
+             channel = os.environ.get("EC_RUST_TOOLCHAIN")
+             if not channel or not re.fullmatch(r"[a-zA-Z0-9_.-]+", channel):
+                 raise Blocked("CodeQL Rust requer o toolchain ativo selecionado pelo runner")
+-            launchers = self.task / "codeql" / ("launchers-" + name)
++            launchers = workspace / ("launchers-" + name)
+             launchers.mkdir()
+             binary_root = "/ec-rustup/toolchains/" + channel + "/bin/"
+             for executable in ("cargo", "rustc"):
+@@ -1831,6 +1860,7 @@
+                 "RUSTC=/ec-rust-launchers/rustc",
+             ]
+         database = "/ec-codeql/" + name
++        storage.verify()
+         step, code = self.run(
+             "codeql",
+             [
+@@ -1848,11 +1878,13 @@
+             from tools.quality.codeql_rust import validate_status
+ 
+             try:
++                storage.verify()
+                 validate_status(
+-                    self.task / "codeql", name, AUTOMATION["runtime"]["native_log_bytes"]
++                    workspace, name, AUTOMATION["runtime"]["native_log_bytes"]
+                 )
+             except ValueError as error:
+                 raise Rejected(str(error)) from error
++        storage.verify()
+         info, code = self.run(
+             "codeql", ["resolve", "database", "--format=json", database], options=options
+         )
+@@ -1860,6 +1892,7 @@
+         # O resolver retorna metadados opacos; não inventar campo "finalised".
+         # create finaliza a base e analyze rejeita bases não finalizadas.
+         require(code == 0 and isinstance(status, dict) and status, "base CodeQL não resolvida")
++        storage.verify()
+         step, code = self.run(
+             "codeql",
+             [

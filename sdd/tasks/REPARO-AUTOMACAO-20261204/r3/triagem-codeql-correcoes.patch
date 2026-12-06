@@ -1,0 +1,115 @@
+--- before/scripts/config/automation.json
++++ after/scripts/config/automation.json
+@@ -677,68 +677,68 @@
+           ]
+         },
+         "scripts/tests/test_native.py": {
+-          "sha256": "4c5c62d92392468b02f7bdec2e3241cbac9aae8428bc8b404e60bbe7668dc6b4",
++          "sha256": "b437e86fc243ac43c8019d8682d4364525daeb690ebec71d4fdf2aab25c01da9",
+           "rules": [
+             {
+               "id": "B404",
+               "lines": [
+-                10
++                11
+               ],
+               "reason": "Importação de subprocess para gate versionado, Git da fixture e harnesses literais revisados individualmente; import não executa conteúdo de relatório."
+             },
+             {
+               "id": "B603",
+               "lines": [
+-                325
++                326
+               ],
+               "reason": "invoke executa /bin/bash absoluto e scanner-gate.sh versionado com check passado como argumento separado por testes locais e validado pelo gate. TOOLBOX_BIN aponta explicitamente ao executor sintético privado da fixture; env selecionado, capture_output e prazo 30 s, sem shell=True."
+             },
+             {
+               "id": "B607",
+               "lines": [
+-                394
++                395
+               ],
+               "reason": "git literal é encontrado no PATH confiado ao operador e recebe somente init/commit de tabela fixa contra repositório descartável da fixture; não cobre PATH hostil."
+             },
+             {
+               "id": "B603",
+               "lines": [
+-                394
++                395
+               ],
+               "reason": "Git recebe argv literal de init/commit --allow-empty para preparar histórico no self.root TemporaryDirectory da fixture. -C separa o alvo; não há rede, shell=True ou operação sobre repositório real."
+             },
+             {
+               "id": "B603",
+               "lines": [
+-                792
++                793
+               ],
+               "reason": "Teste de cancelamento inicia /bin/bash absoluto com scanner-gate.sh versionado e check ruff literal, executor fixture explícito e streams capturados. Sinais atingem processo da própria fixture; conteúdo de relatório não seleciona comando."
+             },
+             {
+               "id": "B603",
+               "lines": [
+-                925
++                926
+               ],
+               "reason": "Teste de cancelamento CodeQL inicia /bin/bash absoluto com scanner-gate.sh versionado e check codeql literal, env de executor fixture explícito e streams capturados. Não executa código de relatório nem shell=True; cleanup do processo é registrado pelo teste."
+             },
+             {
+               "id": "B603",
+               "lines": [
+-                1024
++                1025
+               ],
+               "reason": "Teste de redação executa harness Bash literal que carrega common/inputs/runtime versionados. ROOT, diretório e plano seguem como parâmetros posicionais citados; probe sintética é argumento da tarefa fixture, nunca programa shell interpolado."
+             },
+             {
+               "id": "B603",
+               "lines": [
+-                1062
++                1063
+               ],
+               "reason": "Teste de cancelamento tardio executa harness Bash literal com override execute_task fixo e módulos versionados; ROOT/fixture/plano seguem como argumentos posicionais. Alteração de função existe só no subprocesso de teste, sem código vindo do plano."
+             },
+             {
+               "id": "B603",
+               "lines": [
+-                1112
++                1113
+               ],
+               "reason": "Teste de inventário volumoso executa harness Bash literal com Python heredoc fixo para produzir 2000 registros sintéticos na fixture. Diretórios/plano seguem como parâmetros posicionais; conteúdo de relatório não entra no programa, sem shell=True."
+             }
+@@ -788,7 +788,7 @@
+           ]
+         },
+         "scripts/tests/test_shell.py": {
+-          "sha256": "258061569bda7439ce2ce780164587077d61d8e49f68aeb600fbc5abc27e57b3",
++          "sha256": "3f30b06024daf3813be5cef6cfabfe93d34962791524307f762ce16ff2cfbcec",
+           "rules": [
+             {
+               "id": "B404",
+@@ -1505,19 +1505,19 @@
+           ]
+         },
+         "tools/quality/codeql_workspace.py": {
+-          "sha256": "6717130879c09dc6d469c990e10e4436c68acc245a69eb142a10d820ec865362",
++          "sha256": "0f9c99fdc1a64f2df22a1aa72dd3e72f09b59321d0185ec13b938ae077ebfaaf",
+           "rules": [
+             {
+               "id": "B110",
+               "lines": [
+-                58
+-              ],
+-              "reason": "FileExistsError de mkdir significa somente diretório já existente. child chama bind imediatamente: abre ancestrais sem symlinks (O_NOFOLLOW), verifica usuário e, no volume privado, modo 0700, guardando device/inode para revalidar antes de exportar/remover. Outros erros propagam; não aceita objeto existente sem validação."
++                60
++              ],
++              "reason": "FileExistsError de mkdir significa somente diretório já existente; o comentário explica o escritor cooperante. child chama bind imediatamente, que abre ancestrais com O_NOFOLLOW, verifica UID/modo e device/inode, duplica o descritor validado e registra fechamento no ExitStack; o descritor original fecha ao sair do with. verify revalida vínculos antes de exportar/remover. Outros erros propagam; não aceita objeto existente sem validação nem concede isolamento contra processos do mesmo UID."
+             },
+             {
+               "id": "B112",
+               "lines": [
+-                109
++                113
+               ],
+               "reason": "Ignora apenas FileNotFoundError dos quatro nomes fixos de diagnóstico cargo/rustc ao exportar. Alvos não Rust ou falhas antes da compilação podem não gerar esses arquivos; ausência permite continuar exportando os demais, não aprova o alvo. validate_status mantém a exigência independente dos registros críticos Rust. Arquivo presente exige no-follow, regularidade e dono; demais erros falham exportação/gate."
+             }

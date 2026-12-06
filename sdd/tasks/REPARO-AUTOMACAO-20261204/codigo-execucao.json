@@ -1,0 +1,126 @@
+{
+  "task": "REPARO-AUTOMACAO-20261204",
+  "item": "T-02",
+  "frozen": true,
+  "files": {
+    "application/integration/tests/e2e/frontend_browser.py": "4c659d3904f7e0281a12ca6d2b50b7178b881d288b2f26334c0fdea32eb6c2f1",
+    "application/integration/tests/e2e/pipeline_form.py": "7fb87a9084884fecb5efd3ba4da47e1727d6c61f07b9cb78c233dc524e99be4f",
+    "application/server/frontend/src/domains/configuration/src/drafts.test.ts": "ef28442a111b3dad8088a17329c7b787671289cf9dee78b7050141b4da6dd679",
+    "application/server/frontend/src/domains/configuration/src/form.test.ts": "40356fb069f14c92e89abcaf760eb3c8b78db049db703bf9f946f48988757393",
+    "application/server/frontend/src/domains/runs/src/submission.test.ts": "a7deee2b811881364066524665cd902ee3693b46f8d40fce26cb9af48394de45",
+    "application/server/frontend/src/domains/runs/src/submission.ts": "94b5ee0f83bdd1cc72e840b0c59285536f92aef34d3eae8e09cc960f551eaec8",
+    "sdd/tools/closure.py": "3e1b40821a9a497c9e62dea000694b335d3ac95501d913b9bb1a617660c5ca38",
+    "sdd/tools/governance_inventory.py": "fed504f4d7248c727f2d25cde1a42f8a846e68b3680e24ba8faefe2d6a6736cd",
+    "sdd/tools/sddtask.py": "6aef2cacd552d5448f46f38b2afb52da4fc2a7c18351ab3f9b05529d6e88e7e5",
+    "sdd/tools/tests/test_closure.py": "44d758d6892c28429b8bbbea6eaf9171c5bd6104dd52035f1f9a1b23b19dfa0e",
+    "sdd/tools/tests/test_evidence_diagnostics.py": "5c9e38f9aa072934ecbb41f01bdb10384b641764dbc105fe598cc4a288ee656e",
+    "sdd/tools/tests/test_governance_inventory.py": "e45c9e1e87bb75564b7891a19b72c4f20512e8a6a961e2236f450a3b1052d0f4",
+    "sdd/tools/tests/test_sddtask.py": "5856a77e4fb02302c41bb9117c6bfc24a8637e1f18edc47b7be87ba24a3332b3",
+    "sdd/tools/tests/test_task_view.py": "1380fa02eafee632b7349429fb6a11ec522147ac4811d89a6a21a81b827be1dc",
+    "sdd/tools/tests/test_visual_gate.py": "55537c44db4cbb2ccb686d3e4423f72bf7a08f73211ffd011566c9bc64590ae2",
+    "sdd/tools/visual_gate.py": "9599b26b33e4c60bb1fea481641326dde156b18f935abd9c75ce0f1569d1f8e7",
+    "tools/governance/scripts/skills-view.py": "8b459cbca3cbb1ffd6e4fec6ad34ab5ccd6a25e47d1c6c89dad82ee2e55cfa45",
+    "tools/governance/tests/test_codex_prompt_input.py": "ecdfa56ebc36b4618765c2a3fa36d41c4b6b95b62a191edb9e5d88578202eeb8",
+    "tools/governance/tests/test_skill_map_contract.py": "6841a82d1c19e051f8647a8d02b8981ebbe20ab95d74b80257652e7f2553b475",
+    "tools/governance/tests/test_visual_intake.py": "3174fe341545f8024a563e667624666a853cb2fb33308895ebf98fd782f02f26",
+    "tools/governance/tests/test_visual_probes.py": "9ec4307c3c6f9bde11f175fa76f12bfe2a9c0f9414cbcc0a5dd1aeba6a60f36e",
+    "tools/governance/tests/test_visual_qualification.py": "ff91a62b31414aae986b9df3d3680f92142f17fc86b74f11e6125f32936f549d",
+    "tools/governance/visual-review/mechanism.py": "4510120ce1482bd814cb440953fdd65cba59d770d7c89a5cbeb5311e5ab38ca0"
+  },
+  "skills": {
+    ".codex/skills/software-testing/SKILL.md": "oráculos focais e contraprova do defeito receipt",
+    ".codex/skills/frontend-testing/SKILL.md": "testes Vitest de recibo e watchers ABA síncronos",
+    ".codex/skills/application-security/SKILL.md": "triagem de scanner e validação sem coerção de JSON"
+  },
+  "changes": [
+    "Ruff: imports/bootstrap preservando dont_write_bytecode antes de importar módulos locais, datas timezone-aware no mesmo fuso local, captura explícita dos valores atuais em callbacks, expansão de statements, escapes Unicode preservando bytes de fixtures, remoção de imports não usados.",
+    "submission.ts rejeita hashes que não sejam strings ASCII minúsculas de tamanho64/40; evita coerção implícita de RegExp.test. Teste inclui arrays, null, números, objetos, tamanhos incorretos, uppercase, g, newline e nãoASCII; strings válidas continuam aceitas.",
+    "Testes ABA preservam mutações A→B→A, observam B e a invalidação síncrona antes de retornar A.",
+    "governance_inventory.py documenta tratamento idempotente de FileExistsError; test_codex_prompt_input.py explicita SkipTest após timeout; fixture test_visual_gate usa apenas módulo TV."
+  ],
+  "checks": [
+    {
+      "command": "python3 -B -m unittest test_closure test_sddtask test_evidence_diagnostics test_governance_inventory test_task_view test_visual_gate",
+      "cwd": "sdd/tools/tests",
+      "exit": 0,
+      "tests": 171,
+      "log": "/tmp/ec-reparo-codigo/test-sdd-modules.log"
+    },
+    {
+      "command": "python3 -B -m unittest test_skill_map_contract test_visual_intake test_visual_probes test_visual_qualification test_codex_prompt_input",
+      "cwd": "tools/governance/tests",
+      "exit": 0,
+      "tests": 47,
+      "skipped": 1,
+      "skip_reason": "Codex CLI prompt-input exit1: Read-only file system (os error30); motivo observado na repetição focal verbosa, sem chamada de modelo.",
+      "log": "/tmp/ec-reparo-codigo/test-governance-modules.log",
+      "skip_detail_log": "/tmp/ec-reparo-codigo/test-codex-prompt-input.log"
+    },
+    {
+      "command": "npm --prefix application/server/frontend test -- src/domains/runs/src/submission.test.ts src/domains/configuration/src/drafts.test.ts src/domains/configuration/src/form.test.ts",
+      "exit": 0,
+      "tests": 32,
+      "log": "/tmp/ec-reparo-codigo/test-frontend-final.log"
+    },
+    {
+      "command": "npm --prefix application/server/frontend run typecheck",
+      "exit": 0,
+      "log": "/tmp/ec-reparo-codigo/typecheck.log"
+    },
+    {
+      "command": "Ruff0.11.13 via Toolbox offline, config scripts/config/native/ruff/ruff.toml --ignore-noqa --output-format=json em sdd/tools tools/governance application/integration/tests/e2e",
+      "exit": 1,
+      "finding_count": 4,
+      "log": "/tmp/ec-reparo-codigo/ruff-final.stdout.json"
+    },
+    {
+      "command": "Teste novo recibos JSON contra submission.ts HEAD sob precondição de bytes; restauração finally com assert bytes==mutação antes de gravar",
+      "exit": 1,
+      "expected_exit": 1,
+      "script_exit": 0,
+      "log": "/tmp/ec-reparo-codigo/test-receipt-counterexample.log"
+    }
+  ],
+  "ruff": {
+    "original_report_count": 134,
+    "pre_repair_current_count": 126,
+    "final_count": 4,
+    "residual_rule": "BLE001",
+    "path": "sdd/tools/closure.py",
+    "lines": [
+      511,
+      584,
+      622,
+      644
+    ],
+    "rationale": [
+      "511: resumo _disk_state informa estado ilegível e classe do erro em vez de ocultar o diagnóstico principal.",
+      "584: fronteira CLI converte erro inesperado em diagnóstico sem traceback e exit2 antes da gravação.",
+      "622: releitura deve reprovar em qualquer exceção; reverte bytes condicionada a precondição e propaga KeyboardInterrupt/SystemExit depois da reversão.",
+      "644: fronteira CLI check retorna diagnóstico e exit2 para parser/avaliação inesperada, sem traceback."
+    ],
+    "policy_unchanged": true
+  },
+  "preservation": {
+    "precondition_hashes_confirmed": [
+      "sdd/tools/closure.py",
+      "sdd/tools/sddtask.py",
+      "sdd/tools/tests/test_closure.py",
+      "sdd/tools/tests/test_sddtask.py"
+    ],
+    "preexisting_snapshot": "/tmp/ec-reparo-preexisting",
+    "repair_delta": "/tmp/ec-reparo-codigo/preexisting-repair-only.patch",
+    "historical_probes_unchanged": true,
+    "source_hashes_rechecked_after_tests": true
+  },
+  "abandoned": [
+    "Primeiro Ruff local encontrou sandbox read-only para recibo operacional Toolbox; repetido com escalada. Uma repetição teve infrastructure125 em create_container; wrapper canônico subsequente native.",
+    "logging.exception(exc_info=False) foi tentado e revertido integralmente: alteraria diagnóstico e não corrige defeito do contrato. Resultado dessa tentativa era LOG007; não corresponde às fontes finais."
+  ],
+  "limits": [
+    "Ruff residual4 BLE001 preservado e enviado à coordenação; sem política nova de supressão.",
+    "CodeQL/OpenGrep final serão executados pela raiz; esta frente forneceu inspeção original e reparos, sem declarar scanners nativos finais aprovados.",
+    "Sem alteração Rust: achados password.rs são fixtures sob triagem da raiz.",
+    "Nenhum download, manutenção central, suite complete, commit, publicação ou edição de probes/evidência histórica."
+  ]
+}

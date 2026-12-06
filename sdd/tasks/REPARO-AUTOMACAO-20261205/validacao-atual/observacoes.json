@@ -1,0 +1,134 @@
+[
+  {
+    "case": "none",
+    "calls": [
+      [
+        "rustup",
+        "run",
+        "active-fixture",
+        "cargo",
+        "--version"
+      ],
+      [
+        "rustup",
+        "run",
+        "active-fixture",
+        "cargo",
+        "update",
+        "--offline"
+      ],
+      [
+        "rustup",
+        "run",
+        "active-fixture",
+        "cargo",
+        "fetch",
+        "--offline"
+      ]
+    ],
+    "exception": null,
+    "preserves_resolution": true
+  },
+  {
+    "case": "update",
+    "calls": [
+      [
+        "rustup",
+        "run",
+        "active-fixture",
+        "cargo",
+        "--version"
+      ],
+      [
+        "rustup",
+        "run",
+        "active-fixture",
+        "cargo",
+        "update",
+        "--offline"
+      ]
+    ],
+    "exception": "CalledProcessError",
+    "preserves_resolution": true
+  },
+  {
+    "case": "fetch",
+    "calls": [
+      [
+        "rustup",
+        "run",
+        "active-fixture",
+        "cargo",
+        "--version"
+      ],
+      [
+        "rustup",
+        "run",
+        "active-fixture",
+        "cargo",
+        "update",
+        "--offline"
+      ],
+      [
+        "rustup",
+        "run",
+        "active-fixture",
+        "cargo",
+        "fetch",
+        "--offline"
+      ]
+    ],
+    "exception": "CalledProcessError",
+    "preserves_resolution": true
+  },
+  {
+    "case": "missing-lock",
+    "calls": [],
+    "exception": "Unavailable",
+    "preserves_resolution": true
+  },
+  {
+    "component": "server",
+    "real_offline": [
+      {
+        "argv": [
+          "cargo",
+          "update",
+          "--offline"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "cargo",
+          "fetch",
+          "--offline"
+        ],
+        "exit": 0
+      }
+    ],
+    "lock_unchanged": true
+  },
+  {
+    "component": "agent",
+    "real_offline": [
+      {
+        "argv": [
+          "cargo",
+          "update",
+          "--offline"
+        ],
+        "exit": 0
+      },
+      {
+        "argv": [
+          "cargo",
+          "fetch",
+          "--offline"
+        ],
+        "exit": 0
+      }
+    ],
+    "lock_unchanged": true
+  }
+]

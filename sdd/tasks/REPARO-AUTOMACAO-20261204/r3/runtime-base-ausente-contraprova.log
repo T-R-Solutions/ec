@@ -1,0 +1,46 @@
+test_missing_database_envelope_preserves_image_and_version_during_refresh (scripts.tests.test_native.NativeTests.test_missing_database_envelope_preserves_image_and_version_during_refresh) ... 
+  test_missing_database_envelope_preserves_image_and_version_during_refresh (scripts.tests.test_native.NativeTests.test_missing_database_envelope_preserves_image_and_version_during_refresh) (tool='trivy', field='image') ... FAIL
+  test_missing_database_envelope_preserves_image_and_version_during_refresh (scripts.tests.test_native.NativeTests.test_missing_database_envelope_preserves_image_and_version_during_refresh) (tool='trivy', field='version') ... FAIL
+  test_missing_database_envelope_preserves_image_and_version_during_refresh (scripts.tests.test_native.NativeTests.test_missing_database_envelope_preserves_image_and_version_during_refresh) (tool='grype', field='image') ... FAIL
+  test_missing_database_envelope_preserves_image_and_version_during_refresh (scripts.tests.test_native.NativeTests.test_missing_database_envelope_preserves_image_and_version_during_refresh) (tool='grype', field='version') ... FAIL
+
+======================================================================
+FAIL: test_missing_database_envelope_preserves_image_and_version_during_refresh (scripts.tests.test_native.NativeTests.test_missing_database_envelope_preserves_image_and_version_during_refresh) (tool='trivy', field='image')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/scripts/tests/test_native.py", line 593, in test_missing_database_envelope_preserves_image_and_version_during_refresh
+    with self.assertRaisesRegex(native.Rejected, "identidade central mudou"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+======================================================================
+FAIL: test_missing_database_envelope_preserves_image_and_version_during_refresh (scripts.tests.test_native.NativeTests.test_missing_database_envelope_preserves_image_and_version_during_refresh) (tool='trivy', field='version')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/scripts/tests/test_native.py", line 593, in test_missing_database_envelope_preserves_image_and_version_during_refresh
+    with self.assertRaisesRegex(native.Rejected, "identidade central mudou"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+======================================================================
+FAIL: test_missing_database_envelope_preserves_image_and_version_during_refresh (scripts.tests.test_native.NativeTests.test_missing_database_envelope_preserves_image_and_version_during_refresh) (tool='grype', field='image')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/scripts/tests/test_native.py", line 593, in test_missing_database_envelope_preserves_image_and_version_during_refresh
+    with self.assertRaisesRegex(native.Rejected, "identidade central mudou"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+======================================================================
+FAIL: test_missing_database_envelope_preserves_image_and_version_during_refresh (scripts.tests.test_native.NativeTests.test_missing_database_envelope_preserves_image_and_version_during_refresh) (tool='grype', field='version')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rodrigo/Projetos/ec/scripts/tests/test_native.py", line 593, in test_missing_database_envelope_preserves_image_and_version_during_refresh
+    with self.assertRaisesRegex(native.Rejected, "identidade central mudou"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Rejected not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 1.536s
+
+FAILED (failures=4)

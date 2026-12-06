@@ -1,0 +1,51 @@
+import sys,copy,json,hashlib
+from pathlib import Path
+sys.dont_write_bytecode=True
+sys.path.insert(0,'/home/rodrigo/Projetos/ec')
+from tools.quality.sarif_report import build_occurrence_review,review_occurrences,evaluate
+out=Path('/tmp/cota-independent-codeql-final')
+p=dict(name='tooling',source='.',language='python',suite='scripts/rules/codeql/python.qls')
+s={x:{'sha256':hashlib.sha256(x.encode()).hexdigest()} for x in ['a.py','b.py','unrelated.py']}
+e=dict(tool='codeql',outcome='native',native_exit_code=0,returncode=0,cleanup='removed',maintenance=False,image='sha256:'+'a'*64,version='2.27.4')
+def loc(path,line=3): return {'physicalLocation':{'artifactLocation':{'uri':path},'region':{'startLine':line,'startColumn':1,'endColumn':7}}}
+r={'version':'2.1.0','runs':[{'tool':{'driver':{'name':'CodeQL','semanticVersion':'2.27.4','rules':[{'id':'py/test','shortDescription':{'text':'test'}}],'notifications':[{'id':'python/diagnostics/successfully-extracted-files'}]}},'invocations':[{'executionSuccessful':True,'toolExecutionNotifications':[{'descriptor':{'id':'python/diagnostics/successfully-extracted-files'},'level':'none','locations':[loc(x) for x in s]}]}],'results':[{'ruleId':'py/test','message':{'text':'message'},'locations':[loc('a.py')],'relatedLocations':[dict(loc('b.py'),id=1)],'codeFlows':[{'threadFlows':[{'locations':[{'location':loc('b.py',8)}]}]}]}]}]}
+suite='b'*64
+rev=build_occurrence_review(r['runs'][0],r['runs'][0]['results'][0],p,s,list(s),suite,e,disposition='context-reviewed',reason='Controlled oracle fixture.')
+observed=[]
+def check(name,change=None,expect=(1,1,0),error=False):
+ rr,pp,ss,ee,vv=map(copy.deepcopy,(r,p,s,e,[rev])); data=dict(report=rr,project=pp,sources=ss,targets=list(s),suite_sha256=suite,execution=ee,reviews=vv)
+ if change:change(data)
+ raw=copy.deepcopy(rr)
+ try:
+  value=review_occurrences(**data)
+  counts=tuple(value[k] for k in ['native_finding_count','reviewed_count','finding_count'])
+  assert not error and counts==expect,(name,counts,expect)
+  assert value['native_finding_count']==value['reviewed_count']+value['finding_count']
+  assert rr==raw,'raw changed'
+  observed.append(dict(name=name,result='passed',counts=counts,state=value['state'],unused=value['unused_review_count']))
+ except ValueError as exc:
+  if not error:raise
+  assert rr==raw
+  observed.append(dict(name=name,result='rejected-as-required',error=str(exc)))
+def result(d): return d['report']['runs'][0]['results'][0]
+check('exact')
+check('primary-bytes',lambda d:d['sources']['a.py'].update(sha256='c'*64),expect=(1,0,1))
+check('related-bytes',lambda d:d['sources']['b.py'].update(sha256='c'*64),expect=(1,0,1))
+check('unrelated-bytes',lambda d:d['sources']['unrelated.py'].update(sha256='c'*64))
+check('duplicate',lambda d:d['report']['runs'][0]['results'].append(copy.deepcopy(result(d))),expect=(2,1,1))
+check('additional',lambda d:d['report']['runs'][0]['results'].append(dict(copy.deepcopy(result(d)),message={'text':'additional'})),expect=(2,1,1))
+check('unused-only',lambda d:d['report']['runs'][0].update(results=[]),expect=(0,0,0))
+check('region',lambda d:result(d)['locations'][0]['physicalLocation']['region'].update(endColumn=8),expect=(1,0,1))
+check('related-region',lambda d:result(d)['relatedLocations'][0]['physicalLocation']['region'].update(startLine=4),expect=(1,0,1))
+check('flow',lambda d:result(d)['codeFlows'][0]['threadFlows'][0]['locations'][0]['location']['physicalLocation']['region'].update(startLine=9),expect=(1,0,1))
+check('external-reference',lambda d:result(d)['relatedLocations'].append(loc('outside.py')),expect=(1,0,1))
+check('opaque-stack',lambda d:result(d).update(stacks=[{'frames':[{'address':{'absoluteAddress':3}}]}]),expect=(1,0,1))
+check('tool-image',lambda d:d['execution'].update(image='sha256:'+'c'*64),expect=(1,0,1))
+check('suite',lambda d:d.update(suite_sha256='c'*64),expect=(1,0,1))
+check('descriptor',lambda d:d['report']['runs'][0]['tool']['driver']['rules'][0].update(name='different'),expect=(1,0,1))
+check('execution-failure',lambda d:d['execution'].update(native_exit_code=17),error=True)
+check('invocation-failure',lambda d:d['report']['runs'][0]['invocations'][0].update(executionSuccessful=False),error=True)
+check('extraction-missing',lambda d:d['report']['runs'][0]['invocations'][0].update(toolExecutionNotifications=[]),error=True)
+check('native-suppression',lambda d:result(d).update(suppressions=[{'kind':'external'}]),error=True)
+check('warning',lambda d:d['report']['runs'][0]['invocations'][0]['toolExecutionNotifications'][0].update(level='warning'),error=True)
+(out/'independent-probes.json').write_text(json.dumps(observed,indent=2));print(json.dumps(observed,indent=2))

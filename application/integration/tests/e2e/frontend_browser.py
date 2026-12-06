@@ -37,7 +37,7 @@ def api(method, path, token, body=None):
 
 
 def workflow(browser, tokens, tmp, login, screenshot, passed):
-    """AC-01–05: ações públicas da UI, efeitos reais e oráculos independentes."""
+    """AC-01-05: ações públicas da UI, efeitos reais e oráculos independentes."""
     browser.viewport(1440, 1000)
     writer = tokens["operator"]
     repo = tmp / "source"

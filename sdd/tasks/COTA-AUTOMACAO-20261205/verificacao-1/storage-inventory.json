@@ -1,0 +1,104 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "findmnt",
+        "-no",
+        "TARGET,FSTYPE,OPTIONS",
+        "/tmp"
+      ],
+      "exit": 0,
+      "stdout": "/tmp tmpfs ro,nosuid,nodev,seclabel,size=32335656k,nr_inodes=1048576,inode64,usrquota\n/tmp tmpfs rw,nosuid,nodev,seclabel,size=32335656k,nr_inodes=1048576,inode64,usrquota\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "df",
+        "-h",
+        ".",
+        "/tmp"
+      ],
+      "exit": 0,
+      "stdout": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p3  1.4T  561G  845G  40% /home/rodrigo/Projetos/ec\ntmpfs            31G   20G   11G  65% /tmp\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "df",
+        "-i",
+        ".",
+        "/tmp"
+      ],
+      "exit": 0,
+      "stdout": "Filesystem        Inodes   IUsed     IFree IUse% Mounted on\n/dev/nvme0n1p3 147401216 2979995 144421221    3% /home/rodrigo/Projetos/ec\ntmpfs            1048576  278516    770060   27% /tmp\n",
+      "stderr": ""
+    }
+  ],
+  "recovered": [
+    {
+      "path": ".local/automation-recovery.Sy4vpbcD/run-Wc1Esbpg",
+      "regular_files": 13621,
+      "logical_bytes": 2021775898,
+      "other_entries": [],
+      "manifest_files": 13621,
+      "manifest_bytes": 2021775898,
+      "matches": true
+    },
+    {
+      "path": ".local/automation-recovery.Sy4vpbcD/run-nTs8rYIk",
+      "regular_files": 36073,
+      "logical_bytes": 2739065750,
+      "other_entries": [],
+      "manifest_files": 36073,
+      "manifest_bytes": 2739065750,
+      "matches": true
+    },
+    {
+      "path": ".local/automation-recovery.Sy4vpbcD/run-EXn58lPU",
+      "regular_files": 10946,
+      "logical_bytes": 126363702,
+      "other_entries": [
+        ".local/automation-recovery.Sy4vpbcD/run-EXn58lPU/06-scripts-tests/stdout.pipe",
+        ".local/automation-recovery.Sy4vpbcD/run-EXn58lPU/06-scripts-tests/stderr.pipe"
+      ],
+      "manifest_files": 10946,
+      "manifest_bytes": 126363702,
+      "matches": true
+    }
+  ],
+  "original_stderr_copies": [
+    {
+      "path": ".local/logs/2026-12-05/run-Wc1Esbpg-29-agent-coverage.stderr.log",
+      "sha256": "2fc1a9398dd4af020445efebc196c1b7a22706c7e4ce54d3dcfbe2ec3d09b239",
+      "matches_versioned_original": true
+    }
+  ],
+  "native_original_finalization": {
+    "results.json": {
+      "bytes": 21649,
+      "selected_fields": {
+        "complete": false,
+        "exit_code": 0
+      }
+    },
+    "services.json": {
+      "bytes": 166,
+      "selected_fields": {
+        "stop_required": true,
+        "was_running": false
+      }
+    },
+    "services.tmp": {
+      "bytes": 0
+    },
+    "results.json.tmp": {
+      "bytes": 0
+    }
+  },
+  "hashes": {
+    "sdd/tasks/COTA-AUTOMACAO-20261205/original-agent-coverage.stderr.log": "2fc1a9398dd4af020445efebc196c1b7a22706c7e4ce54d3dcfbe2ec3d09b239",
+    "sdd/tasks/COTA-AUTOMACAO-20261205/recuperacao.json": "f73ff4bd3c6862cb9e86b228c03eba40ec8cff356d8344df3b9cd180b7371496",
+    "sdd/tasks/COTA-AUTOMACAO-20261205/storage-current.json": "072960c564ef4962c935a0e9033a9e294cb5bcf3e5a3e78831190f2a76206edf",
+    "sdd/tasks/COTA-AUTOMACAO-20261205/saida-fornecida-pelo-usuario.log": "9dab71d3eaf1695419cfc4c8e1558c62660e58c51038fd96a8633fd2f85fc902"
+  }
+}

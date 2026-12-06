@@ -1,0 +1,69 @@
+{
+  "workdir": "/tmp/cota-codeql-implementation-agcfdhfy",
+  "owned_files_manifest": "/tmp/cota-codeql-delivery/manifest.json",
+  "patch": "/tmp/cota-codeql-delivery/implementation.patch",
+  "tests": [
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest scripts.tests.test_security_evidence scripts.tests.test_automation_config scripts.tests.test_native scripts.tests.test_local_state -v",
+      "exit": 0,
+      "tests": 112,
+      "seconds": 78.67,
+      "log": "/tmp/cota-codeql-frozen-tests.log",
+      "note": "Após esta rodada, foi removido somente um import não usado de occurrence_identity no teste de segurança; a suíte afetada foi repetida abaixo."
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest scripts.tests.test_security_evidence -v",
+      "exit": 0,
+      "tests": 21,
+      "log": "/tmp/cota-codeql-final-import-check.log"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest scripts.tests.test_shell.ShellTests.test_trivy_and_codeql_reports scripts.tests.test_shell.ShellTests.test_empty_rule_test_and_sarif_fail_closed -v",
+      "exit": 0,
+      "tests": 2,
+      "log": "/tmp/cota-codeql-cli-tests.log"
+    },
+    {
+      "command": "PYTHONPATH=. PYTHONDONTWRITEBYTECODE=1 python3 /tmp/cota-codeql-native-identity-probe.py",
+      "exit": 0,
+      "observed_native_identities": 18,
+      "log": "/tmp/cota-codeql-native-identity-probe.log",
+      "receipt": "/tmp/cota-codeql-native-identity-probe.json"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 /tmp/cota-codeql-build-review-candidates.py --help",
+      "exit": 0,
+      "log": "/tmp/cota-codeql-builder-help.log",
+      "note": "Somente help; construção/replay das17decisões não executado pelo implementador."
+    }
+  ],
+  "proofs": [
+    {
+      "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+      "sha256": "404c22a23021209324800fad7700b9e06d628ae9c4efe6077bada28a4829bf79",
+      "equals_native_input": true
+    },
+    {
+      "path": "sdd/tasks/REPARO-AUTOMACAO-20261205/validacao-atual/ec-verificador-atual-focal.py",
+      "sha256": "e72c562c6a6563467d565a197af06f307db518b6d3810b1cb155421d6c5100d5",
+      "equals_native_input": true
+    },
+    {
+      "path": "sdd/tasks/REPARO-AUTOMACAO-20261205/validacao-atual/ec-verificador-atual-gates.py",
+      "sha256": "2a32d447ec9fb881571052d3477a4d53525f6abf1007ae9c78b123e3432fa0a3",
+      "equals_native_input": true
+    }
+  ],
+  "constraints": [
+    "Somente cópia isolada e /tmp; nenhum arquivo do checkout real nem .git acessado para escrita.",
+    "Nenhum download, full, stage, commit ou transposição.",
+    "Configuração real, runtime/local-state, docs/spec/task não editados.",
+    "Não foram criadas/aplicadas revisões reais nem declarado aceite independente."
+  ],
+  "candidate_builder": "/tmp/cota-codeql-build-review-candidates.py",
+  "candidate_builder_sha256": "76d5be9394cb8b322b7c8aa3940c357a6694da9ed16dec2c50c808f3f7d10dbf",
+  "remaining": [
+    "Coordenação executa builder com17decisões, confirma replay18/17/1 no SARIF atual e integra configuração após autorização de transposição.",
+    "Raiz roda scans nativos dirigidos, CodeQL/full final e aceite independente conforme plano."
+  ]
+}

@@ -1,0 +1,27 @@
+import json,hashlib
+from pathlib import Path
+c=json.load(open('/home/rodrigo/Projetos/ec/scripts/config/automation.json'))
+reasons=[
+'SARIF primário69, related70 e fluxo69→70 referem somente o literal no módulo cfg(test); duas derivações com saltOS são comparadas e nenhuma conta é provisionada por este teste.',
+'SARIF primário61, related62 e fluxo61→62 são entradas deliberadas NUL/CR/LF rejeitadas pelas funções de política/hash no módulo cfg(test).',
+'open0644 em save recebe somente encode(value), manifesto de caminhos/tipos/modos/digests/alvos; validação não permite conteúdo de credenciais. Criação exclusiva no-follow e pais ancorados, para documento público versionado.',
+'chmod0755 em TemporaryDirectory local da sonda dá travessia ao UID65534 do container para material sintético e sentinela; não recebe pacote real/credencial.',
+'chmod0644 é restore interno de self.root privado da fixture, após chmod000; cleanup tolera só arquivo removido.',
+'chmod0644 restaura src/f.py na raiz TemporaryDirectory da fixture antes de repetir a observação, mantendo pai privado.',
+'chmod0644 no finally restaura somente src/f.py da fixture local após simulação de ilegibilidade.',
+'chmod0644 no finally restaura somente self.path de fixture após teste de conflito de registro ilegível.',
+'chmod0644 é restore de input dentro da raiz TemporaryDirectory do teste; não recebe caminho externo.',
+'catchBaseException executa _undo após atomic_replace; exceções fora de Exception são relançadas, erros normais retornam código de falha. Não transforma interrupção em aceite.',
+'AST confirma handlerBaseException com Assign e sem Raise: deficiência real do probe histórico. Bytes preservados; este probe não foi usado como oráculo nem executado nesta rodada.',
+'first_plain_sentence retorna str quando encontrada; caminho esgotado chama unittest.TestCase.fail que lança failureException. Não há None observável no contrato de teste.',
+'AST confirma importre sem NameLoad re em todo módulo histórico; deficiência real de higiene preservada, sem consumo atual pelo runner.',
+'AST confirma importclosure as C sem NameLoad C em todo módulo histórico; deficiência real de higiene preservada, sem consumo atual pelo runner.',
+'AST confirma chamadaf.close na expressãoAssert166: -O removeria a observação. Limitação histórica real, não prova de aceite atual; fonte não executada nesta rodada.',
+'AST confirma importhashlib sem NameLoad hashlib no script focal histórico. Deficiência real preservada; fonte não executada nem usada como oráculo.',
+'AST confirma importhashlib sem NameLoad hashlib no script gates histórico. Deficiência real preservada; fonte não executada nem usada como oráculo.'
+]
+rows=[]
+for index,(r,reason) in enumerate(zip(c['tools']['codeql']['occurrence_reviews'],reasons,strict=True)):
+ rows.append(dict(catalog_index=index,target=r['identity']['target'],rule=r['identity']['rule']['id'],result_sha256=r['identity']['result_sha256'],sources=r['identity']['sources'],observed_disposition=r['disposition'],independent_merit=reason,state='APPROVED for individual classification; final native gate awaited'))
+Path('/tmp/cota-independent-final-catalog/codeql-individual-merit.json').write_text(json.dumps(rows,indent=2,ensure_ascii=False)+'\n')
+print('individual classifications documented',len(rows))

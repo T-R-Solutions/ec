@@ -1,0 +1,228 @@
+[
+  {
+    "scanner": "CodeQL",
+    "rule": "rust/hard-coded-cryptographic-value",
+    "original_path": "crates/ec-server-access/src/password.rs",
+    "original_line": 69,
+    "treatment": "root_owner_review",
+    "evidence": "Fixture password.rs; fora dos arquivos alterados por T02, sem troca/ofuscação de constantes para calar scanner."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "rust/hard-coded-cryptographic-value",
+    "original_path": "crates/ec-server-access/src/password.rs",
+    "original_line": 61,
+    "treatment": "root_owner_review",
+    "evidence": "Fixture password.rs; fora dos arquivos alterados por T02, sem troca/ofuscação de constantes para calar scanner."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "js/useless-assignment-to-property",
+    "original_path": "src/domains/configuration/src/drafts.test.ts",
+    "original_line": 92,
+    "treatment": "source_changed_pending_native_recheck",
+    "evidence": "Mutações A→B→A preservadas; assertivas observam valor B e invalidação síncrona antes da restauração.32 testes Vitest focais aprovados."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "js/useless-assignment-to-property",
+    "original_path": "src/domains/configuration/src/form.test.ts",
+    "original_line": 107,
+    "treatment": "source_changed_pending_native_recheck",
+    "evidence": "Mutações A→B→A preservadas; assertivas observam valor B e invalidação síncrona antes da restauração.32 testes Vitest focais aprovados."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "js/useless-assignment-to-property",
+    "original_path": "src/domains/configuration/src/form.test.ts",
+    "original_line": 108,
+    "treatment": "source_changed_pending_native_recheck",
+    "evidence": "Mutações A→B→A preservadas; assertivas observam valor B e invalidação síncrona antes da restauração.32 testes Vitest focais aprovados."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "js/useless-assignment-to-property",
+    "original_path": "src/domains/configuration/src/form.test.ts",
+    "original_line": 122,
+    "treatment": "source_changed_pending_native_recheck",
+    "evidence": "Mutações A→B→A preservadas; assertivas observam valor B e invalidação síncrona antes da restauração.32 testes Vitest focais aprovados."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "js/useless-assignment-to-property",
+    "original_path": "src/domains/configuration/src/form.test.ts",
+    "original_line": 123,
+    "treatment": "source_changed_pending_native_recheck",
+    "evidence": "Mutações A→B→A preservadas; assertivas observam valor B e invalidação síncrona antes da restauração.32 testes Vitest focais aprovados."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/overly-permissive-file",
+    "original_path": "sdd/tools/governance_inventory.py",
+    "original_line": 212,
+    "treatment": "contextual_intentional",
+    "evidence": "Manifesto público de governança em sdd/tasks contém caminhos e digests, sem conteúdo privado. Criação exclusiva com O_NOFOLLOW, diretório canônico validado. Modo0644 é intencional, sem mudança de política."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/overly-permissive-file",
+    "original_path": "tools/governance/visual-review/mechanism.py",
+    "original_line": 238,
+    "treatment": "contextual_intentional",
+    "evidence": "TemporaryDirectory contém somente material/sentinelas descartáveis. Modo0755 permite ao usuário65534 do container ler fixture positiva; é pré-condição da sonda, sem segredo ou autoridade no diretório."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/overly-permissive-file",
+    "original_path": "sdd/tools/tests/test_closure.py",
+    "original_line": 662,
+    "treatment": "contextual_intentional",
+    "evidence": "Arquivo temporário de fixture antes chmod000; restauração0644 após erro esperado permite continuar contraprova/cleanup. Não contém credencial ou autoridade real. Preservar cenário de arquivo ilegível."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/overly-permissive-file",
+    "original_path": "sdd/tools/tests/test_closure.py",
+    "original_line": 733,
+    "treatment": "contextual_intentional",
+    "evidence": "Arquivo temporário de fixture antes chmod000; restauração0644 após erro esperado permite continuar contraprova/cleanup. Não contém credencial ou autoridade real. Preservar cenário de arquivo ilegível."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/overly-permissive-file",
+    "original_path": "sdd/tools/tests/test_closure.py",
+    "original_line": 828,
+    "treatment": "contextual_intentional",
+    "evidence": "Arquivo temporário de fixture antes chmod000; restauração0644 após erro esperado permite continuar contraprova/cleanup. Não contém credencial ou autoridade real. Preservar cenário de arquivo ilegível."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/overly-permissive-file",
+    "original_path": "sdd/tools/tests/test_closure.py",
+    "original_line": 864,
+    "treatment": "contextual_intentional",
+    "evidence": "Arquivo temporário de fixture antes chmod000; restauração0644 após erro esperado permite continuar contraprova/cleanup. Não contém credencial ou autoridade real. Preservar cenário de arquivo ilegível."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/overly-permissive-file",
+    "original_path": "sdd/tools/tests/test_evidence_diagnostics.py",
+    "original_line": 527,
+    "treatment": "contextual_intentional",
+    "evidence": "Cleanup de arquivo temporário de fixture antes chmod000; restauração0644 não contém segredo e permite remover sandbox. Preservar contraprova unreadable."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/catch-base-exception",
+    "original_path": "sdd/tools/closure.py",
+    "original_line": 616,
+    "treatment": "contextual_required",
+    "evidence": "closure.py recheck deve reverter antes de propagar KeyboardInterrupt/SystemExit. Catch vincula falha a Finding; _undo verifica bytes atuais antes de reverter. Testes InterruptedReadbackTests cobrem interrupções, exceções, conflito e rollback."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/catch-base-exception",
+    "original_path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+    "original_line": 98,
+    "treatment": "historical_preserved",
+    "evidence": "Evidência histórica imutável; não é código atual de produto. Preservados bytes de probes.py, sem supressão/gate novo."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/empty-except",
+    "original_path": "sdd/tools/governance_inventory.py",
+    "original_line": 203,
+    "treatment": "source_changed_pending_native_recheck",
+    "evidence": "Comentário explica FileExistsError idempotente; diretório existente validado em open abaixo com O_DIRECTORY|O_NOFOLLOW."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/mixed-returns",
+    "original_path": "tools/governance/tests/test_rule_text_repetition.py",
+    "original_line": 80,
+    "treatment": "contextual_false_positive",
+    "evidence": "first_plain_sentence retorna string encontrada ou chama unittest.TestCase.fail, que lança failureException (AssertionError); caminho final não retorna None."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/import-and-import-from",
+    "original_path": "sdd/tools/tests/test_visual_gate.py",
+    "original_line": 24,
+    "treatment": "source_changed_pending_native_recheck",
+    "evidence": "Imports não usados removidos; import duplicado test_validate substituído por TV.task.171 testes SDD aprovados."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/unused-import",
+    "original_path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+    "original_line": 8,
+    "treatment": "historical_preserved",
+    "evidence": "Evidência histórica imutável; não é código atual de produto. Preservados bytes de probes.py, sem supressão/gate novo."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/unused-import",
+    "original_path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+    "original_line": 21,
+    "treatment": "historical_preserved",
+    "evidence": "Evidência histórica imutável; não é código atual de produto. Preservados bytes de probes.py, sem supressão/gate novo."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/unused-import",
+    "original_path": "sdd/tools/tests/test_governance_inventory.py",
+    "original_line": 10,
+    "treatment": "source_changed_pending_native_recheck",
+    "evidence": "Imports não usados removidos; import duplicado test_validate substituído por TV.task.171 testes SDD aprovados."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/unused-import",
+    "original_path": "sdd/tools/tests/test_visual_gate.py",
+    "original_line": 6,
+    "treatment": "source_changed_pending_native_recheck",
+    "evidence": "Imports não usados removidos; import duplicado test_validate substituído por TV.task.171 testes SDD aprovados."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/unused-import",
+    "original_path": "sdd/tools/tests/test_visual_gate.py",
+    "original_line": 8,
+    "treatment": "source_changed_pending_native_recheck",
+    "evidence": "Imports não usados removidos; import duplicado test_validate substituído por TV.task.171 testes SDD aprovados."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/side-effect-in-assert",
+    "original_path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+    "original_line": 166,
+    "treatment": "historical_preserved",
+    "evidence": "Evidência histórica imutável; não é código atual de produto. Preservados bytes de probes.py, sem supressão/gate novo."
+  },
+  {
+    "scanner": "CodeQL",
+    "rule": "py/uninitialized-local-variable",
+    "original_path": "tools/governance/tests/test_codex_prompt_input.py",
+    "original_line": 68,
+    "treatment": "source_changed_pending_native_recheck",
+    "evidence": "Timeout levanta SkipTest explicitamente, preservando skip sem usar run não inicializado; teste integração pode ser skip no ambiente restrito."
+  },
+  {
+    "scanner": "OpenGrep",
+    "rule": "regex_dos",
+    "original_path": "application/server/frontend/src/domains/runs/src/submission.ts",
+    "original_line": 8,
+    "original_regex": "/^[0-9a-f]{64}$/",
+    "treatment": "source_changed_for_concrete_type_coercion_defect_pending_native_recheck",
+    "evidence": "Repetição fixa, sem alternação/quantificador aninhado, não estabelece DoS. Porém RegExp.test coerciona array[digest] para string e aceitava recibo JSON malformado; novo isHex exige typeof string, comprimento e caracteres ASCII0-9a-f. Teste novo detecta original (exit1) e passa com reparo."
+  },
+  {
+    "scanner": "OpenGrep",
+    "rule": "regex_dos",
+    "original_path": "application/server/frontend/src/domains/runs/src/submission.ts",
+    "original_line": 8,
+    "original_regex": "/^[0-9a-f]{40}$/",
+    "treatment": "source_changed_for_concrete_type_coercion_defect_pending_native_recheck",
+    "evidence": "Repetição fixa, sem alternação/quantificador aninhado, não estabelece DoS. Porém RegExp.test coerciona array[digest] para string e aceitava recibo JSON malformado; novo isHex exige typeof string, comprimento e caracteres ASCII0-9a-f. Teste novo detecta original (exit1) e passa com reparo."
+  }
+]

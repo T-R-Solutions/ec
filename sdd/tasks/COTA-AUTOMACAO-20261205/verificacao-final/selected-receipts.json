@@ -1,0 +1,58 @@
+[
+  {
+    "name": "security-evidence",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "scripts.tests.test_security_evidence.CodeQLOccurrenceTests",
+      "scripts.tests.test_security_evidence.SarifEvidenceTests",
+      "scripts.tests.test_security_evidence.BanditReviewTests",
+      "scripts.tests.test_security_evidence.DigestManifestReviewTests"
+    ],
+    "exit": 0,
+    "seconds": 0.13
+  },
+  {
+    "name": "config",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "scripts.tests.test_automation_config.ConfigurationTests",
+      "scripts.tests.test_automation_config.PreparationTests"
+    ],
+    "exit": 0,
+    "seconds": 0.3
+  },
+  {
+    "name": "terminal",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "sdd/tools/tests",
+      "-p",
+      "test_terminal_gate.py"
+    ],
+    "exit": 0,
+    "seconds": 0.53
+  },
+  {
+    "name": "storage",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "scripts.tests.test_local_state"
+    ],
+    "exit": 0,
+    "seconds": 0.1
+  }
+]

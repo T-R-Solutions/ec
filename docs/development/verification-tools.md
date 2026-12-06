@@ -145,20 +145,88 @@ validador: resolve severidade efetiva, rejeita falhas/avisos de extração e bai
 qualidade, exige fontes extraídas e métricas Rust suficientes. `artifacts` não
 é prova de extração saudável.
 
+O gate mantém o inventário bruto de todas as chamadas nativas e compara identidades
+somente depois de validar recibo, origem, término/limpeza e proveniência aplicável.
+Ausência ou invalidade do recibo mantém o alvo em erro; o próximo alvo válido pode
+estabelecer a identidade sem comparar campos ausentes da falha anterior. Imagem,
+versão, base e Checks Bundle realmente divergentes continuam rejeitados. Renovação
+de base mantém a marcação explícita `superseded` e o vínculo à publicação.
+Envelope íntegro com base ausente ou expirada continua fixando imagem/versão
+durante a renovação; só bases identificadas participam da comparação de snapshots.
+
+Bases CodeQL, arquivos-fonte compactados, targets, lançadores e cópias privadas de
+Cargo ficam por alvo em `.cache/ec/codeql-runtime/<run-task-aleatório>/`, com dono
+atual e modo 0700. O mount gravável continua restrito a `/ec-codeql`; lock, snapshot
+de fontes e demais temporários usam o workspace privado do run em
+`.cache/ec/automation-runtime/`; somente o lock cooperativo mantém o caminho compatível em `/tmp`. O inventário canônico já não
+percorre `.cache` da raiz; fontes elegíveis adjacentes continuam incluídas, sem
+nova regra de exclusão. O diretório leve `task/codeql/` recebe somente stderr/status
+Cargo/rustc; `codeql-<alvo>-storage.log` registra exportação e limpeza e acompanha os
+logs do run. A exportação usa os bytes completos, inclusive em falha ou cancelamento.
+Falha de exportação ainda tenta limpar o volume próprio, conserva diagnóstico e
+impede aprovação. Falha de identidade/dono/vínculo recusa a remoção do substituto.
+Recuperação de órfãos após SIGKILL: [artefatos locais](local-artifacts.md#temporários-lock-e-recuperação).
+
+A revisão CodeQL por ocorrência usa `tools.codeql.occurrence_reviews` no catálogo
+canônico. Ela só é aplicada depois da validação nativa e da extração saudável;
+`check-report.sh sarif` continua avaliando o bruto sem importar revisões.
+Cada entrada exige justificativa própria e vincula alvo, identidade validada da
+ferramenta, suíte, descritor de consulta disponível, resultado semântico e regiões
+completas, incluindo localizações relacionadas e fluxos. Os índices locais do SARIF
+são resolvidos e conferidos contra as entidades referidas antes da comparação.
+Todas as fontes referidas devem pertencer ao inventário selecionado e manter seu
+SHA-256; editar uma fonte sem relação com a ocorrência não renova nem invalida essa
+revisão individual. Os controles gerais de extração e estabilidade continuam valendo
+para todas as fontes selecionadas.
+
+Representação não reconhecida, vínculo divergente ou ocorrência adicional permanece
+pendente. Uma entrada cobre no máximo uma ocorrência; duplicatas não herdam revisão.
+Configuração inválida e falha operacional continuam erros. O SARIF original é
+preservado e os recibos por alvo distinguem `native_finding_count`, `reviewed_count`
+e `finding_count` pendente. Revisões sem ocorrência atual continuam nos recibos
+como não usadas e não criam achados pendentes. Zero pendentes não significa ausência
+de resultados nativos. A classificação de limitação histórica identifica o limite real e conserva
+a prova original; não a converte em oráculo atual. Veja a
+[spec do vínculo por ocorrência](../../sdd/specs/codeql-occurrence-reviews.md).
+
 Bandit mantém `--ignore-nosec`, todas as fontes e severidades. A triagem autorizada
 fica somente em `tools.bandit.triage` de `scripts/config/automation.json`: hash
 SHA-256 da fonte, regra, linhas exatas e justificativa. Alteração de conteúdo,
 regra ou linha deixa a ocorrência pendente; nenhum comentário Ruff é aprovado
 automaticamente. O relatório bruto permanece integral. Resultado e recibo
 `bandit-review` distinguem achados nativos, revisados e pendentes; qualquer
-pendência reprova. Não há baseline nativa, exclusão de testes ou skip global.
+pendência reprova. Uma nova revisão registra os bytes finais e o contexto das linhas
+novas ou alteradas antes de calcular seu hash; atualizar só o hash não herda a
+aprovação anterior. Não há baseline nativa, exclusão de testes ou skip global.
 
-Gitleaks usa `tools.gitleaks.triage` no mesmo catálogo para dez indicadores
-públicos de regras YARA importadas: SHA-256, regra e linha exatos, sem reproduzir
-as strings dos indicadores em outra configuração. A revisão só se aplica à
-árvore atual. Histórico nunca herda aprovação de conteúdo corrente. Os controles
-nativos inserem um PAT sintético nos mesmos caminhos e exigem sua detecção;
-alteração do arquivo invalida a revisão, sem alterar o relatório nativo.
+Gitleaks usa `tools.gitleaks.triage` no mesmo catálogo para ocorrências
+individualmente demonstradas em conteúdo público, incluindo indicadores de regras
+YARA e digests de recibos de inputs: SHA-256, regra e linha exatos, sem reproduzir
+valores sinalizados em outra configuração. A inclusão de um recibo exige conferir
+cada ocorrência e sua referência; seu nome ou hash isoladamente não concede revisão. No histórico, esses indicadores
+exigem bytes do blob idênticos ao SHA-256 revisado e caminho dentro do catálogo
+importado declarado; a presença de uma revisão corrente sozinha não os aprova.
+Os controles nativos inserem um PAT sintético nos mesmos caminhos e exigem sua
+detecção; alteração do arquivo invalida a revisão, sem alterar o relatório nativo.
+
+Digest de evidência tem prova separada, limitada a JSON em `docs/validation/` e
+aos mapas raiz `sdd/tasks/<ID>/runner-inputs[-after][-final].log`. O parser rejeita
+chaves duplicadas; os mapas de runner só admitem pares caminho interno → SHA-256.
+Cada ocorrência das regras `generic-api-key` e `sumologic-access-token` exige uma
+linha composta apenas por esse par, coordenadas que contenham o digest, referência
+interna e digest calculado dos bytes do arquivo no mesmo commit. A prova registrada
+liga regra, linha, colunas, referência, digest e commit; outra ocorrência na mesma
+linha não herda a prova. Metadados `Secret`/`Match` são removidos pelo runner antes
+da triagem; se presentes, impedem essa classificação.
+
+Para snapshots da árvore, os bytes do mapa precisam ser idênticos ao blob no último
+commit local do caminho; as referências são lidas naquele commit, mesmo quando a
+fonte corrente já mudou. Snapshot novo, alterado, removido no último commit ou sem
+referência comprovável continua pendente. O acesso Git desativa configuração global,
+textconv, substituição de objetos e lazy fetch; não baixa objetos. O relatório nativo
+permanece integral e os recibos distinguem achados nativos, revisados e pendentes.
+Uma credencial fora dessas provas, inclusive em arquivo privado ignorado, continua
+reprovando o gate.
 
 Syft recebe nome Ec e versão derivada dos hashes da entrada observada. Deny
 mantém a união de licenças dos workspaces e duplicidades como aviso; fixtures

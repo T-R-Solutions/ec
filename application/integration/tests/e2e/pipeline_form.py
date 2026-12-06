@@ -7,7 +7,6 @@ Capturas registram estados técnicos; não constituem parecer visual.
 import hashlib
 import json
 
-
 FIELDS = (
     "apiVersion", "kind", "project", "pipeline", "repository", "commit",
     "script", "timeoutSeconds", "artifact",
@@ -31,7 +30,7 @@ def source_for(model, *, comment=None, newline="\n"):
 
 
 def workflow(browser, tokens, login, screenshot, passed, api, harness):
-    """FORMULARIO-PIPELINE AC-01–04: browser/Server/PostgreSQL, sem mocks."""
+    """FORMULARIO-PIPELINE AC-01-04: browser/Server/PostgreSQL, sem mocks."""
     admin = tokens["admin"]
     project = api("GET", "/projects/ec", admin)
     previous = api("GET", "/projects/ec/revisions/" + str(project["published"]), admin)

@@ -1,0 +1,59 @@
+[
+  {
+    "check": "evidence",
+    "command": [
+      "python3",
+      "-B",
+      "sdd/tools/sddtask.py",
+      "evidence",
+      "--task",
+      "REPARO-AUTOMACAO-20261204",
+      "--check",
+      "--require-all"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "validate",
+    "command": [
+      "python3",
+      "-B",
+      "sdd/tools/validate.py",
+      "--root",
+      ".",
+      "--task",
+      "REPARO-AUTOMACAO-20261204"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "close",
+    "command": [
+      "python3",
+      "-B",
+      "sdd/tools/sddtask.py",
+      "close",
+      "--task",
+      "REPARO-AUTOMACAO-20261204"
+    ],
+    "exit": 1
+  },
+  {
+    "check": "preservacao",
+    "command": [
+      "python3",
+      "-B",
+      "sdd/tasks/REPARO-AUTOMACAO-20261204/r3/conferir-preservacao.py.txt"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "diff-check",
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0
+  }
+]

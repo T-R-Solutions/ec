@@ -1,0 +1,50 @@
+{
+  "context": "aceite_final; perfil ec_verificador; fork_turns=none; pacote neutro; sem histórico de outras sessões",
+  "criteria": {
+    "AC-01": {
+      "state": "APPROVED",
+      "observation": "52 resultados do recorte coincidem com original; dez checks não aprovados têm tratamento identificado."
+    },
+    "AC-02": {
+      "state": "REJECTED",
+      "observation": "Reparos funcionais passaram; quatro BLE001 defensivos em closure.py não satisfazem exit 0 literal. Ruff central não repetido nesta rodada."
+    },
+    "AC-03": {
+      "state": "APPROVED",
+      "observation": "Classificações reproduzidas: 267 histórico, 240 árvore, 560 Bandit; novas coordenadas/linhas pendentes; .env detectável. Quinze CodeQL contextualizados, sem dispensa de gate."
+    },
+    "AC-04": {
+      "state": "APPROVED",
+      "observation": "No alcance observado:20 protegidos idênticos,4 reparos mínimos compatíveis com testes,5 provas históricas idênticas a HEAD; registro anterior preservado e4inputs desatualizados expostos."
+    }
+  },
+  "own_tests": [
+    {
+      "command": "python3 -B -m unittest scripts.tests.test_history_review scripts.tests.test_security_evidence scripts.tests.test_automation_config",
+      "tests": 40,
+      "exit": 0
+    },
+    {
+      "command": "python3 -B -m unittest sdd.tools.tests.test_closure sdd.tools.tests.test_sddtask sdd.tools.tests.test_visual_gate",
+      "tests": 105,
+      "exit": 0
+    },
+    {
+      "command": "Vitest offline submission.test.ts; drafts.test.ts; form.test.ts",
+      "tests": 32,
+      "exit": 0
+    },
+    {
+      "command": "python3 -B /tmp/ec-reparo-verificacao-final/verify-materials.py",
+      "exit": 0
+    }
+  ],
+  "layout": "não: somente validação interna de recibos e testes; sem mudança em composição, estilos, tokens ou conteúdo renderizado",
+  "limits": [
+    "Independência de contexto e operação; não prova isolamento técnico de acesso.",
+    "Ruff central não reexecutado; relatório nativo confrontado com fontes/configuração.",
+    "Não certifica histórico operacional de sessões ausentes.",
+    "Uma busca rg em caminho inexistente saiu2; localização pertinente encontrada nos demais arquivos."
+  ],
+  "clarification": "A referência inicial do parecer a alterações na descoberta RustSec não demonstrou mudança de bytes separadamente: o teste próprio confirmou descoberta padrão. A comparação da coordenação confirma mudança de configuração exclusivamente em tools.bandit.triage."
+}

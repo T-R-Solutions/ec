@@ -1,0 +1,116 @@
+{
+  "codeql_sarif": [
+    {
+      "target": "server",
+      "sarif_sha256": "1621f18d385a8ac6d6cb4e0c1ac32725d7d700bd0a7f07f41d3014b84d18fffe",
+      "findings": [
+        {
+          "rule": "rust/hard-coded-cryptographic-value",
+          "path": "crates/ec-server-access/src/password.rs",
+          "line": 69,
+          "message": "This hard-coded value is used as [a password](1)."
+        },
+        {
+          "rule": "rust/hard-coded-cryptographic-value",
+          "path": "crates/ec-server-access/src/password.rs",
+          "line": 61,
+          "message": "This hard-coded value is used as [a password](1)."
+        }
+      ]
+    },
+    {
+      "target": "agent",
+      "sarif_sha256": "5bfee76cb0a84dd83daff85405c882a682758058fca24e0303914ad5f7213890",
+      "findings": []
+    },
+    {
+      "target": "frontend",
+      "sarif_sha256": "c2ec453ee7d299eeb19f0ad9af1b59f81d89313e44e2bec3e9bdf9a8047e50e2",
+      "findings": []
+    },
+    {
+      "target": "tooling",
+      "sarif_sha256": "d6d14bbb8ad47ec4e651301004f93708acacece15c82633cca538d9491c07887",
+      "findings": [
+        {
+          "rule": "py/overly-permissive-file",
+          "path": "sdd/tools/governance_inventory.py",
+          "line": 213,
+          "message": "Overly permissive mask in open sets file to world readable."
+        },
+        {
+          "rule": "py/overly-permissive-file",
+          "path": "tools/governance/visual-review/mechanism.py",
+          "line": 241,
+          "message": "Overly permissive mask in chmod sets file to world readable."
+        },
+        {
+          "rule": "py/overly-permissive-file",
+          "path": "sdd/tools/tests/test_closure.py",
+          "line": 702,
+          "message": "Overly permissive mask in chmod sets file to world readable."
+        },
+        {
+          "rule": "py/overly-permissive-file",
+          "path": "sdd/tools/tests/test_closure.py",
+          "line": 775,
+          "message": "Overly permissive mask in chmod sets file to world readable."
+        },
+        {
+          "rule": "py/overly-permissive-file",
+          "path": "sdd/tools/tests/test_closure.py",
+          "line": 870,
+          "message": "Overly permissive mask in chmod sets file to world readable."
+        },
+        {
+          "rule": "py/overly-permissive-file",
+          "path": "sdd/tools/tests/test_closure.py",
+          "line": 906,
+          "message": "Overly permissive mask in chmod sets file to world readable."
+        },
+        {
+          "rule": "py/overly-permissive-file",
+          "path": "sdd/tools/tests/test_evidence_diagnostics.py",
+          "line": 527,
+          "message": "Overly permissive mask in chmod sets file to world readable."
+        },
+        {
+          "rule": "py/catch-base-exception",
+          "path": "sdd/tools/closure.py",
+          "line": 622,
+          "message": "Except block directly handles BaseException."
+        },
+        {
+          "rule": "py/catch-base-exception",
+          "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+          "line": 98,
+          "message": "Except block directly handles BaseException."
+        },
+        {
+          "rule": "py/mixed-returns",
+          "path": "tools/governance/tests/test_rule_text_repetition.py",
+          "line": 80,
+          "message": "Mixing implicit and explicit returns may indicate an error, as implicit returns always return None."
+        },
+        {
+          "rule": "py/unused-import",
+          "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+          "line": 8,
+          "message": "Import of 're' is not used."
+        },
+        {
+          "rule": "py/unused-import",
+          "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+          "line": 21,
+          "message": "Import of 'C' is not used."
+        },
+        {
+          "rule": "py/side-effect-in-assert",
+          "path": "sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py",
+          "line": 166,
+          "message": "This 'assert' statement contains an [expression](1) which may have side effects."
+        }
+      ]
+    }
+  ]
+}

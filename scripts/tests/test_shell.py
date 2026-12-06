@@ -6,6 +6,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -68,7 +69,7 @@ class ShellTests(unittest.TestCase):
             timeout=timeout,
         )
 
-    def start_tasks(self, tasks, stderr=subprocess.PIPE):
+    def start_tasks(self, tasks, stderr=subprocess.PIPE, inventory_delay=0, fail_cleanup_write=False, fail_early_write=False):
         plan = self.write_json("plan.json", {"schema": 1, "tasks": tasks, "surfaces": ["scripts"]})
         harness = """set -euo pipefail
 umask 077
@@ -77,6 +78,29 @@ source "$CODE/scripts/stacks/ec/common.sh"
 source "$CODE/scripts/stacks/ec/inputs.sh"
 source "$CODE/scripts/stacks/ec/runtime.sh"
 PLAN=$(cat "$3")
+if [[ $5 == True ]]; then
+    # Falha de persistência após o resultado final já ter complete=true.
+    atomic_json() {
+        local dest=$1 data
+        data=$(cat)
+        if [[ ${data} == *service_cleanup* ]]; then
+            printf 'atomic-json quota fixture\\n' >&2
+            return 122
+        fi
+        printf '%s\\n' "$data" > "${dest}.tmp"
+        mv -- "${dest}.tmp" "$dest"
+    }
+fi
+if [[ $6 == True ]]; then
+    atomic_json() { cat >/dev/null; return 1; }
+fi
+if (( $4 )); then
+    inventory_delay=$4
+    sha256sum() {
+        if [[ $2 == "$ROOT/README.md" ]]; then sleep "$inventory_delay"; fi
+        command sha256sum "$@"
+    }
+fi
 run_plan
 """
         return subprocess.Popen(
@@ -88,6 +112,9 @@ run_plan
                 str(ROOT),
                 str(self.root),
                 str(plan),
+                str(inventory_delay),
+                str(fail_cleanup_write),
+                str(fail_early_write),
             ],  # Bash do PATH confiável; programa harness literal, caminhos passados como parâmetros posicionais.
             cwd=self.root,
             env=self.env,
@@ -286,28 +313,80 @@ run_plan
         ):
             with self.subTest(no_color=no_color, term=term):
                 self.env.update(NO_COLOR=no_color, TERM=term)
-                master, slave = os.openpty()
-                try:
-                    process = self.start_tasks([self.task("ok", "true")], stderr=slave)
-                finally:
-                    os.close(slave)
-                try:
-                    process.communicate(timeout=30)
-                    output = b""
-                    while True:
-                        try:
-                            data = os.read(master, 65536)
-                        except OSError:
-                            break
-                        if not data:
-                            break
-                        output += data
-                finally:
-                    os.close(master)
-                self.assertEqual(process.returncode, 0, output)
+                code, _, output = self.run_tasks_in_terminal([self.task("ok", "true")])
+                self.assertEqual(code, 0, output)
                 self.assertEqual(b"\x1b[32m" in output, colored)
                 self.assertEqual(b"\x1b[2K" in output, control)
                 self.assertIn(b"SUCESSO", output)
+
+    def run_tasks_in_terminal(self, tasks, **options):
+        master, slave = os.openpty()
+        try:
+            try:
+                process = self.start_tasks(tasks, stderr=slave, **options)
+            finally:
+                os.close(slave)
+            out, _ = process.communicate(timeout=30)
+            output = b""
+            while True:
+                try:
+                    data = os.read(master, 65536)
+                except OSError:
+                    break
+                if not data:
+                    break
+                output += data
+        finally:
+            os.close(master)
+        return process.returncode, out, output
+
+    def test_progress_updates_elapsed_during_inventory_check_and_finalization(self):
+        self.env.update(TERM="xterm", NO_COLOR="1")
+        code, out, output = self.run_tasks_in_terminal(
+            [self.task("slow", "sleep 2")], inventory_delay=2
+        )
+        self.assertEqual(code, 0, output)
+        self.assertIn(b"scripts:slow: passed (exit=0)", out)
+        self.assertNotIn(b"decorrido:", out)
+        phases = output.split(b" | dura")
+        self.assertEqual(len(phases), 4, output)
+        for ordinal, phase in enumerate(phases[:3], start=1):
+            with self.subTest(phase=ordinal):
+                ticks = re.findall(rb"\[(\d+)/3\] total: [^\r\n]* decorrido: (\d+):(\d{2})\r", phase)
+                self.assertTrue(ticks, phase)
+                self.assertEqual({int(number) for number, _, _ in ticks}, {ordinal})
+                elapsed = [60 * int(minutes) + int(seconds) for _, minutes, seconds in ticks]
+                self.assertEqual(elapsed, sorted(elapsed))
+                self.assertGreater(elapsed[-1], 0, phase)
+        self.assertNotIn(b"decorrido:", phases[3])
+
+    def test_progress_uses_heartbeat_with_redirected_stderr(self):
+        harness = """set -euo pipefail
+source "$1"
+configuration() {
+    printf '%s\\n' '{"enabled":true,"refresh_seconds":1,"heartbeat_seconds":2}'
+}
+progress_init 0
+progress_begin preparation
+sleep 3
+progress_end passed 0
+"""
+        result = subprocess.run(
+            ["bash", "-c", harness, "fixture", str(SCRIPTS / "stacks/ec/progress.sh")],
+            cwd=self.root,
+            env=self.env,
+            capture_output=True,
+            timeout=10,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, b"")
+        self.assertNotIn(b"\x1b", result.stderr)
+        self.assertNotIn(b"\r", result.stderr)
+        ticks = re.findall(rb"decorrido: (\d+):(\d{2})\n", result.stderr)
+        self.assertEqual(len(ticks), 2, result.stderr)
+        self.assertEqual(ticks[0], (b"00", b"00"))
+        self.assertGreaterEqual(int(ticks[1][1]), 2)
 
     def test_progress_rejects_success_when_service_cleanup_fails(self):
         code, _, doc, _, err = self.run_tasks([
@@ -319,6 +398,52 @@ run_plan
         self.assertIn(b"FALHA", err)
         self.assertNotIn(b"total: 100%", err)
         self.assertIn("Execução incompleta".encode(), err)
+
+    def test_service_cleanup_and_metadata_failure_still_export_conservative_results(self):
+        process = self.start_tasks([
+            self.task("invalid-receipt", "printf '{' > \"$EC_RUN_DIR/services.json\""),
+        ], fail_cleanup_write=True)
+        _, err = process.communicate(timeout=30)
+        self.assertEqual(process.returncode, 2, err)
+        self.assertIn(b"atomic-json quota fixture", err)
+        results = list((self.root / ".local/logs").glob("*/*-automate.results.log"))
+        self.assertEqual(len(results), 1)
+        result = json.loads(results[0].read_text())
+        self.assertFalse(result["complete"])
+        self.assertEqual(result["exit_code"], 2)
+        exit_log = results[0].with_name(results[0].name.replace(".results.log", ".exit.log"))
+        self.assertEqual(json.loads(exit_log.read_text())["exit_code"], 2)
+        self.assertEqual(list((self.root / ".cache/ec/automation-runtime").iterdir()), [])
+        self.assertNotIn(b"SUCESSO", err.split(b'Atividade: "finalization".')[-1])
+        self.assertNotIn(b"total: 100%", err)
+        summary = self.shell("stacks/ec/reports/summarize.sh", results[0])
+        self.assertEqual(summary.returncode, 0, summary.stderr)
+        self.assertIn(b"| scripts | finalization | error |", summary.stdout)
+
+    def test_early_write_exit_one_is_execution_error_and_still_finishes(self):
+        process = self.start_tasks([
+            self.task("not-started", "touch forbidden"),
+        ], fail_early_write=True)
+        _, err = process.communicate(timeout=30)
+        self.assertEqual(process.returncode, 2, err)
+        self.assertFalse((self.root / "forbidden").exists())
+        results = list((self.root / ".local/logs").glob("*/*-automate.results.log"))
+        self.assertEqual(len(results), 1)
+        self.assertFalse(json.loads(results[0].read_text())["complete"])
+        self.assertEqual(json.loads(results[0].read_text())["exit_code"], 2)
+        self.assertEqual(list((self.root / ".cache/ec/automation-runtime").iterdir()), [])
+        self.assertNotIn(b"total: 100%", err)
+
+    def test_workload_receives_private_project_workspace_and_normal_finish_removes_it(self):
+        code, _, doc, _, err = self.run_tasks([
+            self.task("workspace", 'printf "%s\\n" "$EC_RUN_DIR" > run-path; stat -c %a "$EC_RUN_DIR" > run-mode; test "$TMPDIR" = "$EC_TASK_DIR"'),
+        ])
+        self.assertEqual(code, 0, err)
+        workspace = Path((self.root / "run-path").read_text().strip())
+        self.assertEqual(workspace.parent, self.root / ".cache/ec/automation-runtime")
+        self.assertEqual((self.root / "run-mode").read_text().strip(), "700")
+        self.assertFalse(workspace.exists())
+        self.assertTrue(doc["complete"])
 
     def test_progress_early_metadata_and_final_inventory_errors_never_announce_100(self):
         for command in (
@@ -953,8 +1078,6 @@ echo 'unsafe inventory fixture'
             self.assertNotIn("shell", run.call_args.kwargs)
 
     def test_sast_rule_oracle_requires_every_positive_annotation(self):
-        import re
-
         rules = {
             rule
             for path in (SCRIPTS / "rules/opengrep").iterdir()

@@ -1,0 +1,28 @@
+import runpy,copy,json
+from pathlib import Path
+v=runpy.run_path('/tmp/cota-independent-codeql-final/independent_probes.py');r,p,s,e,rev=v['r'],v['p'],v['s'],v['e'],v['rev'];review=v['review_occurrences'];out=Path('/tmp/cota-independent-codeql-final');rows=[]
+def classify(report):return review(report,p,s,list(s),v['suite'],e,[rev])
+x=copy.deepcopy(r);run=x['runs'][0];run['artifacts']=[{'location':{'uri':'a.py'}},{'location':{'uri':'b.py'}}];run['tool']['driver']['rules'].append({'id':'py/other'})
+def attach(value):
+ if isinstance(value,list):
+  for i in value:attach(i)
+ elif isinstance(value,dict):
+  for k,item in value.items():
+   if k=='artifactLocation':item['index']=0 if item['uri']=='a.py' else 1
+   else:attach(item)
+attach(run['results']);run['results'][0]['ruleIndex']=0
+assert classify(x)['reviewed_count']==1
+run['artifacts'].reverse();run['tool']['driver']['rules'].reverse();run['results'][0]['ruleIndex']=1
+def swap(value):
+ if isinstance(value,list):
+  for i in value:swap(i)
+ elif isinstance(value,dict):
+  for k,item in value.items():
+   if k=='artifactLocation':item['index']=1-item['index']
+   else:swap(item)
+swap(run['results']);assert classify(x)['reviewed_count']==1;rows.append(dict(case='coherent-index-permutation',reviewed=1))
+run['results'][0]['locations'][0]['physicalLocation']['artifactLocation']['index']=0
+assert classify(x)['finding_count']==1;rows.append(dict(case='incoherent-index',pending=1))
+y=copy.deepcopy(r);y['runs'][0]['properties']={'metricResults':[{'ruleId':'python/summary/loc','value':987}]}
+assert classify(y)['reviewed_count']==1;rows.append(dict(case='unrelated-global-metric',reviewed=1))
+(out/'permutation-probes.json').write_text(json.dumps(rows,indent=2));print(json.dumps(rows))

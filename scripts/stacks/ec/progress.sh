@@ -37,7 +37,7 @@ progress_init() {
     fi
 }
 progress_begin() {
-    PROGRESS_ID=$1 PROGRESS_STARTED=${SECONDS} PROGRESS_UPDATED=${SECONDS} PROGRESS_ACTIVE=true
+    PROGRESS_ID=$1 PROGRESS_STARTED=${SECONDS} PROGRESS_ACTIVE=true
     ${PROGRESS_ENABLED} || return 0
     local name activity
     name=$(progress_name "$1")
@@ -45,31 +45,37 @@ progress_begin() {
     printf '\n[%d/%d] %s\n' "$((PROGRESS_DONE+1))" "${PROGRESS_TOTAL}" "${name}" >&2
     printf '  Atividade: %s.\n' "${activity}" >&2
     progress_line
+    # Só a apresentação roda em paralelo. O pipe fecha com o supervisor e o lock fica no pai.
+    coproc PROGRESS_TIMER { trap - EXIT; progress_refresh; } 9>&-
 }
 progress_clear() {
     if ${PROGRESS_ENABLED} && ${PROGRESS_CONTROL}; then printf '\r\033[2K' >&2; fi
 }
 progress_line() {
-    ${PROGRESS_ENABLED} || return 0
-    progress_clear
-    local duration
+    local duration prefix='' suffix=$'\n'
+    if ${PROGRESS_CONTROL}; then prefix=$'\r\033[2K' suffix=''; fi
     duration=$(progress_duration "$((SECONDS-PROGRESS_STARTED))")
-    printf '[%d/%d] total: %d%% | fase: indisponível | decorrido: %s' \
+    printf '%s[%d/%d] total: %d%% | fase: indisponível | decorrido: %s%s' "${prefix}" \
         "$((PROGRESS_DONE+1))" "${PROGRESS_TOTAL}" "$((100*PROGRESS_DONE/PROGRESS_TOTAL))" \
-        "${duration}" >&2
-    if ! ${PROGRESS_CONTROL}; then printf '\n' >&2; fi
+        "${duration}" "${suffix}" >&2
 }
-progress_tick() {
-    ${PROGRESS_ENABLED} || return 0
-    local interval=${PROGRESS_HEARTBEAT}
+progress_refresh() {
+    local interval=${PROGRESS_HEARTBEAT} status
     if ${PROGRESS_TTY}; then interval=${PROGRESS_REFRESH}; fi
-    if ((SECONDS-PROGRESS_UPDATED>=interval)); then
+    while true; do
+        if IFS= read -r -t "${interval}"; then return 0; else status=$?; fi
+        # Bash retorna >128 no timeout. EOF encerra a atualização.
+        (( status > 128 )) || return 0
         progress_line
-        PROGRESS_UPDATED=${SECONDS}
-    fi
+    done
 }
 progress_end() {
     local state=$1 raw=$2 reference=${3:-} label styled_label duration quoted_reference
+    local timer_fd=${PROGRESS_TIMER[1]:-} timer_pid=${PROGRESS_TIMER_PID:-}
+    if [[ -n ${timer_fd} ]]; then
+        exec {timer_fd}>&-
+        wait "${timer_pid}" || :
+    fi
     case ${state} in
         passed) label=SUCESSO;; measured) label=REGISTRADO;; blocked) label=BLOQUEADA;;
         cancelled) label=CANCELADA;; *) label=FALHA;;

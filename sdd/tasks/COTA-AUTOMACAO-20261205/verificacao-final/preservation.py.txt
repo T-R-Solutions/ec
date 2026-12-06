@@ -1,0 +1,39 @@
+import hashlib,json,os,re,stat
+from pathlib import Path
+root=Path('/home/rodrigo/Projetos/ec');out=Path('/tmp/cota-independent-final-catalog');sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+pre=[]
+for n in ('preimages-manifest.json','preimages-governanca.json'):
+ for row in json.loads((root/'sdd/tasks/COTA-AUTOMACAO-20261205'/n).read_text()):
+  p=Path(row['preimage']);p=p if p.is_absolute() else root/p
+  pre.append(dict(path=row['path'],preimage_hash_ok=sha(p)==row['sha256'],preimage_sha256=sha(p),current_sha256=sha(root/row['path'])))
+opaque=[]
+def normalized(data):
+ # Only allowed two global header lines, before first section1. No historical text is emitted.
+ lines=data.splitlines(keepends=True); section=False; kept=[]
+ for line in lines:
+  if line.startswith(b'## 1.'): section=True
+  if not section and (line.startswith(b'- Estado:') or line.startswith(b'- Revis') and b'atual:' in line):continue
+  kept.append(line)
+ return b''.join(kept)
+for tid in ('REPARO-AUTOMACAO-20261204','REPARO-AUTOMACAO-20261205'):
+ p=root/('.local/cota-preimages-governanca-20261205/sdd/tasks/'+tid+'.md');cur=root/('sdd/tasks/'+tid+'.md');a=p.read_bytes();b=cur.read_bytes();na=normalized(a);nb=normalized(b)
+ old_hashes=set(re.findall(rb'[0-9a-f]{64}',a));opaque.append(dict(task=tid,preimage_sha256=sha(p),preserved_except_two_headers=nb.startswith(na),revision_suffix_present=nb[len(na):].startswith(b'\n') and b'## Revis' in nb[len(na):],old_hashes_preserved=all(h in b for h in old_hashes),old_hash_count=len(old_hashes)))
+recovery=[]
+for r in json.loads((root/'sdd/tasks/COTA-AUTOMACAO-20261205/recuperacao.json').read_text())['preserved_runs']:
+ p=root/r['path'];files=bytecount=0
+ for d,dirs,names in os.walk(p,followlinks=False):
+  for name in names:
+   q=Path(d)/name;st=q.lstat()
+   if stat.S_ISREG(st.st_mode):files+=1;bytecount+=st.st_size
+ recovery.append(dict(run=r['run'],exists=p.is_dir(),files=files,logical_bytes=bytecount,inventory_matches=files==r['files'] and bytecount==r['logical_bytes']))
+# Do not read credential values or create digests of private content.
+credentials={}
+for name,p in [('current-dotenv',root/'.env'),('private-destination',Path.home()/'.config/ec-credentials/local.env'),('private-directory',Path.home()/'.config/ec-credentials')]:
+ try:st=p.lstat()
+ except FileNotFoundError:credentials[name]=dict(exists=False);continue
+ item=dict(exists=True,regular=stat.S_ISREG(st.st_mode),symlink=stat.S_ISLNK(st.st_mode),mode=oct(stat.S_IMODE(st.st_mode)),owner_current=st.st_uid==os.getuid())
+ if name=='current-dotenv' and item['regular']:
+  item['migrated_keys_absent']=not any(re.match(rb'^\s*(?:export\s+)?(?:EC_LOGIN|EC_PASSWORD)\s*=',ln) for ln in p.read_bytes().splitlines())
+ credentials[name]=item
+result=dict(preimages=pre,opaque_history=opaque,recovery=recovery,credentials_metadata=credentials,private_history_limit='No preimage of private migrated values available; current state is not transactional proof of historical identity.')
+(out/'preservation.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(dict(opaque_history=opaque,recovery=recovery,credentials_metadata=credentials,all_preimage_digests_ok=all(x['preimage_hash_ok'] for x in pre)),indent=2))

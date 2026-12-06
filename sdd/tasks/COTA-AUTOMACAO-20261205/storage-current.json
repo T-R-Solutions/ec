@@ -1,0 +1,38 @@
+{
+  "phase": "após recuperação preservando três runs",
+  "commands": [
+    {
+      "argv": [
+        "findmnt",
+        "-no",
+        "TARGET,FSTYPE,OPTIONS",
+        "/tmp"
+      ],
+      "returncode": 0,
+      "stdout": "/tmp tmpfs ro,nosuid,nodev,seclabel,size=32335656k,nr_inodes=1048576,inode64,usrquota\n/tmp tmpfs rw,nosuid,nodev,seclabel,size=32335656k,nr_inodes=1048576,inode64,usrquota\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "df",
+        "-h",
+        ".",
+        "/tmp"
+      ],
+      "returncode": 0,
+      "stdout": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p3  1.4T  552G  854G  40% /home/rodrigo/Projetos/ec\ntmpfs            31G   20G   12G  65% /tmp\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "df",
+        "-i",
+        ".",
+        "/tmp"
+      ],
+      "returncode": 0,
+      "stdout": "Filesystem        Inodes   IUsed     IFree IUse% Mounted on\n/dev/nvme0n1p3 147401216 2963374 144437842    3% /home/rodrigo/Projetos/ec\ntmpfs            1048576  277421    771155   27% /tmp\n",
+      "stderr": ""
+    }
+  ]
+}

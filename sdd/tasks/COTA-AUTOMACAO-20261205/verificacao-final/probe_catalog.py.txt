@@ -1,0 +1,79 @@
+import ast,copy,hashlib,json,sys
+from pathlib import Path
+sys.path.insert(0,'/home/rodrigo/Projetos/ec')
+from tools.quality.automation_config import load_config,codeql_projects
+from tools.quality.sarif_report import occurrence_identity,review_occurrences
+root=Path('/home/rodrigo/Projetos/ec'); out=Path('/tmp/cota-independent-final-catalog'); baseline=Path('/tmp/cota-codeql-current-native')
+c=load_config(); reviews=c['tools']['codeql']['occurrence_reviews']; sources=json.loads((baseline/'sources.json').read_text()); executions=json.loads((baseline/'native-executions.json').read_text())
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+current={p:dict(v,sha256=sha(root/p)) for p,v in sources.items() if (root/p).is_file()}
+observations=[]; receipts=[]
+for number,target in enumerate(('server','agent','frontend','tooling')):
+ project=next(p for p in codeql_projects(c) if p['name']==target); report=json.loads((baseline/(target+'.sarif')).read_text()); targets=[p for p in sources if (project['source']=='.' or p.startswith(project['source']+'/')) and p.endswith({'rust':('.rs',),'python':('.py',),'javascript-typescript':('.ts','.tsx','.vue','.js','.jsx','.mjs','.cjs')}[project['language']])]; execution=executions[number*3+2]; suite=sha(root/project['suite']); rv=[r for r in reviews if r['identity']['target']==target]
+ args=(project,current,targets,suite,execution,rv)
+ raw=copy.deepcopy(report); result=review_occurrences(report,*args); assert raw==report
+ receipts.append(dict(target=target,native=result['native_finding_count'],reviewed=result['reviewed_count'],pending=result['finding_count'],unused=result['unused_review_count'],scope='old SARIF/current sources; not current native acceptance'))
+ for run in report['runs']:
+  for index,r in enumerate(run['results']):
+   identity=occurrence_identity(run,r,project,current,targets,suite,execution)
+   matches=[i for i,x in enumerate(reviews) if x['identity']==identity['identity']]
+   refs=[]
+   def walk(x):
+    if isinstance(x,dict):
+     if 'physicalLocation' in x:
+      y=x['physicalLocation']; refs.append(dict(uri=y['artifactLocation'].get('uri'),region=y.get('region')))
+     for v in x.values(): walk(v)
+    elif isinstance(x,list):
+     for v in x:walk(v)
+   walk(r); observations.append(dict(target=target,result=index,rule=r['ruleId'],matches=matches,references=refs,source_hashes=identity['identity']['sources']))
+ # discriminating actual-native mutations, isolate first reviewed result
+ if not rv:continue
+ original=copy.deepcopy(report)
+ # Duplicate each reviewed native occurrence individually must add one pending; native count grows one
+ for ri,run in enumerate(original['runs']):
+  for idx,r in enumerate(run['results']):
+   ident=occurrence_identity(run,r,project,current,targets,suite,execution)['identity']
+   if not any(x['identity']==ident for x in rv): continue
+   mutated=copy.deepcopy(original); mutated['runs'][ri]['results'].append(copy.deepcopy(r)); m=review_occurrences(mutated,*args)
+   assert m['finding_count']==result['finding_count']+1 and m['reviewed_count']==result['reviewed_count'] and m['native_finding_count']==result['native_finding_count']+1
+   for kind in ('primary-region','related-region','flow-region'):
+    z=copy.deepcopy(original); rr=z['runs'][ri]['results'][idx]
+    if kind=='primary-region':loc=rr['locations'][0]
+    elif kind=='related-region':
+     if not rr.get('relatedLocations'):continue
+     loc=rr['relatedLocations'][-1]
+    else:
+     if not rr.get('codeFlows'):continue
+     loc=rr['codeFlows'][0]['threadFlows'][0]['locations'][-1]['location']
+    loc['physicalLocation']['region']['startColumn']=999
+    m=review_occurrences(z,*args); assert m['finding_count']==result['finding_count']+1
+   # referenced source drift must invalidate at least this occurrence
+   changed=copy.deepcopy(current); changed[ident['sources'][0]['path']]['sha256']='0'*64
+   m=review_occurrences(original,project,changed,targets,suite,execution,rv); assert m['finding_count']>result['finding_count']
+   # unrelated source drift does not invalidate occurrence
+   changed=copy.deepcopy(current); other=next(p for p in current if p not in [s['path'] for s in ident['sources']]); changed[other]['sha256']='0'*64
+   observed=occurrence_identity(run,r,project,changed,targets,suite,execution)['identity']; assert observed==ident
+   # Invalid analysis receipt and unsuccessful extraction stay refused.
+   bad_execution=dict(execution,native_exit_code=2)
+   try:review_occurrences(original,project,current,targets,suite,bad_execution,rv)
+   except ValueError:pass
+   else:raise AssertionError('native exit accepted')
+   broken=copy.deepcopy(original);broken['runs'][ri]['invocations'][0]['executionSuccessful']=False
+   try:review_occurrences(broken,*args)
+   except ValueError:pass
+   else:raise AssertionError('failed extraction accepted')
+for r in receipts:assert r['native']==r['reviewed']+r['pending']
+(out/'baseline-current-catalog.json').write_text(json.dumps(dict(receipts=receipts,occurrences=observations),indent=2)+'\n')
+# Historical materials: inspect only AST fields of the actual findings; no docs/comments/opinions.
+historical={}
+for p,lines in [('sdd/tasks/SDD-FECHAMENTO-20261128/r4/verificacao/probes.py',{8,21,98,166}),('sdd/tasks/REPARO-AUTOMACAO-20261205/validacao-atual/ec-verificador-atual-focal.py',{1}),('sdd/tasks/REPARO-AUTOMACAO-20261205/validacao-atual/ec-verificador-atual-gates.py',{1})]:
+ tree=ast.parse((root/p).read_bytes()); loads={n.id for n in ast.walk(tree) if isinstance(n,ast.Name) and isinstance(n.ctx,ast.Load)}; selected=[]
+ for n in ast.walk(tree):
+  if getattr(n,'lineno',None) in lines and isinstance(n,(ast.Import,ast.ImportFrom,ast.ExceptHandler,ast.Assert)):
+   if isinstance(n,(ast.Import,ast.ImportFrom)):
+    selected.append(dict(line=n.lineno,kind=type(n).__name__,imports=[dict(name=a.name,alias=a.asname,used=(a.asname or a.name.split('.')[0]) in loads) for a in n.names]))
+   elif isinstance(n,ast.ExceptHandler):selected.append(dict(line=n.lineno,kind='ExceptHandler',type=ast.dump(n.type),statements=[type(x).__name__ for x in n.body],reraises=any(isinstance(x,ast.Raise) for x in ast.walk(n))))
+   else:selected.append(dict(line=n.lineno,kind='Assert',calls=[ast.dump(x.func) for x in ast.walk(n) if isinstance(x,ast.Call)]))
+ historical[p]=dict(sha256=sha(root/p),nodes=selected)
+(out/'historical-ast.json').write_text(json.dumps(historical,indent=2)+'\n')
+print(json.dumps(dict(receipts=receipts,historical_ast=historical),ensure_ascii=False,indent=2))
